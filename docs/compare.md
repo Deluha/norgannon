@@ -1,0 +1,130 @@
+# Comparing with good runs: `--like`
+
+```
+nor bad.log --like good-1.log good-2.log
+```
+
+A CI job goes red, and the reason is a step that never ran. Most tools that compare logs show what is new in the bad one. This shows what is absent, and where it belonged.
+
+It does not use the engine's kinds of line. When lines were compared by kind, or with all their numbers hidden, six tests that never ran became a single line, `case_#`. So `--like` compares the text itself and hides only what always varies.
+
+A working script is in [`research/compare/`](../research/compare/). Read it for behaviour.
+
+## 1. Preparing a line
+
+Apply these in order. The result is the line's **name**.
+
+1. Remove colour codes and the timestamp. `gh run view --log` writes job, tab, step, tab, time: keep the job and the step.
+2. Replace what always varies: other full timestamps, UUIDs, hex strings of eight or more characters that contain a digit, seven-character ones that mix digits and letters (short commit hashes), and `0x...`.
+3. Remove a bracketed duration completely, with the spaces before it: `(12ms)` or `(in 3s)`. Test runners print one only when a test is slow.
+4. Replace every other duration. `1m 3s` is one duration, so that a step crossing one minute does not look new.
+5. Replace percentages **together with the spaces before them**, so that `[ 99%]` equals `[100%]`.
+6. Replace parallel worker labels such as `[gw3]`, and squeeze runs of spaces into one.
+
+The line's **shape** is its name with every run of digits hidden.
+
+Steps 3 and 5 look like trivia. Together they caused every false report in the first five projects. Make both of them tests.
+
+## 2. Does this job repeat itself?
+
+Comparing line by line only makes sense for a job that does the same thing every time, such as a build. In a service log no two days are alike.
+
+**Ask the good runs, not the checked one.** For each pair of good runs, take the share of one run's lines that the other has too, whichever way round gives more. The two that are least alike must share **80%**.
+
+| | Lines shared |
+|---|---|
+| Good runs of eight builds, any two of them | 93% to 100% |
+| Quarters of seven service logs | 0% to 67% |
+| Twelve Hadoop jobs | 9% to 29% |
+
+The first version asked how much of the *checked* log was familiar. That fails when it matters most: 500 new lines from a stack trace brought a broken run down to 14%, and the comparison was dropped.
+
+- **With one good run**, compare it with the checked log in the same way, but leave out whatever the checked log has after the last line they share.
+- **Below 80%**, compare habits instead: learn the ordinary rules of [engine.md](engine.md) from the good files, keep those that would be allowed to speak there, and apply them to the checked file. Label everything unusual, and say so: `The good runs share only 46% of their lines, so nor compared habits, not lines.` This part is not in the script and has hardly been tested.
+- **Below 20%** between the checked log and every good run, it is probably a log of something else. Say that, and stop with exit code 2.
+
+Never make this a flag that users can get wrong. Line by line, service logs gave 20 to 302 false reports. One Hadoop sample passed the test and still gave 302, which is why the number of printed blocks is capped.
+
+## 3. What the good runs require
+
+Take each line of the first good run:
+
+- If its name is in every good run, require the name.
+- Otherwise, if its shape is in every good run, require the shape.
+- Otherwise the line is optional. Forget it.
+
+If every good run has the same count, require that count. If the counts differ, require one.
+
+Ignore order completely. Two clean runs of the same build gave 25 to 43 false lines when order was compared, and thousands with parallel tests.
+
+## 4. What is absent
+
+1. A required name or shape that falls below its count is short by the difference. Take away from a shape what its names already explain.
+2. **Changed, not missing.** A line of the checked log that no good run has may excuse *one* missing copy, if the two differ only in their numbers. A version such as `1.2.3` counts as one number. `running 36 tests` became `running 30 tests`. A new line whose shape is itself required excuses nothing.
+3. A name or shape with no copy left is **gone**. Join gone lines that stand next to each other in the first good run, allowing a gap of one line. Run on over a line after them that is merely short, such as `##[endgroup]`.
+4. Title each block with its first gone line that occurs only once in the good run. Never use a repeated line.
+5. Join blocks by file: find a file name or path that is mentioned on at least three lines, all of them gone, and join the blocks where most lines mention it, if there are two or more. A test file that never ran went from 17 scattered places to one item, `tests/test_chain.py`.
+6. **Stopped early.** Match the two logs copy by copy, from the front. Everything required after the last match is one block, but only if at least one of those lines is gone, not merely short.
+7. Report what is left as `1 of 3 copies did not come`.
+8. Print the ten largest blocks, three lines each, then `and N more places`.
+
+With two or more good runs, also check each one against the others and say how often they disagree: `The good runs share 98% of their lines and differ in 3 places.` That tells the reader how much noise to expect.
+
+One good run gives the label *unusual* and exit code 0, because a download that happened once would be listed too. Two or more give *missing* and exit code 1. A third good run brought nothing measurable.
+
+## 5. What was measured
+
+Eight public projects were built from scratch in the planning container, four to six clean runs each, with their real compilers and test runners. Then lines were really deleted from good runs, and the printed report was searched for them.
+
+| | 1 good run | 2 good runs | 3 good runs |
+|---|---|---|---|
+| Clean runs with a false report | 6 of 126 | **0 of 126** | 0 of 126 |
+| One line deleted, and shown | 628 of 630 | **627 of 630** | 628 of 630 |
+| Promised beforehand, and not kept | 0 of 623 | **0 of 627** | 0 of 628 |
+| 3 or 10 neighbours deleted, lines found | 1,145 of 1,161 | **1,337 of 1,340** | 1,302 of 1,310 |
+| One line replaced by a stack trace of 5,000 lines, and shown | 126 of 126 | **126 of 126** | 125 of 126 |
+| Run cut off at a quarter, half or three quarters, and called "stopped early" | 123 of 126 | **126 of 126** | 126 of 126 |
+
+In a run that was cut off, 91% of the absent lines go into the one block. The others are listed in about ten places, because parallel jobs finish in a different order.
+
+Real defects, three good runs:
+
+| Defect | Result |
+|---|---|
+| A whole step left out, eight projects | The step's own command line was the title of exactly one block, all eight times |
+| One test skipped, three projects | Named, all three times |
+| One test file left out, three projects | The file or its tests shown, all three times |
+
+With no false report in 42 different runs, the true rate could still be about 7%. Session 5 widens the test to ten or more projects.
+
+**Not tested:** logs downloaded from GitHub Actions, Windows logs, files over 74 MB, and habits compared across service logs. The good runs of two projects contained failing tests of their own, so they repeat each other without being green.
+
+To repeat it: `./capture.sh captures`, then `python3 check_compare.py captures/logs`, both in `research/compare/`.
+
+## 6. What already exists
+
+Checked on 24 December 2026.
+
+| Tool | What it does about absent lines |
+|---|---|
+| [logfold](https://github.com/AndreyKilanov/logfold) (MIT, alpha) | **The closest neighbour.** Its `diff` lists kinds of line that are gone, and with `--new-values` also words that are gone. A kind that occurs in both runs is mentioned only if its share changes at least twofold and it has ten records, so one lost copy does not show. It does not say where a line belonged, and its CI gate fails on new kinds only |
+| [log-compare](https://pkg.go.dev/github.com/TrailHuang/log-compare) (MIT) | Counts records found on one side only. Needs a configuration file |
+| [CiDiff](https://arxiv.org/abs/2504.18182), [ci-log-diff](https://github.com/diffblue/ci-log-diff), [LogJuicer](https://github.com/logjuicer/logjuicer) | Point at what is new or different in the bad run |
+| Plain `diff` | Between two clean runs of the same build it reported 4 to 4,428 lines |
+
+logfold was judged by reading its documentation and source, not by running it. Session 5 must run it on the same defects as a baseline, and the README must describe it fairly. If it turns out to be enough, say so and drop this feature.
+
+## 7. Targets for session 5
+
+- Two good runs: every required line is shown when it is deleted, and at least 95% of the lines are required on every project.
+- Two good runs: no false report in at least 57 of 60 clean runs, from ten or more projects.
+- A step left out is the title of one block in at least 9 of 10 cases.
+
+## 8. Traps
+
+- **Asking the checked log whether it is familiar.** See section 2.
+- **Hiding whole words that contain a digit** when looking for changed lines. It paired unrelated tests such as `test_a[x1]` and `test_b[y2]`, and hid 78 absent tests as "changed". Hide the digits only.
+- **Letting one new line excuse every missing copy.** One for one.
+- **Good runs with a different cache.** A run that started with an empty one lists downloads that later runs skip. With one good run they look missing. Keep such a run as a test.
+- **Good runs from the same commit** share hashes and package counts, so these look constant. Suggest good runs from different commits.
+- **More good service logs do not always help.** OpenSSH got worse with five, because its traffic changes character.

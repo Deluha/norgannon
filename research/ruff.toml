@@ -1,0 +1,5 @@
+line-length = 100
+
+[lint]
+# The times in these logs carry no zone, on purpose.
+ignore = ["DTZ001", "DTZ007", "SIM905"]

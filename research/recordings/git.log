@@ -1,0 +1,1680 @@
+11:23:14.191107 common-main.c:55                  version 2.43.0
+11:23:14.191130 common-main.c:56                  start git init -q .
+11:23:14.191248 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.191270 git.c:464                         cmd_name init (init)
+11:23:14.191306 repository.c:143                  worktree /srv/shop/repo
+11:23:14.239709 git.c:723                         exit elapsed:0.048782 code:0
+11:23:14.239728 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.048809 code:0
+11:23:14.285218 common-main.c:55                  version 2.43.0
+11:23:14.285234 common-main.c:56                  start git status -s
+11:23:14.285288 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.285348 repository.c:143                  worktree /srv/shop/repo
+11:23:14.285405 git.c:464                         cmd_name status (status)
+11:23:14.285668 git.c:723                         exit elapsed:0.000666 code:0
+11:23:14.285672 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000674 code:0
+11:23:14.289336 common-main.c:55                  version 2.43.0
+11:23:14.289352 common-main.c:56                  start git add -A
+11:23:14.289394 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.289453 repository.c:143                  worktree /srv/shop/repo
+11:23:14.289507 git.c:464                         cmd_name add (add)
+11:23:14.289921 git.c:723                         exit elapsed:0.000807 code:0
+11:23:14.289928 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000817 code:0
+11:23:14.301398 common-main.c:55                  version 2.43.0
+11:23:14.301413 common-main.c:56                  start git commit -qm 'change 1'
+11:23:14.301460 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.301515 repository.c:143                  worktree /srv/shop/repo
+11:23:14.301572 git.c:464                         cmd_name commit (commit)
+11:23:14.303026 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.342345 common-main.c:55                  version 2.43.0
+11:23:14.342604 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.342734 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.343761 repository.c:143                  worktree /srv/shop/repo
+11:23:14.344321 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.345164 git.c:723                         exit elapsed:0.005584 code:0
+11:23:14.345174 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.005599 code:0
+11:23:14.347566 run-command.c:979                 child_exit[0] pid:23722 code:0 elapsed:0.044530
+11:23:14.347618 git.c:723                         exit elapsed:0.046458 code:0
+11:23:14.347624 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.046463 code:0
+11:23:14.353283 common-main.c:55                  version 2.43.0
+11:23:14.353292 common-main.c:56                  start git status -s
+11:23:14.353342 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.353399 repository.c:143                  worktree /srv/shop/repo
+11:23:14.353458 git.c:464                         cmd_name status (status)
+11:23:14.359625 git.c:723                         exit elapsed:0.006574 code:0
+11:23:14.359641 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006595 code:0
+11:23:14.363095 common-main.c:55                  version 2.43.0
+11:23:14.363107 common-main.c:56                  start git add -A
+11:23:14.363154 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.363267 repository.c:143                  worktree /srv/shop/repo
+11:23:14.363323 git.c:464                         cmd_name add (add)
+11:23:14.370493 git.c:723                         exit elapsed:0.007562 code:0
+11:23:14.370502 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.007575 code:0
+11:23:14.377254 common-main.c:55                  version 2.43.0
+11:23:14.377269 common-main.c:56                  start git commit -qm 'change 2'
+11:23:14.377315 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.377365 repository.c:143                  worktree /srv/shop/repo
+11:23:14.377424 git.c:464                         cmd_name commit (commit)
+11:23:14.380176 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.381922 common-main.c:55                  version 2.43.0
+11:23:14.381933 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.381993 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.382045 repository.c:143                  worktree /srv/shop/repo
+11:23:14.382095 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.382269 git.c:723                         exit elapsed:0.000498 code:0
+11:23:14.382274 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000508 code:0
+11:23:14.383557 run-command.c:979                 child_exit[0] pid:23733 code:0 elapsed:0.003376
+11:23:14.383594 git.c:723                         exit elapsed:0.006564 code:0
+11:23:14.383602 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006571 code:0
+11:23:14.401516 common-main.c:55                  version 2.43.0
+11:23:14.401536 common-main.c:56                  start git status -s
+11:23:14.401593 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.401651 repository.c:143                  worktree /srv/shop/repo
+11:23:14.401707 git.c:464                         cmd_name status (status)
+11:23:14.407594 git.c:723                         exit elapsed:0.006271 code:0
+11:23:14.407610 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006292 code:0
+11:23:14.409658 common-main.c:55                  version 2.43.0
+11:23:14.409670 common-main.c:56                  start git add -A
+11:23:14.409725 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.409778 repository.c:143                  worktree /srv/shop/repo
+11:23:14.409842 git.c:464                         cmd_name add (add)
+11:23:14.410601 git.c:723                         exit elapsed:0.001120 code:0
+11:23:14.410609 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.001131 code:0
+11:23:14.412469 common-main.c:55                  version 2.43.0
+11:23:14.412480 common-main.c:56                  start git commit -qm 'change 3'
+11:23:14.412517 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.412561 repository.c:143                  worktree /srv/shop/repo
+11:23:14.412612 git.c:464                         cmd_name commit (commit)
+11:23:14.423652 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.425524 common-main.c:55                  version 2.43.0
+11:23:14.425536 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.425599 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.425655 repository.c:143                  worktree /srv/shop/repo
+11:23:14.425704 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.425825 git.c:723                         exit elapsed:0.000464 code:0
+11:23:14.425829 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000473 code:0
+11:23:14.425981 run-command.c:979                 child_exit[0] pid:23737 code:0 elapsed:0.002326
+11:23:14.426005 git.c:723                         exit elapsed:0.013675 code:0
+11:23:14.426017 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.013686 code:0
+11:23:14.437085 common-main.c:55                  version 2.43.0
+11:23:14.437098 common-main.c:56                  start git status -s
+11:23:14.437148 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.437277 repository.c:143                  worktree /srv/shop/repo
+11:23:14.437341 git.c:464                         cmd_name status (status)
+11:23:14.443595 git.c:723                         exit elapsed:0.006687 code:0
+11:23:14.443610 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006708 code:0
+11:23:14.449153 common-main.c:55                  version 2.43.0
+11:23:14.449167 common-main.c:56                  start git add -A
+11:23:14.449278 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.449336 repository.c:143                  worktree /srv/shop/repo
+11:23:14.449391 git.c:464                         cmd_name add (add)
+11:23:14.455579 git.c:723                         exit elapsed:0.006595 code:0
+11:23:14.455592 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006614 code:0
+11:23:14.461347 common-main.c:55                  version 2.43.0
+11:23:14.461362 common-main.c:56                  start git commit -qm 'change 4'
+11:23:14.461413 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.461472 repository.c:143                  worktree /srv/shop/repo
+11:23:14.461533 git.c:464                         cmd_name commit (commit)
+11:23:14.463588 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.465336 common-main.c:55                  version 2.43.0
+11:23:14.465347 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.465402 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.465450 repository.c:143                  worktree /srv/shop/repo
+11:23:14.465499 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.465605 git.c:723                         exit elapsed:0.000482 code:0
+11:23:14.465609 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000490 code:0
+11:23:14.471553 run-command.c:979                 child_exit[0] pid:23741 code:0 elapsed:0.007959
+11:23:14.471591 git.c:723                         exit elapsed:0.010501 code:0
+11:23:14.471600 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.010510 code:0
+11:23:14.477302 common-main.c:55                  version 2.43.0
+11:23:14.477316 common-main.c:56                  start git log --oneline -3
+11:23:14.477359 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.477413 repository.c:143                  worktree /srv/shop/repo
+11:23:14.477471 git.c:464                         cmd_name log (log)
+11:23:14.477816 git.c:723                         exit elapsed:0.000741 code:0
+11:23:14.477820 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000749 code:0
+11:23:14.485009 common-main.c:55                  version 2.43.0
+11:23:14.485021 common-main.c:56                  start git status -s
+11:23:14.485063 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.485115 repository.c:143                  worktree /srv/shop/repo
+11:23:14.485170 git.c:464                         cmd_name status (status)
+11:23:14.491597 git.c:723                         exit elapsed:0.006727 code:0
+11:23:14.491612 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006747 code:0
+11:23:14.500735 common-main.c:55                  version 2.43.0
+11:23:14.500749 common-main.c:56                  start git add -A
+11:23:14.500797 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.500848 repository.c:143                  worktree /srv/shop/repo
+11:23:14.500914 git.c:464                         cmd_name add (add)
+11:23:14.501751 git.c:723                         exit elapsed:0.001159 code:0
+11:23:14.501762 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.001175 code:0
+11:23:14.512835 common-main.c:55                  version 2.43.0
+11:23:14.512853 common-main.c:56                  start git commit -qm 'change 5'
+11:23:14.512905 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.512960 repository.c:143                  worktree /srv/shop/repo
+11:23:14.513019 git.c:464                         cmd_name commit (commit)
+11:23:14.524408 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.525787 common-main.c:55                  version 2.43.0
+11:23:14.525796 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.525853 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.525897 repository.c:143                  worktree /srv/shop/repo
+11:23:14.525933 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.526026 git.c:723                         exit elapsed:0.000369 code:0
+11:23:14.526030 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000377 code:0
+11:23:14.526122 run-command.c:979                 child_exit[0] pid:23746 code:0 elapsed:0.001712
+11:23:14.526141 git.c:723                         exit elapsed:0.013486 code:0
+11:23:14.526147 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.013492 code:0
+11:23:14.533055 common-main.c:55                  version 2.43.0
+11:23:14.533070 common-main.c:56                  start git status -s
+11:23:14.533122 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.533229 repository.c:143                  worktree /srv/shop/repo
+11:23:14.533295 git.c:464                         cmd_name status (status)
+11:23:14.539585 git.c:723                         exit elapsed:0.006702 code:0
+11:23:14.539600 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006723 code:0
+11:23:14.545261 common-main.c:55                  version 2.43.0
+11:23:14.545272 common-main.c:56                  start git add -A
+11:23:14.545319 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.545370 repository.c:143                  worktree /srv/shop/repo
+11:23:14.545425 git.c:464                         cmd_name add (add)
+11:23:14.551582 git.c:723                         exit elapsed:0.006517 code:0
+11:23:14.551594 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006535 code:0
+11:23:14.556970 common-main.c:55                  version 2.43.0
+11:23:14.556981 common-main.c:56                  start git commit -qm 'change 6'
+11:23:14.557031 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.557082 repository.c:143                  worktree /srv/shop/repo
+11:23:14.557133 git.c:464                         cmd_name commit (commit)
+11:23:14.571576 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.573357 common-main.c:55                  version 2.43.0
+11:23:14.573366 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.573435 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.573489 repository.c:143                  worktree /srv/shop/repo
+11:23:14.573535 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.573648 git.c:723                         exit elapsed:0.000483 code:0
+11:23:14.573653 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000493 code:0
+11:23:14.579584 run-command.c:979                 child_exit[0] pid:23750 code:0 elapsed:0.007998
+11:23:14.579628 git.c:723                         exit elapsed:0.022818 code:0
+11:23:14.579637 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.022827 code:0
+11:23:14.585302 common-main.c:55                  version 2.43.0
+11:23:14.585313 common-main.c:56                  start git status -s
+11:23:14.585364 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.585425 repository.c:143                  worktree /srv/shop/repo
+11:23:14.585480 git.c:464                         cmd_name status (status)
+11:23:14.586249 git.c:723                         exit elapsed:0.001153 code:0
+11:23:14.586263 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.001166 code:0
+11:23:14.593246 common-main.c:55                  version 2.43.0
+11:23:14.593258 common-main.c:56                  start git add -A
+11:23:14.593305 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.593354 repository.c:143                  worktree /srv/shop/repo
+11:23:14.593413 git.c:464                         cmd_name add (add)
+11:23:14.599602 git.c:723                         exit elapsed:0.006543 code:0
+11:23:14.599616 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006563 code:0
+11:23:14.601487 common-main.c:55                  version 2.43.0
+11:23:14.601495 common-main.c:56                  start git commit -qm 'change 7'
+11:23:14.601542 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.601590 repository.c:143                  worktree /srv/shop/repo
+11:23:14.601641 git.c:464                         cmd_name commit (commit)
+11:23:14.611602 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.613342 common-main.c:55                  version 2.43.0
+11:23:14.613353 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.613415 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.613465 repository.c:143                  worktree /srv/shop/repo
+11:23:14.613510 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.613623 git.c:723                         exit elapsed:0.000471 code:0
+11:23:14.613627 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000479 code:0
+11:23:14.613757 run-command.c:979                 child_exit[0] pid:23754 code:0 elapsed:0.002152
+11:23:14.613780 git.c:723                         exit elapsed:0.012441 code:0
+11:23:14.613789 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.012450 code:0
+11:23:14.620968 common-main.c:55                  version 2.43.0
+11:23:14.620981 common-main.c:56                  start git branch b7
+11:23:14.621023 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.621077 repository.c:143                  worktree /srv/shop/repo
+11:23:14.621110 git.c:464                         cmd_name branch (branch)
+11:23:14.621492 git.c:723                         exit elapsed:0.000679 code:0
+11:23:14.621497 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000686 code:0
+11:23:14.629314 common-main.c:55                  version 2.43.0
+11:23:14.629328 common-main.c:56                  start git diff 'HEAD~1'
+11:23:14.629371 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.629392 git.c:464                         cmd_name diff (diff)
+11:23:14.629442 repository.c:143                  worktree /srv/shop/repo
+11:23:14.629935 git.c:723                         exit elapsed:0.000804 code:0
+11:23:14.629942 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000814 code:0
+11:23:14.631917 common-main.c:55                  version 2.43.0
+11:23:14.631928 common-main.c:56                  start git status -s
+11:23:14.631964 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.632015 repository.c:143                  worktree /srv/shop/repo
+11:23:14.632064 git.c:464                         cmd_name status (status)
+11:23:14.635610 git.c:723                         exit elapsed:0.003811 code:0
+11:23:14.635621 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.003824 code:0
+11:23:14.644893 common-main.c:55                  version 2.43.0
+11:23:14.644905 common-main.c:56                  start git add -A
+11:23:14.644949 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.644998 repository.c:143                  worktree /srv/shop/repo
+11:23:14.645051 git.c:464                         cmd_name add (add)
+11:23:14.651554 git.c:723                         exit elapsed:0.006811 code:0
+11:23:14.651566 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006828 code:0
+11:23:14.657126 common-main.c:55                  version 2.43.0
+11:23:14.657136 common-main.c:56                  start git commit -qm 'change 8'
+11:23:14.657223 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.657277 repository.c:143                  worktree /srv/shop/repo
+11:23:14.657328 git.c:464                         cmd_name commit (commit)
+11:23:14.671586 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.673336 common-main.c:55                  version 2.43.0
+11:23:14.673344 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.673404 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.673457 repository.c:143                  worktree /srv/shop/repo
+11:23:14.673500 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.673608 git.c:723                         exit elapsed:0.000456 code:0
+11:23:14.673613 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000466 code:0
+11:23:14.673747 run-command.c:979                 child_exit[0] pid:23760 code:0 elapsed:0.002158
+11:23:14.673772 git.c:723                         exit elapsed:0.016804 code:0
+11:23:14.673780 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.016811 code:0
+11:23:14.680976 common-main.c:55                  version 2.43.0
+11:23:14.680987 common-main.c:56                  start git log --oneline -3
+11:23:14.681029 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.681080 repository.c:143                  worktree /srv/shop/repo
+11:23:14.681130 git.c:464                         cmd_name log (log)
+11:23:14.681497 git.c:723                         exit elapsed:0.000672 code:0
+11:23:14.681501 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000679 code:0
+11:23:14.693005 common-main.c:55                  version 2.43.0
+11:23:14.693019 common-main.c:56                  start git status -s
+11:23:14.693061 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.693116 repository.c:143                  worktree /srv/shop/repo
+11:23:14.693168 git.c:464                         cmd_name status (status)
+11:23:14.699621 git.c:723                         exit elapsed:0.006764 code:0
+11:23:14.699638 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006787 code:0
+11:23:14.705043 common-main.c:55                  version 2.43.0
+11:23:14.705056 common-main.c:56                  start git add -A
+11:23:14.705106 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.705159 repository.c:143                  worktree /srv/shop/repo
+11:23:14.705263 git.c:464                         cmd_name add (add)
+11:23:14.711597 git.c:723                         exit elapsed:0.006720 code:0
+11:23:14.711613 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006743 code:0
+11:23:14.717257 common-main.c:55                  version 2.43.0
+11:23:14.717278 common-main.c:56                  start git commit -qm 'change 9'
+11:23:14.717330 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.717387 repository.c:143                  worktree /srv/shop/repo
+11:23:14.717441 git.c:464                         cmd_name commit (commit)
+11:23:14.719227 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.720846 common-main.c:55                  version 2.43.0
+11:23:14.720855 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.720907 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.720957 repository.c:143                  worktree /srv/shop/repo
+11:23:14.721001 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.721114 git.c:723                         exit elapsed:0.000403 code:0
+11:23:14.721118 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000411 code:0
+11:23:14.721309 run-command.c:979                 child_exit[0] pid:23765 code:0 elapsed:0.002080
+11:23:14.721328 git.c:723                         exit elapsed:0.004276 code:0
+11:23:14.721335 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.004283 code:0
+11:23:14.723412 common-main.c:55                  version 2.43.0
+11:23:14.723422 common-main.c:56                  start git status -s
+11:23:14.723458 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.727561 repository.c:143                  worktree /srv/shop/repo
+11:23:14.727631 git.c:464                         cmd_name status (status)
+11:23:14.731605 git.c:723                         exit elapsed:0.008320 code:0
+11:23:14.731618 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.008338 code:0
+11:23:14.733501 common-main.c:55                  version 2.43.0
+11:23:14.733511 common-main.c:56                  start git add -A
+11:23:14.733552 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.733598 repository.c:143                  worktree /srv/shop/repo
+11:23:14.733652 git.c:464                         cmd_name add (add)
+11:23:14.739566 git.c:723                         exit elapsed:0.006200 code:0
+11:23:14.739576 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006214 code:0
+11:23:14.741380 common-main.c:55                  version 2.43.0
+11:23:14.741391 common-main.c:56                  start git commit -qm 'change 10'
+11:23:14.741431 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.741477 repository.c:143                  worktree /srv/shop/repo
+11:23:14.741527 git.c:464                         cmd_name commit (commit)
+11:23:14.751588 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.753255 common-main.c:55                  version 2.43.0
+11:23:14.753267 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.753328 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.753382 repository.c:143                  worktree /srv/shop/repo
+11:23:14.753429 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.753556 git.c:723                         exit elapsed:0.000495 code:0
+11:23:14.753561 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000503 code:0
+11:23:14.756482 run-command.c:979                 child_exit[0] pid:23769 code:0 elapsed:0.004886
+11:23:14.756512 git.c:723                         exit elapsed:0.015272 code:0
+11:23:14.756520 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.015279 code:0
+11:23:14.761390 common-main.c:55                  version 2.43.0
+11:23:14.761402 common-main.c:56                  start git status -s
+11:23:14.761463 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.761518 repository.c:143                  worktree /srv/shop/repo
+11:23:14.761575 git.c:464                         cmd_name status (status)
+11:23:14.767593 git.c:723                         exit elapsed:0.006417 code:0
+11:23:14.767608 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006435 code:0
+11:23:14.773249 common-main.c:55                  version 2.43.0
+11:23:14.773259 common-main.c:56                  start git add -A
+11:23:14.773308 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.773359 repository.c:143                  worktree /srv/shop/repo
+11:23:14.773408 git.c:464                         cmd_name add (add)
+11:23:14.774309 git.c:723                         exit elapsed:0.001277 code:0
+11:23:14.774319 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.001292 code:0
+11:23:14.784994 common-main.c:55                  version 2.43.0
+11:23:14.785011 common-main.c:56                  start git commit -qm 'change 11'
+11:23:14.785058 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.785109 repository.c:143                  worktree /srv/shop/repo
+11:23:14.785170 git.c:464                         cmd_name commit (commit)
+11:23:14.792748 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.796848 common-main.c:55                  version 2.43.0
+11:23:14.796860 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.796921 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.796964 repository.c:143                  worktree /srv/shop/repo
+11:23:14.796999 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.797097 git.c:723                         exit elapsed:0.000382 code:0
+11:23:14.797101 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000389 code:0
+11:23:14.797282 run-command.c:979                 child_exit[0] pid:23774 code:0 elapsed:0.004525
+11:23:14.797317 git.c:723                         exit elapsed:0.012490 code:0
+11:23:14.797326 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.012499 code:0
+11:23:14.799619 common-main.c:55                  version 2.43.0
+11:23:14.799631 common-main.c:56                  start git status -s
+11:23:14.799675 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.799729 repository.c:143                  worktree /srv/shop/repo
+11:23:14.799787 git.c:464                         cmd_name status (status)
+11:23:14.803564 git.c:723                         exit elapsed:0.004140 code:0
+11:23:14.803575 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.004156 code:0
+11:23:14.809362 common-main.c:55                  version 2.43.0
+11:23:14.809376 common-main.c:56                  start git add -A
+11:23:14.809431 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.809491 repository.c:143                  worktree /srv/shop/repo
+11:23:14.809548 git.c:464                         cmd_name add (add)
+11:23:14.810244 git.c:723                         exit elapsed:0.001098 code:0
+11:23:14.810253 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.001112 code:0
+11:23:14.820906 common-main.c:55                  version 2.43.0
+11:23:14.820922 common-main.c:56                  start git commit -qm 'change 12'
+11:23:14.820973 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.821023 repository.c:143                  worktree /srv/shop/repo
+11:23:14.821072 git.c:464                         cmd_name commit (commit)
+11:23:14.835624 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.837446 common-main.c:55                  version 2.43.0
+11:23:14.837457 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.837526 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.837579 repository.c:143                  worktree /srv/shop/repo
+11:23:14.837626 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.837741 git.c:723                         exit elapsed:0.000466 code:0
+11:23:14.837745 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000475 code:0
+11:23:14.837894 run-command.c:979                 child_exit[0] pid:23778 code:0 elapsed:0.002267
+11:23:14.837922 git.c:723                         exit elapsed:0.017183 code:0
+11:23:14.837930 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.017191 code:0
+11:23:14.844999 common-main.c:55                  version 2.43.0
+11:23:14.845009 common-main.c:56                  start git log --oneline -3
+11:23:14.845052 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.845103 repository.c:143                  worktree /srv/shop/repo
+11:23:14.845156 git.c:464                         cmd_name log (log)
+11:23:14.845507 git.c:723                         exit elapsed:0.000669 code:0
+11:23:14.845514 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000681 code:0
+11:23:14.853726 common-main.c:55                  version 2.43.0
+11:23:14.853734 common-main.c:56                  start git status -s
+11:23:14.853781 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.853832 repository.c:143                  worktree /srv/shop/repo
+11:23:14.853882 git.c:464                         cmd_name status (status)
+11:23:14.859614 git.c:723                         exit elapsed:0.006038 code:0
+11:23:14.859628 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006057 code:0
+11:23:14.864897 common-main.c:55                  version 2.43.0
+11:23:14.864907 common-main.c:56                  start git add -A
+11:23:14.864944 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.864988 repository.c:143                  worktree /srv/shop/repo
+11:23:14.865036 git.c:464                         cmd_name add (add)
+11:23:14.871579 git.c:723                         exit elapsed:0.006797 code:0
+11:23:14.871592 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006816 code:0
+11:23:14.877270 common-main.c:55                  version 2.43.0
+11:23:14.877281 common-main.c:56                  start git commit -qm 'change 13'
+11:23:14.877323 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.877368 repository.c:143                  worktree /srv/shop/repo
+11:23:14.877417 git.c:464                         cmd_name commit (commit)
+11:23:14.888626 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.890363 common-main.c:55                  version 2.43.0
+11:23:14.890375 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.890438 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.890490 repository.c:143                  worktree /srv/shop/repo
+11:23:14.890642 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.890759 git.c:723                         exit elapsed:0.000608 code:0
+11:23:14.890764 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000617 code:0
+11:23:14.890907 run-command.c:979                 child_exit[0] pid:23783 code:0 elapsed:0.002277
+11:23:14.890929 git.c:723                         exit elapsed:0.013999 code:0
+11:23:14.890937 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.014007 code:0
+11:23:14.897104 common-main.c:55                  version 2.43.0
+11:23:14.897119 common-main.c:56                  start git status -s
+11:23:14.897164 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.897257 repository.c:143                  worktree /srv/shop/repo
+11:23:14.897312 git.c:464                         cmd_name status (status)
+11:23:14.903593 git.c:723                         exit elapsed:0.006641 code:0
+11:23:14.903608 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006661 code:0
+11:23:14.909139 common-main.c:55                  version 2.43.0
+11:23:14.909150 common-main.c:56                  start git add -A
+11:23:14.909265 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.909318 repository.c:143                  worktree /srv/shop/repo
+11:23:14.909377 git.c:464                         cmd_name add (add)
+11:23:14.911585 git.c:723                         exit elapsed:0.002595 code:0
+11:23:14.911597 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.002612 code:0
+11:23:14.920974 common-main.c:55                  version 2.43.0
+11:23:14.920990 common-main.c:56                  start git commit -qm 'change 14'
+11:23:14.921040 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.921094 repository.c:143                  worktree /srv/shop/repo
+11:23:14.921151 git.c:464                         cmd_name commit (commit)
+11:23:14.923223 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.928881 common-main.c:55                  version 2.43.0
+11:23:14.928892 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.928945 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.928987 repository.c:143                  worktree /srv/shop/repo
+11:23:14.929028 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.929127 git.c:723                         exit elapsed:0.000381 code:0
+11:23:14.929131 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000390 code:0
+11:23:14.929302 run-command.c:979                 child_exit[0] pid:23787 code:0 elapsed:0.006071
+11:23:14.929335 git.c:723                         exit elapsed:0.008528 code:0
+11:23:14.929344 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.008536 code:0
+11:23:14.933168 common-main.c:55                  version 2.43.0
+11:23:14.933235 common-main.c:56                  start git branch b14
+11:23:14.933278 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.933328 repository.c:143                  worktree /srv/shop/repo
+11:23:14.933358 git.c:464                         cmd_name branch (branch)
+11:23:14.933679 git.c:723                         exit elapsed:0.000649 code:0
+11:23:14.933683 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000656 code:0
+11:23:14.941433 common-main.c:55                  version 2.43.0
+11:23:14.941443 common-main.c:56                  start git diff 'HEAD~1'
+11:23:14.941482 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.941502 git.c:464                         cmd_name diff (diff)
+11:23:14.941548 repository.c:143                  worktree /srv/shop/repo
+11:23:14.941999 git.c:723                         exit elapsed:0.000712 code:0
+11:23:14.942007 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000723 code:0
+11:23:14.947162 common-main.c:55                  version 2.43.0
+11:23:14.947172 common-main.c:56                  start git status -s
+11:23:14.947267 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.947317 repository.c:143                  worktree /srv/shop/repo
+11:23:14.947370 git.c:464                         cmd_name status (status)
+11:23:14.951579 git.c:723                         exit elapsed:0.004571 code:0
+11:23:14.951592 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.004588 code:0
+11:23:14.956767 common-main.c:55                  version 2.43.0
+11:23:14.956776 common-main.c:56                  start git add -A
+11:23:14.956816 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.956858 repository.c:143                  worktree /srv/shop/repo
+11:23:14.956910 git.c:464                         cmd_name add (add)
+11:23:14.967608 git.c:723                         exit elapsed:0.010954 code:0
+11:23:14.967623 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.010974 code:0
+11:23:14.969512 common-main.c:55                  version 2.43.0
+11:23:14.969521 common-main.c:56                  start git commit -qm 'change 15'
+11:23:14.969559 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:14.969597 repository.c:143                  worktree /srv/shop/repo
+11:23:14.969636 git.c:464                         cmd_name commit (commit)
+11:23:14.987725 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:14.989420 common-main.c:55                  version 2.43.0
+11:23:14.989432 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:14.989502 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:14.989558 repository.c:143                  worktree /srv/shop/repo
+11:23:14.989605 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:14.989723 git.c:723                         exit elapsed:0.000468 code:0
+11:23:14.989727 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000476 code:0
+11:23:14.990009 run-command.c:979                 child_exit[0] pid:23801 code:0 elapsed:0.002281
+11:23:14.990033 git.c:723                         exit elapsed:0.020638 code:0
+11:23:14.990041 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.020645 code:0
+11:23:15.005352 common-main.c:55                  version 2.43.0
+11:23:15.005360 common-main.c:56                  start git status -s
+11:23:15.005404 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.005459 repository.c:143                  worktree /srv/shop/repo
+11:23:15.005513 git.c:464                         cmd_name status (status)
+11:23:15.011619 git.c:723                         exit elapsed:0.006465 code:0
+11:23:15.011631 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006480 code:0
+11:23:15.017059 common-main.c:55                  version 2.43.0
+11:23:15.017071 common-main.c:56                  start git add -A
+11:23:15.017121 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.017168 repository.c:143                  worktree /srv/shop/repo
+11:23:15.017257 git.c:464                         cmd_name add (add)
+11:23:15.024771 git.c:723                         exit elapsed:0.007867 code:0
+11:23:15.024782 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.007883 code:0
+11:23:15.041216 common-main.c:55                  version 2.43.0
+11:23:15.041237 common-main.c:56                  start git commit -qm 'change 16'
+11:23:15.041293 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.041351 repository.c:143                  worktree /srv/shop/repo
+11:23:15.041409 git.c:464                         cmd_name commit (commit)
+11:23:15.055608 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:15.065087 common-main.c:55                  version 2.43.0
+11:23:15.065102 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:15.065174 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.065286 repository.c:143                  worktree /srv/shop/repo
+11:23:15.065340 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:15.065479 git.c:723                         exit elapsed:0.000561 code:0
+11:23:15.065484 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000571 code:0
+11:23:15.075574 run-command.c:979                 child_exit[0] pid:23811 code:0 elapsed:0.019957
+11:23:15.075613 git.c:723                         exit elapsed:0.034606 code:0
+11:23:15.075620 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.034613 code:0
+11:23:15.081317 common-main.c:55                  version 2.43.0
+11:23:15.081331 common-main.c:56                  start git log --oneline -3
+11:23:15.081384 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.081440 repository.c:143                  worktree /srv/shop/repo
+11:23:15.081493 git.c:464                         cmd_name log (log)
+11:23:15.081842 git.c:723                         exit elapsed:0.000723 code:0
+11:23:15.081847 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000730 code:0
+11:23:15.084947 common-main.c:55                  version 2.43.0
+11:23:15.084956 common-main.c:56                  start git status -s
+11:23:15.084991 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.085028 repository.c:143                  worktree /srv/shop/repo
+11:23:15.085069 git.c:464                         cmd_name status (status)
+11:23:15.087557 git.c:723                         exit elapsed:0.002714 code:0
+11:23:15.087569 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.002729 code:0
+11:23:15.093262 common-main.c:55                  version 2.43.0
+11:23:15.093274 common-main.c:56                  start git add -A
+11:23:15.093313 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.093359 repository.c:143                  worktree /srv/shop/repo
+11:23:15.093406 git.c:464                         cmd_name add (add)
+11:23:15.094431 git.c:723                         exit elapsed:0.001345 code:0
+11:23:15.094440 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.001355 code:0
+11:23:15.100928 common-main.c:55                  version 2.43.0
+11:23:15.100937 common-main.c:56                  start git commit -qm 'change 17'
+11:23:15.100977 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.101027 repository.c:143                  worktree /srv/shop/repo
+11:23:15.101075 git.c:464                         cmd_name commit (commit)
+11:23:15.115402 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:15.128992 common-main.c:55                  version 2.43.0
+11:23:15.129003 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:15.129069 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.129116 repository.c:143                  worktree /srv/shop/repo
+11:23:15.129163 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:15.129337 git.c:723                         exit elapsed:0.000490 code:0
+11:23:15.129341 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000498 code:0
+11:23:15.129508 run-command.c:979                 child_exit[0] pid:23819 code:0 elapsed:0.014101
+11:23:15.129542 git.c:723                         exit elapsed:0.028753 code:0
+11:23:15.129552 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.028762 code:0
+11:23:15.137076 common-main.c:55                  version 2.43.0
+11:23:15.137085 common-main.c:56                  start git status -s
+11:23:15.137121 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.137161 repository.c:143                  worktree /srv/shop/repo
+11:23:15.137241 git.c:464                         cmd_name status (status)
+11:23:15.137745 git.c:723                         exit elapsed:0.000789 code:0
+11:23:15.137752 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000798 code:0
+11:23:15.149040 common-main.c:55                  version 2.43.0
+11:23:15.149057 common-main.c:56                  start git add -A
+11:23:15.149108 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.149157 repository.c:143                  worktree /srv/shop/repo
+11:23:15.149259 git.c:464                         cmd_name add (add)
+11:23:15.175578 git.c:723                         exit elapsed:0.026691 code:0
+11:23:15.175596 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.026716 code:0
+11:23:15.185356 common-main.c:55                  version 2.43.0
+11:23:15.185372 common-main.c:56                  start git commit -qm 'change 18'
+11:23:15.185426 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.185473 repository.c:143                  worktree /srv/shop/repo
+11:23:15.185516 git.c:464                         cmd_name commit (commit)
+11:23:15.195441 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:15.200960 common-main.c:55                  version 2.43.0
+11:23:15.200972 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:15.201034 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.201084 repository.c:143                  worktree /srv/shop/repo
+11:23:15.201131 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:15.201291 git.c:723                         exit elapsed:0.000469 code:0
+11:23:15.201296 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000478 code:0
+11:23:15.202321 run-command.c:979                 child_exit[0] pid:23832 code:0 elapsed:0.006875
+11:23:15.202356 git.c:723                         exit elapsed:0.017249 code:0
+11:23:15.202365 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.017257 code:0
+11:23:15.209251 common-main.c:55                  version 2.43.0
+11:23:15.209263 common-main.c:56                  start git status -s
+11:23:15.209312 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.209367 repository.c:143                  worktree /srv/shop/repo
+11:23:15.209428 git.c:464                         cmd_name status (status)
+11:23:15.211589 git.c:723                         exit elapsed:0.002524 code:0
+11:23:15.211600 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.002539 code:0
+11:23:15.228017 common-main.c:55                  version 2.43.0
+11:23:15.228028 common-main.c:56                  start git add -A
+11:23:15.228079 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.228135 repository.c:143                  worktree /srv/shop/repo
+11:23:15.228240 git.c:464                         cmd_name add (add)
+11:23:15.231576 git.c:723                         exit elapsed:0.003697 code:0
+11:23:15.231589 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.003714 code:0
+11:23:15.237054 common-main.c:55                  version 2.43.0
+11:23:15.237066 common-main.c:56                  start git commit -qm 'change 19'
+11:23:15.237111 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.237160 repository.c:143                  worktree /srv/shop/repo
+11:23:15.237266 git.c:464                         cmd_name commit (commit)
+11:23:15.249987 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:15.251679 common-main.c:55                  version 2.43.0
+11:23:15.251690 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:15.251758 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.251807 repository.c:143                  worktree /srv/shop/repo
+11:23:15.251850 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:15.251966 git.c:723                         exit elapsed:0.000485 code:0
+11:23:15.251971 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000494 code:0
+11:23:15.252098 run-command.c:979                 child_exit[0] pid:23840 code:0 elapsed:0.002108
+11:23:15.252123 git.c:723                         exit elapsed:0.015230 code:0
+11:23:15.252129 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.015236 code:0
+11:23:15.257426 common-main.c:55                  version 2.43.0
+11:23:15.257437 common-main.c:56                  start git status -s
+11:23:15.257487 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.257545 repository.c:143                  worktree /srv/shop/repo
+11:23:15.257602 git.c:464                         cmd_name status (status)
+11:23:15.263604 git.c:723                         exit elapsed:0.006334 code:0
+11:23:15.263617 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006352 code:0
+11:23:15.281104 common-main.c:55                  version 2.43.0
+11:23:15.281124 common-main.c:56                  start git add -A
+11:23:15.281232 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.281292 repository.c:143                  worktree /srv/shop/repo
+11:23:15.281350 git.c:464                         cmd_name add (add)
+11:23:15.291637 git.c:723                         exit elapsed:0.010710 code:0
+11:23:15.291656 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.010735 code:0
+11:23:15.294943 common-main.c:55                  version 2.43.0
+11:23:15.294955 common-main.c:56                  start git commit -qm 'change 20'
+11:23:15.294999 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.295047 repository.c:143                  worktree /srv/shop/repo
+11:23:15.295091 git.c:464                         cmd_name commit (commit)
+11:23:15.311647 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:15.313141 common-main.c:55                  version 2.43.0
+11:23:15.313153 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:15.313256 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.313311 repository.c:143                  worktree /srv/shop/repo
+11:23:15.313360 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:15.313479 git.c:723                         exit elapsed:0.000490 code:0
+11:23:15.313483 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000498 code:0
+11:23:15.313633 run-command.c:979                 child_exit[0] pid:23846 code:0 elapsed:0.001983
+11:23:15.313657 git.c:723                         exit elapsed:0.018883 code:0
+11:23:15.313666 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.018893 code:0
+11:23:15.315390 common-main.c:55                  version 2.43.0
+11:23:15.315399 common-main.c:56                  start git log --oneline -3
+11:23:15.315432 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.315472 repository.c:143                  worktree /srv/shop/repo
+11:23:15.315535 git.c:464                         cmd_name log (log)
+11:23:15.315765 git.c:723                         exit elapsed:0.000489 code:0
+11:23:15.315768 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000493 code:0
+11:23:15.321253 common-main.c:55                  version 2.43.0
+11:23:15.321263 common-main.c:56                  start git gc -q
+11:23:15.321300 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.321363 repository.c:143                  worktree /srv/shop/repo
+11:23:15.321416 git.c:464                         cmd_name gc (gc)
+11:23:15.327539 run-command.c:726                 child_start[0] git pack-refs --all --prune
+11:23:15.329161 common-main.c:55                  version 2.43.0
+11:23:15.329170 common-main.c:56                  start /usr/lib/git-core/git pack-refs --all --prune
+11:23:15.329262 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.329303 repository.c:143                  worktree /srv/shop/repo
+11:23:15.329341 git.c:464                         cmd_name pack-refs (gc/pack-refs)
+11:23:15.344718 git.c:723                         exit elapsed:0.015673 code:0
+11:23:15.344732 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.015695 code:0
+11:23:15.344913 run-command.c:979                 child_exit[0] pid:23850 code:0 elapsed:0.017365
+11:23:15.344936 run-command.c:726                 child_start[1] git reflog expire --all
+11:23:15.353073 common-main.c:55                  version 2.43.0
+11:23:15.353088 common-main.c:56                  start /usr/lib/git-core/git reflog expire --all
+11:23:15.353149 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.353255 repository.c:143                  worktree /srv/shop/repo
+11:23:15.353302 git.c:464                         cmd_name reflog (gc/reflog)
+11:23:15.384752 git.c:723                         exit elapsed:0.031834 code:0
+11:23:15.384763 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.031850 code:0
+11:23:15.395608 run-command.c:979                 child_exit[1] pid:23853 code:0 elapsed:0.050658
+11:23:15.395640 run-command.c:726                 child_start[2] git repack -d -l -q --cruft --cruft-expiration=2.weeks.ago
+11:23:15.397459 common-main.c:55                  version 2.43.0
+11:23:15.397472 common-main.c:56                  start /usr/lib/git-core/git repack -d -l -q --cruft --cruft-expiration=2.weeks.ago
+11:23:15.397534 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.397587 repository.c:143                  worktree /srv/shop/repo
+11:23:15.397636 git.c:464                         cmd_name repack (gc/repack)
+11:23:15.407569 run-command.c:726                 child_start[0] git pack-objects --local --quiet --delta-base-offset .git/objects/pack/.tmp-23861-pack --keep-true-parents --honor-pack-keep --non-empty --all --reflog --indexed-objects
+11:23:15.409314 common-main.c:55                  version 2.43.0
+11:23:15.409327 common-main.c:56                  start /usr/lib/git-core/git pack-objects --local --quiet --delta-base-offset .git/objects/pack/.tmp-23861-pack --keep-true-parents --honor-pack-keep --non-empty --all --reflog --indexed-objects
+11:23:15.409403 compat/linux/procinfo.c:170       cmd_ancestry git <- git <- git.sh <- timeout <- bash
+11:23:15.409461 repository.c:143                  worktree /srv/shop/repo
+11:23:15.409507 git.c:464                         cmd_name pack-objects (gc/repack/pack-objects)
+11:23:15.436703 git.c:723                         exit elapsed:0.027609 code:0
+11:23:15.436717 trace2/tr2_tgt_normal.c:370       counter fsync/hardware-flush value:3
+11:23:15.436719 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.027628 code:0
+11:23:15.436976 run-command.c:979                 child_exit[0] pid:23863 code:0 elapsed:0.029411
+11:23:15.436997 run-command.c:726                 child_start[1] git pack-objects --local --quiet --delta-base-offset .git/objects/pack/.tmp-23861-pack --cruft --cruft-expiration=2.weeks.ago --honor-pack-keep --non-empty
+11:23:15.444965 common-main.c:55                  version 2.43.0
+11:23:15.444979 common-main.c:56                  start /usr/lib/git-core/git pack-objects --local --quiet --delta-base-offset .git/objects/pack/.tmp-23861-pack --cruft --cruft-expiration=2.weeks.ago --honor-pack-keep --non-empty
+11:23:15.445065 compat/linux/procinfo.c:170       cmd_ancestry git <- git <- git.sh <- timeout <- bash
+11:23:15.445119 repository.c:143                  worktree /srv/shop/repo
+11:23:15.445156 git.c:464                         cmd_name pack-objects (gc/repack/pack-objects)
+11:23:15.445936 git.c:723                         exit elapsed:0.001128 code:0
+11:23:15.445939 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.001135 code:0
+11:23:15.446086 run-command.c:979                 child_exit[1] pid:23867 code:0 elapsed:0.009086
+11:23:15.643993 git.c:723                         exit elapsed:0.246709 code:0
+11:23:15.644007 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.246729 code:0
+11:23:15.647580 run-command.c:979                 child_exit[2] pid:23861 code:0 elapsed:0.251925
+11:23:15.647618 run-command.c:726                 child_start[3] git prune --expire 2.weeks.ago --no-progress
+11:23:15.652829 common-main.c:55                  version 2.43.0
+11:23:15.652842 common-main.c:56                  start /usr/lib/git-core/git prune --expire 2.weeks.ago --no-progress
+11:23:15.652900 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.652946 repository.c:143                  worktree /srv/shop/repo
+11:23:15.652983 git.c:464                         cmd_name prune (gc/prune)
+11:23:15.653314 git.c:723                         exit elapsed:0.000621 code:0
+11:23:15.653318 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000626 code:0
+11:23:15.655544 run-command.c:979                 child_exit[3] pid:23883 code:0 elapsed:0.007914
+11:23:15.655574 run-command.c:726                 child_start[4] git worktree prune --expire 3.months.ago
+11:23:15.660991 common-main.c:55                  version 2.43.0
+11:23:15.661002 common-main.c:56                  start /usr/lib/git-core/git worktree prune --expire 3.months.ago
+11:23:15.661062 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.661109 repository.c:143                  worktree /srv/shop/repo
+11:23:15.661150 git.c:464                         cmd_name worktree (gc/worktree)
+11:23:15.675577 git.c:723                         exit elapsed:0.014738 code:0
+11:23:15.675595 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.014762 code:0
+11:23:15.675778 run-command.c:979                 child_exit[4] pid:23884 code:0 elapsed:0.020197
+11:23:15.675797 run-command.c:726                 child_start[5] git rerere gc
+11:23:15.692898 common-main.c:55                  version 2.43.0
+11:23:15.692915 common-main.c:56                  start /usr/lib/git-core/git rerere gc
+11:23:15.692978 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.693026 repository.c:143                  worktree /srv/shop/repo
+11:23:15.693064 git.c:464                         cmd_name rerere (gc/rerere)
+11:23:15.693112 git.c:723                         exit elapsed:0.000380 code:0
+11:23:15.693115 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000386 code:0
+11:23:15.696937 run-command.c:979                 child_exit[5] pid:23887 code:0 elapsed:0.021131
+11:23:15.697807 git.c:723                         exit elapsed:0.376737 code:0
+11:23:15.697831 trace2/tr2_tgt_normal.c:370       counter fsync/hardware-flush value:1
+11:23:15.697832 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.376762 code:0
+11:23:15.700650 common-main.c:55                  version 2.43.0
+11:23:15.700659 common-main.c:56                  start git status -s
+11:23:15.700707 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.700752 repository.c:143                  worktree /srv/shop/repo
+11:23:15.700798 git.c:464                         cmd_name status (status)
+11:23:15.707591 git.c:723                         exit elapsed:0.007079 code:0
+11:23:15.707605 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.007097 code:0
+11:23:15.713023 common-main.c:55                  version 2.43.0
+11:23:15.713037 common-main.c:56                  start git add -A
+11:23:15.713090 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.713136 repository.c:143                  worktree /srv/shop/repo
+11:23:15.713205 git.c:464                         cmd_name add (add)
+11:23:15.719582 git.c:723                         exit elapsed:0.006703 code:0
+11:23:15.719598 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006723 code:0
+11:23:15.724940 common-main.c:55                  version 2.43.0
+11:23:15.724951 common-main.c:56                  start git commit -qm 'change 21'
+11:23:15.725001 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.725047 repository.c:143                  worktree /srv/shop/repo
+11:23:15.725089 git.c:464                         cmd_name commit (commit)
+11:23:15.748113 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:15.752789 common-main.c:55                  version 2.43.0
+11:23:15.752803 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:15.752889 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.752939 repository.c:143                  worktree /srv/shop/repo
+11:23:15.752975 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:15.753090 git.c:723                         exit elapsed:0.000438 code:0
+11:23:15.753093 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000445 code:0
+11:23:15.759657 run-command.c:979                 child_exit[0] pid:23898 code:0 elapsed:0.011534
+11:23:15.759709 git.c:723                         exit elapsed:0.034917 code:0
+11:23:15.759720 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.034927 code:0
+11:23:15.765119 common-main.c:55                  version 2.43.0
+11:23:15.765130 common-main.c:56                  start git branch b21
+11:23:15.765252 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.765309 repository.c:143                  worktree /srv/shop/repo
+11:23:15.765340 git.c:464                         cmd_name branch (branch)
+11:23:15.765733 git.c:723                         exit elapsed:0.000775 code:0
+11:23:15.765739 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000785 code:0
+11:23:15.767425 common-main.c:55                  version 2.43.0
+11:23:15.767436 common-main.c:56                  start git diff 'HEAD~1'
+11:23:15.767477 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.772649 git.c:464                         cmd_name diff (diff)
+11:23:15.772718 repository.c:143                  worktree /srv/shop/repo
+11:23:15.773316 git.c:723                         exit elapsed:0.006021 code:0
+11:23:15.773324 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006031 code:0
+11:23:15.781326 common-main.c:55                  version 2.43.0
+11:23:15.781338 common-main.c:56                  start git status -s
+11:23:15.781387 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.781435 repository.c:143                  worktree /srv/shop/repo
+11:23:15.781476 git.c:464                         cmd_name status (status)
+11:23:15.787893 git.c:723                         exit elapsed:0.006742 code:0
+11:23:15.787906 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006760 code:0
+11:23:15.798136 common-main.c:55                  version 2.43.0
+11:23:15.798150 common-main.c:56                  start git add -A
+11:23:15.798225 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.798270 repository.c:143                  worktree /srv/shop/repo
+11:23:15.798326 git.c:464                         cmd_name add (add)
+11:23:15.811617 git.c:723                         exit elapsed:0.013617 code:0
+11:23:15.811633 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.013637 code:0
+11:23:15.825146 common-main.c:55                  version 2.43.0
+11:23:15.825160 common-main.c:56                  start git commit -qm 'change 22'
+11:23:15.825242 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.825294 repository.c:143                  worktree /srv/shop/repo
+11:23:15.825339 git.c:464                         cmd_name commit (commit)
+11:23:15.832506 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:15.844835 common-main.c:55                  version 2.43.0
+11:23:15.844852 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:15.844911 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.844956 repository.c:143                  worktree /srv/shop/repo
+11:23:15.844993 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:15.845102 git.c:723                         exit elapsed:0.000405 code:0
+11:23:15.845106 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000412 code:0
+11:23:15.847558 run-command.c:979                 child_exit[0] pid:23912 code:0 elapsed:0.015046
+11:23:15.847602 git.c:723                         exit elapsed:0.022616 code:0
+11:23:15.847611 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.022625 code:0
+11:23:15.853100 common-main.c:55                  version 2.43.0
+11:23:15.853111 common-main.c:56                  start git status -s
+11:23:15.853157 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.853233 repository.c:143                  worktree /srv/shop/repo
+11:23:15.853280 git.c:464                         cmd_name status (status)
+11:23:15.859628 git.c:723                         exit elapsed:0.006668 code:0
+11:23:15.859644 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006687 code:0
+11:23:15.865083 common-main.c:55                  version 2.43.0
+11:23:15.865095 common-main.c:56                  start git add -A
+11:23:15.865146 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.865256 repository.c:143                  worktree /srv/shop/repo
+11:23:15.865314 git.c:464                         cmd_name add (add)
+11:23:15.866051 git.c:723                         exit elapsed:0.001128 code:0
+11:23:15.866060 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.001140 code:0
+11:23:15.876788 common-main.c:55                  version 2.43.0
+11:23:15.876800 common-main.c:56                  start git commit -qm 'change 23'
+11:23:15.876844 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.876889 repository.c:143                  worktree /srv/shop/repo
+11:23:15.876928 git.c:464                         cmd_name commit (commit)
+11:23:15.896267 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:15.897642 common-main.c:55                  version 2.43.0
+11:23:15.897654 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:15.897715 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.897758 repository.c:143                  worktree /srv/shop/repo
+11:23:15.897802 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:15.897903 git.c:723                         exit elapsed:0.000388 code:0
+11:23:15.897906 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000395 code:0
+11:23:15.898010 run-command.c:979                 child_exit[0] pid:23922 code:0 elapsed:0.001738
+11:23:15.898036 git.c:723                         exit elapsed:0.021387 code:0
+11:23:15.898043 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.021394 code:0
+11:23:15.912833 common-main.c:55                  version 2.43.0
+11:23:15.912842 common-main.c:56                  start git status -s
+11:23:15.912888 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.912933 repository.c:143                  worktree /srv/shop/repo
+11:23:15.912972 git.c:464                         cmd_name status (status)
+11:23:15.919555 git.c:723                         exit elapsed:0.006849 code:0
+11:23:15.919574 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006873 code:0
+11:23:15.921230 common-main.c:55                  version 2.43.0
+11:23:15.921244 common-main.c:56                  start git add -A
+11:23:15.921293 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.921340 repository.c:143                  worktree /srv/shop/repo
+11:23:15.921387 git.c:464                         cmd_name add (add)
+11:23:15.927810 git.c:723                         exit elapsed:0.006744 code:0
+11:23:15.927825 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006768 code:0
+11:23:15.930360 common-main.c:55                  version 2.43.0
+11:23:15.930372 common-main.c:56                  start git commit -qm 'change 24'
+11:23:15.930411 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.930451 repository.c:143                  worktree /srv/shop/repo
+11:23:15.930491 git.c:464                         cmd_name commit (commit)
+11:23:15.948139 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:15.952919 common-main.c:55                  version 2.43.0
+11:23:15.952933 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:15.952998 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:15.953042 repository.c:143                  worktree /srv/shop/repo
+11:23:15.953077 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:15.953223 git.c:723                         exit elapsed:0.000457 code:0
+11:23:15.953228 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000465 code:0
+11:23:15.953352 run-command.c:979                 child_exit[0] pid:23932 code:0 elapsed:0.005209
+11:23:15.953381 git.c:723                         exit elapsed:0.023143 code:0
+11:23:15.953388 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.023149 code:0
+11:23:15.957001 common-main.c:55                  version 2.43.0
+11:23:15.957014 common-main.c:56                  start git log --oneline -3
+11:23:15.957058 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.957103 repository.c:143                  worktree /srv/shop/repo
+11:23:15.957149 git.c:464                         cmd_name log (log)
+11:23:15.966017 git.c:723                         exit elapsed:0.009165 code:0
+11:23:15.966032 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.009186 code:0
+11:23:15.973455 common-main.c:55                  version 2.43.0
+11:23:15.973465 common-main.c:56                  start git status -s
+11:23:15.973517 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.973565 repository.c:143                  worktree /srv/shop/repo
+11:23:15.973607 git.c:464                         cmd_name status (status)
+11:23:15.978733 git.c:723                         exit elapsed:0.005430 code:0
+11:23:15.978749 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.005450 code:0
+11:23:15.985335 common-main.c:55                  version 2.43.0
+11:23:15.985347 common-main.c:56                  start git add -A
+11:23:15.985396 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:15.985446 repository.c:143                  worktree /srv/shop/repo
+11:23:15.985491 git.c:464                         cmd_name add (add)
+11:23:15.999603 git.c:723                         exit elapsed:0.014436 code:0
+11:23:15.999623 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.014462 code:0
+11:23:16.002953 common-main.c:55                  version 2.43.0
+11:23:16.002965 common-main.c:56                  start git commit -qm 'change 25'
+11:23:16.003035 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.003081 repository.c:143                  worktree /srv/shop/repo
+11:23:16.003151 git.c:464                         cmd_name commit (commit)
+11:23:16.015605 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.017330 common-main.c:55                  version 2.43.0
+11:23:16.017338 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.017391 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.017434 repository.c:143                  worktree /srv/shop/repo
+11:23:16.017469 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.017575 git.c:723                         exit elapsed:0.000367 code:0
+11:23:16.017578 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000374 code:0
+11:23:16.017684 run-command.c:979                 child_exit[0] pid:23945 code:0 elapsed:0.002076
+11:23:16.017708 git.c:723                         exit elapsed:0.014941 code:0
+11:23:16.017715 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.014947 code:0
+11:23:16.020733 common-main.c:55                  version 2.43.0
+11:23:16.020743 common-main.c:56                  start git status -s
+11:23:16.020784 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.020830 repository.c:143                  worktree /srv/shop/repo
+11:23:16.020872 git.c:464                         cmd_name status (status)
+11:23:16.021296 git.c:723                         exit elapsed:0.000696 code:0
+11:23:16.021302 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000705 code:0
+11:23:16.022850 common-main.c:55                  version 2.43.0
+11:23:16.022860 common-main.c:56                  start git add -A
+11:23:16.022893 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.022928 repository.c:143                  worktree /srv/shop/repo
+11:23:16.022972 git.c:464                         cmd_name add (add)
+11:23:16.027708 git.c:723                         exit elapsed:0.004975 code:0
+11:23:16.027720 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.004990 code:0
+11:23:16.032876 common-main.c:55                  version 2.43.0
+11:23:16.032887 common-main.c:56                  start git commit -qm 'change 26'
+11:23:16.032923 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.032962 repository.c:143                  worktree /srv/shop/repo
+11:23:16.033004 git.c:464                         cmd_name commit (commit)
+11:23:16.042442 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.043903 common-main.c:55                  version 2.43.0
+11:23:16.043915 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.043969 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.044011 repository.c:143                  worktree /srv/shop/repo
+11:23:16.044050 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.044159 git.c:723                         exit elapsed:0.000388 code:0
+11:23:16.044163 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000395 code:0
+11:23:16.044312 run-command.c:979                 child_exit[0] pid:23958 code:0 elapsed:0.001867
+11:23:16.044340 git.c:723                         exit elapsed:0.011593 code:0
+11:23:16.044347 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.011600 code:0
+11:23:16.049006 common-main.c:55                  version 2.43.0
+11:23:16.049017 common-main.c:56                  start git status -s
+11:23:16.049054 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.049096 repository.c:143                  worktree /srv/shop/repo
+11:23:16.049136 git.c:464                         cmd_name status (status)
+11:23:16.051621 git.c:723                         exit elapsed:0.002720 code:0
+11:23:16.051638 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.002757 code:0
+11:23:16.053878 common-main.c:55                  version 2.43.0
+11:23:16.053889 common-main.c:56                  start git add -A
+11:23:16.053929 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.053966 repository.c:143                  worktree /srv/shop/repo
+11:23:16.054009 git.c:464                         cmd_name add (add)
+11:23:16.058985 git.c:723                         exit elapsed:0.005228 code:0
+11:23:16.058995 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.005242 code:0
+11:23:16.064550 common-main.c:55                  version 2.43.0
+11:23:16.064562 common-main.c:56                  start git commit -qm 'change 27'
+11:23:16.064602 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.064641 repository.c:143                  worktree /srv/shop/repo
+11:23:16.064681 git.c:464                         cmd_name commit (commit)
+11:23:16.079611 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.081072 common-main.c:55                  version 2.43.0
+11:23:16.081083 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.081141 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.081215 repository.c:143                  worktree /srv/shop/repo
+11:23:16.081257 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.081368 git.c:723                         exit elapsed:0.000433 code:0
+11:23:16.081372 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000440 code:0
+11:23:16.087572 run-command.c:979                 child_exit[0] pid:23973 code:0 elapsed:0.007955
+11:23:16.087617 git.c:723                         exit elapsed:0.023194 code:0
+11:23:16.087626 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.023203 code:0
+11:23:16.093394 common-main.c:55                  version 2.43.0
+11:23:16.093405 common-main.c:56                  start git status -s
+11:23:16.093449 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.093495 repository.c:143                  worktree /srv/shop/repo
+11:23:16.093540 git.c:464                         cmd_name status (status)
+11:23:16.104472 git.c:723                         exit elapsed:0.011222 code:0
+11:23:16.104486 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.011240 code:0
+11:23:16.106031 common-main.c:55                  version 2.43.0
+11:23:16.106040 common-main.c:56                  start git add -A
+11:23:16.106083 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.106125 repository.c:143                  worktree /srv/shop/repo
+11:23:16.106167 git.c:464                         cmd_name add (add)
+11:23:16.116422 git.c:723                         exit elapsed:0.010513 code:0
+11:23:16.116474 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.010570 code:0
+11:23:16.129202 common-main.c:55                  version 2.43.0
+11:23:16.129216 common-main.c:56                  start git commit -qm 'change 28'
+11:23:16.129275 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.129325 repository.c:143                  worktree /srv/shop/repo
+11:23:16.129367 git.c:464                         cmd_name commit (commit)
+11:23:16.143526 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.144925 common-main.c:55                  version 2.43.0
+11:23:16.144935 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.144995 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.145044 repository.c:143                  worktree /srv/shop/repo
+11:23:16.145080 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.145248 git.c:723                         exit elapsed:0.000462 code:0
+11:23:16.145252 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000470 code:0
+11:23:16.147527 run-command.c:979                 child_exit[0] pid:23984 code:0 elapsed:0.003998
+11:23:16.147562 git.c:723                         exit elapsed:0.018531 code:0
+11:23:16.147570 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.018538 code:0
+11:23:16.153078 common-main.c:55                  version 2.43.0
+11:23:16.153091 common-main.c:56                  start git log --oneline -3
+11:23:16.153140 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.153211 repository.c:143                  worktree /srv/shop/repo
+11:23:16.153256 git.c:464                         cmd_name log (log)
+11:23:16.153557 git.c:723                         exit elapsed:0.000625 code:0
+11:23:16.153560 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000630 code:0
+11:23:16.160805 common-main.c:55                  version 2.43.0
+11:23:16.160817 common-main.c:56                  start git branch b28
+11:23:16.160869 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.160913 repository.c:143                  worktree /srv/shop/repo
+11:23:16.160936 git.c:464                         cmd_name branch (branch)
+11:23:16.161292 git.c:723                         exit elapsed:0.000638 code:0
+11:23:16.161296 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000645 code:0
+11:23:16.165118 common-main.c:55                  version 2.43.0
+11:23:16.165130 common-main.c:56                  start git diff 'HEAD~1'
+11:23:16.165172 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.165211 git.c:464                         cmd_name diff (diff)
+11:23:16.165257 repository.c:143                  worktree /srv/shop/repo
+11:23:16.165663 git.c:723                         exit elapsed:0.000712 code:0
+11:23:16.165668 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000720 code:0
+11:23:16.181162 common-main.c:55                  version 2.43.0
+11:23:16.181172 common-main.c:56                  start git status -s
+11:23:16.181250 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.181298 repository.c:143                  worktree /srv/shop/repo
+11:23:16.181345 git.c:464                         cmd_name status (status)
+11:23:16.185420 git.c:723                         exit elapsed:0.004403 code:0
+11:23:16.185434 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.004421 code:0
+11:23:16.191976 common-main.c:55                  version 2.43.0
+11:23:16.191991 common-main.c:56                  start git add -A
+11:23:16.192039 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.192086 repository.c:143                  worktree /srv/shop/repo
+11:23:16.192130 git.c:464                         cmd_name add (add)
+11:23:16.199581 git.c:723                         exit elapsed:0.007744 code:0
+11:23:16.199598 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.007767 code:0
+11:23:16.205080 common-main.c:55                  version 2.43.0
+11:23:16.205092 common-main.c:56                  start git commit -qm 'change 29'
+11:23:16.205138 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.205259 repository.c:143                  worktree /srv/shop/repo
+11:23:16.205315 git.c:464                         cmd_name commit (commit)
+11:23:16.223609 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.230261 common-main.c:55                  version 2.43.0
+11:23:16.230274 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.230342 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.230388 repository.c:143                  worktree /srv/shop/repo
+11:23:16.230427 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.230547 git.c:723                         exit elapsed:0.000453 code:0
+11:23:16.230551 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000460 code:0
+11:23:16.230712 run-command.c:979                 child_exit[0] pid:23997 code:0 elapsed:0.007098
+11:23:16.230744 git.c:723                         exit elapsed:0.025821 code:0
+11:23:16.230752 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.025830 code:0
+11:23:16.241121 common-main.c:55                  version 2.43.0
+11:23:16.241133 common-main.c:56                  start git status -s
+11:23:16.241210 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.241260 repository.c:143                  worktree /srv/shop/repo
+11:23:16.241305 git.c:464                         cmd_name status (status)
+11:23:16.241956 git.c:723                         exit elapsed:0.000980 code:0
+11:23:16.241965 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000992 code:0
+11:23:16.252781 common-main.c:55                  version 2.43.0
+11:23:16.252796 common-main.c:56                  start git add -A
+11:23:16.252844 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.252889 repository.c:143                  worktree /srv/shop/repo
+11:23:16.252931 git.c:464                         cmd_name add (add)
+11:23:16.259566 git.c:723                         exit elapsed:0.006924 code:0
+11:23:16.259582 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006946 code:0
+11:23:16.264831 common-main.c:55                  version 2.43.0
+11:23:16.264845 common-main.c:56                  start git commit -qm 'change 30'
+11:23:16.264900 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.264948 repository.c:143                  worktree /srv/shop/repo
+11:23:16.264992 git.c:464                         cmd_name commit (commit)
+11:23:16.268733 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.272811 common-main.c:55                  version 2.43.0
+11:23:16.272822 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.272875 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.272920 repository.c:143                  worktree /srv/shop/repo
+11:23:16.272953 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.273053 git.c:723                         exit elapsed:0.000376 code:0
+11:23:16.273057 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000383 code:0
+11:23:16.273202 run-command.c:979                 child_exit[0] pid:24007 code:0 elapsed:0.004461
+11:23:16.273247 git.c:723                         exit elapsed:0.008570 code:0
+11:23:16.273256 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.008578 code:0
+11:23:16.289363 common-main.c:55                  version 2.43.0
+11:23:16.289378 common-main.c:56                  start git status -s
+11:23:16.289432 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.289483 repository.c:143                  worktree /srv/shop/repo
+11:23:16.289531 git.c:464                         cmd_name status (status)
+11:23:16.295711 git.c:723                         exit elapsed:0.006507 code:0
+11:23:16.295728 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006528 code:0
+11:23:16.303782 common-main.c:55                  version 2.43.0
+11:23:16.303798 common-main.c:56                  start git add -A
+11:23:16.312026 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.312106 repository.c:143                  worktree /srv/shop/repo
+11:23:16.312164 git.c:464                         cmd_name add (add)
+11:23:16.323551 git.c:723                         exit elapsed:0.022876 code:0
+11:23:16.323572 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.022906 code:0
+11:23:16.329098 common-main.c:55                  version 2.43.0
+11:23:16.329113 common-main.c:56                  start git commit -qm 'change 31'
+11:23:16.329161 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.329240 repository.c:143                  worktree /srv/shop/repo
+11:23:16.329287 git.c:464                         cmd_name commit (commit)
+11:23:16.336834 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.349314 common-main.c:55                  version 2.43.0
+11:23:16.349326 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.349393 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.349450 repository.c:143                  worktree /srv/shop/repo
+11:23:16.349497 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.349638 git.c:723                         exit elapsed:0.000545 code:0
+11:23:16.349642 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000553 code:0
+11:23:16.351614 run-command.c:979                 child_exit[0] pid:24019 code:0 elapsed:0.014771
+11:23:16.351663 git.c:723                         exit elapsed:0.022728 code:0
+11:23:16.351673 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.022738 code:0
+11:23:16.361553 common-main.c:55                  version 2.43.0
+11:23:16.361565 common-main.c:56                  start git status -s
+11:23:16.361613 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.361665 repository.c:143                  worktree /srv/shop/repo
+11:23:16.361706 git.c:464                         cmd_name status (status)
+11:23:16.371600 git.c:723                         exit elapsed:0.010204 code:0
+11:23:16.371617 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.010229 code:0
+11:23:16.385134 common-main.c:55                  version 2.43.0
+11:23:16.385150 common-main.c:56                  start git add -A
+11:23:16.385269 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.385326 repository.c:143                  worktree /srv/shop/repo
+11:23:16.385389 git.c:464                         cmd_name add (add)
+11:23:16.399568 git.c:723                         exit elapsed:0.014603 code:0
+11:23:16.399584 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.014625 code:0
+11:23:16.401284 common-main.c:55                  version 2.43.0
+11:23:16.401298 common-main.c:56                  start git commit -qm 'change 32'
+11:23:16.401348 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.401392 repository.c:143                  worktree /srv/shop/repo
+11:23:16.401435 git.c:464                         cmd_name commit (commit)
+11:23:16.411579 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.413243 common-main.c:55                  version 2.43.0
+11:23:16.413252 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.413315 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.413360 repository.c:143                  worktree /srv/shop/repo
+11:23:16.413396 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.413506 git.c:723                         exit elapsed:0.000423 code:0
+11:23:16.413509 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000430 code:0
+11:23:16.415918 run-command.c:979                 child_exit[0] pid:24032 code:0 elapsed:0.004331
+11:23:16.415957 git.c:723                         exit elapsed:0.014849 code:0
+11:23:16.415966 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.014857 code:0
+11:23:16.417758 common-main.c:55                  version 2.43.0
+11:23:16.417771 common-main.c:56                  start git log --oneline -3
+11:23:16.417820 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.417869 repository.c:143                  worktree /srv/shop/repo
+11:23:16.417916 git.c:464                         cmd_name log (log)
+11:23:16.418296 git.c:723                         exit elapsed:0.000697 code:0
+11:23:16.418300 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000704 code:0
+11:23:16.424891 common-main.c:55                  version 2.43.0
+11:23:16.424900 common-main.c:56                  start git status -s
+11:23:16.424936 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.424977 repository.c:143                  worktree /srv/shop/repo
+11:23:16.425021 git.c:464                         cmd_name status (status)
+11:23:16.432392 git.c:723                         exit elapsed:0.007615 code:0
+11:23:16.432408 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.007635 code:0
+11:23:16.440816 common-main.c:55                  version 2.43.0
+11:23:16.440831 common-main.c:56                  start git add -A
+11:23:16.440880 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.440923 repository.c:143                  worktree /srv/shop/repo
+11:23:16.440972 git.c:464                         cmd_name add (add)
+11:23:16.442578 git.c:723                         exit elapsed:0.001906 code:0
+11:23:16.442586 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.001917 code:0
+11:23:16.444144 common-main.c:55                  version 2.43.0
+11:23:16.444155 common-main.c:56                  start git commit -qm 'change 33'
+11:23:16.444222 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.444258 repository.c:143                  worktree /srv/shop/repo
+11:23:16.444300 git.c:464                         cmd_name commit (commit)
+11:23:16.468983 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.470360 common-main.c:55                  version 2.43.0
+11:23:16.470367 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.470424 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.470469 repository.c:143                  worktree /srv/shop/repo
+11:23:16.470503 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.470603 git.c:723                         exit elapsed:0.000369 code:0
+11:23:16.470606 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000376 code:0
+11:23:16.487576 run-command.c:979                 child_exit[0] pid:24043 code:0 elapsed:0.018584
+11:23:16.487623 git.c:723                         exit elapsed:0.043607 code:0
+11:23:16.487633 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.043615 code:0
+11:23:16.501239 common-main.c:55                  version 2.43.0
+11:23:16.501256 common-main.c:56                  start git status -s
+11:23:16.501310 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.501371 repository.c:143                  worktree /srv/shop/repo
+11:23:16.501430 git.c:464                         cmd_name status (status)
+11:23:16.539591 git.c:723                         exit elapsed:0.038581 code:0
+11:23:16.539606 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.038602 code:0
+11:23:16.552912 common-main.c:55                  version 2.43.0
+11:23:16.552927 common-main.c:56                  start git add -A
+11:23:16.552978 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.553026 repository.c:143                  worktree /srv/shop/repo
+11:23:16.553069 git.c:464                         cmd_name add (add)
+11:23:16.559567 git.c:723                         exit elapsed:0.006785 code:0
+11:23:16.559582 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006820 code:0
+11:23:16.572926 common-main.c:55                  version 2.43.0
+11:23:16.572939 common-main.c:56                  start git commit -qm 'change 34'
+11:23:16.572985 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.573028 repository.c:143                  worktree /srv/shop/repo
+11:23:16.573067 git.c:464                         cmd_name commit (commit)
+11:23:16.603596 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.608911 common-main.c:55                  version 2.43.0
+11:23:16.608928 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.609004 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.609051 repository.c:143                  worktree /srv/shop/repo
+11:23:16.609091 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.609248 git.c:723                         exit elapsed:0.000493 code:0
+11:23:16.609252 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000502 code:0
+11:23:16.609401 run-command.c:979                 child_exit[0] pid:24064 code:0 elapsed:0.005803
+11:23:16.609432 git.c:723                         exit elapsed:0.036643 code:0
+11:23:16.609441 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.036651 code:0
+11:23:16.616994 common-main.c:55                  version 2.43.0
+11:23:16.617011 common-main.c:56                  start git status -s
+11:23:16.617067 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.617119 repository.c:143                  worktree /srv/shop/repo
+11:23:16.617162 git.c:464                         cmd_name status (status)
+11:23:16.621382 git.c:723                         exit elapsed:0.004545 code:0
+11:23:16.621402 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.004569 code:0
+11:23:16.628520 common-main.c:55                  version 2.43.0
+11:23:16.628534 common-main.c:56                  start git add -A
+11:23:16.628584 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.628631 repository.c:143                  worktree /srv/shop/repo
+11:23:16.628679 git.c:464                         cmd_name add (add)
+11:23:16.631566 git.c:723                         exit elapsed:0.003193 code:0
+11:23:16.631580 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.003212 code:0
+11:23:16.634172 common-main.c:55                  version 2.43.0
+11:23:16.634212 common-main.c:56                  start git commit -qm 'change 35'
+11:23:16.634257 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.634303 repository.c:143                  worktree /srv/shop/repo
+11:23:16.634348 git.c:464                         cmd_name commit (commit)
+11:23:16.651944 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.664898 common-main.c:55                  version 2.43.0
+11:23:16.664913 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.664979 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.665023 repository.c:143                  worktree /srv/shop/repo
+11:23:16.665059 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.665205 git.c:723                         exit elapsed:0.000430 code:0
+11:23:16.665210 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000468 code:0
+11:23:16.691568 run-command.c:979                 child_exit[0] pid:24073 code:0 elapsed:0.039615
+11:23:16.691614 git.c:723                         exit elapsed:0.057572 code:0
+11:23:16.691623 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.057580 code:0
+11:23:16.704711 common-main.c:55                  version 2.43.0
+11:23:16.704725 common-main.c:56                  start git branch b35
+11:23:16.704777 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.704821 repository.c:143                  worktree /srv/shop/repo
+11:23:16.704844 git.c:464                         cmd_name branch (branch)
+11:23:16.705152 git.c:723                         exit elapsed:0.000586 code:0
+11:23:16.705157 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000595 code:0
+11:23:16.706807 common-main.c:55                  version 2.43.0
+11:23:16.706820 common-main.c:56                  start git diff 'HEAD~1'
+11:23:16.706860 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.706877 git.c:464                         cmd_name diff (diff)
+11:23:16.706921 repository.c:143                  worktree /srv/shop/repo
+11:23:16.707361 git.c:723                         exit elapsed:0.000692 code:0
+11:23:16.707367 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000701 code:0
+11:23:16.725656 common-main.c:55                  version 2.43.0
+11:23:16.725673 common-main.c:56                  start git status -s
+11:23:16.725732 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.725803 repository.c:143                  worktree /srv/shop/repo
+11:23:16.725860 git.c:464                         cmd_name status (status)
+11:23:16.739620 git.c:723                         exit elapsed:0.014165 code:0
+11:23:16.739641 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.014193 code:0
+11:23:16.741529 common-main.c:55                  version 2.43.0
+11:23:16.741538 common-main.c:56                  start git add -A
+11:23:16.741579 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.741626 repository.c:143                  worktree /srv/shop/repo
+11:23:16.741668 git.c:464                         cmd_name add (add)
+11:23:16.751750 git.c:723                         exit elapsed:0.010284 code:0
+11:23:16.751825 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.010426 code:0
+11:23:16.769232 common-main.c:55                  version 2.43.0
+11:23:16.769253 common-main.c:56                  start git commit -qm 'change 36'
+11:23:16.769317 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.769381 repository.c:143                  worktree /srv/shop/repo
+11:23:16.769436 git.c:464                         cmd_name commit (commit)
+11:23:16.775668 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.777657 common-main.c:55                  version 2.43.0
+11:23:16.777674 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.777762 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.777822 repository.c:143                  worktree /srv/shop/repo
+11:23:16.777872 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.778020 git.c:723                         exit elapsed:0.000562 code:0
+11:23:16.778025 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000574 code:0
+11:23:16.778911 run-command.c:979                 child_exit[0] pid:24088 code:0 elapsed:0.003240
+11:23:16.778944 git.c:723                         exit elapsed:0.009961 code:0
+11:23:16.778954 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.009971 code:0
+11:23:16.780953 common-main.c:55                  version 2.43.0
+11:23:16.780963 common-main.c:56                  start git log --oneline -3
+11:23:16.781002 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.781045 repository.c:143                  worktree /srv/shop/repo
+11:23:16.781084 git.c:464                         cmd_name log (log)
+11:23:16.781402 git.c:723                         exit elapsed:0.000577 code:0
+11:23:16.781405 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000582 code:0
+11:23:16.801076 common-main.c:55                  version 2.43.0
+11:23:16.801084 common-main.c:56                  start git status -s
+11:23:16.801131 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.801202 repository.c:143                  worktree /srv/shop/repo
+11:23:16.801244 git.c:464                         cmd_name status (status)
+11:23:16.807552 git.c:723                         exit elapsed:0.006616 code:0
+11:23:16.807566 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.006634 code:0
+11:23:16.812848 common-main.c:55                  version 2.43.0
+11:23:16.812859 common-main.c:56                  start git add -A
+11:23:16.812903 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.812945 repository.c:143                  worktree /srv/shop/repo
+11:23:16.812989 git.c:464                         cmd_name add (add)
+11:23:16.813567 git.c:723                         exit elapsed:0.000851 code:0
+11:23:16.813573 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000859 code:0
+11:23:16.815340 common-main.c:55                  version 2.43.0
+11:23:16.815351 common-main.c:56                  start git commit -qm 'change 37'
+11:23:16.815391 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.815434 repository.c:143                  worktree /srv/shop/repo
+11:23:16.815483 git.c:464                         cmd_name commit (commit)
+11:23:16.835583 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.840917 common-main.c:55                  version 2.43.0
+11:23:16.840932 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.840998 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.841047 repository.c:143                  worktree /srv/shop/repo
+11:23:16.841087 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.841244 git.c:723                         exit elapsed:0.000475 code:0
+11:23:16.841248 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000484 code:0
+11:23:16.851643 run-command.c:979                 child_exit[0] pid:24101 code:0 elapsed:0.016049
+11:23:16.851691 git.c:723                         exit elapsed:0.036523 code:0
+11:23:16.851701 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.036533 code:0
+11:23:16.869076 common-main.c:55                  version 2.43.0
+11:23:16.869086 common-main.c:56                  start git status -s
+11:23:16.869136 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.869216 repository.c:143                  worktree /srv/shop/repo
+11:23:16.869260 git.c:464                         cmd_name status (status)
+11:23:16.879616 git.c:723                         exit elapsed:0.010675 code:0
+11:23:16.879634 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.010697 code:0
+11:23:16.881978 common-main.c:55                  version 2.43.0
+11:23:16.881991 common-main.c:56                  start git add -A
+11:23:16.882041 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.882085 repository.c:143                  worktree /srv/shop/repo
+11:23:16.882133 git.c:464                         cmd_name add (add)
+11:23:16.883856 git.c:723                         exit elapsed:0.002027 code:0
+11:23:16.883865 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.002039 code:0
+11:23:16.885598 common-main.c:55                  version 2.43.0
+11:23:16.885608 common-main.c:56                  start git commit -qm 'change 38'
+11:23:16.885645 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.885685 repository.c:143                  worktree /srv/shop/repo
+11:23:16.885724 git.c:464                         cmd_name commit (commit)
+11:23:16.903591 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.909015 common-main.c:55                  version 2.43.0
+11:23:16.909028 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.909096 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.909141 repository.c:143                  worktree /srv/shop/repo
+11:23:16.909213 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.909343 git.c:723                         exit elapsed:0.000487 code:0
+11:23:16.909348 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000496 code:0
+11:23:16.915618 run-command.c:979                 child_exit[0] pid:24110 code:0 elapsed:0.012020
+11:23:16.915673 git.c:723                         exit elapsed:0.030200 code:0
+11:23:16.915685 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.030212 code:0
+11:23:16.929270 common-main.c:55                  version 2.43.0
+11:23:16.929283 common-main.c:56                  start git status -s
+11:23:16.929333 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.929386 repository.c:143                  worktree /srv/shop/repo
+11:23:16.929435 git.c:464                         cmd_name status (status)
+11:23:16.931592 git.c:723                         exit elapsed:0.002499 code:0
+11:23:16.931607 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.002519 code:0
+11:23:16.933136 common-main.c:55                  version 2.43.0
+11:23:16.933146 common-main.c:56                  start git add -A
+11:23:16.933210 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.933251 repository.c:143                  worktree /srv/shop/repo
+11:23:16.933293 git.c:464                         cmd_name add (add)
+11:23:16.943696 git.c:723                         exit elapsed:0.010678 code:0
+11:23:16.943708 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.010695 code:0
+11:23:16.949128 common-main.c:55                  version 2.43.0
+11:23:16.949141 common-main.c:56                  start git commit -qm 'change 39'
+11:23:16.949214 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.949263 repository.c:143                  worktree /srv/shop/repo
+11:23:16.949309 git.c:464                         cmd_name commit (commit)
+11:23:16.960457 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:16.961920 common-main.c:55                  version 2.43.0
+11:23:16.961931 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:16.961999 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:16.962043 repository.c:143                  worktree /srv/shop/repo
+11:23:16.962079 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:16.962222 git.c:723                         exit elapsed:0.000452 code:0
+11:23:16.962226 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000461 code:0
+11:23:16.967541 run-command.c:979                 child_exit[0] pid:24121 code:0 elapsed:0.007072
+11:23:16.967589 git.c:723                         exit elapsed:0.018618 code:0
+11:23:16.967599 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.018627 code:0
+11:23:16.989115 common-main.c:55                  version 2.43.0
+11:23:16.989128 common-main.c:56                  start git status -s
+11:23:16.989241 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:16.989304 repository.c:143                  worktree /srv/shop/repo
+11:23:16.989373 git.c:464                         cmd_name status (status)
+11:23:16.999607 git.c:723                         exit elapsed:0.010654 code:0
+11:23:16.999624 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.010678 code:0
+11:23:17.001214 common-main.c:55                  version 2.43.0
+11:23:17.001223 common-main.c:56                  start git add -A
+11:23:17.001266 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.001313 repository.c:143                  worktree /srv/shop/repo
+11:23:17.001358 git.c:464                         cmd_name add (add)
+11:23:17.006011 git.c:723                         exit elapsed:0.004948 code:0
+11:23:17.006021 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.004961 code:0
+11:23:17.012946 common-main.c:55                  version 2.43.0
+11:23:17.012957 common-main.c:56                  start git commit -qm 'change 40'
+11:23:17.013003 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.013047 repository.c:143                  worktree /srv/shop/repo
+11:23:17.013094 git.c:464                         cmd_name commit (commit)
+11:23:17.039595 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:17.041041 common-main.c:55                  version 2.43.0
+11:23:17.041050 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:17.041108 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:17.041148 repository.c:143                  worktree /srv/shop/repo
+11:23:17.041217 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:17.041320 git.c:723                         exit elapsed:0.000411 code:0
+11:23:17.041324 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000418 code:0
+11:23:17.041434 run-command.c:979                 child_exit[0] pid:24135 code:0 elapsed:0.001838
+11:23:17.041457 git.c:723                         exit elapsed:0.028656 code:0
+11:23:17.041468 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.028667 code:0
+11:23:17.048989 common-main.c:55                  version 2.43.0
+11:23:17.049000 common-main.c:56                  start git log --oneline -3
+11:23:17.049044 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.049088 repository.c:143                  worktree /srv/shop/repo
+11:23:17.049133 git.c:464                         cmd_name log (log)
+11:23:17.049442 git.c:723                         exit elapsed:0.000581 code:0
+11:23:17.049446 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000588 code:0
+11:23:17.051377 common-main.c:55                  version 2.43.0
+11:23:17.051389 common-main.c:56                  start git gc -q
+11:23:17.051436 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.051479 repository.c:143                  worktree /srv/shop/repo
+11:23:17.059720 git.c:464                         cmd_name gc (gc)
+11:23:17.059908 run-command.c:726                 child_start[0] git pack-refs --all --prune
+11:23:17.064800 common-main.c:55                  version 2.43.0
+11:23:17.064815 common-main.c:56                  start /usr/lib/git-core/git pack-refs --all --prune
+11:23:17.064871 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:17.064913 repository.c:143                  worktree /srv/shop/repo
+11:23:17.064955 git.c:464                         cmd_name pack-refs (gc/pack-refs)
+11:23:17.075703 git.c:723                         exit elapsed:0.011027 code:0
+11:23:17.075717 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.011047 code:0
+11:23:17.075886 run-command.c:979                 child_exit[0] pid:24138 code:0 elapsed:0.015974
+11:23:17.075902 run-command.c:726                 child_start[1] git reflog expire --all
+11:23:17.084727 common-main.c:55                  version 2.43.0
+11:23:17.084742 common-main.c:56                  start /usr/lib/git-core/git reflog expire --all
+11:23:17.084804 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:17.084853 repository.c:143                  worktree /srv/shop/repo
+11:23:17.084892 git.c:464                         cmd_name reflog (gc/reflog)
+11:23:17.104726 git.c:723                         exit elapsed:0.020152 code:0
+11:23:17.104739 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.020170 code:0
+11:23:17.104951 run-command.c:979                 child_exit[1] pid:24139 code:0 elapsed:0.029039
+11:23:17.104979 run-command.c:726                 child_start[2] git repack -d -l -q --cruft --cruft-expiration=2.weeks.ago
+11:23:17.108764 common-main.c:55                  version 2.43.0
+11:23:17.108776 common-main.c:56                  start /usr/lib/git-core/git repack -d -l -q --cruft --cruft-expiration=2.weeks.ago
+11:23:17.108832 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:17.108875 repository.c:143                  worktree /srv/shop/repo
+11:23:17.108914 git.c:464                         cmd_name repack (gc/repack)
+11:23:17.108996 run-command.c:726                 child_start[0] git pack-objects --local --quiet --delta-base-offset .git/objects/pack/.tmp-24147-pack --keep-true-parents --honor-pack-keep --non-empty --all --reflog --indexed-objects
+11:23:17.110245 common-main.c:55                  version 2.43.0
+11:23:17.110254 common-main.c:56                  start /usr/lib/git-core/git pack-objects --local --quiet --delta-base-offset .git/objects/pack/.tmp-24147-pack --keep-true-parents --honor-pack-keep --non-empty --all --reflog --indexed-objects
+11:23:17.110298 compat/linux/procinfo.c:170       cmd_ancestry git <- git <- git.sh <- timeout <- bash
+11:23:17.110334 repository.c:143                  worktree /srv/shop/repo
+11:23:17.110364 git.c:464                         cmd_name pack-objects (gc/repack/pack-objects)
+11:23:17.148231 git.c:723                         exit elapsed:0.038112 code:0
+11:23:17.148241 trace2/tr2_tgt_normal.c:370       counter fsync/hardware-flush value:3
+11:23:17.148243 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.038126 code:0
+11:23:17.148490 run-command.c:979                 child_exit[0] pid:24148 code:0 elapsed:0.039493
+11:23:17.148506 run-command.c:726                 child_start[1] git pack-objects --local --quiet --delta-base-offset .git/objects/pack/.tmp-24147-pack --cruft --cruft-expiration=2.weeks.ago --honor-pack-keep --non-empty
+11:23:17.157294 common-main.c:55                  version 2.43.0
+11:23:17.157310 common-main.c:56                  start /usr/lib/git-core/git pack-objects --local --quiet --delta-base-offset .git/objects/pack/.tmp-24147-pack --cruft --cruft-expiration=2.weeks.ago --honor-pack-keep --non-empty
+11:23:17.157389 compat/linux/procinfo.c:170       cmd_ancestry git <- git <- git.sh <- timeout <- bash
+11:23:17.157442 repository.c:143                  worktree /srv/shop/repo
+11:23:17.157480 git.c:464                         cmd_name pack-objects (gc/repack/pack-objects)
+11:23:17.164125 git.c:723                         exit elapsed:0.007021 code:0
+11:23:17.164138 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.007039 code:0
+11:23:17.164344 run-command.c:979                 child_exit[1] pid:24153 code:0 elapsed:0.015838
+11:23:17.484080 git.c:723                         exit elapsed:0.375441 code:0
+11:23:17.484120 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.375486 code:0
+11:23:17.487564 run-command.c:979                 child_exit[2] pid:24147 code:0 elapsed:0.382578
+11:23:17.487596 run-command.c:726                 child_start[3] git prune --expire 2.weeks.ago --no-progress
+11:23:17.488965 common-main.c:55                  version 2.43.0
+11:23:17.488975 common-main.c:56                  start /usr/lib/git-core/git prune --expire 2.weeks.ago --no-progress
+11:23:17.489032 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:17.489075 repository.c:143                  worktree /srv/shop/repo
+11:23:17.489110 git.c:464                         cmd_name prune (gc/prune)
+11:23:17.489452 git.c:723                         exit elapsed:0.000610 code:0
+11:23:17.489455 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000615 code:0
+11:23:17.495541 run-command.c:979                 child_exit[3] pid:24179 code:0 elapsed:0.007936
+11:23:17.495572 run-command.c:726                 child_start[4] git worktree prune --expire 3.months.ago
+11:23:17.504827 common-main.c:55                  version 2.43.0
+11:23:17.504840 common-main.c:56                  start /usr/lib/git-core/git worktree prune --expire 3.months.ago
+11:23:17.504893 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:17.504938 repository.c:143                  worktree /srv/shop/repo
+11:23:17.504975 git.c:464                         cmd_name worktree (gc/worktree)
+11:23:17.505029 git.c:723                         exit elapsed:0.000346 code:0
+11:23:17.505032 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000350 code:0
+11:23:17.505172 run-command.c:979                 child_exit[4] pid:24181 code:0 elapsed:0.009598
+11:23:17.505225 run-command.c:726                 child_start[5] git rerere gc
+11:23:17.539873 common-main.c:55                  version 2.43.0
+11:23:17.539892 common-main.c:56                  start /usr/lib/git-core/git rerere gc
+11:23:17.539948 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:17.540005 repository.c:143                  worktree /srv/shop/repo
+11:23:17.540050 git.c:464                         cmd_name rerere (gc/rerere)
+11:23:17.540100 git.c:723                         exit elapsed:0.000408 code:0
+11:23:17.540104 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000416 code:0
+11:23:17.542740 run-command.c:979                 child_exit[5] pid:24182 code:0 elapsed:0.037505
+11:23:17.559609 git.c:723                         exit elapsed:0.508375 code:0
+11:23:17.559645 trace2/tr2_tgt_normal.c:370       counter fsync/hardware-flush value:1
+11:23:17.559647 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.508414 code:0
+11:23:17.577089 common-main.c:55                  version 2.43.0
+11:23:17.577100 common-main.c:56                  start git status -s
+11:23:17.577149 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.577224 repository.c:143                  worktree /srv/shop/repo
+11:23:17.577271 git.c:464                         cmd_name status (status)
+11:23:17.577733 git.c:723                         exit elapsed:0.000793 code:0
+11:23:17.577743 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000806 code:0
+11:23:17.579104 common-main.c:55                  version 2.43.0
+11:23:17.579112 common-main.c:56                  start git add -A
+11:23:17.579145 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.579203 repository.c:143                  worktree /srv/shop/repo
+11:23:17.579243 git.c:464                         cmd_name add (add)
+11:23:17.591929 git.c:723                         exit elapsed:0.012926 code:0
+11:23:17.591941 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.012942 code:0
+11:23:17.608973 common-main.c:55                  version 2.43.0
+11:23:17.608986 common-main.c:56                  start git commit -qm 'change 41'
+11:23:17.609041 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.609097 repository.c:143                  worktree /srv/shop/repo
+11:23:17.609155 git.c:464                         cmd_name commit (commit)
+11:23:17.624134 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:17.625517 common-main.c:55                  version 2.43.0
+11:23:17.625524 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:17.625588 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:17.625630 repository.c:143                  worktree /srv/shop/repo
+11:23:17.625668 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:17.625775 git.c:723                         exit elapsed:0.000386 code:0
+11:23:17.625778 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000392 code:0
+11:23:17.631774 run-command.c:979                 child_exit[0] pid:24200 code:0 elapsed:0.007637
+11:23:17.631808 git.c:723                         exit elapsed:0.023002 code:0
+11:23:17.631815 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.023009 code:0
+11:23:17.633455 common-main.c:55                  version 2.43.0
+11:23:17.633465 common-main.c:56                  start git status -s
+11:23:17.633506 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.633549 repository.c:143                  worktree /srv/shop/repo
+11:23:17.633600 git.c:464                         cmd_name status (status)
+11:23:17.635570 git.c:723                         exit elapsed:0.002235 code:0
+11:23:17.635583 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.002249 code:0
+11:23:17.637090 common-main.c:55                  version 2.43.0
+11:23:17.637099 common-main.c:56                  start git add -A
+11:23:17.637135 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.637172 repository.c:143                  worktree /srv/shop/repo
+11:23:17.637243 git.c:464                         cmd_name add (add)
+11:23:17.639523 git.c:723                         exit elapsed:0.002540 code:0
+11:23:17.639531 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.002550 code:0
+11:23:17.648118 common-main.c:55                  version 2.43.0
+11:23:17.648127 common-main.c:56                  start git commit -qm 'change 42'
+11:23:17.648166 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.648243 repository.c:143                  worktree /srv/shop/repo
+11:23:17.648281 git.c:464                         cmd_name commit (commit)
+11:23:17.664092 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:17.665552 common-main.c:55                  version 2.43.0
+11:23:17.665561 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:17.665619 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:17.665660 repository.c:143                  worktree /srv/shop/repo
+11:23:17.665697 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:17.665792 git.c:723                         exit elapsed:0.000370 code:0
+11:23:17.665795 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000377 code:0
+11:23:17.665912 run-command.c:979                 child_exit[0] pid:24205 code:0 elapsed:0.001816
+11:23:17.665933 git.c:723                         exit elapsed:0.017934 code:0
+11:23:17.665940 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.017939 code:0
+11:23:17.677359 common-main.c:55                  version 2.43.0
+11:23:17.677378 common-main.c:56                  start git branch b42
+11:23:17.677440 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.677501 repository.c:143                  worktree /srv/shop/repo
+11:23:17.677534 git.c:464                         cmd_name branch (branch)
+11:23:17.677977 git.c:723                         exit elapsed:0.000873 code:0
+11:23:17.677982 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000884 code:0
+11:23:17.679590 common-main.c:55                  version 2.43.0
+11:23:17.679600 common-main.c:56                  start git diff 'HEAD~1'
+11:23:17.679635 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.679650 git.c:464                         cmd_name diff (diff)
+11:23:17.679686 repository.c:143                  worktree /srv/shop/repo
+11:23:17.680052 git.c:723                         exit elapsed:0.000598 code:0
+11:23:17.680056 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000605 code:0
+11:23:17.689000 common-main.c:55                  version 2.43.0
+11:23:17.689008 common-main.c:56                  start git status -s
+11:23:17.689047 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.689094 repository.c:143                  worktree /srv/shop/repo
+11:23:17.689133 git.c:464                         cmd_name status (status)
+11:23:17.691584 git.c:723                         exit elapsed:0.002704 code:0
+11:23:17.691596 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.002719 code:0
+11:23:17.696884 common-main.c:55                  version 2.43.0
+11:23:17.696894 common-main.c:56                  start git add -A
+11:23:17.696935 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.696972 repository.c:143                  worktree /srv/shop/repo
+11:23:17.697015 git.c:464                         cmd_name add (add)
+11:23:17.697539 git.c:723                         exit elapsed:0.000773 code:0
+11:23:17.697545 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000781 code:0
+11:23:17.709310 common-main.c:55                  version 2.43.0
+11:23:17.709327 common-main.c:56                  start git commit -qm 'change 43'
+11:23:17.709388 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.709446 repository.c:143                  worktree /srv/shop/repo
+11:23:17.709504 git.c:464                         cmd_name commit (commit)
+11:23:17.743786 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:17.752136 common-main.c:55                  version 2.43.0
+11:23:17.752147 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:17.752245 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:17.752291 repository.c:143                  worktree /srv/shop/repo
+11:23:17.752328 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:17.752439 git.c:723                         exit elapsed:0.000434 code:0
+11:23:17.752442 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000441 code:0
+11:23:17.752571 run-command.c:979                 child_exit[0] pid:24218 code:0 elapsed:0.008781
+11:23:17.752606 git.c:723                         exit elapsed:0.043527 code:0
+11:23:17.752614 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.043535 code:0
+11:23:17.757046 common-main.c:55                  version 2.43.0
+11:23:17.757055 common-main.c:56                  start git status -s
+11:23:17.757100 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.757145 repository.c:143                  worktree /srv/shop/repo
+11:23:17.757221 git.c:464                         cmd_name status (status)
+11:23:17.767738 git.c:723                         exit elapsed:0.010819 code:0
+11:23:17.767755 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.010841 code:0
+11:23:17.772933 common-main.c:55                  version 2.43.0
+11:23:17.772944 common-main.c:56                  start git add -A
+11:23:17.772993 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.773035 repository.c:143                  worktree /srv/shop/repo
+11:23:17.773085 git.c:464                         cmd_name add (add)
+11:23:17.773688 git.c:723                         exit elapsed:0.000885 code:0
+11:23:17.773696 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000897 code:0
+11:23:17.775295 common-main.c:55                  version 2.43.0
+11:23:17.775304 common-main.c:56                  start git commit -qm 'change 44'
+11:23:17.775344 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.775381 repository.c:143                  worktree /srv/shop/repo
+11:23:17.775423 git.c:464                         cmd_name commit (commit)
+11:23:17.787565 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:17.792610 common-main.c:55                  version 2.43.0
+11:23:17.792621 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:17.792679 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:17.792724 repository.c:143                  worktree /srv/shop/repo
+11:23:17.792760 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:17.792866 git.c:723                         exit elapsed:0.000389 code:0
+11:23:17.792870 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000397 code:0
+11:23:17.792986 run-command.c:979                 child_exit[0] pid:24225 code:0 elapsed:0.005418
+11:23:17.793006 git.c:723                         exit elapsed:0.017845 code:0
+11:23:17.793013 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.017851 code:0
+11:23:17.798377 common-main.c:55                  version 2.43.0
+11:23:17.798394 common-main.c:56                  start git log --oneline -3
+11:23:17.798456 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.798514 repository.c:143                  worktree /srv/shop/repo
+11:23:17.798570 git.c:464                         cmd_name log (log)
+11:23:17.799004 git.c:723                         exit elapsed:0.000852 code:0
+11:23:17.799009 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000860 code:0
+11:23:17.809163 common-main.c:55                  version 2.43.0
+11:23:17.809170 common-main.c:56                  start git status -s
+11:23:17.809236 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.809280 repository.c:143                  worktree /srv/shop/repo
+11:23:17.809318 git.c:464                         cmd_name status (status)
+11:23:17.810979 git.c:723                         exit elapsed:0.001938 code:0
+11:23:17.810990 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.001951 code:0
+11:23:17.828995 common-main.c:55                  version 2.43.0
+11:23:17.829008 common-main.c:56                  start git add -A
+11:23:17.829059 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.829102 repository.c:143                  worktree /srv/shop/repo
+11:23:17.829145 git.c:464                         cmd_name add (add)
+11:23:17.829786 git.c:723                         exit elapsed:0.000936 code:0
+11:23:17.829792 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000945 code:0
+11:23:17.831741 common-main.c:55                  version 2.43.0
+11:23:17.831750 common-main.c:56                  start git commit -qm 'change 45'
+11:23:17.831787 compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+11:23:17.831821 repository.c:143                  worktree /srv/shop/repo
+11:23:17.831861 git.c:464                         cmd_name commit (commit)
+11:23:17.843544 run-command.c:726                 child_start[0] git maintenance run --auto --quiet
+11:23:17.849085 common-main.c:55                  version 2.43.0
+11:23:17.849098 common-main.c:56                  start /usr/lib/git-core/git maintenance run --auto --quiet
+11:23:17.849156 compat/linux/procinfo.c:170       cmd_ancestry git <- git.sh <- timeout <- bash
+11:23:17.849261 repository.c:143                  worktree /srv/shop/repo
+11:23:17.849313 git.c:464                         cmd_name maintenance (commit/maintenance)
+11:23:17.849443 git.c:723                         exit elapsed:0.000516 code:0
+11:23:17.849447 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.000524 code:0
+11:23:17.849631 run-command.c:979                 child_exit[0] pid:24233 code:0 elapsed:0.006083
+11:23:17.849666 git.c:723                         exit elapsed:0.018038 code:0
+11:23:17.849674 trace2/tr2_tgt_normal.c:127       atexit elapsed:0.018045 code:0

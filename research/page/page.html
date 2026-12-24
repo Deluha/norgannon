@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>nor: grep for what isn't there</title>
+<style>
+:root {
+  --page: #e6eaea; --sheet: #f4f6f5; --ink: #17201f; --quiet: #4f5c5a; --rule: #c3cbc9;
+  --ghost: #0b4fa8; --band: #dbe6f6; --sheet-height: 0px;
+  --voice: "Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", Georgia, serif;
+  --tool: ui-monospace, "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101616; --sheet: #172020; --ink: #dfe6e3; --quiet: #98a6a3; --rule: #33403e;
+    --ghost: #9cc6ff; --band: #1a2c44; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.45 var(--voice); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[hidden] { display: none !important; }
+
+/* Header. The controls that do nothing yet are dashed and quiet. */
+header { display: flex; gap: 12px; align-items: center; padding: 10px 24px; font: 14px/1.3 var(--tool); }
+header b { font-size: 18px; margin-right: auto; }
+.later { border: 1px dashed var(--quiet); color: var(--quiet); padding: 7px 12px; border-radius: 2px; cursor: not-allowed; }
+.note { margin: 0; padding: 0 24px 9px; font-size: 14px; color: var(--quiet); border-bottom: 1px solid var(--rule); }
+
+/* Two columns, each scrolling by itself. */
+main { display: grid; grid-template-columns: 5fr 7fr; height: calc(100vh - 87px); height: calc(100dvh - 87px); }
+.about { padding: 22px 32px 20px 24px; overflow: auto; }
+h1 { font-size: clamp(27px, 2.75vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -.012em; margin: 0 0 14px; text-wrap: balance; }
+p { margin: 0 0 10px; max-width: 48ch; }
+#disc { float: right; width: 190px; height: 190px; margin: 0 0 8px 14px; }
+.key { list-style: none; margin: 0 0 16px; padding: 0; clear: both; }
+.key li, .key button { display: grid; grid-template-columns: 11px auto 1fr; gap: 12px; align-items: center; min-height: 25px; }
+.key li:has(button) { display: block; }
+.key .n { color: var(--quiet); font-variant-numeric: tabular-nums; }
+.key button { color: var(--ghost); }
+.key button u { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.key button .n { color: inherit; }
+
+/* The mark: full, half, or dotted and empty. */
+.m { width: 11px; height: 16px; border: 1.5px solid var(--ink); flex: none; }
+.rebuild .m { background: var(--ink); }
+.notice .m { background: linear-gradient(to top, var(--ink) 50%, transparent 50%); }
+.vanish .m { border-style: dotted; border-color: var(--quiet); }
+.plus { width: 11px; flex: none; text-align: center; font: 700 15px/1 var(--tool); }
+
+/* What I say. */
+#say { border-left: 3px solid var(--ink); padding: 1px 0 1px 14px; }
+#say.ghostly { border-color: var(--ghost); }
+#words { min-height: 174px; }
+#words p { font-size: 18px; line-height: 1.35; }
+#words small { display: block; font-size: 14px; line-height: 1.4; color: var(--quiet); margin-bottom: 7px; max-width: 58ch; }
+#acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.act { border: 1px solid var(--ink); border-radius: 2px; padding: 8px 14px; min-height: 44px; }
+.act.main { background: var(--ink); color: var(--page); }
+.act.asked { border-color: var(--rule); color: var(--quiet); }
+.link { text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 4px; }
+
+/* The record. */
+.record { background: var(--sheet); border-left: 1px solid var(--rule); overflow: auto; }
+ol { list-style: none; margin: 0; padding: 8px 0; font: 14px/1.35 var(--tool); }
+ol li { overflow: hidden; }
+ol button { display: flex; gap: 12px; align-items: center; width: 100%; min-height: 27px; padding: 4px 20px; }
+ol button:focus-visible { outline-offset: -2px; }
+ol .now > button { background: var(--page); }
+ol .rests > button { box-shadow: inset 2px 0 var(--ink); }
+ol time { flex: none; width: 5ch; color: var(--quiet); }
+ol .words { flex: 1; min-width: 0; overflow-wrap: break-word; }
+ol .ghost > button { background: var(--band); color: var(--ghost); border-block: 1px dashed var(--ghost); padding-block: 6px; }
+ol .ghost time { color: inherit; width: auto; }
+ol .ghost em { font-style: normal; font-weight: 700; }
+ol .writes > button { animation: write .45s steps(24) both; }
+@keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* One column; what I say and every button move to a sheet at the bottom. */
+@media (max-width: 999px) {
+  header { padding: 8px 16px; }
+  header .wide { display: none; }
+  .note { padding: 0 16px 8px; font-size: 13px; line-height: 1.35; }
+  main { display: block; height: auto; }
+  .about { padding: 16px 16px 4px; overflow: visible; }
+  #disc { width: 160px; height: 160px; }
+  .key { margin-bottom: 12px; clear: none; }
+  .key button { min-height: 44px; }
+  #words p { font-size: 16px; margin-bottom: 6px; }
+  #words small { font-size: 13px; margin-bottom: 5px; }
+  #words { min-height: 0; }
+  .laptop { display: none !important; }
+  #say { position: fixed; inset: auto 0 0; z-index: 1; background: var(--page); border: 0; border-top: 3px solid var(--ink); padding: 10px 16px 12px; max-height: 60vh; overflow: auto; }
+  .record { border: 0; border-top: 1px solid var(--rule); padding-bottom: var(--sheet-height); }
+  ol button { min-height: 44px; padding: 6px 16px; }
+}
+@media (max-width: 759px) {
+  #disc { width: 104px; height: 104px; margin-left: 10px; }
+  ol { font-size: 13px; }
+  ol .ghost time { width: 5ch; }
+}
+@media (prefers-reduced-motion: reduce) { ol .writes > button { animation: none; } }
+</style>
+
+<header>
+  <b>nor</b>
+  <button class="later wide" disabled>Install</button>
+  <button class="later wide" disabled>Source</button>
+  <button class="later" disabled>Open your file</button>
+</header>
+<p class="note" style="max-width:none">Sketch. The predictions are real output from a prototype; opening your own file comes later.</p>
+<main>
+  <section class="about" aria-label="What this is">
+    <svg id="disc" viewBox="-101 -101 202 202" role="img"></svg>
+    <h1>Remove any line. I have already written down whether I will notice.</h1>
+    <p>This is one night in the record of a listening house. The mark beside each line is my prediction, made before you arrived.</p>
+    <ul class="key" id="key"></ul>
+    <div id="say"><div id="words"></div><div id="acts"></div></div>
+    <div id="live" class="unseen" role="status"></div>
+  </section>
+  <section class="record" aria-label="The record"><ol id="rows"></ol></section>
+</main>
+<noscript><p class="note">This sketch needs scripts to show the record.</p></noscript>
+
+<script type="application/json" id="found">{{FOUND}}</script>
+<script>
+'use strict';
+// Everything the page says about the record was written by the engine beforehand: `found` holds,
+// for each line, the mark, the reasons, and what was reported once that line was really gone.
+const found = JSON.parse(document.getElementById('found').textContent);
+const $ = (id) => document.getElementById(id);
+const list = $('rows');
+const narrow = matchMedia('(max-width: 999px)');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+// What has been done to the record. One removal at a time: a line, the whole visit, or nothing.
+let record = found.plain;
+let gone = { what: 'nothing' }; // or { what: 'line', line } or { what: 'visit' }
+let said = 'rest';              // what the panel returns to when a preview ends
+let everRemoved = false;
+let busy = false;
+let quiet = false;              // focus moved by the page, not by the visitor
+let asked = new Set();
+
+const clock = (minutes) =>
+  [Math.floor(minutes / 60) % 24, minutes % 60].map((n) => String(n).padStart(2, '0')).join(':');
+const plain = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? String(n);
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+
+function element(name, className, text) {
+  const e = document.createElement(name);
+  if (className) e.className = className;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// ---- What is missing now ----
+
+const isGone = (i) =>
+  gone.what === 'line' ? gone.line === i : gone.what === 'visit' && record.visit.gone.includes(i);
+
+function ghosts() {
+  const news = gone.what === 'line' ? record.lines[gone.line] : gone.what === 'visit' ? record.visit : {};
+  const fresh = (news.ghosts ?? []).map((g) => ({ ...g, fresh: true }));
+  const old = news.others ?? record.ghosts;
+  return [...fresh, ...old].sort((a, b) => a.place - b.place || a.time - b.time);
+}
+
+// ---- The record ----
+
+const AFTER = { rebuild: 'written back', notice: 'noticed, but not every word', vanish: 'not noticed' };
+
+function draw(writes) {
+  const missing = ghosts();
+  const items = [];
+  record.lines.forEach((line, i) => {
+    if (!isGone(i)) {
+      const item = element('li', line.fate);
+      const row = element('button');
+      row.append(element('span', 'm'), element('time', '', clock(line.time)), element('span', 'words', line.text));
+      row.setAttribute('aria-label', `${clock(line.time)}, ${line.text}. If removed: ${AFTER[line.fate]}.`);
+      item.dataset.line = i;
+      item.append(row);
+      items.push(item);
+    }
+    for (const g of missing.filter((g) => g.place === i)) {
+      const item = element('li', 'ghost' + (g.fresh && writes ? ' writes' : ''));
+      const row = element('button');
+      row.append(element('span', 'plus', '+'), element('time', '', `about ${clock(g.time)}`),
+        element('span', 'words', g.text), element('em', '', 'missing'));
+      row.setAttribute('aria-label', `Missing, about ${clock(g.time)}: ${g.text}.`);
+      item.dataset.ghost = g.fresh ? 'new' : 'old';
+      item.append(row);
+      items.push(item);
+    }
+  });
+  for (const item of items) item.firstChild.tabIndex = -1;
+  items[0].firstChild.tabIndex = 0;
+  list.replaceChildren(...items);
+  drawDisc(missing);
+  drawKey();
+}
+
+const rows = () => [...list.children];
+const rowOf = (i) => list.querySelector(`[data-line="${i}"]`);
+
+/// Moves the one tab stop, and the focus with it.
+function focusRow(item, byPage) {
+  for (const b of list.querySelectorAll('[tabindex="0"]')) b.tabIndex = -1;
+  item.firstChild.tabIndex = 0;
+  quiet = byPage;
+  item.firstChild.focus({ preventScroll: true });
+  quiet = false;
+  show(item, byPage);
+}
+
+/// Scrolls just enough to see a row, or brings a row that is out of sight to the middle.
+function show(item, middle, glide = middle) {
+  const box = item.getBoundingClientRect();
+  const frame = narrow.matches
+    ? { top: 0, bottom: innerHeight - $('say').offsetHeight }
+    : list.parentElement.getBoundingClientRect();
+  const margin = middle ? 40 : 4;
+  let by = 0;
+  if (box.top < frame.top + margin) by = box.top - frame.top - margin;
+  if (box.bottom > frame.bottom - margin) by = box.bottom - frame.bottom + margin;
+  if (!by) return;
+  if (middle) by = (box.top + box.bottom - frame.top - frame.bottom) / 2;
+  const far = glide && !still.matches && Math.abs(by) < 1500 ? 'smooth' : 'instant';
+  (narrow.matches ? window : list.parentElement).scrollBy({ top: by, behavior: far });
+}
+
+// ---- The disc: one tick for each line, clockwise from the top ----
+
+function tick(at, from, to) {
+  const angle = (at / record.lines.length) * 2 * Math.PI - Math.PI / 2;
+  const point = (r) => `${(r * Math.cos(angle)).toFixed(2)} ${(r * Math.sin(angle)).toFixed(2)}`;
+  return `M${point(from)}L${point(to)}`;
+}
+function drawDisc(missing) {
+  const n = record.lines.length;
+  const path = (d, width, colour) => {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('stroke', `var(--${colour})`);
+    p.setAttribute('stroke-width', width);
+    return p;
+  };
+  const reach = { rebuild: 92, notice: 68, vanish: 50 };
+  const width = Math.min(2.6, 280 / n);
+  const all = Object.keys(reach).map((fate) => {
+    const d = record.lines.map((l, i) => (l.fate === fate && !isGone(i) ? tick(i, 46, reach[fate]) : ''));
+    return path(d.join('') || 'M0 0', fate === 'vanish' ? 1.6 : width, 'ink');
+  });
+  const lost = path(missing.map((g) => tick(g.place + 0.5, 20, 100)).join('') || 'M0 0', 3, 'ghost');
+  const here = path('M0 0', 3, 'ink');
+  here.id = 'here';
+  $('disc').replaceChildren(...all, lost, here);
+  const s = shares();
+  $('disc').setAttribute('aria-label',
+    `Disc of ${n} lines: ${s.rebuild}% rebuilt, ${s.notice}% noticed, ${s.vanish}% lost. ${missing.length} missing.`);
+}
+
+function shares() {
+  const n = record.lines.length;
+  const share = (fate) => Math.round((100 * record.lines.filter((l) => l.fate === fate).length) / n);
+  return { rebuild: share('rebuild'), notice: share('notice'), vanish: share('vanish') };
+}
+function drawKey() {
+  const s = shares();
+  const entry = (fate, text) => {
+    const li = element('li', fate);
+    li.append(element('span', 'm'), element('span', '', text), element('span', 'n', `${s[fate]}%`));
+    return li;
+  };
+  const before = element('li');
+  const jump = element('button');
+  jump.append(element('span', 'plus', '+'), element('u', '', 'Missing before you came.'),
+    element('span', 'n', `${plain(record.ghosts.length)} line`));
+  jump.onclick = nextGhost;
+  before.append(jump);
+  $('key').replaceChildren(entry('rebuild', 'I will write it back.'),
+    entry('notice', 'I will know something is gone.'), entry('vanish', 'You will get away with it.'), before);
+}
+
+// ---- What I say ----
+
+const PREVIEW = {
+  rebuild: 'Remove this and I will write it back, word for word.',
+  notice: 'Remove this and I will know what is gone, but not every word of it.',
+  vanish: 'Remove this and I will not know. Nothing else in the record tells me to expect it.',
+};
+
+/// Fills the panel. `buttons` are [text, action, class].
+function say(words, small, buttons, { ghostly = false, aloud = true } = {}) {
+  $('say').className = ghostly ? 'ghostly' : '';
+  $('words').replaceChildren(...[].concat(words).map((t) => element('p', '', t)),
+    ...small.map((t) => (t instanceof Node ? t : element('small', '', t))));
+  if (buttons) {
+    $('acts').replaceChildren(...buttons.map(([text, action, className]) => {
+      const b = element('button', className ?? 'act', text);
+      b.onclick = action;
+      if (!action) b.disabled = true;
+      return b;
+    }));
+  }
+  if (aloud) $('live').textContent = [].concat(words, small.map((t) => t.textContent ?? t)).join(' ');
+  document.documentElement.style.setProperty('--sheet-height', narrow.matches ? $('say').offsetHeight + 'px' : '0px');
+}
+
+const putBack = ['Put everything back', restore];
+const wholeVisit = (className) => [`Take out ${record.visit.who}'s whole visit`, takeVisit, className];
+
+/// Says what fits the present state of the record.
+function settle(aloud = true) {
+  unmark();
+  SAY[said](aloud);
+}
+const SAY = {
+  rest(aloud) {
+    const hint = element('small', 'laptop', 'Point at one to see what holds it. Click to remove it. Arrow keys and Enter work too.');
+    say('Choose a line.', [hint], everRemoved ? [wholeVisit()] : [wholeVisit('act laptop')], { aloud });
+  },
+  removed(aloud) {
+    const line = record.lines[gone.line];
+    const kept = line.outcome === line.fate ? 'Prediction kept.' : 'Prediction broken.';
+    const words = {
+      rebuild: `You removed "${line.text}". I have written it back.`,
+      notice: 'Something is gone. I know what kind of line it was and where it stood.',
+      vanish: 'It is gone, and I have nothing to say. I told you that you would get away with it.',
+    }[line.outcome];
+    const small = {
+      rebuild: `I can place it between two lines, not to the minute. ${kept}`,
+      notice: `A question mark is a word I could not recover. ${kept}`,
+      vanish: kept,
+    }[line.outcome];
+    say(words, [small, 'Remove another and this one goes back first.'],
+      [putBack, wholeVisit(), ['How could you know?', explain, 'link']], { ghostly: line.outcome !== 'vanish', aloud });
+  },
+  explained(aloud) {
+    say('I did not guess. I read the record once and marked what each line rests on.',
+      [`Then the marks were tested. Each of the ${record.lines.length} lines was really removed, one at a time, and the rest learned again from nothing. Every mark was right.`],
+      [putBack, wholeVisit()], { aloud });
+  },
+  visit(aloud) {
+    const { visit, visits, lines } = record;
+    if (!visit.ghosts.length) {
+      return say(`${capital(plain(visit.gone.length))} lines, and I have nothing to say. Everyone who could have contradicted you left with them.`,
+        ['My marks are for one line at a time. I made no promise about a whole visit.'],
+        [['Number the visits', numberVisits, 'act main'], putBack], { aloud });
+    }
+    const caller = (from, step) => {
+      for (let i = from; ; i += step) {
+        const name = lines[i].text.match(/^door: opened by (\w+)/);
+        if (name) return name[1];
+      }
+    };
+    const [first, last] = [visit.gone[0], visit.gone.at(-1)];
+    say(`Someone came in between ${caller(first - 1, -1)} and ${caller(last + 1, 1)}. I do not know who. I know they were numbered.`,
+      ['One added number per visit. That is all it took.',
+        `Tried on ${visits.all} visits, one at a time: I noticed ${found.plain.visits.noticed} without numbers and ${visits.noticed} with them.`],
+      [putBack], { ghostly: true, aloud });
+  },
+  corrow(aloud) {
+    const [ghost] = record.ghosts;
+    const disc = ghost.text.match(/\d+/)[0];
+    const minutes = record.lines.find((l) => l.text.startsWith(`plate: disc ${disc} heard`)).text.match(/(\d+) minutes/)[1];
+    const answers = {
+      'Who is Corrow?': 'The house was hers. She had me made, to write down everyone who came in. She did not ask to be left out.',
+      [`What was on disc ${disc}?`]: `I record that it was heard, for ${minutes} minutes. I do not record what it says.`,
+      'Where is it now?': 'That is not in the file, and nothing in the file points to it.',
+    };
+    const all = Object.keys(answers);
+    const latest = [...asked].at(-1);
+    const buttons = all.map((q) => [q, () => { asked.delete(q); asked.add(q); SAY.corrow(true); }, asked.has(q) ? 'act asked' : 'act']);
+    const small = latest ? [] : [ghost.why, 'I cannot tell a line taken out from a line never written.'];
+    const words = latest ? [answers[latest]] : ['You did not remove this. It was missing before you came.'];
+    if (asked.size === all.length) {
+      small.push(element('p', '', 'Now show me something of yours.'));
+      buttons.push(['Open your file', null, 'later']);
+    }
+    say(words, small, buttons, { ghostly: true, aloud });
+  },
+};
+
+function explain() { said = 'explained'; settle(); }
+
+// ---- Pointing at a line ----
+
+function unmark() {
+  for (const e of list.querySelectorAll('.now, .rests')) e.classList.remove('now', 'rests');
+  $('here').setAttribute('d', 'M0 0');
+}
+function preview(item) {
+  if (busy) return;
+  if (item.dataset.ghost) {
+    // The panel already speaks of a line that has just gone; the older ghost waits to be chosen.
+    settle(false);
+    item.classList.add('now');
+    return;
+  }
+  const i = Number(item.dataset.line);
+  const line = record.lines[i];
+  unmark();
+  item.classList.add('now');
+  for (const n of line.why.flatMap((w) => w.on)) rowOf(n)?.classList.add('rests');
+  $('here').setAttribute('d', tick(i, 40, 100));
+  const small = line.why.map((w) => found.sentences[w.say]);
+  if (line.more) small.push(`And ${line.more} more.`);
+  say(PREVIEW[line.fate], small,
+    narrow.matches ? [['Remove it', () => remove(i), 'act main'], ['Leave it', () => settle()]] : null, { aloud: false });
+}
+
+// ---- Removing ----
+
+const wait = (ms) => new Promise((done) => setTimeout(done, still.matches ? 0 : ms));
+
+/// Redraws the record while the row `anchor` stays where it is on the screen.
+function redrawAround(anchor, writes) {
+  const place = () => rowOf(anchor)?.getBoundingClientRect().top;
+  const before = place();
+  draw(writes);
+  const after = place();
+  if (before !== undefined && after !== undefined) {
+    (narrow.matches ? window : list.parentElement).scrollBy({ top: after - before, behavior: 'instant' });
+  }
+}
+
+async function close(items) {
+  if (still.matches) return;
+  await Promise.all(items.map((item) => {
+    const height = item.offsetHeight;
+    return item.animate([{ height: `${height}px`, opacity: 1 }, { height: 0, opacity: 0 }], { duration: 160, fill: 'forwards' }).finished;
+  }));
+}
+
+/// Closes the rows, waits, then lets the engine's finding appear.
+async function take(next, items, anchor, afterwards) {
+  if (busy) return;
+  busy = true;
+  unmark();
+  await close(items);
+  gone = next;
+  everRemoved = true;
+  said = next.what === 'visit' ? 'visit' : 'removed';
+  // For a moment the line is simply not there.
+  const written = ghosts().filter((g) => g.fresh);
+  redrawAround(anchor, true);
+  for (const e of list.querySelectorAll('[data-ghost=new]')) e.hidden = true;
+  await wait(350);
+  for (const e of list.querySelectorAll('[data-ghost=new]')) e.hidden = false;
+  settle();
+  busy = false;
+  focusRow(written.length ? list.querySelector('[data-ghost=new]') : afterwards(), true);
+}
+
+function remove(i) {
+  const kept = (j) => j >= 0 && j < record.lines.length;
+  const anchor = kept(i - 1) ? i - 1 : i + 1;
+  return take({ what: 'line', line: i }, [rowOf(i)], anchor, () => rowOf(kept(i + 1) ? i + 1 : i - 1));
+}
+
+function takeVisit() {
+  const { gone: lines } = record.visit;
+  if (gone.what !== 'nothing') { gone = { what: 'nothing' }; draw(); }
+  show(rowOf(lines[0]), true, false);
+  return take({ what: 'visit' }, lines.map(rowOf), lines[0] - 1, () => rowOf(lines.at(-1) + 1));
+}
+
+/// The same night with a number at each opening of the door, and the same visit gone from it.
+async function numberVisits() {
+  record = found.numbered;
+  gone = { what: 'nothing' };
+  draw();
+  await takeVisit();
+}
+
+function restore() {
+  if (busy) return;
+  const anchor = gone.what === 'line' ? gone.line : gone.what === 'visit' ? record.visit.gone[0] : null;
+  record = found.plain;
+  gone = { what: 'nothing' };
+  said = 'rest';
+  draw();
+  settle();
+  if (anchor !== null) focusRow(rowOf(anchor), true);
+}
+
+function nextGhost() {
+  if (busy) return;
+  const all = rows();
+  const from = all.indexOf(document.activeElement?.parentElement);
+  const next = all.find((e, k) => k > from && e.dataset.ghost) ?? all.find((e) => e.dataset.ghost);
+  if (next) choose(next);
+}
+
+/// A ghost was chosen: the old one opens Corrow's scene, a new one repeats what was said of it.
+function choose(item) {
+  if (item.dataset.ghost === 'old') { said = 'corrow'; asked = new Set(); }
+  else said = gone.what === 'visit' ? 'visit' : 'removed';
+  settle();
+  item.classList.add('now');
+  focusRow(item, true);
+}
+
+// ---- Pointer and keyboard ----
+
+let lastPointer = null;
+list.addEventListener('pointermove', (e) => {
+  const item = e.target.closest('li');
+  // Rows moving under a resting pointer are not a choice.
+  const moved = !lastPointer || Math.hypot(e.clientX - lastPointer.x, e.clientY - lastPointer.y) > 6;
+  if (busy || narrow.matches || !item || !moved) return;
+  lastPointer = { x: e.clientX, y: e.clientY };
+  if (!item.classList.contains('now')) preview(item);
+});
+list.addEventListener('pointerdown', (e) => { lastPointer = { x: e.clientX, y: e.clientY }; });
+list.addEventListener('pointerleave', () => { if (!busy && !narrow.matches) settle(false); });
+list.addEventListener('focusin', (e) => { if (!quiet && e.target.matches(':focus-visible')) preview(e.target.closest('li')); });
+list.addEventListener('click', (e) => {
+  const item = e.target.closest('li');
+  if (!item || busy) return;
+  const byKey = e.detail === 0;
+  if (item.dataset.ghost) choose(item);
+  else if (narrow.matches && !byKey) { preview(item); show(item, false); }
+  else remove(Number(item.dataset.line));
+});
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const item = document.activeElement?.closest?.('#rows li');
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (item && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) {
+    e.preventDefault();
+    const all = rows();
+    const at = all.indexOf(item);
+    focusRow(all[{ ArrowDown: Math.min(at + 1, all.length - 1), ArrowUp: Math.max(at - 1, 0), Home: 0, End: all.length - 1 }[key]], false);
+  } else if (item?.dataset.line && key === 'Delete') remove(Number(item.dataset.line));
+  else if (key === 'z' && gone.what !== 'nothing') restore();
+  else if (key === 'g') nextGhost();
+  else if (key === 'Escape' && !busy) {
+    if (said === 'corrow' || said === 'explained') said = { nothing: 'rest', line: 'removed', visit: 'visit' }[gone.what];
+    settle();
+  }
+});
+narrow.addEventListener('change', () => settle(false));
+
+draw();
+settle(false);
+</script>
+</html>

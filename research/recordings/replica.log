@@ -1,0 +1,343 @@
+23706:C 24 Dec 2026 11:23:14.258 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+23706:C 24 Dec 2026 11:23:14.258 # Redis version=7.0.15, bits=64, commit=00000000, modified=0, pid=23706, just started
+23706:C 24 Dec 2026 11:23:14.258 # Configuration loaded
+23706:S 24 Dec 2026 11:23:14.259 * monotonic clock: POSIX clock_gettime
+23706:S 24 Dec 2026 11:23:14.259 * Running mode=standalone, port=16400.
+23706:S 24 Dec 2026 11:23:14.259 # Server initialized
+23706:S 24 Dec 2026 11:23:14.259 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+23706:S 24 Dec 2026 11:23:14.311 * Ready to accept connections
+23706:S 24 Dec 2026 11:23:14.311 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:14.311 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:14.312 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:23:14.312 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:23:14.312 * Partial resynchronization not possible (no cached master)
+23706:S 24 Dec 2026 11:23:19.483 * Full resync from master: bfc6ea7054e5fedbd0abf068ea96d907a8ace860:88
+23706:S 24 Dec 2026 11:23:19.483 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:23:19.483 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:23:19.483 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:23:19.496 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:23:19.496 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:23:19.496 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:23:19.496 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:23:19.496 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:23:19.587 - Client closed connection id=3 addr=127.0.0.1:16399 laddr=127.0.0.1:57244 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:23:19.587 # Connection with master lost.
+23706:S 24 Dec 2026 11:23:19.587 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:23:19.587 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:19.587 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:19.587 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:23:20.508 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:20.508 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:20.508 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:23:20.508 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:23:20.508 * Trying a partial resynchronization (request bfc6ea7054e5fedbd0abf068ea96d907a8ace860:89).
+23706:S 24 Dec 2026 11:23:24.604 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:23:25.267 * Full resync from master: b2473131207f0cc862d48ab395e89bbbe5ba245a:88
+23706:S 24 Dec 2026 11:23:25.267 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:23:25.267 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:23:25.267 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:23:25.267 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:23:25.268 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:23:25.268 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:23:25.268 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:23:25.268 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:23:25.268 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:23:25.364 - Client closed connection id=4 addr=127.0.0.1:16399 laddr=127.0.0.1:57286 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=0 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:23:25.364 # Connection with master lost.
+23706:S 24 Dec 2026 11:23:25.364 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:23:25.364 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:25.364 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:25.364 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:23:25.623 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:25.623 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:25.623 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:23:25.624 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:23:25.624 * Trying a partial resynchronization (request b2473131207f0cc862d48ab395e89bbbe5ba245a:89).
+23706:S 24 Dec 2026 11:23:29.705 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:23:30.583 * Full resync from master: d9ec5a68ac09bd62fd778265dda52af518ab1ff1:88
+23706:S 24 Dec 2026 11:23:30.584 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:23:30.584 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:23:30.584 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:23:30.584 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:23:30.585 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:23:30.585 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:23:30.585 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:23:30.585 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:23:30.585 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:23:30.682 - Client closed connection id=5 addr=127.0.0.1:16399 laddr=127.0.0.1:56026 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=0 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:23:30.682 # Connection with master lost.
+23706:S 24 Dec 2026 11:23:30.682 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:23:30.682 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:30.682 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:30.682 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:23:30.711 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:30.711 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:30.711 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:23:31.717 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:31.717 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:31.717 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:23:31.717 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:23:31.718 * Trying a partial resynchronization (request d9ec5a68ac09bd62fd778265dda52af518ab1ff1:89).
+23706:S 24 Dec 2026 11:23:34.728 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:23:36.132 * Full resync from master: 05f2a5020255f186011bcdd09bced9a428e7ccb2:88
+23706:S 24 Dec 2026 11:23:36.136 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:23:36.136 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:23:36.136 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:23:36.136 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:23:36.137 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:23:36.137 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:23:36.137 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:23:36.137 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:23:36.137 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:23:36.235 - Client closed connection id=6 addr=127.0.0.1:16399 laddr=127.0.0.1:36716 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=0 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:23:36.235 # Connection with master lost.
+23706:S 24 Dec 2026 11:23:36.235 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:23:36.235 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:36.235 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:36.235 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:23:36.744 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:36.744 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:36.744 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:23:36.747 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:23:36.747 * Trying a partial resynchronization (request 05f2a5020255f186011bcdd09bced9a428e7ccb2:89).
+23706:S 24 Dec 2026 11:23:39.758 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:23:41.372 * Full resync from master: d026ad1b603c42544b76f803c72ce2c415978e5a:88
+23706:S 24 Dec 2026 11:23:41.372 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:23:41.372 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:23:41.372 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:23:41.372 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:23:41.373 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:23:41.373 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:23:41.373 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:23:41.373 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:23:41.373 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:23:41.473 - Client closed connection id=7 addr=127.0.0.1:16399 laddr=127.0.0.1:36740 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=0 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:23:41.473 # Connection with master lost.
+23706:S 24 Dec 2026 11:23:41.473 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:23:41.473 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:41.473 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:41.473 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:23:41.765 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:41.765 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:41.765 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:23:42.771 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:42.771 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:42.771 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:23:42.771 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:23:42.771 * Trying a partial resynchronization (request d026ad1b603c42544b76f803c72ce2c415978e5a:89).
+23706:S 24 Dec 2026 11:23:44.783 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:23:47.100 * Full resync from master: b5793e8deb820040da134e15231b80007006f8b5:88
+23706:S 24 Dec 2026 11:23:47.104 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:23:47.104 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:23:47.104 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:23:47.104 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:23:47.105 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:23:47.105 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:23:47.105 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:23:47.105 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:23:47.105 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:23:47.202 - Client closed connection id=8 addr=127.0.0.1:16399 laddr=127.0.0.1:39356 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=0 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:23:47.202 # Connection with master lost.
+23706:S 24 Dec 2026 11:23:47.202 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:23:47.202 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:47.202 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:47.202 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:23:47.797 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:47.797 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:47.797 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:23:48.800 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:48.800 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:48.800 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:23:48.800 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:23:48.801 * Trying a partial resynchronization (request b5793e8deb820040da134e15231b80007006f8b5:89).
+23706:S 24 Dec 2026 11:23:49.804 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:23:53.833 * Full resync from master: b072c55e4547bc3100f6ba17b572fb9d971a070c:88
+23706:S 24 Dec 2026 11:23:53.836 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:23:53.836 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:23:53.836 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:23:53.836 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:23:53.837 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:23:53.837 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:23:53.837 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:23:53.837 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:23:53.837 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:23:53.936 - Client closed connection id=9 addr=127.0.0.1:16399 laddr=127.0.0.1:39394 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=0 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:23:53.936 # Connection with master lost.
+23706:S 24 Dec 2026 11:23:53.936 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:23:53.936 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:53.936 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:53.936 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:23:54.820 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:23:54.820 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:54.820 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:54.821 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:23:54.821 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:23:54.821 * Trying a partial resynchronization (request b072c55e4547bc3100f6ba17b572fb9d971a070c:89).
+23706:S 24 Dec 2026 11:23:59.471 * Full resync from master: 3a4f92cbd81754b63da9c2530c4936ec348ff129:88
+23706:S 24 Dec 2026 11:23:59.472 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:23:59.472 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:23:59.472 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:23:59.472 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:23:59.473 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:23:59.473 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:23:59.473 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:23:59.473 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:23:59.473 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:23:59.569 - Client closed connection id=10 addr=127.0.0.1:16399 laddr=127.0.0.1:41138 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=0 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:23:59.569 # Connection with master lost.
+23706:S 24 Dec 2026 11:23:59.569 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:23:59.569 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:59.569 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:59.569 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:23:59.837 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:23:59.837 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:23:59.837 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:23:59.837 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:23:59.837 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:23:59.837 * Trying a partial resynchronization (request 3a4f92cbd81754b63da9c2530c4936ec348ff129:89).
+23706:S 24 Dec 2026 11:24:04.703 * Full resync from master: 7e1d540192f5949d0b7c15d5b7751fc3891b3910:88
+23706:S 24 Dec 2026 11:24:04.708 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:24:04.708 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:24:04.708 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:24:04.709 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:24:04.709 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:24:04.709 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:24:04.709 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:24:04.709 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:24:04.709 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:24:04.805 - Client closed connection id=11 addr=127.0.0.1:16399 laddr=127.0.0.1:41174 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=0 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:24:04.805 # Connection with master lost.
+23706:S 24 Dec 2026 11:24:04.806 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:24:04.806 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:04.806 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:04.806 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:24:04.853 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:24:04.853 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:04.853 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:04.853 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:24:05.856 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:05.856 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:05.856 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:24:05.857 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:24:05.857 * Trying a partial resynchronization (request 7e1d540192f5949d0b7c15d5b7751fc3891b3910:89).
+23706:S 24 Dec 2026 11:24:09.869 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:24:10.237 * Full resync from master: e7cd87d45261798558cbf04b0bdaca4c4e6f59d6:90
+23706:S 24 Dec 2026 11:24:10.240 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:24:10.240 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:24:10.240 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:24:10.240 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:24:10.242 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:24:10.242 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:24:10.242 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:24:10.242 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:24:10.242 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:24:10.340 - Client closed connection id=12 addr=127.0.0.1:16399 laddr=127.0.0.1:54444 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=0 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:24:10.340 # Connection with master lost.
+23706:S 24 Dec 2026 11:24:10.340 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:24:10.341 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:10.341 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:10.341 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:24:10.873 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:10.873 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:10.873 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:24:10.873 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:24:10.874 * Trying a partial resynchronization (request e7cd87d45261798558cbf04b0bdaca4c4e6f59d6:91).
+23706:S 24 Dec 2026 11:24:14.885 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:24:15.770 * Full resync from master: 8de22e15449b4d37f1927a4b84f78324436deaae:90
+23706:S 24 Dec 2026 11:24:15.772 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:24:15.772 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:24:15.772 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:24:15.772 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:24:15.773 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:24:15.773 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:24:15.773 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:24:15.773 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:24:15.773 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:24:15.873 - Client closed connection id=13 addr=127.0.0.1:16399 laddr=127.0.0.1:54476 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=0 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:24:15.873 # Connection with master lost.
+23706:S 24 Dec 2026 11:24:15.873 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:24:15.873 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:15.873 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:15.873 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:24:15.889 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:15.889 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:15.889 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:24:16.893 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:16.893 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:16.893 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:24:16.893 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:24:16.894 * Trying a partial resynchronization (request 8de22e15449b4d37f1927a4b84f78324436deaae:91).
+23706:S 24 Dec 2026 11:24:19.904 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:24:21.504 * Full resync from master: 7bb727a2c12c3dc02ee8af9f0e0d8408c12e97d1:90
+23706:S 24 Dec 2026 11:24:21.508 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:24:21.508 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:24:21.508 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:24:21.508 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:24:21.509 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:24:21.509 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:24:21.509 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:24:21.509 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:24:21.509 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:24:21.607 - Client closed connection id=14 addr=127.0.0.1:16399 laddr=127.0.0.1:41892 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=35 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:24:21.607 # Connection with master lost.
+23706:S 24 Dec 2026 11:24:21.607 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:24:21.607 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:21.607 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:21.607 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:24:21.911 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:21.911 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:21.911 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:24:22.914 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:22.914 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:22.914 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:24:22.919 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:24:22.919 * Trying a partial resynchronization (request 7bb727a2c12c3dc02ee8af9f0e0d8408c12e97d1:91).
+23706:S 24 Dec 2026 11:24:24.921 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:24:27.144 * Full resync from master: 3731bc855ac0c88b855253e8940310608262ba46:90
+23706:S 24 Dec 2026 11:24:27.151 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:24:27.151 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:24:27.151 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:24:27.151 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:24:27.152 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:24:27.152 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:24:27.152 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:24:27.152 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:24:27.152 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:24:27.246 - Client closed connection id=15 addr=127.0.0.1:16399 laddr=127.0.0.1:33932 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=0 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:24:27.246 # Connection with master lost.
+23706:S 24 Dec 2026 11:24:27.246 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:24:27.246 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:27.246 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:27.246 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:24:27.935 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:27.935 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:27.935 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:24:27.936 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:24:27.936 * Trying a partial resynchronization (request 3731bc855ac0c88b855253e8940310608262ba46:91).
+23706:S 24 Dec 2026 11:24:29.942 - DB 0: 1 keys (0 volatile) in 4 slots HT.
+23706:S 24 Dec 2026 11:24:32.392 * Full resync from master: 2570769993a79b3e6ac3cbeb8e44fb171c9dbc58:90
+23706:S 24 Dec 2026 11:24:32.392 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+23706:S 24 Dec 2026 11:24:32.392 * Discarding previously cached master state.
+23706:S 24 Dec 2026 11:24:32.392 * MASTER <-> REPLICA sync: Flushing old data
+23706:S 24 Dec 2026 11:24:32.392 * MASTER <-> REPLICA sync: Loading DB in memory
+23706:S 24 Dec 2026 11:24:32.393 * Loading RDB produced by version 7.0.15
+23706:S 24 Dec 2026 11:24:32.393 * RDB age 0 seconds
+23706:S 24 Dec 2026 11:24:32.393 * RDB memory usage when created 0.95 Mb
+23706:S 24 Dec 2026 11:24:32.393 * Done loading RDB, keys loaded: 1, keys expired: 0.
+23706:S 24 Dec 2026 11:24:32.393 * MASTER <-> REPLICA sync: Finished with success
+23706:S 24 Dec 2026 11:24:32.493 - Client closed connection id=16 addr=127.0.0.1:16399 laddr=127.0.0.1:33964 fd=7 name= age=0 idle=0 flags=M db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=40954 argv-mem=0 multi-mem=0 rbs=16384 rbp=0 obl=0 oll=0 omem=0 tot-mem=58112 events=r cmd=NULL user=(superuser) redir=-1 resp=2
+23706:S 24 Dec 2026 11:24:32.493 # Connection with master lost.
+23706:S 24 Dec 2026 11:24:32.493 * Caching the disconnected master state.
+23706:S 24 Dec 2026 11:24:32.493 * Reconnecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:32.493 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:32.493 # Error condition on socket for SYNC: Connection refused
+23706:S 24 Dec 2026 11:24:32.957 * Connecting to MASTER 127.0.0.1:16399
+23706:S 24 Dec 2026 11:24:32.957 * MASTER <-> REPLICA sync started
+23706:S 24 Dec 2026 11:24:32.957 * Non blocking connect for SYNC fired the event.
+23706:S 24 Dec 2026 11:24:32.957 * Master replied to PING, replication can continue...
+23706:S 24 Dec 2026 11:24:32.957 * Trying a partial resynchronization (request 2570769993a79b3e6ac3cbeb8e44fb171c9dbc58:91).
+23706:signal-handler (1798111474) Received SIGTERM scheduling shutdown...
+23706:S 24 Dec 2026 11:24:34.225 # Failed to read response from the server: Success
+23706:S 24 Dec 2026 11:24:34.225 # Master did not reply to PSYNC, will try later
+23706:S 24 Dec 2026 11:24:34.262 # User requested shutdown...
+23706:S 24 Dec 2026 11:24:34.262 # Redis is now ready to exit, bye bye...
