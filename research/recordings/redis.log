@@ -1,0 +1,825 @@
+16374:C 24 Dec 2026 11:13:07.882 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+16374:C 24 Dec 2026 11:13:07.882 # Redis version=7.0.15, bits=64, commit=00000000, modified=0, pid=16374, just started
+16374:C 24 Dec 2026 11:13:07.882 # Configuration loaded
+16374:M 24 Dec 2026 11:13:07.883 * monotonic clock: POSIX clock_gettime
+16374:M 24 Dec 2026 11:13:07.885 * Running mode=standalone, port=0.
+16374:M 24 Dec 2026 11:13:07.885 # Server initialized
+16374:M 24 Dec 2026 11:13:07.885 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+16374:M 24 Dec 2026 11:13:07.886 * The server is now ready to accept connections at /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:08.383 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:08.383 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:08.383 - Client closed connection id=3 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:08.383 - Client closed connection id=4 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=8 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:08.387 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:08.388 - Client closed connection id=5 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=5 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:08.590 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:08.590 - Client closed connection id=6 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:08.896 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:08.897 - Client closed connection id=7 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:09.095 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:09.095 - Client closed connection id=8 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:09.100 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:09.100 - Client closed connection id=9 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:09.404 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:09.404 - Client closed connection id=10 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:09.506 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:09.507 - Client closed connection id=11 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:09.511 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:09.512 - Client closed connection id=12 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:09.719 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:09.720 - Client closed connection id=13 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:09.723 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:09.724 - Client closed connection id=14 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:09.910 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:09.911 - Client closed connection id=15 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:10.018 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:10.018 - Client closed connection id=16 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:10.031 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:10.031 - Client closed connection id=17 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:10.036 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:10.037 - Client closed connection id=18 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:10.097 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:10.098 * Background saving started by pid 16448
+16448:C 24 Dec 2026 11:13:10.099 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16448:C 24 Dec 2026 11:13:10.100 * DB saved on disk
+16448:C 24 Dec 2026 11:13:10.100 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:10.198 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:10.425 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:10.426 - Client closed connection id=19 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:10.442 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:10.443 - Client closed connection id=20 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:10.447 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:10.447 - Client closed connection id=21 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:10.833 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:10.834 - Client closed connection id=22 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:10.941 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:10.942 - Client closed connection id=23 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:11.054 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:11.055 - Client closed connection id=24 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:11.061 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:11.062 - Client closed connection id=25 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:11.149 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:11.150 - Client closed connection id=26 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:11.257 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:11.257 - Client closed connection id=27 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:11.764 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:11.765 - Client closed connection id=28 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:11.768 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:11.769 - Client closed connection id=29 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:11.773 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:11.774 - Client closed connection id=30 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:12.071 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:12.072 - Client closed connection id=31 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:12.080 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:12.081 - Client closed connection id=32 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:12.084 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:12.085 - Client closed connection id=33 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:12.478 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:12.479 - Client closed connection id=34 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:12.591 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:12.592 - Client closed connection id=35 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:12.596 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:12.597 - Client closed connection id=36 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:12.885 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:12.886 - Client closed connection id=37 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:12.913 - DB 0: 16 keys (0 volatile) in 16 slots HT.
+16374:M 24 Dec 2026 11:13:12.992 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:12.993 - Client closed connection id=38 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:13.014 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:13.015 * Background saving started by pid 16503
+16503:C 24 Dec 2026 11:13:13.016 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16503:C 24 Dec 2026 11:13:13.017 * DB saved on disk
+16503:C 24 Dec 2026 11:13:13.017 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:13.115 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:13.200 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:13.201 - Client closed connection id=39 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:13.304 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:13.304 - Client closed connection id=40 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:13.308 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:13.309 - Client closed connection id=41 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:13.507 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:13.508 - Client closed connection id=42 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:13.614 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:13.614 - Client closed connection id=43 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:13.821 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:13.821 - Client closed connection id=44 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:14.016 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:14.019 - Client closed connection id=45 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:14.023 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:14.024 - Client closed connection id=46 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:14.327 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:14.328 - Client closed connection id=47 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:14.629 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:14.630 - Client closed connection id=48 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:14.635 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:14.636 - Client closed connection id=49 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:14.636 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:14.637 - Client closed connection id=50 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:14.942 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:14.942 - Client closed connection id=51 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:15.046 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:15.047 - Client closed connection id=52 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:15.049 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:15.050 - Client closed connection id=53 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:15.051 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:15.051 - Client closed connection id=54 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:15.257 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:15.257 - Client closed connection id=55 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:15.262 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:15.263 - Client closed connection id=56 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:15.456 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:15.457 - Client closed connection id=57 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:15.764 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:15.765 - Client closed connection id=58 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:15.970 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:15.971 - Client closed connection id=59 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:15.976 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:15.976 - Client closed connection id=60 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:16.030 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:16.031 * Background saving started by pid 16570
+16570:C 24 Dec 2026 11:13:16.032 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16570:C 24 Dec 2026 11:13:16.033 * DB saved on disk
+16570:C 24 Dec 2026 11:13:16.033 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:16.131 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:16.171 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:16.172 - Client closed connection id=61 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:16.483 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:16.484 - Client closed connection id=62 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:16.487 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:16.488 - Client closed connection id=63 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:16.578 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:16.578 - Client closed connection id=64 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:16.995 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:16.995 - Client closed connection id=65 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:16.999 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:17.000 - Client closed connection id=66 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:17.085 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:17.085 - Client closed connection id=67 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:17.492 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:17.493 - Client closed connection id=68 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:17.600 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:17.600 - Client closed connection id=69 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:17.606 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:17.606 - Client closed connection id=70 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:17.611 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:17.612 - Client closed connection id=71 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:17.941 - DB 0: 32 keys (0 volatile) in 32 slots HT.
+16374:M 24 Dec 2026 11:13:18.018 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:18.019 - Client closed connection id=72 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:18.023 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:18.023 - Client closed connection id=73 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:18.108 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:18.109 - Client closed connection id=74 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:18.217 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:18.217 - Client closed connection id=75 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:18.524 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:18.525 - Client closed connection id=76 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:18.830 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:18.831 - Client closed connection id=77 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:18.835 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:18.835 - Client closed connection id=78 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:18.931 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:18.932 - Client closed connection id=79 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:19.042 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:19.042 - Client closed connection id=80 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:19.047 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:19.047 - Client closed connection id=81 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:19.049 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:19.049 * Background saving started by pid 16618
+16618:C 24 Dec 2026 11:13:19.050 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16618:C 24 Dec 2026 11:13:19.051 * DB saved on disk
+16618:C 24 Dec 2026 11:13:19.051 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:19.150 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:19.237 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:19.238 - Client closed connection id=82 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:19.543 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:19.544 - Client closed connection id=83 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:19.554 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:19.555 - Client closed connection id=84 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:19.559 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:19.560 - Client closed connection id=85 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:19.767 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:19.768 - Client closed connection id=86 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:19.772 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:19.773 - Client closed connection id=87 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:19.850 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:19.850 - Client closed connection id=88 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:19.980 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:19.980 - Client closed connection id=89 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:19.985 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:19.986 - Client closed connection id=90 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:20.057 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:20.058 - Client closed connection id=91 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:20.265 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:20.266 - Client closed connection id=92 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:20.393 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:20.393 - Client closed connection id=93 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:20.398 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:20.399 - Client closed connection id=94 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:20.772 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:20.773 - Client closed connection id=95 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:20.907 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:20.907 - Client closed connection id=96 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:20.912 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:20.913 - Client closed connection id=97 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:20.979 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:20.980 - Client closed connection id=98 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:21.220 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:21.220 - Client closed connection id=99 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:21.224 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:21.224 - Client closed connection id=100 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:21.287 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:21.288 - Client closed connection id=101 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:21.431 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:21.432 - Client closed connection id=102 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:21.436 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:21.436 - Client closed connection id=103 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:21.795 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:21.795 - Client closed connection id=104 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:21.842 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:21.843 - Client closed connection id=105 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:21.848 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:21.848 - Client closed connection id=106 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:22.068 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:22.069 * Background saving started by pid 16679
+16679:C 24 Dec 2026 11:13:22.070 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16679:C 24 Dec 2026 11:13:22.070 * DB saved on disk
+16679:C 24 Dec 2026 11:13:22.071 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:22.169 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:22.202 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:22.203 - Client closed connection id=107 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:22.256 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:22.256 - Client closed connection id=108 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:22.260 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:22.261 - Client closed connection id=109 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:22.410 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:22.410 - Client closed connection id=110 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:22.619 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:22.619 - Client closed connection id=111 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:22.725 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:22.726 - Client closed connection id=112 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:22.974 - DB 0: 49 keys (0 volatile) in 64 slots HT.
+16374:M 24 Dec 2026 11:13:23.032 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:23.032 - Client closed connection id=113 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:23.067 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:23.067 - Client closed connection id=114 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:23.071 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:23.071 - Client closed connection id=115 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:23.138 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:23.139 - Client closed connection id=116 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:23.445 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:23.445 - Client closed connection id=117 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:23.577 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:23.578 - Client closed connection id=118 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:23.583 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:23.583 - Client closed connection id=119 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:23.651 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:23.652 - Client closed connection id=120 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:23.790 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:23.791 - Client closed connection id=121 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:23.795 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:23.796 - Client closed connection id=122 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:23.858 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:23.859 - Client closed connection id=123 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:24.203 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:24.203 - Client closed connection id=124 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:24.208 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:24.208 - Client closed connection id=125 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:24.365 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:24.366 - Client closed connection id=126 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:24.873 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:24.873 - Client closed connection id=127 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:25.015 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:25.016 - Client closed connection id=128 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:25.020 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:25.020 - Client closed connection id=129 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:25.085 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:25.085 * Background saving started by pid 16743
+16743:C 24 Dec 2026 11:13:25.086 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16743:C 24 Dec 2026 11:13:25.087 * DB saved on disk
+16743:C 24 Dec 2026 11:13:25.087 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:25.186 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:25.280 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:25.281 - Client closed connection id=130 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:25.326 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:25.327 - Client closed connection id=131 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:25.332 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:25.332 - Client closed connection id=132 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:25.587 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:25.587 - Client closed connection id=133 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:25.794 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:25.794 - Client closed connection id=134 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:25.838 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:25.839 - Client closed connection id=135 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:25.843 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:25.843 - Client closed connection id=136 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:26.100 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:26.101 - Client closed connection id=137 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:26.307 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:26.308 - Client closed connection id=138 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:26.414 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:26.415 - Client closed connection id=139 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:26.550 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:26.551 - Client closed connection id=140 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:26.555 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:26.555 - Client closed connection id=141 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:26.621 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:26.622 - Client closed connection id=142 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:26.730 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:26.731 - Client closed connection id=143 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:26.837 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:26.838 - Client closed connection id=144 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:27.262 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:27.263 - Client closed connection id=145 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:27.267 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:27.268 - Client closed connection id=146 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:27.344 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:27.345 - Client closed connection id=147 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:27.651 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:27.652 - Client closed connection id=148 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:27.774 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:27.775 - Client closed connection id=149 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:27.779 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:27.779 - Client closed connection id=150 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:27.860 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:27.860 - Client closed connection id=151 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:27.986 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:27.987 - Client closed connection id=152 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:27.992 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:27.992 - Client closed connection id=153 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:28.005 - DB 0: 67 keys (0 volatile) in 128 slots HT.
+16374:M 24 Dec 2026 11:13:28.005 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:28.005 * Background saving started by pid 16817
+16817:C 24 Dec 2026 11:13:28.006 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16817:C 24 Dec 2026 11:13:28.007 * DB saved on disk
+16817:C 24 Dec 2026 11:13:28.008 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:28.106 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:28.200 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:28.200 - Client closed connection id=154 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:28.204 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:28.205 - Client closed connection id=155 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:28.270 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:28.271 - Client closed connection id=156 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:28.477 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:28.478 - Client closed connection id=157 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:28.811 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:28.811 - Client closed connection id=158 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:28.815 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:28.816 - Client closed connection id=159 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:28.885 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:28.886 - Client closed connection id=160 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:29.022 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:29.023 - Client closed connection id=161 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:29.027 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:29.028 - Client closed connection id=162 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:29.335 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:29.336 - Client closed connection id=163 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:29.340 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:29.341 - Client closed connection id=164 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:29.392 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:29.393 - Client closed connection id=165 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:29.701 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:29.701 - Client closed connection id=166 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:29.947 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:29.948 - Client closed connection id=167 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:29.952 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:29.952 - Client closed connection id=168 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:30.109 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:30.109 - Client closed connection id=169 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:30.359 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:30.360 - Client closed connection id=170 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:30.365 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:30.365 - Client closed connection id=171 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:30.616 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:30.616 - Client closed connection id=172 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:30.772 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:30.773 - Client closed connection id=173 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:30.777 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:30.778 - Client closed connection id=174 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:31.025 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:31.026 * Background saving started by pid 16889
+16889:C 24 Dec 2026 11:13:31.026 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16889:C 24 Dec 2026 11:13:31.027 * DB saved on disk
+16889:C 24 Dec 2026 11:13:31.028 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:31.123 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:31.123 - Client closed connection id=175 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=9 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:31.127 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:31.429 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:31.430 - Client closed connection id=176 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:31.584 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:31.584 - Client closed connection id=177 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:31.588 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:31.589 - Client closed connection id=178 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:31.835 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:31.836 - Client closed connection id=179 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:32.042 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:32.042 - Client closed connection id=180 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:32.094 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:32.095 - Client closed connection id=181 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:32.100 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:32.100 - Client closed connection id=182 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:32.306 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:32.307 - Client closed connection id=183 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:32.311 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:32.312 - Client closed connection id=184 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:32.349 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:32.349 - Client closed connection id=185 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:32.556 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:32.557 - Client closed connection id=186 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:32.663 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:32.663 - Client closed connection id=187 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:32.869 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:32.870 - Client closed connection id=188 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:33.037 - DB 0: 82 keys (0 volatile) in 128 slots HT.
+16374:M 24 Dec 2026 11:13:33.076 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:33.077 - Client closed connection id=189 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:33.119 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:33.119 - Client closed connection id=190 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:33.124 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:33.125 - Client closed connection id=191 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:33.332 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:33.333 - Client closed connection id=192 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:33.337 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:33.337 - Client closed connection id=193 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:33.483 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:33.484 - Client closed connection id=194 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:33.845 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:33.845 - Client closed connection id=195 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:33.850 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:33.850 - Client closed connection id=196 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:33.890 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:33.891 - Client closed connection id=197 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:34.043 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:34.043 * Background saving started by pid 16950
+16950:C 24 Dec 2026 11:13:34.044 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16950:C 24 Dec 2026 11:13:34.045 * DB saved on disk
+16950:C 24 Dec 2026 11:13:34.045 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:34.144 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:34.198 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:34.199 - Client closed connection id=198 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:34.257 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:34.258 - Client closed connection id=199 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:34.261 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:34.262 - Client closed connection id=200 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:34.306 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:34.307 - Client closed connection id=201 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:34.515 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:34.516 - Client closed connection id=202 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:35.022 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:35.022 - Client closed connection id=203 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:35.068 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:35.068 - Client closed connection id=204 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:35.072 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:35.072 - Client closed connection id=205 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:35.228 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:35.229 - Client closed connection id=206 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:35.279 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:35.280 - Client closed connection id=207 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:35.284 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:35.285 - Client closed connection id=208 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:35.535 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:35.536 - Client closed connection id=209 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:35.691 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:35.691 - Client closed connection id=210 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:35.695 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:35.696 - Client closed connection id=211 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:35.943 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:35.943 - Client closed connection id=212 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:36.003 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:36.004 - Client closed connection id=213 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:36.009 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:36.010 - Client closed connection id=214 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:36.149 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:36.150 - Client closed connection id=215 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:36.217 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:36.218 - Client closed connection id=216 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:36.222 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:36.223 - Client closed connection id=217 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:36.557 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:36.558 - Client closed connection id=218 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=5 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:37.031 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:37.032 - Client closed connection id=219 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:37.036 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:37.037 - Client closed connection id=220 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:37.060 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:37.061 * Background saving started by pid 17034
+17034:C 24 Dec 2026 11:13:37.062 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+17034:C 24 Dec 2026 11:13:37.063 * DB saved on disk
+17034:C 24 Dec 2026 11:13:37.063 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:37.064 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:37.065 - Client closed connection id=221 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=9 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:37.161 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:37.372 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:37.372 - Client closed connection id=222 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:37.643 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:37.644 - Client closed connection id=223 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:37.649 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:37.650 - Client closed connection id=224 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:37.779 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:37.780 - Client closed connection id=225 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:37.856 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:37.857 - Client closed connection id=226 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:37.861 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:37.862 - Client closed connection id=227 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:38.066 - DB 0: 95 keys (0 volatile) in 128 slots HT.
+16374:M 24 Dec 2026 11:13:38.186 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:38.187 - Client closed connection id=228 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:38.495 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:38.496 - Client closed connection id=229 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:38.668 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:38.669 - Client closed connection id=230 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:38.672 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:38.673 - Client closed connection id=231 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:38.702 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:38.702 - Client closed connection id=232 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:38.810 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:38.811 - Client closed connection id=233 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:39.196 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:39.198 - Client closed connection id=234 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:39.202 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:39.204 - Client closed connection id=235 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:39.217 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:39.217 - Client closed connection id=236 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:39.625 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:39.626 - Client closed connection id=237 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:39.911 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:39.912 - Client closed connection id=238 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:39.917 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:39.917 - Client closed connection id=239 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:39.932 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:39.932 - Client closed connection id=240 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:40.078 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:40.079 * Background saving started by pid 17091
+17091:C 24 Dec 2026 11:13:40.079 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+17091:C 24 Dec 2026 11:13:40.080 * DB saved on disk
+17091:C 24 Dec 2026 11:13:40.081 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:40.179 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:40.239 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:40.240 - Client closed connection id=241 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:40.424 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:40.425 - Client closed connection id=242 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:40.429 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:40.429 - Client closed connection id=243 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:40.746 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:40.747 - Client closed connection id=244 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:40.953 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:40.953 - Client closed connection id=245 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:41.036 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:41.037 - Client closed connection id=246 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:41.041 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:41.042 - Client closed connection id=247 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:41.059 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:41.060 - Client closed connection id=248 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:41.466 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:41.466 - Client closed connection id=249 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:41.648 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:41.649 - Client closed connection id=250 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:41.653 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:41.653 - Client closed connection id=251 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:41.672 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:41.673 - Client closed connection id=252 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:41.780 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:41.781 - Client closed connection id=253 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:42.060 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:42.060 - Client closed connection id=254 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:42.065 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:42.066 - Client closed connection id=255 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:42.188 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:42.189 - Client closed connection id=256 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:42.494 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:42.495 - Client closed connection id=257 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:42.671 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:42.672 - Client closed connection id=258 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:42.676 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:42.676 - Client closed connection id=259 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:43.001 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:43.002 - Client closed connection id=260 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:43.083 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:43.083 - Client closed connection id=261 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:43.088 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:43.089 - Client closed connection id=262 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:43.093 - DB 0: 108 keys (0 volatile) in 128 slots HT.
+16374:M 24 Dec 2026 11:13:43.093 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:43.093 * Background saving started by pid 17162
+17162:C 24 Dec 2026 11:13:43.094 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+17162:C 24 Dec 2026 11:13:43.095 * DB saved on disk
+17162:C 24 Dec 2026 11:13:43.096 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:43.194 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:43.308 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:43.309 - Client closed connection id=263 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:43.716 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:43.717 - Client closed connection id=264 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:43.895 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:43.896 - Client closed connection id=265 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:43.899 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:43.900 - Client closed connection id=266 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:44.206 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:44.207 - Client closed connection id=267 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:44.211 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:44.211 - Client closed connection id=268 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:44.223 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:44.224 - Client closed connection id=269 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:44.329 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:44.329 - Client closed connection id=270 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:44.517 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:44.518 - Client closed connection id=271 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:44.522 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:44.523 - Client closed connection id=272 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:44.835 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:44.836 - Client closed connection id=273 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:45.129 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:45.130 - Client closed connection id=274 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:45.135 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:45.136 - Client closed connection id=275 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:45.243 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:45.243 - Client closed connection id=276 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:45.542 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:45.543 - Client closed connection id=277 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:45.547 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:45.547 - Client closed connection id=278 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:45.750 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:45.751 - Client closed connection id=279 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.009 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:46.009 * Background saving started by pid 17213
+17213:C 24 Dec 2026 11:13:46.010 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+17213:C 24 Dec 2026 11:13:46.011 * DB saved on disk
+17213:C 24 Dec 2026 11:13:46.011 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:46.054 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.054 - Client closed connection id=280 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=9 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.057 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.058 - Client closed connection id=281 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=9 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.058 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.059 - Client closed connection id=282 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=9 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.110 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:46.164 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.164 - Client closed connection id=283 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.371 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.371 - Client closed connection id=284 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.465 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.466 - Client closed connection id=285 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.470 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.470 - Client closed connection id=286 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.478 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.478 - Client closed connection id=287 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.676 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.676 - Client closed connection id=288 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.681 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.682 - Client closed connection id=289 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.888 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.888 - Client closed connection id=290 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.892 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.892 - Client closed connection id=291 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:46.984 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:46.985 - Client closed connection id=292 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:47.197 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:47.198 - Client closed connection id=293 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:47.201 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:47.202 - Client closed connection id=294 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:47.291 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:47.291 - Client closed connection id=295 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:47.698 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:47.699 - Client closed connection id=296 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:47.904 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:47.905 - Client closed connection id=297 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:48.008 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:48.008 - Client closed connection id=298 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:48.013 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:48.013 - Client closed connection id=299 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:48.121 - DB 0: 122 keys (0 volatile) in 128 slots HT.
+16374:M 24 Dec 2026 11:13:48.212 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:48.213 - Client closed connection id=300 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:48.419 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:48.420 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:48.420 - Client closed connection id=301 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:48.420 - Client closed connection id=302 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=8 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:48.423 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:48.424 - Client closed connection id=303 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=5 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:48.527 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:48.527 - Client closed connection id=304 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:48.833 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:48.834 - Client closed connection id=305 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:49.027 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:49.027 * Background saving started by pid 17278
+17278:C 24 Dec 2026 11:13:49.028 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+17278:C 24 Dec 2026 11:13:49.029 * DB saved on disk
+17278:C 24 Dec 2026 11:13:49.030 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:49.128 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:49.229 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:49.229 - Client closed connection id=306 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:49.234 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:49.234 - Client closed connection id=307 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:49.240 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:49.241 - Client closed connection id=308 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:49.547 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:49.548 - Client closed connection id=309 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:49.840 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:49.840 - Client closed connection id=310 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:49.844 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:49.844 - Client closed connection id=311 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:50.054 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:50.055 - Client closed connection id=312 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:50.260 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:50.261 - Client closed connection id=313 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:50.350 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:50.350 - Client closed connection id=314 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:50.354 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:50.355 - Client closed connection id=315 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:50.367 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:50.368 - Client closed connection id=316 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:50.561 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:50.561 - Client closed connection id=317 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:50.565 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:50.566 - Client closed connection id=318 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:50.573 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:50.573 - Client closed connection id=319 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:50.879 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:50.880 - Client closed connection id=320 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:51.086 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:51.087 - Client closed connection id=321 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:51.271 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:51.272 - Client closed connection id=322 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:51.275 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:51.276 - Client closed connection id=323 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:51.393 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:51.394 - Client closed connection id=324 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:51.600 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:51.601 - Client closed connection id=325 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:51.906 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:51.907 - Client closed connection id=326 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:51.982 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:51.982 - Client closed connection id=327 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:51.986 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:51.986 - Client closed connection id=328 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:52.044 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:52.044 * Background saving started by pid 17350
+17350:C 24 Dec 2026 11:13:52.045 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+17350:C 24 Dec 2026 11:13:52.046 * DB saved on disk
+17350:C 24 Dec 2026 11:13:52.046 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:52.144 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:52.413 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:52.414 - Client closed connection id=329 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:52.720 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:52.721 - Client closed connection id=330 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:52.793 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:52.793 - Client closed connection id=331 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:52.797 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:52.797 - Client closed connection id=332 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:52.927 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:52.927 - Client closed connection id=333 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:53.003 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:53.004 - Client closed connection id=334 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:53.007 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:53.008 - Client closed connection id=335 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:53.134 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:53.135 - Client closed connection id=336 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:53.150 - DB 0: 140 keys (0 volatile) in 256 slots HT.
+16374:M 24 Dec 2026 11:13:53.641 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:53.641 - Client closed connection id=337 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:53.814 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:53.815 - Client closed connection id=338 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:53.818 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:53.819 - Client closed connection id=339 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:54.026 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:54.027 - Client closed connection id=340 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=1 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:54.031 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:54.032 - Client closed connection id=341 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:54.048 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:54.049 - Client closed connection id=342 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:54.356 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:54.356 - Client closed connection id=343 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:54.463 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:54.463 - Client closed connection id=344 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:54.638 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:54.639 - Client closed connection id=345 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:54.642 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:54.643 - Client closed connection id=346 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:54.870 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:54.870 - Client closed connection id=347 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:54.949 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:54.949 - Client closed connection id=348 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:54.953 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:54.954 - Client closed connection id=349 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:54.977 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:54.977 - Client closed connection id=350 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:55.059 * 3 changes in 2 seconds. Saving...
+16374:M 24 Dec 2026 11:13:55.059 * Background saving started by pid 17407
+17407:C 24 Dec 2026 11:13:55.060 - Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+17407:C 24 Dec 2026 11:13:55.062 * DB saved on disk
+17407:C 24 Dec 2026 11:13:55.062 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+16374:M 24 Dec 2026 11:13:55.083 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:55.084 - Client closed connection id=351 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=9 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:55.160 * Background saving terminated with success
+16374:M 24 Dec 2026 11:13:55.190 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:55.191 - Client closed connection id=352 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:55.700 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:55.700 - Client closed connection id=353 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:55.760 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:55.760 - Client closed connection id=354 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=incr user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:55.764 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:55.764 - Client closed connection id=355 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=get user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:55.806 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:55.807 - Client closed connection id=356 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+16374:M 24 Dec 2026 11:13:56.370 - Accepted connection to /srv/shop/rdata/r.sock
+16374:M 24 Dec 2026 11:13:56.370 # User requested shutdown...
+16374:M 24 Dec 2026 11:13:56.370 * Removing the unix socket file.
+16374:M 24 Dec 2026 11:13:56.370 # Redis is now ready to exit, bye bye...

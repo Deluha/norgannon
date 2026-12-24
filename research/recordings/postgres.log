@@ -1,0 +1,1823 @@
+2026-12-24 11:13:08.390 UTC [16396] LOG:  starting PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-12-24 11:13:08.390 UTC [16396] LOG:  listening on Unix socket "/srv/shop/sock/.s.PGSQL.5432"
+2026-12-24 11:13:08.392 UTC [16406] LOG:  database system was shut down at 2026-12-24 11:13:08 UTC
+2026-12-24 11:13:08.395 UTC [16396] LOG:  database system is ready to accept connections
+2026-12-24 11:13:08.482 UTC [16410] LOG:  connection received: host=[local]
+2026-12-24 11:13:08.482 UTC [16410] LOG:  connection authorized: user=shop database=postgres application_name=psql
+2026-12-24 11:13:08.489 UTC [16410] LOG:  duration: 3.717 ms  statement: create table orders(id serial primary key, item int, qty int); create table stock(item int primary key, n int check (n >= 0)); insert into stock select i, 40 from generate_series(1,50) i
+2026-12-24 11:13:08.489 UTC [16410] LOG:  disconnection: session time: 0:00:00.007 user=shop database=postgres host=[local]
+2026-12-24 11:13:08.513 UTC [16415] LOG:  connection received: host=[local]
+2026-12-24 11:13:08.514 UTC [16415] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:08.514 UTC [16415] LOG:  disconnection: session time: 0:00:00.001 user=shop database=postgres host=[local]
+2026-12-24 11:13:08.542 UTC [16416] LOG:  connection received: host=[local]
+2026-12-24 11:13:08.543 UTC [16416] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:08.543 UTC [16416] LOG:  duration: 0.057 ms  statement: BEGIN;
+2026-12-24 11:13:08.544 UTC [16416] LOG:  duration: 0.677 ms  statement: SELECT n FROM stock WHERE item = 28 FOR UPDATE;
+2026-12-24 11:13:08.545 UTC [16416] LOG:  duration: 0.203 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 28;
+2026-12-24 11:13:08.545 UTC [16416] LOG:  duration: 0.302 ms  statement: INSERT INTO orders(item, qty) VALUES (28, 1);
+2026-12-24 11:13:08.545 UTC [16416] LOG:  duration: 0.049 ms  statement: COMMIT;
+2026-12-24 11:13:08.545 UTC [16416] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:08.819 UTC [16419] LOG:  connection received: host=[local]
+2026-12-24 11:13:08.820 UTC [16419] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:08.822 UTC [16419] LOG:  duration: 0.779 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:08.822 UTC [16419] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:08.844 UTC [16420] LOG:  connection received: host=[local]
+2026-12-24 11:13:08.845 UTC [16420] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:08.846 UTC [16420] LOG:  duration: 0.715 ms  statement: SELECT count(*) FROM orders WHERE item = 11;
+2026-12-24 11:13:08.847 UTC [16420] LOG:  duration: 0.220 ms  statement: SELECT n FROM stock WHERE item = 11;
+2026-12-24 11:13:08.847 UTC [16420] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:09.183 UTC [16426] LOG:  connection received: host=[local]
+2026-12-24 11:13:09.183 UTC [16426] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:09.185 UTC [16426] LOG:  duration: 0.612 ms  statement: SELECT count(*) FROM orders WHERE item = 14;
+2026-12-24 11:13:09.185 UTC [16426] LOG:  duration: 0.161 ms  statement: SELECT n FROM stock WHERE item = 14;
+2026-12-24 11:13:09.185 UTC [16426] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:09.314 UTC [16427] LOG:  connection received: host=[local]
+2026-12-24 11:13:09.315 UTC [16427] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:09.317 UTC [16427] LOG:  duration: 0.725 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:09.318 UTC [16427] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:09.405 UTC [16430] LOG:  connection received: host=[local]
+2026-12-24 11:13:09.406 UTC [16430] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:09.407 UTC [16430] LOG:  duration: 0.067 ms  statement: BEGIN;
+2026-12-24 11:13:09.408 UTC [16430] LOG:  duration: 0.679 ms  statement: SELECT n FROM stock WHERE item = 14 FOR UPDATE;
+2026-12-24 11:13:09.408 UTC [16430] LOG:  duration: 0.202 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 14;
+2026-12-24 11:13:09.408 UTC [16430] LOG:  duration: 0.203 ms  statement: INSERT INTO orders(item, qty) VALUES (14, 3);
+2026-12-24 11:13:09.408 UTC [16430] LOG:  duration: 0.053 ms  statement: COMMIT;
+2026-12-24 11:13:09.408 UTC [16430] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:09.674 UTC [16434] LOG:  connection received: host=[local]
+2026-12-24 11:13:09.675 UTC [16434] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:09.676 UTC [16434] LOG:  duration: 0.070 ms  statement: BEGIN;
+2026-12-24 11:13:09.677 UTC [16434] LOG:  duration: 0.650 ms  statement: SELECT n FROM stock WHERE item = 16 FOR UPDATE;
+2026-12-24 11:13:09.677 UTC [16434] LOG:  duration: 0.179 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 16;
+2026-12-24 11:13:09.677 UTC [16434] LOG:  duration: 0.190 ms  statement: INSERT INTO orders(item, qty) VALUES (16, 3);
+2026-12-24 11:13:09.677 UTC [16434] LOG:  duration: 0.063 ms  statement: COMMIT;
+2026-12-24 11:13:09.677 UTC [16434] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:09.727 UTC [16438] LOG:  connection received: host=[local]
+2026-12-24 11:13:09.728 UTC [16438] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:09.729 UTC [16438] LOG:  duration: 0.063 ms  statement: BEGIN;
+2026-12-24 11:13:09.730 UTC [16438] LOG:  duration: 0.590 ms  statement: SELECT n FROM stock WHERE item = 24 FOR UPDATE;
+2026-12-24 11:13:09.730 UTC [16438] LOG:  duration: 0.182 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 24;
+2026-12-24 11:13:09.730 UTC [16438] LOG:  duration: 0.205 ms  statement: INSERT INTO orders(item, qty) VALUES (24, 2);
+2026-12-24 11:13:09.730 UTC [16438] LOG:  duration: 0.066 ms  statement: COMMIT;
+2026-12-24 11:13:09.730 UTC [16438] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:09.800 UTC [16439] LOG:  connection received: host=[local]
+2026-12-24 11:13:09.801 UTC [16439] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:09.803 UTC [16439] LOG:  duration: 0.945 ms  statement: SELECT count(*) FROM orders WHERE item = 40;
+2026-12-24 11:13:09.803 UTC [16439] LOG:  duration: 0.218 ms  statement: SELECT n FROM stock WHERE item = 40;
+2026-12-24 11:13:09.804 UTC [16439] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:09.941 UTC [16442] LOG:  connection received: host=[local]
+2026-12-24 11:13:09.942 UTC [16442] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:09.943 UTC [16442] LOG:  duration: 0.123 ms  statement: BEGIN;
+2026-12-24 11:13:09.944 UTC [16442] LOG:  duration: 0.856 ms  statement: SELECT n FROM stock WHERE item = 30 FOR UPDATE;
+2026-12-24 11:13:09.944 UTC [16442] LOG:  duration: 0.264 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 30;
+2026-12-24 11:13:09.945 UTC [16442] LOG:  duration: 0.219 ms  statement: INSERT INTO orders(item, qty) VALUES (30, 2);
+2026-12-24 11:13:09.945 UTC [16442] LOG:  duration: 0.056 ms  statement: COMMIT;
+2026-12-24 11:13:09.945 UTC [16442] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:10.171 UTC [16449] LOG:  connection received: host=[local]
+2026-12-24 11:13:10.172 UTC [16449] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:10.173 UTC [16449] LOG:  duration: 0.072 ms  statement: BEGIN;
+2026-12-24 11:13:10.173 UTC [16449] LOG:  duration: 0.774 ms  statement: SELECT n FROM stock WHERE item = 40 FOR UPDATE;
+2026-12-24 11:13:10.174 UTC [16449] LOG:  duration: 0.253 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 40;
+2026-12-24 11:13:10.174 UTC [16449] LOG:  duration: 0.256 ms  statement: INSERT INTO orders(item, qty) VALUES (40, 2);
+2026-12-24 11:13:10.174 UTC [16449] LOG:  duration: 0.092 ms  statement: COMMIT;
+2026-12-24 11:13:10.174 UTC [16449] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:10.380 UTC [16450] LOG:  connection received: host=[local]
+2026-12-24 11:13:10.380 UTC [16450] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:10.382 UTC [16450] LOG:  duration: 0.702 ms  statement: SELECT count(*) FROM orders WHERE item = 35;
+2026-12-24 11:13:10.382 UTC [16450] LOG:  duration: 0.170 ms  statement: SELECT n FROM stock WHERE item = 35;
+2026-12-24 11:13:10.382 UTC [16450] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:10.689 UTC [16456] LOG:  connection received: host=[local]
+2026-12-24 11:13:10.689 UTC [16456] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:10.690 UTC [16456] LOG:  duration: 0.068 ms  statement: BEGIN;
+2026-12-24 11:13:10.691 UTC [16456] LOG:  duration: 0.562 ms  statement: SELECT n FROM stock WHERE item = 17 FOR UPDATE;
+2026-12-24 11:13:10.691 UTC [16456] LOG:  duration: 0.190 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 17;
+2026-12-24 11:13:10.691 UTC [16456] LOG:  duration: 0.179 ms  statement: INSERT INTO orders(item, qty) VALUES (17, 3);
+2026-12-24 11:13:10.691 UTC [16456] LOG:  duration: 0.056 ms  statement: COMMIT;
+2026-12-24 11:13:10.692 UTC [16456] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:10.780 UTC [16457] LOG:  connection received: host=[local]
+2026-12-24 11:13:10.781 UTC [16457] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:10.782 UTC [16457] LOG:  duration: 0.071 ms  statement: BEGIN;
+2026-12-24 11:13:10.783 UTC [16457] LOG:  duration: 0.790 ms  statement: SELECT n FROM stock WHERE item = 20 FOR UPDATE;
+2026-12-24 11:13:10.783 UTC [16457] LOG:  duration: 0.231 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 20;
+2026-12-24 11:13:10.784 UTC [16457] LOG:  duration: 0.221 ms  statement: INSERT INTO orders(item, qty) VALUES (20, 1);
+2026-12-24 11:13:10.784 UTC [16457] LOG:  duration: 0.087 ms  statement: COMMIT;
+2026-12-24 11:13:10.784 UTC [16457] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:11.012 UTC [16462] LOG:  connection received: host=[local]
+2026-12-24 11:13:11.013 UTC [16462] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:11.014 UTC [16462] LOG:  duration: 0.083 ms  statement: BEGIN;
+2026-12-24 11:13:11.015 UTC [16462] LOG:  duration: 0.786 ms  statement: SELECT n FROM stock WHERE item = 5 FOR UPDATE;
+2026-12-24 11:13:11.015 UTC [16462] LOG:  duration: 0.204 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 5;
+2026-12-24 11:13:11.016 UTC [16462] LOG:  duration: 0.238 ms  statement: INSERT INTO orders(item, qty) VALUES (5, 1);
+2026-12-24 11:13:11.016 UTC [16462] LOG:  duration: 0.064 ms  statement: COMMIT;
+2026-12-24 11:13:11.016 UTC [16462] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:11.277 UTC [16470] LOG:  connection received: host=[local]
+2026-12-24 11:13:11.278 UTC [16470] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:11.279 UTC [16470] LOG:  duration: 0.068 ms  statement: BEGIN;
+2026-12-24 11:13:11.280 UTC [16470] LOG:  duration: 0.656 ms  statement: SELECT n FROM stock WHERE item = 38 FOR UPDATE;
+2026-12-24 11:13:11.280 UTC [16470] LOG:  duration: 0.192 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 38;
+2026-12-24 11:13:11.280 UTC [16470] LOG:  duration: 0.207 ms  statement: INSERT INTO orders(item, qty) VALUES (38, 2);
+2026-12-24 11:13:11.281 UTC [16470] LOG:  duration: 0.066 ms  statement: COMMIT;
+2026-12-24 11:13:11.281 UTC [16470] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:11.373 UTC [16471] LOG:  connection received: host=[local]
+2026-12-24 11:13:11.373 UTC [16471] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:11.375 UTC [16471] LOG:  duration: 0.627 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:11.375 UTC [16471] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:11.453 UTC [16472] LOG:  connection received: host=[local]
+2026-12-24 11:13:11.453 UTC [16472] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:11.455 UTC [16472] LOG:  duration: 0.705 ms  statement: SELECT count(*) FROM orders WHERE item = 1;
+2026-12-24 11:13:11.455 UTC [16472] LOG:  duration: 0.231 ms  statement: SELECT n FROM stock WHERE item = 1;
+2026-12-24 11:13:11.455 UTC [16472] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:11.769 UTC [16476] LOG:  connection received: host=[local]
+2026-12-24 11:13:11.770 UTC [16476] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:11.772 UTC [16476] LOG:  duration: 0.958 ms  statement: SELECT count(*) FROM orders WHERE item = 12;
+2026-12-24 11:13:11.772 UTC [16476] LOG:  duration: 0.334 ms  statement: SELECT n FROM stock WHERE item = 12;
+2026-12-24 11:13:11.772 UTC [16476] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:12.069 UTC [16480] LOG:  connection received: host=[local]
+2026-12-24 11:13:12.070 UTC [16480] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:12.072 UTC [16480] LOG:  duration: 0.913 ms  statement: SELECT count(*) FROM orders WHERE item = 39;
+2026-12-24 11:13:12.072 UTC [16480] LOG:  duration: 0.187 ms  statement: SELECT n FROM stock WHERE item = 39;
+2026-12-24 11:13:12.072 UTC [16480] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:12.214 UTC [16485] LOG:  connection received: host=[local]
+2026-12-24 11:13:12.215 UTC [16485] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:12.216 UTC [16485] LOG:  duration: 0.109 ms  statement: BEGIN;
+2026-12-24 11:13:12.217 UTC [16485] LOG:  duration: 0.884 ms  statement: SELECT n FROM stock WHERE item = 34 FOR UPDATE;
+2026-12-24 11:13:12.218 UTC [16485] LOG:  duration: 0.375 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 34;
+2026-12-24 11:13:12.218 UTC [16485] LOG:  duration: 0.253 ms  statement: INSERT INTO orders(item, qty) VALUES (34, 2);
+2026-12-24 11:13:12.218 UTC [16485] LOG:  duration: 0.068 ms  statement: COMMIT;
+2026-12-24 11:13:12.218 UTC [16485] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:12.445 UTC [16486] LOG:  connection received: host=[local]
+2026-12-24 11:13:12.446 UTC [16486] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:12.448 UTC [16486] LOG:  duration: 0.085 ms  statement: BEGIN;
+2026-12-24 11:13:12.449 UTC [16486] LOG:  duration: 0.838 ms  statement: SELECT n FROM stock WHERE item = 28 FOR UPDATE;
+2026-12-24 11:13:12.449 UTC [16486] LOG:  duration: 0.270 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 28;
+2026-12-24 11:13:12.449 UTC [16486] LOG:  duration: 0.200 ms  statement: INSERT INTO orders(item, qty) VALUES (28, 1);
+2026-12-24 11:13:12.449 UTC [16486] LOG:  duration: 0.053 ms  statement: COMMIT;
+2026-12-24 11:13:12.450 UTC [16486] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:12.560 UTC [16489] LOG:  connection received: host=[local]
+2026-12-24 11:13:12.561 UTC [16489] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:12.562 UTC [16489] LOG:  duration: 0.092 ms  statement: BEGIN;
+2026-12-24 11:13:12.563 UTC [16489] LOG:  duration: 0.801 ms  statement: SELECT n FROM stock WHERE item = 4 FOR UPDATE;
+2026-12-24 11:13:12.563 UTC [16489] LOG:  duration: 0.210 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 4;
+2026-12-24 11:13:12.563 UTC [16489] LOG:  duration: 0.211 ms  statement: INSERT INTO orders(item, qty) VALUES (4, 1);
+2026-12-24 11:13:12.563 UTC [16489] LOG:  duration: 0.062 ms  statement: COMMIT;
+2026-12-24 11:13:12.563 UTC [16489] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:12.569 UTC [16490] LOG:  connection received: host=[local]
+2026-12-24 11:13:12.569 UTC [16490] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:12.571 UTC [16490] LOG:  duration: 0.863 ms  statement: SELECT count(*) FROM orders WHERE item = 32;
+2026-12-24 11:13:12.572 UTC [16490] LOG:  duration: 0.137 ms  statement: SELECT n FROM stock WHERE item = 32;
+2026-12-24 11:13:12.572 UTC [16490] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:12.609 UTC [16494] LOG:  connection received: host=[local]
+2026-12-24 11:13:12.610 UTC [16494] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:12.611 UTC [16494] LOG:  duration: 0.075 ms  statement: BEGIN;
+2026-12-24 11:13:12.612 UTC [16494] LOG:  duration: 0.780 ms  statement: SELECT n FROM stock WHERE item = 19 FOR UPDATE;
+2026-12-24 11:13:12.612 UTC [16494] LOG:  duration: 0.198 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 19;
+2026-12-24 11:13:12.612 UTC [16494] LOG:  duration: 0.230 ms  statement: INSERT INTO orders(item, qty) VALUES (19, 1);
+2026-12-24 11:13:12.613 UTC [16494] LOG:  duration: 0.055 ms  statement: COMMIT;
+2026-12-24 11:13:12.613 UTC [16494] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:12.650 UTC [16495] LOG:  connection received: host=[local]
+2026-12-24 11:13:12.651 UTC [16495] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:12.652 UTC [16495] LOG:  duration: 0.067 ms  statement: BEGIN;
+2026-12-24 11:13:12.653 UTC [16495] LOG:  duration: 0.795 ms  statement: SELECT n FROM stock WHERE item = 46 FOR UPDATE;
+2026-12-24 11:13:12.653 UTC [16495] LOG:  duration: 0.219 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 46;
+2026-12-24 11:13:12.654 UTC [16495] LOG:  duration: 0.255 ms  statement: INSERT INTO orders(item, qty) VALUES (46, 3);
+2026-12-24 11:13:12.654 UTC [16495] LOG:  duration: 0.068 ms  statement: COMMIT;
+2026-12-24 11:13:12.654 UTC [16495] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:12.820 UTC [16496] LOG:  connection received: host=[local]
+2026-12-24 11:13:12.821 UTC [16496] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:12.822 UTC [16496] LOG:  duration: 0.073 ms  statement: BEGIN;
+2026-12-24 11:13:12.823 UTC [16496] LOG:  duration: 0.766 ms  statement: SELECT n FROM stock WHERE item = 42 FOR UPDATE;
+2026-12-24 11:13:12.823 UTC [16496] LOG:  duration: 0.214 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 42;
+2026-12-24 11:13:12.823 UTC [16496] LOG:  duration: 0.239 ms  statement: INSERT INTO orders(item, qty) VALUES (42, 3);
+2026-12-24 11:13:12.823 UTC [16496] LOG:  duration: 0.067 ms  statement: COMMIT;
+2026-12-24 11:13:12.824 UTC [16496] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:12.933 UTC [16499] LOG:  connection received: host=[local]
+2026-12-24 11:13:12.933 UTC [16499] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:12.936 UTC [16499] LOG:  duration: 1.259 ms  statement: SELECT count(*) FROM orders WHERE item = 47;
+2026-12-24 11:13:12.937 UTC [16499] LOG:  duration: 0.318 ms  statement: SELECT n FROM stock WHERE item = 47;
+2026-12-24 11:13:12.937 UTC [16499] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:12.957 UTC [16500] LOG:  connection received: host=[local]
+2026-12-24 11:13:12.958 UTC [16500] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:12.960 UTC [16500] LOG:  duration: 0.943 ms  statement: SELECT count(*) FROM orders WHERE item = 28;
+2026-12-24 11:13:12.961 UTC [16500] LOG:  duration: 0.336 ms  statement: SELECT n FROM stock WHERE item = 28;
+2026-12-24 11:13:12.961 UTC [16500] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:13.052 UTC [16504] LOG:  connection received: host=[local]
+2026-12-24 11:13:13.053 UTC [16504] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:13.054 UTC [16504] LOG:  duration: 0.088 ms  statement: BEGIN;
+2026-12-24 11:13:13.055 UTC [16504] LOG:  duration: 0.959 ms  statement: SELECT n FROM stock WHERE item = 43 FOR UPDATE;
+2026-12-24 11:13:13.056 UTC [16504] LOG:  duration: 0.372 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 43;
+2026-12-24 11:13:13.057 UTC [16504] LOG:  duration: 0.418 ms  statement: INSERT INTO orders(item, qty) VALUES (43, 3);
+2026-12-24 11:13:13.057 UTC [16504] LOG:  duration: 0.074 ms  statement: COMMIT;
+2026-12-24 11:13:13.057 UTC [16504] LOG:  disconnection: session time: 0:00:00.005 user=shop database=postgres host=[local]
+2026-12-24 11:13:13.134 UTC [16505] LOG:  connection received: host=[local]
+2026-12-24 11:13:13.134 UTC [16505] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:13.136 UTC [16505] LOG:  duration: 0.107 ms  statement: BEGIN;
+2026-12-24 11:13:13.137 UTC [16505] LOG:  duration: 0.650 ms  statement: SELECT n FROM stock WHERE item = 47 FOR UPDATE;
+2026-12-24 11:13:13.137 UTC [16505] LOG:  duration: 0.198 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 47;
+2026-12-24 11:13:13.137 UTC [16505] LOG:  duration: 0.188 ms  statement: INSERT INTO orders(item, qty) VALUES (47, 2);
+2026-12-24 11:13:13.137 UTC [16505] LOG:  duration: 0.059 ms  statement: COMMIT;
+2026-12-24 11:13:13.137 UTC [16505] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:13.536 UTC [16513] LOG:  connection received: host=[local]
+2026-12-24 11:13:13.537 UTC [16513] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:13.538 UTC [16513] LOG:  duration: 0.745 ms  statement: SELECT count(*) FROM orders WHERE item = 34;
+2026-12-24 11:13:13.539 UTC [16513] LOG:  duration: 0.162 ms  statement: SELECT n FROM stock WHERE item = 34;
+2026-12-24 11:13:13.539 UTC [16513] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:13.756 UTC [16516] LOG:  connection received: host=[local]
+2026-12-24 11:13:13.757 UTC [16516] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:13.758 UTC [16516] LOG:  duration: 0.070 ms  statement: BEGIN;
+2026-12-24 11:13:13.759 UTC [16516] LOG:  duration: 0.676 ms  statement: SELECT n FROM stock WHERE item = 23 FOR UPDATE;
+2026-12-24 11:13:13.759 UTC [16516] LOG:  duration: 0.241 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 23;
+2026-12-24 11:13:13.759 UTC [16516] LOG:  duration: 0.219 ms  statement: INSERT INTO orders(item, qty) VALUES (23, 1);
+2026-12-24 11:13:13.759 UTC [16516] LOG:  duration: 0.066 ms  statement: COMMIT;
+2026-12-24 11:13:13.760 UTC [16516] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:13.939 UTC [16519] LOG:  connection received: host=[local]
+2026-12-24 11:13:13.940 UTC [16519] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:13.942 UTC [16519] LOG:  duration: 0.931 ms  statement: SELECT count(*) FROM orders WHERE item = 47;
+2026-12-24 11:13:13.942 UTC [16519] LOG:  duration: 0.276 ms  statement: SELECT n FROM stock WHERE item = 47;
+2026-12-24 11:13:13.942 UTC [16519] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:14.099 UTC [16523] LOG:  connection received: host=[local]
+2026-12-24 11:13:14.100 UTC [16523] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:14.102 UTC [16523] LOG:  duration: 0.932 ms  statement: SELECT count(*) FROM orders WHERE item = 36;
+2026-12-24 11:13:14.102 UTC [16523] LOG:  duration: 0.286 ms  statement: SELECT n FROM stock WHERE item = 36;
+2026-12-24 11:13:14.102 UTC [16523] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:14.204 UTC [16524] LOG:  connection received: host=[local]
+2026-12-24 11:13:14.205 UTC [16524] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:14.206 UTC [16524] LOG:  duration: 0.670 ms  statement: SELECT count(*) FROM orders WHERE item = 33;
+2026-12-24 11:13:14.207 UTC [16524] LOG:  duration: 0.200 ms  statement: SELECT n FROM stock WHERE item = 33;
+2026-12-24 11:13:14.207 UTC [16524] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:14.260 UTC [16525] LOG:  connection received: host=[local]
+2026-12-24 11:13:14.261 UTC [16525] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:14.263 UTC [16525] LOG:  duration: 1.074 ms  statement: SELECT count(*) FROM orders WHERE item = 10;
+2026-12-24 11:13:14.264 UTC [16525] LOG:  duration: 0.329 ms  statement: SELECT n FROM stock WHERE item = 10;
+2026-12-24 11:13:14.265 UTC [16525] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:14.317 UTC [16526] LOG:  connection received: host=[local]
+2026-12-24 11:13:14.318 UTC [16526] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:14.320 UTC [16526] LOG:  duration: 0.805 ms  statement: SELECT count(*) FROM orders WHERE item = 11;
+2026-12-24 11:13:14.321 UTC [16526] LOG:  duration: 0.326 ms  statement: SELECT n FROM stock WHERE item = 11;
+2026-12-24 11:13:14.321 UTC [16526] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:14.353 UTC [16529] LOG:  connection received: host=[local]
+2026-12-24 11:13:14.353 UTC [16529] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:14.355 UTC [16529] LOG:  duration: 0.690 ms  statement: SELECT count(*) FROM orders WHERE item = 38;
+2026-12-24 11:13:14.355 UTC [16529] LOG:  duration: 0.207 ms  statement: SELECT n FROM stock WHERE item = 38;
+2026-12-24 11:13:14.355 UTC [16529] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:14.579 UTC [16530] LOG:  connection received: host=[local]
+2026-12-24 11:13:14.580 UTC [16530] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:14.581 UTC [16530] LOG:  duration: 0.105 ms  statement: BEGIN;
+2026-12-24 11:13:14.582 UTC [16530] LOG:  duration: 0.658 ms  statement: SELECT n FROM stock WHERE item = 22 FOR UPDATE;
+2026-12-24 11:13:14.582 UTC [16530] LOG:  duration: 0.171 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 22;
+2026-12-24 11:13:14.582 UTC [16530] LOG:  duration: 0.184 ms  statement: INSERT INTO orders(item, qty) VALUES (22, 3);
+2026-12-24 11:13:14.582 UTC [16530] LOG:  duration: 0.059 ms  statement: COMMIT;
+2026-12-24 11:13:14.582 UTC [16530] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:14.677 UTC [16536] LOG:  connection received: host=[local]
+2026-12-24 11:13:14.678 UTC [16536] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:14.680 UTC [16536] LOG:  duration: 0.907 ms  statement: SELECT count(*) FROM orders WHERE item = 18;
+2026-12-24 11:13:14.681 UTC [16536] LOG:  duration: 0.340 ms  statement: SELECT n FROM stock WHERE item = 18;
+2026-12-24 11:13:14.681 UTC [16536] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:15.003 UTC [16544] LOG:  connection received: host=[local]
+2026-12-24 11:13:15.004 UTC [16544] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:15.005 UTC [16544] LOG:  duration: 0.076 ms  statement: BEGIN;
+2026-12-24 11:13:15.006 UTC [16544] LOG:  duration: 0.728 ms  statement: SELECT n FROM stock WHERE item = 13 FOR UPDATE;
+2026-12-24 11:13:15.006 UTC [16544] LOG:  duration: 0.477 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 13;
+2026-12-24 11:13:15.007 UTC [16544] LOG:  duration: 0.330 ms  statement: INSERT INTO orders(item, qty) VALUES (13, 1);
+2026-12-24 11:13:15.007 UTC [16544] LOG:  duration: 0.080 ms  statement: COMMIT;
+2026-12-24 11:13:15.007 UTC [16544] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:15.123 UTC [16553] LOG:  connection received: host=[local]
+2026-12-24 11:13:15.124 UTC [16553] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:15.126 UTC [16553] LOG:  duration: 0.684 ms  statement: SELECT count(*) FROM orders WHERE item = 3;
+2026-12-24 11:13:15.126 UTC [16553] LOG:  duration: 0.217 ms  statement: SELECT n FROM stock WHERE item = 3;
+2026-12-24 11:13:15.126 UTC [16553] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:15.295 UTC [16557] LOG:  connection received: host=[local]
+2026-12-24 11:13:15.295 UTC [16557] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:15.297 UTC [16557] LOG:  duration: 0.082 ms  statement: BEGIN;
+2026-12-24 11:13:15.297 UTC [16557] LOG:  duration: 0.761 ms  statement: SELECT n FROM stock WHERE item = 29 FOR UPDATE;
+2026-12-24 11:13:15.298 UTC [16557] LOG:  duration: 0.213 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 29;
+2026-12-24 11:13:15.298 UTC [16557] LOG:  duration: 0.262 ms  statement: INSERT INTO orders(item, qty) VALUES (29, 1);
+2026-12-24 11:13:15.298 UTC [16557] LOG:  duration: 0.076 ms  statement: COMMIT;
+2026-12-24 11:13:15.299 UTC [16557] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:15.585 UTC [16560] LOG:  connection received: host=[local]
+2026-12-24 11:13:15.586 UTC [16560] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:15.587 UTC [16560] LOG:  duration: 0.116 ms  statement: BEGIN;
+2026-12-24 11:13:15.588 UTC [16560] LOG:  duration: 0.695 ms  statement: SELECT n FROM stock WHERE item = 50 FOR UPDATE;
+2026-12-24 11:13:15.588 UTC [16560] LOG:  duration: 0.177 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 50;
+2026-12-24 11:13:15.588 UTC [16560] LOG:  duration: 0.193 ms  statement: INSERT INTO orders(item, qty) VALUES (50, 3);
+2026-12-24 11:13:15.588 UTC [16560] LOG:  duration: 0.061 ms  statement: COMMIT;
+2026-12-24 11:13:15.589 UTC [16560] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:15.651 UTC [16561] LOG:  connection received: host=[local]
+2026-12-24 11:13:15.651 UTC [16561] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:15.652 UTC [16561] LOG:  duration: 0.057 ms  statement: BEGIN;
+2026-12-24 11:13:15.653 UTC [16561] LOG:  duration: 0.513 ms  statement: SELECT n FROM stock WHERE item = 25 FOR UPDATE;
+2026-12-24 11:13:15.653 UTC [16561] LOG:  duration: 0.184 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 25;
+2026-12-24 11:13:15.653 UTC [16561] LOG:  duration: 0.172 ms  statement: INSERT INTO orders(item, qty) VALUES (25, 3);
+2026-12-24 11:13:15.653 UTC [16561] LOG:  duration: 0.056 ms  statement: COMMIT;
+2026-12-24 11:13:15.653 UTC [16561] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:15.725 UTC [16562] LOG:  connection received: host=[local]
+2026-12-24 11:13:15.726 UTC [16562] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:15.727 UTC [16562] LOG:  duration: 0.100 ms  statement: BEGIN;
+2026-12-24 11:13:15.728 UTC [16562] LOG:  duration: 0.723 ms  statement: SELECT n FROM stock WHERE item = 13 FOR UPDATE;
+2026-12-24 11:13:15.728 UTC [16562] LOG:  duration: 0.169 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 13;
+2026-12-24 11:13:15.728 UTC [16562] LOG:  duration: 0.291 ms  statement: INSERT INTO orders(item, qty) VALUES (13, 3);
+2026-12-24 11:13:15.729 UTC [16562] LOG:  duration: 0.060 ms  statement: COMMIT;
+2026-12-24 11:13:15.729 UTC [16562] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:15.741 UTC [16563] LOG:  connection received: host=[local]
+2026-12-24 11:13:15.741 UTC [16563] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:15.743 UTC [16563] LOG:  duration: 0.883 ms  statement: SELECT count(*) FROM orders WHERE item = 24;
+2026-12-24 11:13:15.744 UTC [16563] LOG:  duration: 0.213 ms  statement: SELECT n FROM stock WHERE item = 24;
+2026-12-24 11:13:15.744 UTC [16563] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:15.876 UTC [16566] LOG:  connection received: host=[local]
+2026-12-24 11:13:15.877 UTC [16566] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:15.878 UTC [16566] LOG:  duration: 0.076 ms  statement: BEGIN;
+2026-12-24 11:13:15.879 UTC [16566] LOG:  duration: 0.839 ms  statement: SELECT n FROM stock WHERE item = 11 FOR UPDATE;
+2026-12-24 11:13:15.880 UTC [16566] LOG:  duration: 0.268 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 11;
+2026-12-24 11:13:15.880 UTC [16566] LOG:  duration: 0.239 ms  statement: INSERT INTO orders(item, qty) VALUES (11, 3);
+2026-12-24 11:13:15.880 UTC [16566] LOG:  duration: 0.065 ms  statement: COMMIT;
+2026-12-24 11:13:15.880 UTC [16566] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:16.114 UTC [16571] LOG:  connection received: host=[local]
+2026-12-24 11:13:16.115 UTC [16571] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:16.116 UTC [16571] LOG:  duration: 0.076 ms  statement: BEGIN;
+2026-12-24 11:13:16.117 UTC [16571] LOG:  duration: 0.609 ms  statement: SELECT n FROM stock WHERE item = 48 FOR UPDATE;
+2026-12-24 11:13:16.118 UTC [16571] LOG:  duration: 0.183 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 48;
+2026-12-24 11:13:16.118 UTC [16571] LOG:  duration: 0.175 ms  statement: INSERT INTO orders(item, qty) VALUES (48, 1);
+2026-12-24 11:13:16.118 UTC [16571] LOG:  duration: 0.057 ms  statement: COMMIT;
+2026-12-24 11:13:16.118 UTC [16571] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:16.198 UTC [16574] LOG:  connection received: host=[local]
+2026-12-24 11:13:16.199 UTC [16574] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:16.201 UTC [16574] LOG:  duration: 0.686 ms  statement: SELECT count(*) FROM orders WHERE item = 3;
+2026-12-24 11:13:16.201 UTC [16574] LOG:  duration: 0.153 ms  statement: SELECT n FROM stock WHERE item = 3;
+2026-12-24 11:13:16.201 UTC [16574] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:16.241 UTC [16575] LOG:  connection received: host=[local]
+2026-12-24 11:13:16.241 UTC [16575] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:16.243 UTC [16575] LOG:  duration: 0.699 ms  statement: SELECT count(*) FROM orders WHERE item = 47;
+2026-12-24 11:13:16.243 UTC [16575] LOG:  duration: 0.202 ms  statement: SELECT n FROM stock WHERE item = 47;
+2026-12-24 11:13:16.243 UTC [16575] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:17.702 UTC [16593] LOG:  connection received: host=[local]
+2026-12-24 11:13:17.702 UTC [16593] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:17.704 UTC [16593] LOG:  duration: 0.070 ms  statement: BEGIN;
+2026-12-24 11:13:17.705 UTC [16593] LOG:  duration: 0.882 ms  statement: SELECT n FROM stock WHERE item = 34 FOR UPDATE;
+2026-12-24 11:13:17.705 UTC [16593] LOG:  duration: 0.209 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 34;
+2026-12-24 11:13:17.705 UTC [16593] LOG:  duration: 0.226 ms  statement: INSERT INTO orders(item, qty) VALUES (34, 3);
+2026-12-24 11:13:17.706 UTC [16593] LOG:  duration: 0.065 ms  statement: COMMIT;
+2026-12-24 11:13:17.706 UTC [16593] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:17.721 UTC [16594] LOG:  connection received: host=[local]
+2026-12-24 11:13:17.722 UTC [16594] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:17.724 UTC [16594] LOG:  duration: 0.705 ms  statement: SELECT count(*) FROM orders WHERE item = 35;
+2026-12-24 11:13:17.724 UTC [16594] LOG:  duration: 0.165 ms  statement: SELECT n FROM stock WHERE item = 35;
+2026-12-24 11:13:17.724 UTC [16594] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:17.768 UTC [16595] LOG:  connection received: host=[local]
+2026-12-24 11:13:17.768 UTC [16595] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:17.770 UTC [16595] LOG:  duration: 0.855 ms  statement: SELECT count(*) FROM orders WHERE item = 34;
+2026-12-24 11:13:17.771 UTC [16595] LOG:  duration: 0.622 ms  statement: SELECT n FROM stock WHERE item = 34;
+2026-12-24 11:13:17.771 UTC [16595] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:18.052 UTC [16599] LOG:  connection received: host=[local]
+2026-12-24 11:13:18.053 UTC [16599] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:18.054 UTC [16599] LOG:  duration: 0.116 ms  statement: BEGIN;
+2026-12-24 11:13:18.055 UTC [16599] LOG:  duration: 0.792 ms  statement: SELECT n FROM stock WHERE item = 42 FOR UPDATE;
+2026-12-24 11:13:18.055 UTC [16599] LOG:  duration: 0.219 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 42;
+2026-12-24 11:13:18.055 UTC [16599] LOG:  duration: 0.259 ms  statement: INSERT INTO orders(item, qty) VALUES (42, 1);
+2026-12-24 11:13:18.055 UTC [16599] LOG:  duration: 0.076 ms  statement: COMMIT;
+2026-12-24 11:13:18.055 UTC [16599] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:18.263 UTC [16604] LOG:  connection received: host=[local]
+2026-12-24 11:13:18.263 UTC [16604] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:18.264 UTC [16604] LOG:  duration: 0.063 ms  statement: BEGIN;
+2026-12-24 11:13:18.265 UTC [16604] LOG:  duration: 0.663 ms  statement: SELECT n FROM stock WHERE item = 37 FOR UPDATE;
+2026-12-24 11:13:18.265 UTC [16604] LOG:  duration: 0.169 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 37;
+2026-12-24 11:13:18.266 UTC [16604] LOG:  duration: 0.215 ms  statement: INSERT INTO orders(item, qty) VALUES (37, 3);
+2026-12-24 11:13:18.266 UTC [16604] LOG:  duration: 0.066 ms  statement: COMMIT;
+2026-12-24 11:13:18.266 UTC [16604] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:18.498 UTC [16605] LOG:  connection received: host=[local]
+2026-12-24 11:13:18.499 UTC [16605] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:18.501 UTC [16605] LOG:  duration: 0.976 ms  statement: SELECT count(*) FROM orders WHERE item = 33;
+2026-12-24 11:13:18.501 UTC [16605] LOG:  duration: 0.217 ms  statement: SELECT n FROM stock WHERE item = 33;
+2026-12-24 11:13:18.502 UTC [16605] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:18.703 UTC [16608] LOG:  connection received: host=[local]
+2026-12-24 11:13:18.704 UTC [16608] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:18.705 UTC [16608] LOG:  duration: 0.089 ms  statement: BEGIN;
+2026-12-24 11:13:18.706 UTC [16608] LOG:  duration: 1.123 ms  statement: SELECT n FROM stock WHERE item = 34 FOR UPDATE;
+2026-12-24 11:13:18.706 UTC [16608] LOG:  duration: 0.201 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 34;
+2026-12-24 11:13:18.707 UTC [16608] LOG:  duration: 0.274 ms  statement: INSERT INTO orders(item, qty) VALUES (34, 2);
+2026-12-24 11:13:18.707 UTC [16608] LOG:  duration: 0.072 ms  statement: COMMIT;
+2026-12-24 11:13:18.707 UTC [16608] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:18.944 UTC [16614] LOG:  connection received: host=[local]
+2026-12-24 11:13:18.945 UTC [16614] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:18.946 UTC [16614] LOG:  duration: 0.570 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:18.946 UTC [16614] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:19.300 UTC [16621] LOG:  connection received: host=[local]
+2026-12-24 11:13:19.301 UTC [16621] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:19.302 UTC [16621] LOG:  duration: 0.077 ms  statement: BEGIN;
+2026-12-24 11:13:19.303 UTC [16622] LOG:  connection received: host=[local]
+2026-12-24 11:13:19.304 UTC [16622] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:19.304 UTC [16622] LOG:  duration: 0.067 ms  statement: BEGIN;
+2026-12-24 11:13:19.305 UTC [16622] LOG:  duration: 0.715 ms  statement: SELECT n FROM stock WHERE item = 6 FOR UPDATE;
+2026-12-24 11:13:19.305 UTC [16621] LOG:  duration: 0.858 ms  statement: SELECT n FROM stock WHERE item = 8 FOR UPDATE;
+2026-12-24 11:13:19.306 UTC [16622] LOG:  duration: 0.197 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 6;
+2026-12-24 11:13:19.306 UTC [16621] LOG:  duration: 0.232 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 8;
+2026-12-24 11:13:19.306 UTC [16622] LOG:  duration: 0.269 ms  statement: INSERT INTO orders(item, qty) VALUES (6, 3);
+2026-12-24 11:13:19.306 UTC [16622] LOG:  duration: 0.076 ms  statement: COMMIT;
+2026-12-24 11:13:19.306 UTC [16621] LOG:  duration: 0.223 ms  statement: INSERT INTO orders(item, qty) VALUES (8, 3);
+2026-12-24 11:13:19.306 UTC [16622] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:19.306 UTC [16621] LOG:  duration: 0.056 ms  statement: COMMIT;
+2026-12-24 11:13:19.306 UTC [16621] LOG:  disconnection: session time: 0:00:00.006 user=shop database=postgres host=[local]
+2026-12-24 11:13:19.495 UTC [16623] LOG:  connection received: host=[local]
+2026-12-24 11:13:19.496 UTC [16623] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:19.497 UTC [16623] LOG:  duration: 0.702 ms  statement: SELECT count(*) FROM orders WHERE item = 19;
+2026-12-24 11:13:19.498 UTC [16623] LOG:  duration: 0.224 ms  statement: SELECT n FROM stock WHERE item = 19;
+2026-12-24 11:13:19.498 UTC [16623] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:19.509 UTC [16624] LOG:  connection received: host=[local]
+2026-12-24 11:13:19.510 UTC [16624] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:19.511 UTC [16624] LOG:  duration: 0.062 ms  statement: BEGIN;
+2026-12-24 11:13:19.511 UTC [16624] LOG:  duration: 0.648 ms  statement: SELECT n FROM stock WHERE item = 31 FOR UPDATE;
+2026-12-24 11:13:19.512 UTC [16624] LOG:  duration: 0.221 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 31;
+2026-12-24 11:13:19.512 UTC [16624] LOG:  duration: 0.218 ms  statement: INSERT INTO orders(item, qty) VALUES (31, 1);
+2026-12-24 11:13:19.512 UTC [16624] LOG:  duration: 0.068 ms  statement: COMMIT;
+2026-12-24 11:13:19.512 UTC [16624] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:19.908 UTC [16635] LOG:  connection received: host=[local]
+2026-12-24 11:13:19.908 UTC [16635] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:19.910 UTC [16635] LOG:  duration: 0.976 ms  statement: SELECT count(*) FROM orders WHERE item = 8;
+2026-12-24 11:13:19.911 UTC [16635] LOG:  duration: 0.219 ms  statement: SELECT n FROM stock WHERE item = 8;
+2026-12-24 11:13:19.911 UTC [16635] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:19.934 UTC [16636] LOG:  connection received: host=[local]
+2026-12-24 11:13:19.934 UTC [16636] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:19.935 UTC [16636] LOG:  duration: 0.051 ms  statement: BEGIN;
+2026-12-24 11:13:19.936 UTC [16636] LOG:  duration: 0.610 ms  statement: SELECT n FROM stock WHERE item = 26 FOR UPDATE;
+2026-12-24 11:13:19.936 UTC [16636] LOG:  duration: 0.167 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 26;
+2026-12-24 11:13:19.936 UTC [16636] LOG:  duration: 0.181 ms  statement: INSERT INTO orders(item, qty) VALUES (26, 3);
+2026-12-24 11:13:19.936 UTC [16636] LOG:  duration: 0.082 ms  statement: COMMIT;
+2026-12-24 11:13:19.937 UTC [16636] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:19.997 UTC [16640] LOG:  connection received: host=[local]
+2026-12-24 11:13:19.998 UTC [16640] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:19.999 UTC [16640] LOG:  duration: 0.862 ms  statement: SELECT count(*) FROM orders WHERE item = 32;
+2026-12-24 11:13:20.000 UTC [16640] LOG:  duration: 0.438 ms  statement: SELECT n FROM stock WHERE item = 32;
+2026-12-24 11:13:20.000 UTC [16640] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:20.190 UTC [16643] LOG:  connection received: host=[local]
+2026-12-24 11:13:20.191 UTC [16643] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:20.193 UTC [16643] LOG:  duration: 0.784 ms  statement: SELECT count(*) FROM orders WHERE item = 34;
+2026-12-24 11:13:20.193 UTC [16643] LOG:  duration: 0.195 ms  statement: SELECT n FROM stock WHERE item = 34;
+2026-12-24 11:13:20.193 UTC [16643] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:20.302 UTC [16646] LOG:  connection received: host=[local]
+2026-12-24 11:13:20.303 UTC [16646] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:20.304 UTC [16646] LOG:  duration: 0.097 ms  statement: BEGIN;
+2026-12-24 11:13:20.305 UTC [16646] LOG:  duration: 0.795 ms  statement: SELECT n FROM stock WHERE item = 17 FOR UPDATE;
+2026-12-24 11:13:20.306 UTC [16646] LOG:  duration: 0.340 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 17;
+2026-12-24 11:13:20.306 UTC [16646] LOG:  duration: 0.270 ms  statement: INSERT INTO orders(item, qty) VALUES (17, 2);
+2026-12-24 11:13:20.306 UTC [16646] LOG:  duration: 0.074 ms  statement: COMMIT;
+2026-12-24 11:13:20.306 UTC [16646] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:20.489 UTC [16650] LOG:  connection received: host=[local]
+2026-12-24 11:13:20.490 UTC [16650] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:20.491 UTC [16650] LOG:  duration: 0.086 ms  statement: BEGIN;
+2026-12-24 11:13:20.491 UTC [16650] LOG:  duration: 0.632 ms  statement: SELECT n FROM stock WHERE item = 17 FOR UPDATE;
+2026-12-24 11:13:20.492 UTC [16650] LOG:  duration: 0.191 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 17;
+2026-12-24 11:13:20.492 UTC [16650] LOG:  duration: 0.194 ms  statement: INSERT INTO orders(item, qty) VALUES (17, 3);
+2026-12-24 11:13:20.492 UTC [16650] LOG:  duration: 0.056 ms  statement: COMMIT;
+2026-12-24 11:13:20.492 UTC [16650] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:20.907 UTC [16654] LOG:  connection received: host=[local]
+2026-12-24 11:13:20.908 UTC [16654] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:20.910 UTC [16654] LOG:  duration: 0.822 ms  statement: SELECT count(*) FROM orders WHERE item = 24;
+2026-12-24 11:13:20.910 UTC [16654] LOG:  duration: 0.220 ms  statement: SELECT n FROM stock WHERE item = 24;
+2026-12-24 11:13:20.910 UTC [16654] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:20.922 UTC [16657] LOG:  connection received: host=[local]
+2026-12-24 11:13:20.923 UTC [16657] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:20.924 UTC [16657] LOG:  duration: 0.074 ms  statement: BEGIN;
+2026-12-24 11:13:20.924 UTC [16657] LOG:  duration: 0.601 ms  statement: SELECT n FROM stock WHERE item = 17 FOR UPDATE;
+2026-12-24 11:13:20.925 UTC [16657] LOG:  duration: 0.256 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 17;
+2026-12-24 11:13:20.925 UTC [16657] LOG:  duration: 0.234 ms  statement: INSERT INTO orders(item, qty) VALUES (17, 1);
+2026-12-24 11:13:20.925 UTC [16657] LOG:  duration: 0.066 ms  statement: COMMIT;
+2026-12-24 11:13:20.925 UTC [16657] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:20.928 UTC [16658] LOG:  connection received: host=[local]
+2026-12-24 11:13:20.928 UTC [16658] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:20.930 UTC [16658] LOG:  duration: 0.982 ms  statement: BEGIN;
+2026-12-24 11:13:20.931 UTC [16658] LOG:  duration: 0.503 ms  statement: SELECT n FROM stock WHERE item = 6 FOR UPDATE;
+2026-12-24 11:13:20.932 UTC [16659] LOG:  connection received: host=[local]
+2026-12-24 11:13:20.933 UTC [16659] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:20.934 UTC [16658] LOG:  duration: 0.366 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 6;
+2026-12-24 11:13:20.934 UTC [16659] LOG:  duration: 0.555 ms  statement: SELECT count(*) FROM orders WHERE item = 37;
+2026-12-24 11:13:20.934 UTC [16658] LOG:  duration: 0.246 ms  statement: INSERT INTO orders(item, qty) VALUES (6, 3);
+2026-12-24 11:13:20.934 UTC [16659] LOG:  duration: 0.184 ms  statement: SELECT n FROM stock WHERE item = 37;
+2026-12-24 11:13:20.934 UTC [16658] LOG:  duration: 0.056 ms  statement: COMMIT;
+2026-12-24 11:13:20.934 UTC [16659] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:20.934 UTC [16658] LOG:  disconnection: session time: 0:00:00.006 user=shop database=postgres host=[local]
+2026-12-24 11:13:21.143 UTC [16662] LOG:  connection received: host=[local]
+2026-12-24 11:13:21.144 UTC [16662] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:21.146 UTC [16662] LOG:  duration: 0.925 ms  statement: SELECT count(*) FROM orders WHERE item = 16;
+2026-12-24 11:13:21.147 UTC [16662] LOG:  duration: 0.193 ms  statement: SELECT n FROM stock WHERE item = 16;
+2026-12-24 11:13:21.147 UTC [16662] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:21.619 UTC [16671] LOG:  connection received: host=[local]
+2026-12-24 11:13:21.620 UTC [16671] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:21.621 UTC [16671] LOG:  duration: 0.053 ms  statement: BEGIN;
+2026-12-24 11:13:21.621 UTC [16671] LOG:  duration: 0.516 ms  statement: SELECT n FROM stock WHERE item = 40 FOR UPDATE;
+2026-12-24 11:13:21.622 UTC [16671] LOG:  duration: 0.179 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 40;
+2026-12-24 11:13:21.622 UTC [16671] LOG:  duration: 0.167 ms  statement: INSERT INTO orders(item, qty) VALUES (40, 2);
+2026-12-24 11:13:21.622 UTC [16671] LOG:  duration: 0.050 ms  statement: COMMIT;
+2026-12-24 11:13:21.622 UTC [16671] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:21.697 UTC [16672] LOG:  connection received: host=[local]
+2026-12-24 11:13:21.698 UTC [16672] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:21.699 UTC [16672] LOG:  duration: 0.087 ms  statement: BEGIN;
+2026-12-24 11:13:21.700 UTC [16672] LOG:  duration: 0.801 ms  statement: SELECT n FROM stock WHERE item = 7 FOR UPDATE;
+2026-12-24 11:13:21.700 UTC [16672] LOG:  duration: 0.388 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 7;
+2026-12-24 11:13:21.701 UTC [16672] LOG:  duration: 0.371 ms  statement: INSERT INTO orders(item, qty) VALUES (7, 3);
+2026-12-24 11:13:21.701 UTC [16672] LOG:  duration: 0.069 ms  statement: COMMIT;
+2026-12-24 11:13:21.701 UTC [16672] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:21.986 UTC [16678] LOG:  connection received: host=[local]
+2026-12-24 11:13:21.986 UTC [16678] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:21.988 UTC [16678] LOG:  duration: 0.613 ms  statement: SELECT count(*) FROM orders WHERE item = 34;
+2026-12-24 11:13:21.988 UTC [16678] LOG:  duration: 0.320 ms  statement: SELECT n FROM stock WHERE item = 34;
+2026-12-24 11:13:21.989 UTC [16678] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:22.497 UTC [16687] LOG:  connection received: host=[local]
+2026-12-24 11:13:22.497 UTC [16687] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:22.498 UTC [16687] LOG:  duration: 0.076 ms  statement: BEGIN;
+2026-12-24 11:13:22.499 UTC [16688] LOG:  connection received: host=[local]
+2026-12-24 11:13:22.500 UTC [16688] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:22.501 UTC [16688] LOG:  duration: 0.062 ms  statement: BEGIN;
+2026-12-24 11:13:22.502 UTC [16688] LOG:  duration: 0.768 ms  statement: SELECT n FROM stock WHERE item = 38 FOR UPDATE;
+2026-12-24 11:13:22.502 UTC [16687] LOG:  duration: 1.078 ms  statement: SELECT n FROM stock WHERE item = 3 FOR UPDATE;
+2026-12-24 11:13:22.503 UTC [16688] LOG:  duration: 0.264 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 38;
+2026-12-24 11:13:22.503 UTC [16687] LOG:  duration: 0.307 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 3;
+2026-12-24 11:13:22.503 UTC [16688] LOG:  duration: 0.311 ms  statement: INSERT INTO orders(item, qty) VALUES (38, 3);
+2026-12-24 11:13:22.503 UTC [16687] LOG:  duration: 0.234 ms  statement: INSERT INTO orders(item, qty) VALUES (3, 2);
+2026-12-24 11:13:22.503 UTC [16687] LOG:  duration: 0.090 ms  statement: COMMIT;
+2026-12-24 11:13:22.503 UTC [16688] LOG:  duration: 0.096 ms  statement: COMMIT;
+2026-12-24 11:13:22.503 UTC [16687] LOG:  disconnection: session time: 0:00:00.006 user=shop database=postgres host=[local]
+2026-12-24 11:13:22.503 UTC [16688] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:22.759 UTC [16693] LOG:  connection received: host=[local]
+2026-12-24 11:13:22.760 UTC [16693] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:22.761 UTC [16693] LOG:  duration: 0.079 ms  statement: BEGIN;
+2026-12-24 11:13:22.762 UTC [16693] LOG:  duration: 0.720 ms  statement: SELECT n FROM stock WHERE item = 27 FOR UPDATE;
+2026-12-24 11:13:22.762 UTC [16693] LOG:  duration: 0.197 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 27;
+2026-12-24 11:13:22.762 UTC [16693] LOG:  duration: 0.211 ms  statement: INSERT INTO orders(item, qty) VALUES (27, 3);
+2026-12-24 11:13:22.762 UTC [16693] LOG:  duration: 0.070 ms  statement: COMMIT;
+2026-12-24 11:13:22.762 UTC [16693] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:22.857 UTC [16694] LOG:  connection received: host=[local]
+2026-12-24 11:13:22.858 UTC [16694] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:22.858 UTC [16694] LOG:  duration: 0.061 ms  statement: BEGIN;
+2026-12-24 11:13:22.859 UTC [16694] LOG:  duration: 0.613 ms  statement: SELECT n FROM stock WHERE item = 2 FOR UPDATE;
+2026-12-24 11:13:22.860 UTC [16694] LOG:  duration: 0.378 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 2;
+2026-12-24 11:13:22.861 UTC [16694] LOG:  duration: 0.290 ms  statement: INSERT INTO orders(item, qty) VALUES (2, 3);
+2026-12-24 11:13:22.861 UTC [16694] LOG:  duration: 0.080 ms  statement: COMMIT;
+2026-12-24 11:13:22.861 UTC [16694] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:23.034 UTC [16697] LOG:  connection received: host=[local]
+2026-12-24 11:13:23.035 UTC [16697] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:23.036 UTC [16697] LOG:  duration: 0.785 ms  statement: SELECT count(*) FROM orders WHERE item = 14;
+2026-12-24 11:13:23.037 UTC [16697] LOG:  duration: 0.231 ms  statement: SELECT n FROM stock WHERE item = 14;
+2026-12-24 11:13:23.037 UTC [16697] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:23.238 UTC [16703] LOG:  connection received: host=[local]
+2026-12-24 11:13:23.239 UTC [16703] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:23.240 UTC [16703] LOG:  duration: 0.088 ms  statement: BEGIN;
+2026-12-24 11:13:23.241 UTC [16703] LOG:  duration: 0.995 ms  statement: SELECT n FROM stock WHERE item = 28 FOR UPDATE;
+2026-12-24 11:13:23.242 UTC [16703] LOG:  duration: 0.287 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 28;
+2026-12-24 11:13:23.242 UTC [16703] LOG:  duration: 0.411 ms  statement: INSERT INTO orders(item, qty) VALUES (28, 2);
+2026-12-24 11:13:23.242 UTC [16703] LOG:  duration: 0.075 ms  statement: COMMIT;
+2026-12-24 11:13:23.242 UTC [16703] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:23.258 UTC [16705] LOG:  connection received: host=[local]
+2026-12-24 11:13:23.259 UTC [16705] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:23.260 UTC [16705] LOG:  duration: 0.808 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:23.260 UTC [16705] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:23.423 UTC [16710] LOG:  connection received: host=[local]
+2026-12-24 11:13:23.423 UTC [16710] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:23.424 UTC [16710] LOG:  duration: 0.099 ms  statement: BEGIN;
+2026-12-24 11:13:23.426 UTC [16710] LOG:  duration: 0.836 ms  statement: SELECT n FROM stock WHERE item = 3 FOR UPDATE;
+2026-12-24 11:13:23.426 UTC [16710] LOG:  duration: 0.234 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 3;
+2026-12-24 11:13:23.426 UTC [16710] LOG:  duration: 0.293 ms  statement: INSERT INTO orders(item, qty) VALUES (3, 2);
+2026-12-24 11:13:23.427 UTC [16710] LOG:  duration: 0.061 ms  statement: COMMIT;
+2026-12-24 11:13:23.427 UTC [16710] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:23.530 UTC [16713] LOG:  connection received: host=[local]
+2026-12-24 11:13:23.531 UTC [16713] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:23.533 UTC [16713] LOG:  duration: 0.755 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:23.533 UTC [16713] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:23.562 UTC [16714] LOG:  connection received: host=[local]
+2026-12-24 11:13:23.562 UTC [16714] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:23.563 UTC [16714] LOG:  duration: 0.072 ms  statement: BEGIN;
+2026-12-24 11:13:23.564 UTC [16714] LOG:  duration: 0.838 ms  statement: SELECT n FROM stock WHERE item = 45 FOR UPDATE;
+2026-12-24 11:13:23.564 UTC [16714] LOG:  duration: 0.205 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 45;
+2026-12-24 11:13:23.565 UTC [16714] LOG:  duration: 0.250 ms  statement: INSERT INTO orders(item, qty) VALUES (45, 3);
+2026-12-24 11:13:23.565 UTC [16714] LOG:  duration: 0.071 ms  statement: COMMIT;
+2026-12-24 11:13:23.565 UTC [16714] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:23.804 UTC [16723] LOG:  connection received: host=[local]
+2026-12-24 11:13:23.804 UTC [16723] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:23.806 UTC [16723] LOG:  duration: 0.885 ms  statement: SELECT count(*) FROM orders WHERE item = 12;
+2026-12-24 11:13:23.807 UTC [16723] LOG:  duration: 0.211 ms  statement: SELECT n FROM stock WHERE item = 12;
+2026-12-24 11:13:23.808 UTC [16723] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:24.282 UTC [16729] LOG:  connection received: host=[local]
+2026-12-24 11:13:24.283 UTC [16729] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:24.286 UTC [16729] LOG:  duration: 1.365 ms  statement: SELECT count(*) FROM orders WHERE item = 23;
+2026-12-24 11:13:24.286 UTC [16729] LOG:  duration: 0.251 ms  statement: SELECT n FROM stock WHERE item = 23;
+2026-12-24 11:13:24.286 UTC [16729] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:24.466 UTC [16732] LOG:  connection received: host=[local]
+2026-12-24 11:13:24.467 UTC [16732] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:24.468 UTC [16732] LOG:  duration: 0.071 ms  statement: BEGIN;
+2026-12-24 11:13:24.469 UTC [16732] LOG:  duration: 0.676 ms  statement: SELECT n FROM stock WHERE item = 45 FOR UPDATE;
+2026-12-24 11:13:24.470 UTC [16732] LOG:  duration: 0.164 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 45;
+2026-12-24 11:13:24.470 UTC [16732] LOG:  duration: 0.189 ms  statement: INSERT INTO orders(item, qty) VALUES (45, 1);
+2026-12-24 11:13:24.470 UTC [16732] LOG:  duration: 0.050 ms  statement: COMMIT;
+2026-12-24 11:13:24.470 UTC [16732] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:24.718 UTC [16733] LOG:  connection received: host=[local]
+2026-12-24 11:13:24.718 UTC [16733] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:24.720 UTC [16733] LOG:  duration: 0.941 ms  statement: SELECT count(*) FROM orders WHERE item = 22;
+2026-12-24 11:13:24.721 UTC [16734] LOG:  connection received: host=[local]
+2026-12-24 11:13:24.721 UTC [16734] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:24.723 UTC [16734] LOG:  duration: 0.293 ms  statement: BEGIN;
+2026-12-24 11:13:24.723 UTC [16733] LOG:  duration: 0.413 ms  statement: SELECT n FROM stock WHERE item = 22;
+2026-12-24 11:13:24.723 UTC [16733] LOG:  disconnection: session time: 0:00:00.005 user=shop database=postgres host=[local]
+2026-12-24 11:13:24.723 UTC [16734] LOG:  duration: 0.658 ms  statement: SELECT n FROM stock WHERE item = 5 FOR UPDATE;
+2026-12-24 11:13:24.724 UTC [16734] LOG:  duration: 0.212 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 5;
+2026-12-24 11:13:24.724 UTC [16734] LOG:  duration: 0.208 ms  statement: INSERT INTO orders(item, qty) VALUES (5, 1);
+2026-12-24 11:13:24.724 UTC [16734] LOG:  duration: 0.175 ms  statement: COMMIT;
+2026-12-24 11:13:24.725 UTC [16734] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:24.772 UTC [16735] LOG:  connection received: host=[local]
+2026-12-24 11:13:24.773 UTC [16735] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:24.774 UTC [16735] LOG:  duration: 0.072 ms  statement: BEGIN;
+2026-12-24 11:13:24.775 UTC [16735] LOG:  duration: 0.714 ms  statement: SELECT n FROM stock WHERE item = 27 FOR UPDATE;
+2026-12-24 11:13:24.775 UTC [16735] LOG:  duration: 0.236 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 27;
+2026-12-24 11:13:24.775 UTC [16735] LOG:  duration: 0.251 ms  statement: INSERT INTO orders(item, qty) VALUES (27, 2);
+2026-12-24 11:13:24.776 UTC [16735] LOG:  duration: 0.069 ms  statement: COMMIT;
+2026-12-24 11:13:24.776 UTC [16735] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:25.033 UTC [16741] LOG:  connection received: host=[local]
+2026-12-24 11:13:25.034 UTC [16741] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:25.035 UTC [16741] LOG:  duration: 0.067 ms  statement: BEGIN;
+2026-12-24 11:13:25.036 UTC [16741] LOG:  duration: 0.840 ms  statement: SELECT n FROM stock WHERE item = 15 FOR UPDATE;
+2026-12-24 11:13:25.036 UTC [16741] LOG:  duration: 0.200 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 15;
+2026-12-24 11:13:25.036 UTC [16741] LOG:  duration: 0.218 ms  statement: INSERT INTO orders(item, qty) VALUES (15, 2);
+2026-12-24 11:13:25.037 UTC [16741] LOG:  duration: 0.070 ms  statement: COMMIT;
+2026-12-24 11:13:25.037 UTC [16741] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:25.038 UTC [16742] LOG:  connection received: host=[local]
+2026-12-24 11:13:25.039 UTC [16742] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:25.040 UTC [16742] LOG:  duration: 0.049 ms  statement: BEGIN;
+2026-12-24 11:13:25.040 UTC [16742] LOG:  duration: 0.515 ms  statement: SELECT n FROM stock WHERE item = 24 FOR UPDATE;
+2026-12-24 11:13:25.041 UTC [16742] LOG:  duration: 0.340 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 24;
+2026-12-24 11:13:25.041 UTC [16742] LOG:  duration: 0.244 ms  statement: INSERT INTO orders(item, qty) VALUES (24, 3);
+2026-12-24 11:13:25.042 UTC [16742] LOG:  duration: 0.060 ms  statement: COMMIT;
+2026-12-24 11:13:25.042 UTC [16742] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:25.252 UTC [16744] LOG:  connection received: host=[local]
+2026-12-24 11:13:25.252 UTC [16744] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:25.253 UTC [16744] LOG:  duration: 0.081 ms  statement: BEGIN;
+2026-12-24 11:13:25.254 UTC [16744] LOG:  duration: 0.645 ms  statement: SELECT n FROM stock WHERE item = 28 FOR UPDATE;
+2026-12-24 11:13:25.254 UTC [16744] LOG:  duration: 0.248 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 28;
+2026-12-24 11:13:25.255 UTC [16744] LOG:  duration: 0.235 ms  statement: INSERT INTO orders(item, qty) VALUES (28, 3);
+2026-12-24 11:13:25.255 UTC [16744] LOG:  duration: 0.066 ms  statement: COMMIT;
+2026-12-24 11:13:25.255 UTC [16744] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:25.702 UTC [16752] LOG:  connection received: host=[local]
+2026-12-24 11:13:25.703 UTC [16752] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:25.704 UTC [16752] LOG:  duration: 0.620 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:25.704 UTC [16752] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:25.798 UTC [16755] LOG:  connection received: host=[local]
+2026-12-24 11:13:25.798 UTC [16755] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:25.799 UTC [16755] LOG:  duration: 0.057 ms  statement: BEGIN;
+2026-12-24 11:13:25.800 UTC [16755] LOG:  duration: 0.622 ms  statement: SELECT n FROM stock WHERE item = 40 FOR UPDATE;
+2026-12-24 11:13:25.800 UTC [16755] LOG:  duration: 0.161 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 40;
+2026-12-24 11:13:25.800 UTC [16755] LOG:  duration: 0.172 ms  statement: INSERT INTO orders(item, qty) VALUES (40, 2);
+2026-12-24 11:13:25.800 UTC [16755] LOG:  duration: 0.054 ms  statement: COMMIT;
+2026-12-24 11:13:25.800 UTC [16755] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:25.813 UTC [16756] LOG:  connection received: host=[local]
+2026-12-24 11:13:25.813 UTC [16756] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:25.814 UTC [16756] LOG:  duration: 0.057 ms  statement: BEGIN;
+2026-12-24 11:13:25.815 UTC [16757] LOG:  connection received: host=[local]
+2026-12-24 11:13:25.816 UTC [16757] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:25.816 UTC [16757] LOG:  duration: 0.043 ms  statement: BEGIN;
+2026-12-24 11:13:25.817 UTC [16757] LOG:  duration: 0.557 ms  statement: SELECT n FROM stock WHERE item = 2 FOR UPDATE;
+2026-12-24 11:13:25.817 UTC [16756] LOG:  duration: 0.680 ms  statement: SELECT n FROM stock WHERE item = 29 FOR UPDATE;
+2026-12-24 11:13:25.817 UTC [16757] LOG:  duration: 0.137 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 2;
+2026-12-24 11:13:25.817 UTC [16756] LOG:  duration: 0.158 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 29;
+2026-12-24 11:13:25.817 UTC [16757] LOG:  duration: 0.163 ms  statement: INSERT INTO orders(item, qty) VALUES (2, 2);
+2026-12-24 11:13:25.817 UTC [16757] LOG:  duration: 0.049 ms  statement: COMMIT;
+2026-12-24 11:13:25.817 UTC [16756] LOG:  duration: 0.163 ms  statement: INSERT INTO orders(item, qty) VALUES (29, 3);
+2026-12-24 11:13:25.818 UTC [16757] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:25.818 UTC [16756] LOG:  duration: 0.044 ms  statement: COMMIT;
+2026-12-24 11:13:25.818 UTC [16756] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.012 UTC [16761] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.013 UTC [16761] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.014 UTC [16761] LOG:  duration: 0.637 ms  statement: SELECT count(*) FROM orders WHERE item = 15;
+2026-12-24 11:13:26.015 UTC [16761] LOG:  duration: 0.190 ms  statement: SELECT n FROM stock WHERE item = 15;
+2026-12-24 11:13:26.015 UTC [16761] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.076 UTC [16762] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.077 UTC [16762] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.078 UTC [16762] LOG:  duration: 0.583 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:26.078 UTC [16762] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.151 UTC [16765] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.152 UTC [16765] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.153 UTC [16765] LOG:  duration: 0.058 ms  statement: BEGIN;
+2026-12-24 11:13:26.153 UTC [16765] LOG:  duration: 0.581 ms  statement: SELECT n FROM stock WHERE item = 47 FOR UPDATE;
+2026-12-24 11:13:26.154 UTC [16765] LOG:  duration: 0.182 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 47;
+2026-12-24 11:13:26.154 UTC [16765] LOG:  duration: 0.183 ms  statement: INSERT INTO orders(item, qty) VALUES (47, 3);
+2026-12-24 11:13:26.154 UTC [16765] LOG:  duration: 0.056 ms  statement: COMMIT;
+2026-12-24 11:13:26.154 UTC [16765] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.246 UTC [16766] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.246 UTC [16766] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.248 UTC [16766] LOG:  duration: 0.742 ms  statement: SELECT count(*) FROM orders WHERE item = 4;
+2026-12-24 11:13:26.248 UTC [16766] LOG:  duration: 0.182 ms  statement: SELECT n FROM stock WHERE item = 4;
+2026-12-24 11:13:26.248 UTC [16766] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.367 UTC [16769] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.368 UTC [16769] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.369 UTC [16769] LOG:  duration: 0.104 ms  statement: BEGIN;
+2026-12-24 11:13:26.370 UTC [16769] LOG:  duration: 0.813 ms  statement: SELECT n FROM stock WHERE item = 22 FOR UPDATE;
+2026-12-24 11:13:26.370 UTC [16769] LOG:  duration: 0.390 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 22;
+2026-12-24 11:13:26.371 UTC [16769] LOG:  duration: 0.328 ms  statement: INSERT INTO orders(item, qty) VALUES (22, 1);
+2026-12-24 11:13:26.371 UTC [16769] LOG:  duration: 0.091 ms  statement: COMMIT;
+2026-12-24 11:13:26.371 UTC [16769] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.377 UTC [16770] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.378 UTC [16770] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.379 UTC [16770] LOG:  duration: 0.099 ms  statement: BEGIN;
+2026-12-24 11:13:26.380 UTC [16770] LOG:  duration: 0.962 ms  statement: SELECT n FROM stock WHERE item = 18 FOR UPDATE;
+2026-12-24 11:13:26.381 UTC [16770] LOG:  duration: 0.294 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 18;
+2026-12-24 11:13:26.386 UTC [16770] LOG:  duration: 2.947 ms  statement: INSERT INTO orders(item, qty) VALUES (18, 3);
+2026-12-24 11:13:26.387 UTC [16770] LOG:  duration: 0.131 ms  statement: COMMIT;
+2026-12-24 11:13:26.387 UTC [16770] LOG:  disconnection: session time: 0:00:00.009 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.476 UTC [16773] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.477 UTC [16773] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.479 UTC [16773] LOG:  duration: 0.984 ms  statement: SELECT count(*) FROM orders WHERE item = 35;
+2026-12-24 11:13:26.480 UTC [16773] LOG:  duration: 0.387 ms  statement: SELECT n FROM stock WHERE item = 35;
+2026-12-24 11:13:26.480 UTC [16773] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.495 UTC [16774] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.496 UTC [16774] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.497 UTC [16774] LOG:  duration: 0.067 ms  statement: BEGIN;
+2026-12-24 11:13:26.497 UTC [16774] LOG:  duration: 0.633 ms  statement: SELECT n FROM stock WHERE item = 18 FOR UPDATE;
+2026-12-24 11:13:26.498 UTC [16774] LOG:  duration: 0.227 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 18;
+2026-12-24 11:13:26.498 UTC [16774] LOG:  duration: 0.223 ms  statement: INSERT INTO orders(item, qty) VALUES (18, 1);
+2026-12-24 11:13:26.498 UTC [16774] LOG:  duration: 0.071 ms  statement: COMMIT;
+2026-12-24 11:13:26.498 UTC [16774] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.597 UTC [16778] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.598 UTC [16778] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.599 UTC [16778] LOG:  duration: 0.072 ms  statement: BEGIN;
+2026-12-24 11:13:26.600 UTC [16778] LOG:  duration: 0.791 ms  statement: SELECT n FROM stock WHERE item = 16 FOR UPDATE;
+2026-12-24 11:13:26.600 UTC [16778] LOG:  duration: 0.201 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 16;
+2026-12-24 11:13:26.600 UTC [16778] LOG:  duration: 0.220 ms  statement: INSERT INTO orders(item, qty) VALUES (16, 3);
+2026-12-24 11:13:26.601 UTC [16778] LOG:  duration: 0.089 ms  statement: COMMIT;
+2026-12-24 11:13:26.601 UTC [16778] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.641 UTC [16781] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.642 UTC [16781] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.643 UTC [16781] LOG:  duration: 0.778 ms  statement: SELECT count(*) FROM orders WHERE item = 44;
+2026-12-24 11:13:26.644 UTC [16781] LOG:  duration: 0.342 ms  statement: SELECT n FROM stock WHERE item = 44;
+2026-12-24 11:13:26.644 UTC [16781] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.672 UTC [16782] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.673 UTC [16782] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.674 UTC [16782] LOG:  duration: 0.081 ms  statement: BEGIN;
+2026-12-24 11:13:26.675 UTC [16782] LOG:  duration: 0.862 ms  statement: SELECT n FROM stock WHERE item = 32 FOR UPDATE;
+2026-12-24 11:13:26.676 UTC [16782] LOG:  duration: 0.220 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 32;
+2026-12-24 11:13:26.676 UTC [16782] LOG:  duration: 0.294 ms  statement: INSERT INTO orders(item, qty) VALUES (32, 3);
+2026-12-24 11:13:26.676 UTC [16782] LOG:  duration: 0.064 ms  statement: COMMIT;
+2026-12-24 11:13:26.676 UTC [16782] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.696 UTC [16783] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.697 UTC [16783] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.698 UTC [16783] LOG:  duration: 0.076 ms  statement: BEGIN;
+2026-12-24 11:13:26.699 UTC [16783] LOG:  duration: 0.869 ms  statement: SELECT n FROM stock WHERE item = 42 FOR UPDATE;
+2026-12-24 11:13:26.699 UTC [16783] LOG:  duration: 0.239 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 42;
+2026-12-24 11:13:26.700 UTC [16783] LOG:  duration: 0.241 ms  statement: INSERT INTO orders(item, qty) VALUES (42, 1);
+2026-12-24 11:13:26.700 UTC [16783] LOG:  duration: 0.065 ms  statement: COMMIT;
+2026-12-24 11:13:26.700 UTC [16783] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.751 UTC [16786] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.752 UTC [16786] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.753 UTC [16786] LOG:  duration: 0.692 ms  statement: SELECT count(*) FROM orders WHERE item = 23;
+2026-12-24 11:13:26.754 UTC [16786] LOG:  duration: 0.541 ms  statement: SELECT n FROM stock WHERE item = 23;
+2026-12-24 11:13:26.754 UTC [16786] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:26.996 UTC [16789] LOG:  connection received: host=[local]
+2026-12-24 11:13:26.996 UTC [16789] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:26.998 UTC [16789] LOG:  duration: 0.801 ms  statement: SELECT count(*) FROM orders WHERE item = 12;
+2026-12-24 11:13:26.998 UTC [16789] LOG:  duration: 0.243 ms  statement: SELECT n FROM stock WHERE item = 12;
+2026-12-24 11:13:26.999 UTC [16789] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:27.234 UTC [16790] LOG:  connection received: host=[local]
+2026-12-24 11:13:27.235 UTC [16790] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:27.236 UTC [16790] LOG:  duration: 0.074 ms  statement: BEGIN;
+2026-12-24 11:13:27.237 UTC [16790] LOG:  duration: 0.726 ms  statement: SELECT n FROM stock WHERE item = 1 FOR UPDATE;
+2026-12-24 11:13:27.238 UTC [16790] LOG:  duration: 0.197 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 1;
+2026-12-24 11:13:27.238 UTC [16790] LOG:  duration: 0.229 ms  statement: INSERT INTO orders(item, qty) VALUES (1, 2);
+2026-12-24 11:13:27.238 UTC [16790] LOG:  duration: 0.067 ms  statement: COMMIT;
+2026-12-24 11:13:27.238 UTC [16790] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:27.306 UTC [16794] LOG:  connection received: host=[local]
+2026-12-24 11:13:27.307 UTC [16794] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:27.309 UTC [16794] LOG:  duration: 0.823 ms  statement: SELECT count(*) FROM orders WHERE item = 17;
+2026-12-24 11:13:27.310 UTC [16794] LOG:  duration: 0.328 ms  statement: SELECT n FROM stock WHERE item = 17;
+2026-12-24 11:13:27.310 UTC [16794] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:27.836 UTC [16802] LOG:  connection received: host=[local]
+2026-12-24 11:13:27.837 UTC [16802] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:27.838 UTC [16802] LOG:  duration: 0.095 ms  statement: BEGIN;
+2026-12-24 11:13:27.839 UTC [16802] LOG:  duration: 0.883 ms  statement: SELECT n FROM stock WHERE item = 12 FOR UPDATE;
+2026-12-24 11:13:27.840 UTC [16802] LOG:  duration: 0.234 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 12;
+2026-12-24 11:13:27.840 UTC [16802] LOG:  duration: 0.260 ms  statement: INSERT INTO orders(item, qty) VALUES (12, 2);
+2026-12-24 11:13:27.840 UTC [16802] LOG:  duration: 0.070 ms  statement: COMMIT;
+2026-12-24 11:13:27.841 UTC [16802] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:28.086 UTC [16818] LOG:  connection received: host=[local]
+2026-12-24 11:13:28.087 UTC [16818] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:28.089 UTC [16818] LOG:  duration: 0.862 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:28.089 UTC [16818] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:28.110 UTC [16819] LOG:  connection received: host=[local]
+2026-12-24 11:13:28.110 UTC [16819] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:28.112 UTC [16819] LOG:  duration: 1.007 ms  statement: SELECT count(*) FROM orders WHERE item = 30;
+2026-12-24 11:13:28.113 UTC [16819] LOG:  duration: 0.164 ms  statement: SELECT n FROM stock WHERE item = 30;
+2026-12-24 11:13:28.113 UTC [16819] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:28.433 UTC [16825] LOG:  connection received: host=[local]
+2026-12-24 11:13:28.433 UTC [16825] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:28.434 UTC [16825] LOG:  duration: 0.071 ms  statement: BEGIN;
+2026-12-24 11:13:28.435 UTC [16825] LOG:  duration: 0.707 ms  statement: SELECT n FROM stock WHERE item = 31 FOR UPDATE;
+2026-12-24 11:13:28.435 UTC [16825] LOG:  duration: 0.300 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 31;
+2026-12-24 11:13:28.436 UTC [16825] LOG:  duration: 0.259 ms  statement: INSERT INTO orders(item, qty) VALUES (31, 3);
+2026-12-24 11:13:28.436 UTC [16825] LOG:  duration: 0.070 ms  statement: COMMIT;
+2026-12-24 11:13:28.436 UTC [16825] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:28.527 UTC [16828] LOG:  connection received: host=[local]
+2026-12-24 11:13:28.528 UTC [16828] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:28.530 UTC [16828] LOG:  duration: 0.756 ms  statement: SELECT count(*) FROM orders WHERE item = 50;
+2026-12-24 11:13:28.530 UTC [16828] LOG:  duration: 0.207 ms  statement: SELECT n FROM stock WHERE item = 50;
+2026-12-24 11:13:28.530 UTC [16828] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:28.646 UTC [16829] LOG:  connection received: host=[local]
+2026-12-24 11:13:28.647 UTC [16829] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:28.648 UTC [16829] LOG:  duration: 0.101 ms  statement: BEGIN;
+2026-12-24 11:13:28.649 UTC [16829] LOG:  duration: 0.717 ms  statement: SELECT n FROM stock WHERE item = 50 FOR UPDATE;
+2026-12-24 11:13:28.649 UTC [16829] LOG:  duration: 0.298 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 50;
+2026-12-24 11:13:28.649 UTC [16829] LOG:  duration: 0.349 ms  statement: INSERT INTO orders(item, qty) VALUES (50, 3);
+2026-12-24 11:13:28.650 UTC [16829] LOG:  duration: 0.056 ms  statement: COMMIT;
+2026-12-24 11:13:28.650 UTC [16829] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:28.669 UTC [16830] LOG:  connection received: host=[local]
+2026-12-24 11:13:28.669 UTC [16830] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:28.671 UTC [16830] LOG:  duration: 0.992 ms  statement: SELECT count(*) FROM orders WHERE item = 46;
+2026-12-24 11:13:28.672 UTC [16830] LOG:  duration: 0.258 ms  statement: SELECT n FROM stock WHERE item = 46;
+2026-12-24 11:13:28.672 UTC [16830] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:29.057 UTC [16839] LOG:  connection received: host=[local]
+2026-12-24 11:13:29.058 UTC [16839] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:29.059 UTC [16839] LOG:  duration: 0.088 ms  statement: BEGIN;
+2026-12-24 11:13:29.060 UTC [16839] LOG:  duration: 0.671 ms  statement: SELECT n FROM stock WHERE item = 39 FOR UPDATE;
+2026-12-24 11:13:29.061 UTC [16839] LOG:  duration: 0.188 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 39;
+2026-12-24 11:13:29.061 UTC [16839] LOG:  duration: 0.229 ms  statement: INSERT INTO orders(item, qty) VALUES (39, 2);
+2026-12-24 11:13:29.061 UTC [16839] LOG:  duration: 0.064 ms  statement: COMMIT;
+2026-12-24 11:13:29.061 UTC [16839] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:29.192 UTC [16840] LOG:  connection received: host=[local]
+2026-12-24 11:13:29.193 UTC [16840] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:29.195 UTC [16840] LOG:  duration: 1.305 ms  statement: SELECT count(*) FROM orders WHERE item = 49;
+2026-12-24 11:13:29.196 UTC [16840] LOG:  duration: 0.238 ms  statement: SELECT n FROM stock WHERE item = 49;
+2026-12-24 11:13:29.196 UTC [16840] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:29.229 UTC [16841] LOG:  connection received: host=[local]
+2026-12-24 11:13:29.229 UTC [16841] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:29.231 UTC [16841] LOG:  duration: 0.787 ms  statement: SELECT count(*) FROM orders WHERE item = 21;
+2026-12-24 11:13:29.232 UTC [16841] LOG:  duration: 0.530 ms  statement: SELECT n FROM stock WHERE item = 21;
+2026-12-24 11:13:29.232 UTC [16841] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:29.696 UTC [16855] LOG:  connection received: host=[local]
+2026-12-24 11:13:29.698 UTC [16855] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:29.701 UTC [16855] LOG:  duration: 0.961 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:29.701 UTC [16855] LOG:  disconnection: session time: 0:00:00.005 user=shop database=postgres host=[local]
+2026-12-24 11:13:29.836 UTC [16861] LOG:  connection received: host=[local]
+2026-12-24 11:13:29.837 UTC [16861] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:29.838 UTC [16861] LOG:  duration: 0.071 ms  statement: BEGIN;
+2026-12-24 11:13:29.839 UTC [16861] LOG:  duration: 0.783 ms  statement: SELECT n FROM stock WHERE item = 1 FOR UPDATE;
+2026-12-24 11:13:29.840 UTC [16861] LOG:  duration: 0.356 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 1;
+2026-12-24 11:13:29.840 UTC [16861] LOG:  duration: 0.260 ms  statement: INSERT INTO orders(item, qty) VALUES (1, 3);
+2026-12-24 11:13:29.840 UTC [16861] LOG:  duration: 0.081 ms  statement: COMMIT;
+2026-12-24 11:13:29.840 UTC [16861] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:29.994 UTC [16871] LOG:  connection received: host=[local]
+2026-12-24 11:13:29.995 UTC [16871] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:29.997 UTC [16871] LOG:  duration: 0.850 ms  statement: SELECT count(*) FROM orders WHERE item = 1;
+2026-12-24 11:13:29.997 UTC [16871] LOG:  duration: 0.358 ms  statement: SELECT n FROM stock WHERE item = 1;
+2026-12-24 11:13:29.997 UTC [16871] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:30.168 UTC [16874] LOG:  connection received: host=[local]
+2026-12-24 11:13:30.169 UTC [16874] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:30.170 UTC [16874] LOG:  duration: 0.807 ms  statement: SELECT count(*) FROM orders WHERE item = 34;
+2026-12-24 11:13:30.171 UTC [16874] LOG:  duration: 0.225 ms  statement: SELECT n FROM stock WHERE item = 34;
+2026-12-24 11:13:30.171 UTC [16874] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:30.295 UTC [16875] LOG:  connection received: host=[local]
+2026-12-24 11:13:30.296 UTC [16875] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:30.297 UTC [16875] LOG:  duration: 0.114 ms  statement: BEGIN;
+2026-12-24 11:13:30.299 UTC [16875] LOG:  duration: 0.997 ms  statement: SELECT n FROM stock WHERE item = 16 FOR UPDATE;
+2026-12-24 11:13:30.299 UTC [16875] LOG:  duration: 0.358 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 16;
+2026-12-24 11:13:30.300 UTC [16875] LOG:  duration: 0.263 ms  statement: INSERT INTO orders(item, qty) VALUES (16, 3);
+2026-12-24 11:13:30.300 UTC [16875] LOG:  duration: 0.081 ms  statement: COMMIT;
+2026-12-24 11:13:30.300 UTC [16875] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:30.531 UTC [16879] LOG:  connection received: host=[local]
+2026-12-24 11:13:30.532 UTC [16879] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:30.533 UTC [16879] LOG:  duration: 0.064 ms  statement: BEGIN;
+2026-12-24 11:13:30.534 UTC [16879] LOG:  duration: 0.966 ms  statement: SELECT n FROM stock WHERE item = 14 FOR UPDATE;
+2026-12-24 11:13:30.534 UTC [16879] LOG:  duration: 0.210 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 14;
+2026-12-24 11:13:30.535 UTC [16879] LOG:  duration: 0.191 ms  statement: INSERT INTO orders(item, qty) VALUES (14, 2);
+2026-12-24 11:13:30.535 UTC [16879] LOG:  duration: 0.055 ms  statement: COMMIT;
+2026-12-24 11:13:30.535 UTC [16879] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:30.563 UTC [16880] LOG:  connection received: host=[local]
+2026-12-24 11:13:30.563 UTC [16880] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:30.565 UTC [16880] LOG:  duration: 0.619 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:30.565 UTC [16880] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:30.719 UTC [16883] LOG:  connection received: host=[local]
+2026-12-24 11:13:30.720 UTC [16883] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:30.721 UTC [16883] LOG:  duration: 0.697 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:30.722 UTC [16883] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:30.740 UTC [16884] LOG:  connection received: host=[local]
+2026-12-24 11:13:30.740 UTC [16884] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:30.742 UTC [16884] LOG:  duration: 0.826 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:30.742 UTC [16884] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:30.924 UTC [16888] LOG:  connection received: host=[local]
+2026-12-24 11:13:30.925 UTC [16888] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:30.925 UTC [16888] LOG:  duration: 0.060 ms  statement: BEGIN;
+2026-12-24 11:13:30.926 UTC [16888] LOG:  duration: 0.615 ms  statement: SELECT n FROM stock WHERE item = 4 FOR UPDATE;
+2026-12-24 11:13:30.926 UTC [16888] LOG:  duration: 0.164 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 4;
+2026-12-24 11:13:30.927 UTC [16888] LOG:  duration: 0.182 ms  statement: INSERT INTO orders(item, qty) VALUES (4, 2);
+2026-12-24 11:13:30.927 UTC [16888] LOG:  duration: 0.085 ms  statement: COMMIT;
+2026-12-24 11:13:30.927 UTC [16888] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:31.220 UTC [16892] LOG:  connection received: host=[local]
+2026-12-24 11:13:31.221 UTC [16892] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:31.222 UTC [16892] LOG:  duration: 0.074 ms  statement: BEGIN;
+2026-12-24 11:13:31.222 UTC [16892] LOG:  duration: 0.650 ms  statement: SELECT n FROM stock WHERE item = 18 FOR UPDATE;
+2026-12-24 11:13:31.223 UTC [16892] LOG:  duration: 0.220 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 18;
+2026-12-24 11:13:31.223 UTC [16892] LOG:  duration: 0.279 ms  statement: INSERT INTO orders(item, qty) VALUES (18, 3);
+2026-12-24 11:13:31.223 UTC [16892] LOG:  duration: 0.064 ms  statement: COMMIT;
+2026-12-24 11:13:31.223 UTC [16892] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:31.285 UTC [16893] LOG:  connection received: host=[local]
+2026-12-24 11:13:31.286 UTC [16893] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:31.287 UTC [16893] LOG:  duration: 0.586 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:31.288 UTC [16893] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:31.484 UTC [16896] LOG:  connection received: host=[local]
+2026-12-24 11:13:31.484 UTC [16896] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:31.486 UTC [16896] LOG:  duration: 0.713 ms  statement: SELECT count(*) FROM orders WHERE item = 46;
+2026-12-24 11:13:31.486 UTC [16896] LOG:  duration: 0.206 ms  statement: SELECT n FROM stock WHERE item = 46;
+2026-12-24 11:13:31.486 UTC [16896] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:31.543 UTC [16897] LOG:  connection received: host=[local]
+2026-12-24 11:13:31.544 UTC [16897] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:31.545 UTC [16897] LOG:  duration: 0.608 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:31.545 UTC [16897] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:31.575 UTC [16898] LOG:  connection received: host=[local]
+2026-12-24 11:13:31.575 UTC [16898] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:31.577 UTC [16898] LOG:  duration: 0.577 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:31.577 UTC [16898] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:31.682 UTC [16902] LOG:  connection received: host=[local]
+2026-12-24 11:13:31.683 UTC [16902] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:31.684 UTC [16902] LOG:  duration: 0.079 ms  statement: BEGIN;
+2026-12-24 11:13:31.684 UTC [16902] LOG:  duration: 0.646 ms  statement: SELECT n FROM stock WHERE item = 7 FOR UPDATE;
+2026-12-24 11:13:31.685 UTC [16902] LOG:  duration: 0.165 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 7;
+2026-12-24 11:13:31.685 UTC [16902] LOG:  duration: 0.186 ms  statement: INSERT INTO orders(item, qty) VALUES (7, 3);
+2026-12-24 11:13:31.685 UTC [16902] LOG:  duration: 0.058 ms  statement: COMMIT;
+2026-12-24 11:13:31.685 UTC [16902] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:31.822 UTC [16903] LOG:  connection received: host=[local]
+2026-12-24 11:13:31.822 UTC [16903] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:31.823 UTC [16903] LOG:  duration: 0.071 ms  statement: BEGIN;
+2026-12-24 11:13:31.824 UTC [16903] LOG:  duration: 0.687 ms  statement: SELECT n FROM stock WHERE item = 4 FOR UPDATE;
+2026-12-24 11:13:31.824 UTC [16903] LOG:  duration: 0.159 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 4;
+2026-12-24 11:13:31.825 UTC [16903] LOG:  duration: 0.343 ms  statement: INSERT INTO orders(item, qty) VALUES (4, 3);
+2026-12-24 11:13:31.826 UTC [16903] LOG:  duration: 0.071 ms  statement: COMMIT;
+2026-12-24 11:13:31.826 UTC [16903] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:31.854 UTC [16906] LOG:  connection received: host=[local]
+2026-12-24 11:13:31.855 UTC [16906] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:31.856 UTC [16906] LOG:  duration: 0.867 ms  statement: SELECT count(*) FROM orders WHERE item = 50;
+2026-12-24 11:13:31.857 UTC [16906] LOG:  duration: 0.259 ms  statement: SELECT n FROM stock WHERE item = 50;
+2026-12-24 11:13:31.857 UTC [16906] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:32.272 UTC [16912] LOG:  connection received: host=[local]
+2026-12-24 11:13:32.273 UTC [16912] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:32.275 UTC [16912] LOG:  duration: 0.771 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:32.275 UTC [16912] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:32.333 UTC [16916] LOG:  connection received: host=[local]
+2026-12-24 11:13:32.334 UTC [16916] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:32.336 UTC [16916] LOG:  duration: 0.861 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:32.336 UTC [16917] LOG:  connection received: host=[local]
+2026-12-24 11:13:32.337 UTC [16917] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:32.338 UTC [16916] LOG:  disconnection: session time: 0:00:00.005 user=shop database=postgres host=[local]
+2026-12-24 11:13:32.338 UTC [16917] LOG:  duration: 0.062 ms  statement: BEGIN;
+2026-12-24 11:13:32.339 UTC [16917] LOG:  duration: 0.798 ms  statement: SELECT n FROM stock WHERE item = 19 FOR UPDATE;
+2026-12-24 11:13:32.340 UTC [16917] LOG:  duration: 0.254 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 19;
+2026-12-24 11:13:32.340 UTC [16917] LOG:  duration: 0.317 ms  statement: INSERT INTO orders(item, qty) VALUES (19, 1);
+2026-12-24 11:13:32.340 UTC [16917] LOG:  duration: 0.084 ms  statement: COMMIT;
+2026-12-24 11:13:32.340 UTC [16917] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:32.345 UTC [16919] LOG:  connection received: host=[local]
+2026-12-24 11:13:32.346 UTC [16919] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:32.346 UTC [16919] LOG:  duration: 0.049 ms  statement: BEGIN;
+2026-12-24 11:13:32.347 UTC [16919] LOG:  duration: 0.715 ms  statement: SELECT n FROM stock WHERE item = 9 FOR UPDATE;
+2026-12-24 11:13:32.348 UTC [16919] LOG:  duration: 0.153 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 9;
+2026-12-24 11:13:32.348 UTC [16919] LOG:  duration: 0.216 ms  statement: INSERT INTO orders(item, qty) VALUES (9, 2);
+2026-12-24 11:13:32.348 UTC [16919] LOG:  duration: 0.080 ms  statement: COMMIT;
+2026-12-24 11:13:32.348 UTC [16919] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:32.427 UTC [16921] LOG:  connection received: host=[local]
+2026-12-24 11:13:32.428 UTC [16921] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:32.429 UTC [16921] LOG:  duration: 0.072 ms  statement: BEGIN;
+2026-12-24 11:13:32.430 UTC [16921] LOG:  duration: 0.764 ms  statement: SELECT n FROM stock WHERE item = 4 FOR UPDATE;
+2026-12-24 11:13:32.430 UTC [16921] LOG:  duration: 0.211 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 4;
+2026-12-24 11:13:32.430 UTC [16921] LOG:  duration: 0.227 ms  statement: INSERT INTO orders(item, qty) VALUES (4, 2);
+2026-12-24 11:13:32.431 UTC [16921] LOG:  duration: 0.066 ms  statement: COMMIT;
+2026-12-24 11:13:32.431 UTC [16921] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:32.638 UTC [16924] LOG:  connection received: host=[local]
+2026-12-24 11:13:32.639 UTC [16924] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:32.640 UTC [16924] LOG:  duration: 0.063 ms  statement: BEGIN;
+2026-12-24 11:13:32.641 UTC [16924] LOG:  duration: 0.579 ms  statement: SELECT n FROM stock WHERE item = 3 FOR UPDATE;
+2026-12-24 11:13:32.641 UTC [16924] LOG:  duration: 0.188 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 3;
+2026-12-24 11:13:32.641 UTC [16924] LOG:  duration: 0.187 ms  statement: INSERT INTO orders(item, qty) VALUES (3, 1);
+2026-12-24 11:13:32.641 UTC [16924] LOG:  duration: 0.056 ms  statement: COMMIT;
+2026-12-24 11:13:32.641 UTC [16924] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:32.777 UTC [16927] LOG:  connection received: host=[local]
+2026-12-24 11:13:32.778 UTC [16927] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:32.779 UTC [16927] LOG:  duration: 0.060 ms  statement: BEGIN;
+2026-12-24 11:13:32.780 UTC [16927] LOG:  duration: 0.671 ms  statement: SELECT n FROM stock WHERE item = 17 FOR UPDATE;
+2026-12-24 11:13:32.780 UTC [16927] LOG:  duration: 0.185 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 17;
+2026-12-24 11:13:32.780 UTC [16927] LOG:  duration: 0.192 ms  statement: INSERT INTO orders(item, qty) VALUES (17, 2);
+2026-12-24 11:13:32.780 UTC [16927] LOG:  duration: 0.053 ms  statement: COMMIT;
+2026-12-24 11:13:32.780 UTC [16927] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:33.240 UTC [16935] LOG:  connection received: host=[local]
+2026-12-24 11:13:33.241 UTC [16935] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:33.242 UTC [16935] LOG:  duration: 0.057 ms  statement: BEGIN;
+2026-12-24 11:13:33.243 UTC [16935] LOG:  duration: 0.571 ms  statement: SELECT n FROM stock WHERE item = 35 FOR UPDATE;
+2026-12-24 11:13:33.243 UTC [16935] LOG:  duration: 0.163 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 35;
+2026-12-24 11:13:33.243 UTC [16935] LOG:  duration: 0.193 ms  statement: INSERT INTO orders(item, qty) VALUES (35, 1);
+2026-12-24 11:13:33.243 UTC [16935] LOG:  duration: 0.050 ms  statement: COMMIT;
+2026-12-24 11:13:33.243 UTC [16935] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:33.282 UTC [16936] LOG:  connection received: host=[local]
+2026-12-24 11:13:33.283 UTC [16936] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:33.284 UTC [16936] LOG:  duration: 0.659 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:33.284 UTC [16936] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:33.845 UTC [16943] LOG:  connection received: host=[local]
+2026-12-24 11:13:33.846 UTC [16943] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:33.846 UTC [16943] LOG:  duration: 0.065 ms  statement: BEGIN;
+2026-12-24 11:13:33.847 UTC [16943] LOG:  duration: 0.746 ms  statement: SELECT n FROM stock WHERE item = 2 FOR UPDATE;
+2026-12-24 11:13:33.848 UTC [16943] LOG:  duration: 0.207 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 2;
+2026-12-24 11:13:33.848 UTC [16943] LOG:  duration: 0.204 ms  statement: INSERT INTO orders(item, qty) VALUES (2, 3);
+2026-12-24 11:13:33.848 UTC [16943] LOG:  duration: 0.065 ms  statement: COMMIT;
+2026-12-24 11:13:33.848 UTC [16943] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:33.940 UTC [16948] LOG:  connection received: host=[local]
+2026-12-24 11:13:33.941 UTC [16948] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:33.943 UTC [16948] LOG:  duration: 0.958 ms  statement: SELECT count(*) FROM orders WHERE item = 50;
+2026-12-24 11:13:33.944 UTC [16948] LOG:  duration: 0.228 ms  statement: SELECT n FROM stock WHERE item = 50;
+2026-12-24 11:13:33.944 UTC [16948] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:33.994 UTC [16949] LOG:  connection received: host=[local]
+2026-12-24 11:13:33.995 UTC [16949] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:33.996 UTC [16949] LOG:  duration: 0.074 ms  statement: BEGIN;
+2026-12-24 11:13:33.997 UTC [16949] LOG:  duration: 0.743 ms  statement: SELECT n FROM stock WHERE item = 8 FOR UPDATE;
+2026-12-24 11:13:33.997 UTC [16949] LOG:  duration: 0.253 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 8;
+2026-12-24 11:13:33.998 UTC [16949] LOG:  duration: 0.268 ms  statement: INSERT INTO orders(item, qty) VALUES (8, 3);
+2026-12-24 11:13:33.998 UTC [16949] LOG:  duration: 0.063 ms  statement: COMMIT;
+2026-12-24 11:13:33.998 UTC [16949] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:34.340 UTC [16961] LOG:  connection received: host=[local]
+2026-12-24 11:13:34.341 UTC [16961] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:34.342 UTC [16961] LOG:  duration: 0.080 ms  statement: BEGIN;
+2026-12-24 11:13:34.343 UTC [16961] LOG:  duration: 0.688 ms  statement: SELECT n FROM stock WHERE item = 12 FOR UPDATE;
+2026-12-24 11:13:34.343 UTC [16961] LOG:  duration: 0.285 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 12;
+2026-12-24 11:13:34.344 UTC [16961] LOG:  duration: 0.250 ms  statement: INSERT INTO orders(item, qty) VALUES (12, 1);
+2026-12-24 11:13:34.344 UTC [16961] LOG:  duration: 0.056 ms  statement: COMMIT;
+2026-12-24 11:13:34.344 UTC [16961] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:35.008 UTC [16967] LOG:  connection received: host=[local]
+2026-12-24 11:13:35.009 UTC [16967] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:35.010 UTC [16967] LOG:  duration: 0.093 ms  statement: BEGIN;
+2026-12-24 11:13:35.011 UTC [16967] LOG:  duration: 0.726 ms  statement: SELECT n FROM stock WHERE item = 34 FOR UPDATE;
+2026-12-24 11:13:35.011 UTC [16967] LOG:  duration: 0.167 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 34;
+2026-12-24 11:13:35.012 UTC [16967] LOG:  duration: 0.349 ms  statement: INSERT INTO orders(item, qty) VALUES (34, 3);
+2026-12-24 11:13:35.012 UTC [16967] LOG:  duration: 0.068 ms  statement: COMMIT;
+2026-12-24 11:13:35.012 UTC [16967] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:35.070 UTC [16975] LOG:  connection received: host=[local]
+2026-12-24 11:13:35.070 UTC [16975] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:35.072 UTC [16975] LOG:  duration: 0.753 ms  statement: SELECT count(*) FROM orders WHERE item = 44;
+2026-12-24 11:13:35.073 UTC [16975] LOG:  duration: 0.332 ms  statement: SELECT n FROM stock WHERE item = 44;
+2026-12-24 11:13:35.073 UTC [16975] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:35.335 UTC [16991] LOG:  connection received: host=[local]
+2026-12-24 11:13:35.336 UTC [16991] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:35.337 UTC [16991] LOG:  duration: 0.629 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:35.337 UTC [16991] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:35.368 UTC [16992] LOG:  connection received: host=[local]
+2026-12-24 11:13:35.369 UTC [16992] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:35.369 UTC [16992] LOG:  duration: 0.068 ms  statement: BEGIN;
+2026-12-24 11:13:35.370 UTC [16992] LOG:  duration: 0.672 ms  statement: SELECT n FROM stock WHERE item = 38 FOR UPDATE;
+2026-12-24 11:13:35.370 UTC [16992] LOG:  duration: 0.182 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 38;
+2026-12-24 11:13:35.371 UTC [16992] LOG:  duration: 0.226 ms  statement: INSERT INTO orders(item, qty) VALUES (38, 2);
+2026-12-24 11:13:35.371 UTC [16992] LOG:  duration: 0.068 ms  statement: COMMIT;
+2026-12-24 11:13:35.371 UTC [16992] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:35.481 UTC [16996] LOG:  connection received: host=[local]
+2026-12-24 11:13:35.482 UTC [16996] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:35.483 UTC [16996] LOG:  duration: 0.926 ms  statement: SELECT count(*) FROM orders WHERE item = 19;
+2026-12-24 11:13:35.484 UTC [16996] LOG:  duration: 0.209 ms  statement: SELECT n FROM stock WHERE item = 19;
+2026-12-24 11:13:35.484 UTC [16996] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:35.562 UTC [16999] LOG:  connection received: host=[local]
+2026-12-24 11:13:35.563 UTC [16999] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:35.565 UTC [16999] LOG:  duration: 1.040 ms  statement: SELECT count(*) FROM orders WHERE item = 45;
+2026-12-24 11:13:35.566 UTC [16999] LOG:  duration: 0.238 ms  statement: SELECT n FROM stock WHERE item = 45;
+2026-12-24 11:13:35.566 UTC [16999] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:35.762 UTC [17006] LOG:  connection received: host=[local]
+2026-12-24 11:13:35.763 UTC [17006] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:35.764 UTC [17006] LOG:  duration: 0.088 ms  statement: BEGIN;
+2026-12-24 11:13:35.765 UTC [17006] LOG:  duration: 0.955 ms  statement: SELECT n FROM stock WHERE item = 34 FOR UPDATE;
+2026-12-24 11:13:35.766 UTC [17006] LOG:  duration: 0.362 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 34;
+2026-12-24 11:13:35.766 UTC [17006] LOG:  duration: 0.312 ms  statement: INSERT INTO orders(item, qty) VALUES (34, 3);
+2026-12-24 11:13:35.766 UTC [17006] LOG:  duration: 0.070 ms  statement: COMMIT;
+2026-12-24 11:13:35.767 UTC [17006] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:36.117 UTC [17012] LOG:  connection received: host=[local]
+2026-12-24 11:13:36.117 UTC [17012] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:36.118 UTC [17012] LOG:  duration: 0.072 ms  statement: BEGIN;
+2026-12-24 11:13:36.119 UTC [17012] LOG:  duration: 0.802 ms  statement: SELECT n FROM stock WHERE item = 26 FOR UPDATE;
+2026-12-24 11:13:36.120 UTC [17012] LOG:  duration: 0.336 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 26;
+2026-12-24 11:13:36.121 UTC [17012] LOG:  duration: 0.456 ms  statement: INSERT INTO orders(item, qty) VALUES (26, 3);
+2026-12-24 11:13:36.121 UTC [17012] LOG:  duration: 0.082 ms  statement: COMMIT;
+2026-12-24 11:13:36.121 UTC [17012] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:36.208 UTC [17015] LOG:  connection received: host=[local]
+2026-12-24 11:13:36.209 UTC [17015] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:36.210 UTC [17015] LOG:  duration: 0.064 ms  statement: BEGIN;
+2026-12-24 11:13:36.211 UTC [17015] LOG:  duration: 0.687 ms  statement: SELECT n FROM stock WHERE item = 39 FOR UPDATE;
+2026-12-24 11:13:36.211 UTC [17015] LOG:  duration: 0.238 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 39;
+2026-12-24 11:13:36.211 UTC [17015] LOG:  duration: 0.221 ms  statement: INSERT INTO orders(item, qty) VALUES (39, 2);
+2026-12-24 11:13:36.212 UTC [17015] LOG:  duration: 0.178 ms  statement: COMMIT;
+2026-12-24 11:13:36.212 UTC [17015] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:36.269 UTC [17019] LOG:  connection received: host=[local]
+2026-12-24 11:13:36.270 UTC [17019] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:36.272 UTC [17019] LOG:  duration: 0.909 ms  statement: SELECT count(*) FROM orders WHERE item = 40;
+2026-12-24 11:13:36.272 UTC [17019] LOG:  duration: 0.230 ms  statement: SELECT n FROM stock WHERE item = 40;
+2026-12-24 11:13:36.272 UTC [17019] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:36.431 UTC [17020] LOG:  connection received: host=[local]
+2026-12-24 11:13:36.433 UTC [17020] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:36.434 UTC [17020] LOG:  duration: 0.068 ms  statement: BEGIN;
+2026-12-24 11:13:36.434 UTC [17020] LOG:  duration: 0.614 ms  statement: SELECT n FROM stock WHERE item = 21 FOR UPDATE;
+2026-12-24 11:13:36.435 UTC [17020] LOG:  duration: 0.205 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 21;
+2026-12-24 11:13:36.435 UTC [17020] LOG:  duration: 0.240 ms  statement: INSERT INTO orders(item, qty) VALUES (21, 1);
+2026-12-24 11:13:36.435 UTC [17020] LOG:  duration: 0.069 ms  statement: COMMIT;
+2026-12-24 11:13:36.435 UTC [17020] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:36.509 UTC [17021] LOG:  connection received: host=[local]
+2026-12-24 11:13:36.510 UTC [17021] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:36.512 UTC [17021] LOG:  duration: 0.903 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:36.512 UTC [17022] LOG:  connection received: host=[local]
+2026-12-24 11:13:36.513 UTC [17022] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:36.514 UTC [17021] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:36.514 UTC [17022] LOG:  duration: 0.720 ms  statement: SELECT count(*) FROM orders WHERE item = 33;
+2026-12-24 11:13:36.515 UTC [17022] LOG:  duration: 0.211 ms  statement: SELECT n FROM stock WHERE item = 33;
+2026-12-24 11:13:36.515 UTC [17022] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:36.752 UTC [17025] LOG:  connection received: host=[local]
+2026-12-24 11:13:36.753 UTC [17025] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:36.755 UTC [17025] LOG:  duration: 0.762 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:36.755 UTC [17025] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:36.779 UTC [17026] LOG:  connection received: host=[local]
+2026-12-24 11:13:36.780 UTC [17026] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:36.782 UTC [17026] LOG:  duration: 0.915 ms  statement: SELECT count(*) FROM orders WHERE item = 45;
+2026-12-24 11:13:36.782 UTC [17026] LOG:  duration: 0.197 ms  statement: SELECT n FROM stock WHERE item = 45;
+2026-12-24 11:13:36.782 UTC [17026] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:36.893 UTC [17027] LOG:  connection received: host=[local]
+2026-12-24 11:13:36.894 UTC [17027] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:36.895 UTC [17027] LOG:  duration: 0.072 ms  statement: BEGIN;
+2026-12-24 11:13:36.895 UTC [17027] LOG:  duration: 0.712 ms  statement: SELECT n FROM stock WHERE item = 19 FOR UPDATE;
+2026-12-24 11:13:36.896 UTC [17027] LOG:  duration: 0.213 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 19;
+2026-12-24 11:13:36.897 UTC [17027] LOG:  duration: 0.282 ms  statement: INSERT INTO orders(item, qty) VALUES (19, 1);
+2026-12-24 11:13:36.897 UTC [17027] LOG:  duration: 0.093 ms  statement: COMMIT;
+2026-12-24 11:13:36.897 UTC [17027] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:36.910 UTC [17028] LOG:  connection received: host=[local]
+2026-12-24 11:13:36.911 UTC [17028] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:36.912 UTC [17028] LOG:  duration: 0.086 ms  statement: BEGIN;
+2026-12-24 11:13:36.913 UTC [17028] LOG:  duration: 0.754 ms  statement: SELECT n FROM stock WHERE item = 29 FOR UPDATE;
+2026-12-24 11:13:36.913 UTC [17028] LOG:  duration: 0.200 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 29;
+2026-12-24 11:13:36.914 UTC [17028] LOG:  duration: 0.298 ms  statement: INSERT INTO orders(item, qty) VALUES (29, 1);
+2026-12-24 11:13:36.914 UTC [17028] LOG:  duration: 0.056 ms  statement: COMMIT;
+2026-12-24 11:13:36.914 UTC [17028] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:36.977 UTC [17029] LOG:  connection received: host=[local]
+2026-12-24 11:13:36.978 UTC [17029] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:36.980 UTC [17029] LOG:  duration: 0.936 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:36.980 UTC [17029] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:37.221 UTC [17036] LOG:  connection received: host=[local]
+2026-12-24 11:13:37.222 UTC [17036] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:37.224 UTC [17036] LOG:  duration: 0.887 ms  statement: SELECT count(*) FROM orders WHERE item = 41;
+2026-12-24 11:13:37.225 UTC [17036] LOG:  duration: 0.643 ms  statement: SELECT n FROM stock WHERE item = 41;
+2026-12-24 11:13:37.225 UTC [17036] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:37.282 UTC [17037] LOG:  connection received: host=[local]
+2026-12-24 11:13:37.283 UTC [17037] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:37.285 UTC [17037] LOG:  duration: 0.653 ms  statement: SELECT count(*) FROM orders WHERE item = 36;
+2026-12-24 11:13:37.285 UTC [17037] LOG:  duration: 0.330 ms  statement: SELECT n FROM stock WHERE item = 36;
+2026-12-24 11:13:37.285 UTC [17037] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:37.349 UTC [17038] LOG:  connection received: host=[local]
+2026-12-24 11:13:37.350 UTC [17038] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:37.353 UTC [17038] LOG:  duration: 1.066 ms  statement: SELECT count(*) FROM orders WHERE item = 9;
+2026-12-24 11:13:37.353 UTC [17038] LOG:  duration: 0.218 ms  statement: SELECT n FROM stock WHERE item = 9;
+2026-12-24 11:13:37.353 UTC [17038] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:37.596 UTC [17041] LOG:  connection received: host=[local]
+2026-12-24 11:13:37.596 UTC [17041] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:37.598 UTC [17041] LOG:  duration: 0.890 ms  statement: SELECT count(*) FROM orders WHERE item = 2;
+2026-12-24 11:13:37.599 UTC [17041] LOG:  duration: 0.205 ms  statement: SELECT n FROM stock WHERE item = 2;
+2026-12-24 11:13:37.599 UTC [17041] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:37.649 UTC [17044] LOG:  connection received: host=[local]
+2026-12-24 11:13:37.650 UTC [17044] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:37.652 UTC [17044] LOG:  duration: 1.121 ms  statement: SELECT count(*) FROM orders WHERE item = 5;
+2026-12-24 11:13:37.653 UTC [17044] LOG:  duration: 0.349 ms  statement: SELECT n FROM stock WHERE item = 5;
+2026-12-24 11:13:37.653 UTC [17044] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:37.755 UTC [17046] LOG:  connection received: host=[local]
+2026-12-24 11:13:37.755 UTC [17046] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:37.757 UTC [17046] LOG:  duration: 0.921 ms  statement: SELECT count(*) FROM orders WHERE item = 50;
+2026-12-24 11:13:37.758 UTC [17046] LOG:  duration: 0.244 ms  statement: SELECT n FROM stock WHERE item = 50;
+2026-12-24 11:13:37.758 UTC [17046] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:37.846 UTC [17056] LOG:  connection received: host=[local]
+2026-12-24 11:13:37.847 UTC [17056] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:37.848 UTC [17056] LOG:  duration: 0.096 ms  statement: BEGIN;
+2026-12-24 11:13:37.849 UTC [17056] LOG:  duration: 0.674 ms  statement: SELECT n FROM stock WHERE item = 8 FOR UPDATE;
+2026-12-24 11:13:37.849 UTC [17056] LOG:  duration: 0.186 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 8;
+2026-12-24 11:13:37.850 UTC [17056] LOG:  duration: 0.214 ms  statement: INSERT INTO orders(item, qty) VALUES (8, 3);
+2026-12-24 11:13:37.850 UTC [17056] LOG:  duration: 0.064 ms  statement: COMMIT;
+2026-12-24 11:13:37.850 UTC [17056] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:38.158 UTC [17060] LOG:  connection received: host=[local]
+2026-12-24 11:13:38.159 UTC [17060] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:38.161 UTC [17060] LOG:  duration: 0.852 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:38.161 UTC [17060] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:38.174 UTC [17061] LOG:  connection received: host=[local]
+2026-12-24 11:13:38.174 UTC [17061] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:38.175 UTC [17061] LOG:  duration: 0.065 ms  statement: BEGIN;
+2026-12-24 11:13:38.176 UTC [17061] LOG:  duration: 0.730 ms  statement: SELECT n FROM stock WHERE item = 37 FOR UPDATE;
+2026-12-24 11:13:38.177 UTC [17061] LOG:  duration: 0.218 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 37;
+2026-12-24 11:13:38.177 UTC [17061] LOG:  duration: 0.257 ms  statement: INSERT INTO orders(item, qty) VALUES (37, 1);
+2026-12-24 11:13:38.177 UTC [17061] LOG:  duration: 0.063 ms  statement: COMMIT;
+2026-12-24 11:13:38.177 UTC [17061] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:38.239 UTC [17064] LOG:  connection received: host=[local]
+2026-12-24 11:13:38.240 UTC [17064] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:38.242 UTC [17064] LOG:  duration: 0.790 ms  statement: SELECT count(*) FROM orders WHERE item = 46;
+2026-12-24 11:13:38.242 UTC [17064] LOG:  duration: 0.220 ms  statement: SELECT n FROM stock WHERE item = 46;
+2026-12-24 11:13:38.242 UTC [17064] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:38.299 UTC [17065] LOG:  connection received: host=[local]
+2026-12-24 11:13:38.299 UTC [17065] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:38.301 UTC [17065] LOG:  duration: 0.830 ms  statement: SELECT count(*) FROM orders WHERE item = 8;
+2026-12-24 11:13:38.301 UTC [17065] LOG:  duration: 0.205 ms  statement: SELECT n FROM stock WHERE item = 8;
+2026-12-24 11:13:38.302 UTC [17065] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:38.420 UTC [16404] LOG:  checkpoint starting: time
+2026-12-24 11:13:38.844 UTC [17075] LOG:  connection received: host=[local]
+2026-12-24 11:13:38.845 UTC [17075] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:38.846 UTC [17075] LOG:  duration: 0.733 ms  statement: SELECT count(*) FROM orders WHERE item = 7;
+2026-12-24 11:13:38.846 UTC [17075] LOG:  duration: 0.197 ms  statement: SELECT n FROM stock WHERE item = 7;
+2026-12-24 11:13:38.847 UTC [17075] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:38.939 UTC [17076] LOG:  connection received: host=[local]
+2026-12-24 11:13:38.940 UTC [17076] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:38.942 UTC [17076] LOG:  duration: 0.762 ms  statement: SELECT count(*) FROM orders WHERE item = 8;
+2026-12-24 11:13:38.942 UTC [17076] LOG:  duration: 0.192 ms  statement: SELECT n FROM stock WHERE item = 8;
+2026-12-24 11:13:38.942 UTC [17076] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:39.387 UTC [17082] LOG:  connection received: host=[local]
+2026-12-24 11:13:39.388 UTC [17082] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:39.389 UTC [17082] LOG:  duration: 0.090 ms  statement: BEGIN;
+2026-12-24 11:13:39.390 UTC [17082] LOG:  duration: 0.932 ms  statement: SELECT n FROM stock WHERE item = 44 FOR UPDATE;
+2026-12-24 11:13:39.390 UTC [17082] LOG:  duration: 0.294 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 44;
+2026-12-24 11:13:39.391 UTC [17082] LOG:  duration: 0.312 ms  statement: INSERT INTO orders(item, qty) VALUES (44, 3);
+2026-12-24 11:13:39.391 UTC [17082] LOG:  duration: 0.113 ms  statement: COMMIT;
+2026-12-24 11:13:39.392 UTC [17082] LOG:  disconnection: session time: 0:00:00.005 user=shop database=postgres host=[local]
+2026-12-24 11:13:40.062 UTC [17090] LOG:  connection received: host=[local]
+2026-12-24 11:13:40.062 UTC [17090] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:40.064 UTC [17090] LOG:  duration: 0.688 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:40.064 UTC [17090] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:40.293 UTC [17100] LOG:  connection received: host=[local]
+2026-12-24 11:13:40.293 UTC [17100] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:40.295 UTC [17100] LOG:  duration: 0.881 ms  statement: SELECT count(*) FROM orders WHERE item = 11;
+2026-12-24 11:13:40.295 UTC [17100] LOG:  duration: 0.250 ms  statement: SELECT n FROM stock WHERE item = 11;
+2026-12-24 11:13:40.296 UTC [17100] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:40.371 UTC [17102] LOG:  connection received: host=[local]
+2026-12-24 11:13:40.371 UTC [17102] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:40.373 UTC [17102] LOG:  duration: 0.890 ms  statement: SELECT count(*) FROM orders WHERE item = 48;
+2026-12-24 11:13:40.374 UTC [17102] LOG:  duration: 0.351 ms  statement: SELECT n FROM stock WHERE item = 48;
+2026-12-24 11:13:40.374 UTC [17102] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:40.476 UTC [17106] LOG:  connection received: host=[local]
+2026-12-24 11:13:40.476 UTC [17106] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:40.478 UTC [17106] LOG:  duration: 0.821 ms  statement: SELECT count(*) FROM orders WHERE item = 38;
+2026-12-24 11:13:40.478 UTC [17106] LOG:  duration: 0.194 ms  statement: SELECT n FROM stock WHERE item = 38;
+2026-12-24 11:13:40.479 UTC [17106] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:40.551 UTC [17107] LOG:  connection received: host=[local]
+2026-12-24 11:13:40.552 UTC [17107] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:40.553 UTC [17107] LOG:  duration: 0.071 ms  statement: BEGIN;
+2026-12-24 11:13:40.553 UTC [17107] LOG:  duration: 0.701 ms  statement: SELECT n FROM stock WHERE item = 36 FOR UPDATE;
+2026-12-24 11:13:40.554 UTC [17107] LOG:  duration: 0.230 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 36;
+2026-12-24 11:13:40.554 UTC [17107] LOG:  duration: 0.221 ms  statement: INSERT INTO orders(item, qty) VALUES (36, 2);
+2026-12-24 11:13:40.554 UTC [17107] LOG:  duration: 0.071 ms  statement: COMMIT;
+2026-12-24 11:13:40.554 UTC [17107] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:40.647 UTC [17108] LOG:  connection received: host=[local]
+2026-12-24 11:13:40.648 UTC [17108] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:40.650 UTC [17108] LOG:  duration: 0.764 ms  statement: SELECT count(*) FROM orders WHERE item = 31;
+2026-12-24 11:13:40.650 UTC [17108] LOG:  duration: 0.179 ms  statement: SELECT n FROM stock WHERE item = 31;
+2026-12-24 11:13:40.650 UTC [17108] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:40.718 UTC [17109] LOG:  connection received: host=[local]
+2026-12-24 11:13:40.719 UTC [17109] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:40.720 UTC [17109] LOG:  duration: 0.068 ms  statement: BEGIN;
+2026-12-24 11:13:40.721 UTC [17109] LOG:  duration: 0.833 ms  statement: SELECT n FROM stock WHERE item = 44 FOR UPDATE;
+2026-12-24 11:13:40.721 UTC [17109] LOG:  duration: 0.175 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 44;
+2026-12-24 11:13:40.721 UTC [17109] LOG:  duration: 0.165 ms  statement: INSERT INTO orders(item, qty) VALUES (44, 2);
+2026-12-24 11:13:40.721 UTC [17109] LOG:  duration: 0.051 ms  statement: COMMIT;
+2026-12-24 11:13:40.722 UTC [17109] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:40.942 UTC [17117] LOG:  connection received: host=[local]
+2026-12-24 11:13:40.942 UTC [17117] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:40.944 UTC [17117] LOG:  duration: 0.877 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:40.945 UTC [17117] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:41.239 UTC [17125] LOG:  connection received: host=[local]
+2026-12-24 11:13:41.240 UTC [17125] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:41.241 UTC [17125] LOG:  duration: 0.078 ms  statement: BEGIN;
+2026-12-24 11:13:41.242 UTC [17125] LOG:  duration: 0.798 ms  statement: SELECT n FROM stock WHERE item = 43 FOR UPDATE;
+2026-12-24 11:13:41.242 UTC [17125] LOG:  duration: 0.208 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 43;
+2026-12-24 11:13:41.242 UTC [17125] LOG:  duration: 0.227 ms  statement: INSERT INTO orders(item, qty) VALUES (43, 1);
+2026-12-24 11:13:41.242 UTC [17125] LOG:  duration: 0.067 ms  statement: COMMIT;
+2026-12-24 11:13:41.243 UTC [17125] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:41.472 UTC [17128] LOG:  connection received: host=[local]
+2026-12-24 11:13:41.473 UTC [17128] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:41.473 UTC [17128] LOG:  duration: 0.069 ms  statement: BEGIN;
+2026-12-24 11:13:41.474 UTC [17128] LOG:  duration: 0.674 ms  statement: SELECT n FROM stock WHERE item = 37 FOR UPDATE;
+2026-12-24 11:13:41.475 UTC [17128] LOG:  duration: 0.206 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 37;
+2026-12-24 11:13:41.475 UTC [17128] LOG:  duration: 0.209 ms  statement: INSERT INTO orders(item, qty) VALUES (37, 3);
+2026-12-24 11:13:41.475 UTC [17128] LOG:  duration: 0.064 ms  statement: COMMIT;
+2026-12-24 11:13:41.475 UTC [17128] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:42.057 UTC [17137] LOG:  connection received: host=[local]
+2026-12-24 11:13:42.058 UTC [17137] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:42.059 UTC [17137] LOG:  duration: 0.070 ms  statement: BEGIN;
+2026-12-24 11:13:42.060 UTC [17137] LOG:  duration: 0.707 ms  statement: SELECT n FROM stock WHERE item = 10 FOR UPDATE;
+2026-12-24 11:13:42.060 UTC [17137] LOG:  duration: 0.231 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 10;
+2026-12-24 11:13:42.060 UTC [17137] LOG:  duration: 0.241 ms  statement: INSERT INTO orders(item, qty) VALUES (10, 3);
+2026-12-24 11:13:42.060 UTC [17137] LOG:  duration: 0.053 ms  statement: COMMIT;
+2026-12-24 11:13:42.060 UTC [17137] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:42.182 UTC [17140] LOG:  connection received: host=[local]
+2026-12-24 11:13:42.182 UTC [17140] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:42.183 UTC [17140] LOG:  duration: 0.056 ms  statement: BEGIN;
+2026-12-24 11:13:42.184 UTC [17140] LOG:  duration: 0.778 ms  statement: SELECT n FROM stock WHERE item = 46 FOR UPDATE;
+2026-12-24 11:13:42.184 UTC [17140] LOG:  duration: 0.266 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 46;
+2026-12-24 11:13:42.184 UTC [17140] LOG:  duration: 0.229 ms  statement: INSERT INTO orders(item, qty) VALUES (46, 2);
+2026-12-24 11:13:42.185 UTC [17140] LOG:  duration: 0.055 ms  statement: COMMIT;
+2026-12-24 11:13:42.185 UTC [17140] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:42.192 UTC [17143] LOG:  connection received: host=[local]
+2026-12-24 11:13:42.193 UTC [17143] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:42.194 UTC [17143] LOG:  duration: 0.730 ms  statement: SELECT count(*) FROM orders WHERE item = 44;
+2026-12-24 11:13:42.195 UTC [17143] LOG:  duration: 0.342 ms  statement: SELECT n FROM stock WHERE item = 44;
+2026-12-24 11:13:42.195 UTC [17143] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:42.199 UTC [17144] LOG:  connection received: host=[local]
+2026-12-24 11:13:42.199 UTC [17144] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:42.200 UTC [17144] LOG:  duration: 0.050 ms  statement: BEGIN;
+2026-12-24 11:13:42.201 UTC [17144] LOG:  duration: 0.703 ms  statement: SELECT n FROM stock WHERE item = 33 FOR UPDATE;
+2026-12-24 11:13:42.201 UTC [17144] LOG:  duration: 0.222 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 33;
+2026-12-24 11:13:42.202 UTC [17144] LOG:  duration: 0.217 ms  statement: INSERT INTO orders(item, qty) VALUES (33, 1);
+2026-12-24 11:13:42.202 UTC [17144] LOG:  duration: 0.083 ms  statement: COMMIT;
+2026-12-24 11:13:42.202 UTC [17144] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:42.273 UTC [17145] LOG:  connection received: host=[local]
+2026-12-24 11:13:42.273 UTC [17145] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:42.275 UTC [17145] LOG:  duration: 0.959 ms  statement: SELECT count(*) FROM orders WHERE item = 7;
+2026-12-24 11:13:42.276 UTC [17145] LOG:  duration: 0.227 ms  statement: SELECT n FROM stock WHERE item = 7;
+2026-12-24 11:13:42.276 UTC [17145] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:42.370 UTC [17146] LOG:  connection received: host=[local]
+2026-12-24 11:13:42.371 UTC [17146] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:42.373 UTC [17146] LOG:  duration: 0.598 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:42.373 UTC [17146] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:42.407 UTC [17147] LOG:  connection received: host=[local]
+2026-12-24 11:13:42.407 UTC [17147] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:42.408 UTC [17147] LOG:  duration: 0.520 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:42.409 UTC [17147] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:42.412 UTC [17148] LOG:  connection received: host=[local]
+2026-12-24 11:13:42.412 UTC [17148] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:42.413 UTC [17148] LOG:  duration: 0.047 ms  statement: BEGIN;
+2026-12-24 11:13:42.414 UTC [17148] LOG:  duration: 0.500 ms  statement: SELECT n FROM stock WHERE item = 15 FOR UPDATE;
+2026-12-24 11:13:42.414 UTC [17148] LOG:  duration: 0.176 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 15;
+2026-12-24 11:13:42.414 UTC [17148] LOG:  duration: 0.177 ms  statement: INSERT INTO orders(item, qty) VALUES (15, 3);
+2026-12-24 11:13:42.414 UTC [17148] LOG:  duration: 0.042 ms  statement: COMMIT;
+2026-12-24 11:13:42.414 UTC [17148] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:42.468 UTC [17149] LOG:  connection received: host=[local]
+2026-12-24 11:13:42.468 UTC [17149] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:42.469 UTC [17149] LOG:  duration: 0.103 ms  statement: BEGIN;
+2026-12-24 11:13:42.470 UTC [17149] LOG:  duration: 0.781 ms  statement: SELECT n FROM stock WHERE item = 21 FOR UPDATE;
+2026-12-24 11:13:42.471 UTC [17149] LOG:  duration: 0.230 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 21;
+2026-12-24 11:13:42.471 UTC [17149] LOG:  duration: 0.259 ms  statement: INSERT INTO orders(item, qty) VALUES (21, 1);
+2026-12-24 11:13:42.471 UTC [17149] LOG:  duration: 0.068 ms  statement: COMMIT;
+2026-12-24 11:13:42.471 UTC [17149] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:42.533 UTC [17152] LOG:  connection received: host=[local]
+2026-12-24 11:13:42.534 UTC [17152] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:42.536 UTC [17152] LOG:  duration: 0.907 ms  statement: SELECT count(*) FROM orders WHERE item = 35;
+2026-12-24 11:13:42.536 UTC [17152] LOG:  duration: 0.222 ms  statement: SELECT n FROM stock WHERE item = 35;
+2026-12-24 11:13:42.536 UTC [17152] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:43.046 UTC [17158] LOG:  connection received: host=[local]
+2026-12-24 11:13:43.047 UTC [17158] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:43.048 UTC [17158] LOG:  duration: 0.078 ms  statement: BEGIN;
+2026-12-24 11:13:43.049 UTC [17158] LOG:  duration: 0.683 ms  statement: SELECT n FROM stock WHERE item = 30 FOR UPDATE;
+2026-12-24 11:13:43.049 UTC [17158] LOG:  duration: 0.162 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 30;
+2026-12-24 11:13:43.050 UTC [17158] LOG:  duration: 0.174 ms  statement: INSERT INTO orders(item, qty) VALUES (30, 3);
+2026-12-24 11:13:43.050 UTC [17158] LOG:  duration: 0.055 ms  statement: COMMIT;
+2026-12-24 11:13:43.050 UTC [17158] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:43.105 UTC [17163] LOG:  connection received: host=[local]
+2026-12-24 11:13:43.106 UTC [17163] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:43.107 UTC [17163] LOG:  duration: 0.109 ms  statement: BEGIN;
+2026-12-24 11:13:43.108 UTC [17163] LOG:  duration: 0.678 ms  statement: SELECT n FROM stock WHERE item = 8 FOR UPDATE;
+2026-12-24 11:13:43.108 UTC [17163] LOG:  duration: 0.174 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 8;
+2026-12-24 11:13:43.108 UTC [17163] LOG:  duration: 0.198 ms  statement: INSERT INTO orders(item, qty) VALUES (8, 1);
+2026-12-24 11:13:43.109 UTC [17163] LOG:  duration: 0.057 ms  statement: COMMIT;
+2026-12-24 11:13:43.109 UTC [17163] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:43.409 UTC [17166] LOG:  connection received: host=[local]
+2026-12-24 11:13:43.409 UTC [17166] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:43.411 UTC [17166] LOG:  duration: 1.157 ms  statement: SELECT count(*) FROM orders WHERE item = 12;
+2026-12-24 11:13:43.412 UTC [17166] LOG:  duration: 0.319 ms  statement: SELECT n FROM stock WHERE item = 12;
+2026-12-24 11:13:43.412 UTC [17166] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:43.495 UTC [17167] LOG:  connection received: host=[local]
+2026-12-24 11:13:43.496 UTC [17167] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:43.498 UTC [17167] LOG:  duration: 1.200 ms  statement: SELECT count(*) FROM orders WHERE item = 44;
+2026-12-24 11:13:43.499 UTC [17167] LOG:  duration: 0.393 ms  statement: SELECT n FROM stock WHERE item = 44;
+2026-12-24 11:13:43.499 UTC [17167] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:44.137 UTC [16404] LOG:  checkpoint complete: wrote 60 buffers (0.4%); 0 WAL file(s) added, 0 removed, 0 recycled; write=5.717 s, sync=0.001 s, total=5.718 s; sync files=0, longest=0.000 s, average=0.000 s; distance=218 kB, estimate=218 kB; lsn=0/153B4B8, redo lsn=0/15378C8
+2026-12-24 11:13:44.545 UTC [17183] LOG:  connection received: host=[local]
+2026-12-24 11:13:44.545 UTC [17183] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:44.547 UTC [17183] LOG:  duration: 0.961 ms  statement: SELECT count(*) FROM orders WHERE item = 43;
+2026-12-24 11:13:44.548 UTC [17183] LOG:  duration: 0.291 ms  statement: SELECT n FROM stock WHERE item = 43;
+2026-12-24 11:13:44.548 UTC [17183] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:44.897 UTC [17189] LOG:  connection received: host=[local]
+2026-12-24 11:13:44.897 UTC [17189] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:44.899 UTC [17189] LOG:  duration: 0.859 ms  statement: SELECT count(*) FROM orders WHERE item = 30;
+2026-12-24 11:13:44.899 UTC [17189] LOG:  duration: 0.183 ms  statement: SELECT n FROM stock WHERE item = 30;
+2026-12-24 11:13:44.899 UTC [17189] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:45.117 UTC [17190] LOG:  connection received: host=[local]
+2026-12-24 11:13:45.118 UTC [17190] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:45.119 UTC [17190] LOG:  duration: 0.078 ms  statement: BEGIN;
+2026-12-24 11:13:45.120 UTC [17190] LOG:  duration: 0.763 ms  statement: SELECT n FROM stock WHERE item = 3 FOR UPDATE;
+2026-12-24 11:13:45.121 UTC [17190] LOG:  duration: 0.261 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 3;
+2026-12-24 11:13:45.121 UTC [17190] LOG:  duration: 0.289 ms  statement: INSERT INTO orders(item, qty) VALUES (3, 2);
+2026-12-24 11:13:45.121 UTC [17190] LOG:  duration: 0.074 ms  statement: COMMIT;
+2026-12-24 11:13:45.121 UTC [17190] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:45.172 UTC [17202] LOG:  connection received: host=[local]
+2026-12-24 11:13:45.173 UTC [17202] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:45.175 UTC [17202] LOG:  duration: 0.107 ms  statement: BEGIN;
+2026-12-24 11:13:45.176 UTC [17202] LOG:  duration: 1.004 ms  statement: SELECT n FROM stock WHERE item = 39 FOR UPDATE;
+2026-12-24 11:13:45.176 UTC [17202] LOG:  duration: 0.273 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 39;
+2026-12-24 11:13:45.177 UTC [17202] LOG:  duration: 0.255 ms  statement: INSERT INTO orders(item, qty) VALUES (39, 1);
+2026-12-24 11:13:45.177 UTC [17202] LOG:  duration: 0.191 ms  statement: COMMIT;
+2026-12-24 11:13:45.177 UTC [17202] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:45.539 UTC [17206] LOG:  connection received: host=[local]
+2026-12-24 11:13:45.540 UTC [17206] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:45.541 UTC [17206] LOG:  duration: 0.066 ms  statement: BEGIN;
+2026-12-24 11:13:45.542 UTC [17206] LOG:  duration: 0.686 ms  statement: SELECT n FROM stock WHERE item = 28 FOR UPDATE;
+2026-12-24 11:13:45.542 UTC [17206] LOG:  duration: 0.181 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 28;
+2026-12-24 11:13:45.542 UTC [17206] LOG:  duration: 0.195 ms  statement: INSERT INTO orders(item, qty) VALUES (28, 3);
+2026-12-24 11:13:45.542 UTC [17206] LOG:  duration: 0.119 ms  statement: COMMIT;
+2026-12-24 11:13:45.543 UTC [17206] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:45.660 UTC [17209] LOG:  connection received: host=[local]
+2026-12-24 11:13:45.661 UTC [17209] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:45.663 UTC [17209] LOG:  duration: 1.053 ms  statement: SELECT count(*) FROM orders WHERE item = 27;
+2026-12-24 11:13:45.663 UTC [17209] LOG:  duration: 0.241 ms  statement: SELECT n FROM stock WHERE item = 27;
+2026-12-24 11:13:45.663 UTC [17209] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:45.814 UTC [17212] LOG:  connection received: host=[local]
+2026-12-24 11:13:45.815 UTC [17212] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:45.816 UTC [17212] LOG:  duration: 0.100 ms  statement: BEGIN;
+2026-12-24 11:13:45.817 UTC [17212] LOG:  duration: 0.706 ms  statement: SELECT n FROM stock WHERE item = 13 FOR UPDATE;
+2026-12-24 11:13:45.817 UTC [17212] LOG:  duration: 0.218 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 13;
+2026-12-24 11:13:45.817 UTC [17212] LOG:  duration: 0.224 ms  statement: INSERT INTO orders(item, qty) VALUES (13, 3);
+2026-12-24 11:13:45.817 UTC [17212] LOG:  duration: 0.060 ms  statement: COMMIT;
+2026-12-24 11:13:45.817 UTC [17212] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:46.152 UTC [17219] LOG:  connection received: host=[local]
+2026-12-24 11:13:46.153 UTC [17219] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:46.155 UTC [17219] LOG:  duration: 0.871 ms  statement: SELECT count(*) FROM orders WHERE item = 26;
+2026-12-24 11:13:46.155 UTC [17219] LOG:  duration: 0.247 ms  statement: SELECT n FROM stock WHERE item = 26;
+2026-12-24 11:13:46.155 UTC [17219] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:46.161 UTC [17221] LOG:  connection received: host=[local]
+2026-12-24 11:13:46.162 UTC [17221] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:46.163 UTC [17221] LOG:  duration: 0.728 ms  statement: SELECT count(*) FROM orders WHERE item = 49;
+2026-12-24 11:13:46.164 UTC [17221] LOG:  duration: 0.215 ms  statement: SELECT n FROM stock WHERE item = 49;
+2026-12-24 11:13:46.164 UTC [17221] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:46.222 UTC [17223] LOG:  connection received: host=[local]
+2026-12-24 11:13:46.223 UTC [17223] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:46.225 UTC [17223] LOG:  duration: 0.917 ms  statement: SELECT count(*) FROM orders WHERE item = 41;
+2026-12-24 11:13:46.225 UTC [17223] LOG:  duration: 0.223 ms  statement: SELECT n FROM stock WHERE item = 41;
+2026-12-24 11:13:46.226 UTC [17223] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:46.233 UTC [17224] LOG:  connection received: host=[local]
+2026-12-24 11:13:46.233 UTC [17224] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:46.234 UTC [17224] LOG:  duration: 0.064 ms  statement: BEGIN;
+2026-12-24 11:13:46.235 UTC [17224] LOG:  duration: 0.697 ms  statement: SELECT n FROM stock WHERE item = 24 FOR UPDATE;
+2026-12-24 11:13:46.236 UTC [17224] LOG:  duration: 0.167 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 24;
+2026-12-24 11:13:46.236 UTC [17224] LOG:  duration: 0.200 ms  statement: INSERT INTO orders(item, qty) VALUES (24, 3);
+2026-12-24 11:13:46.236 UTC [17224] LOG:  duration: 0.054 ms  statement: COMMIT;
+2026-12-24 11:13:46.236 UTC [17224] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:46.289 UTC [17225] LOG:  connection received: host=[local]
+2026-12-24 11:13:46.290 UTC [17225] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:46.291 UTC [17225] LOG:  duration: 0.068 ms  statement: BEGIN;
+2026-12-24 11:13:46.292 UTC [17225] LOG:  duration: 0.746 ms  statement: SELECT n FROM stock WHERE item = 15 FOR UPDATE;
+2026-12-24 11:13:46.292 UTC [17225] LOG:  duration: 0.192 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 15;
+2026-12-24 11:13:46.292 UTC [17225] LOG:  duration: 0.276 ms  statement: INSERT INTO orders(item, qty) VALUES (15, 1);
+2026-12-24 11:13:46.293 UTC [17225] LOG:  duration: 0.102 ms  statement: COMMIT;
+2026-12-24 11:13:46.293 UTC [17225] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:46.400 UTC [17228] LOG:  connection received: host=[local]
+2026-12-24 11:13:46.401 UTC [17228] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:46.402 UTC [17228] LOG:  duration: 0.057 ms  statement: BEGIN;
+2026-12-24 11:13:46.402 UTC [17228] LOG:  duration: 0.626 ms  statement: SELECT n FROM stock WHERE item = 22 FOR UPDATE;
+2026-12-24 11:13:46.403 UTC [17228] LOG:  duration: 0.186 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 22;
+2026-12-24 11:13:46.403 UTC [17228] LOG:  duration: 0.254 ms  statement: INSERT INTO orders(item, qty) VALUES (22, 1);
+2026-12-24 11:13:46.403 UTC [17228] LOG:  duration: 0.053 ms  statement: COMMIT;
+2026-12-24 11:13:46.403 UTC [17228] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:46.659 UTC [17234] LOG:  connection received: host=[local]
+2026-12-24 11:13:46.660 UTC [17234] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:46.661 UTC [17234] LOG:  duration: 0.116 ms  statement: BEGIN;
+2026-12-24 11:13:46.662 UTC [17234] LOG:  duration: 0.796 ms  statement: SELECT n FROM stock WHERE item = 4 FOR UPDATE;
+2026-12-24 11:13:46.662 UTC [17234] LOG:  duration: 0.261 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 4;
+2026-12-24 11:13:46.662 UTC [17234] LOG:  duration: 0.207 ms  statement: INSERT INTO orders(item, qty) VALUES (4, 2);
+2026-12-24 11:13:46.663 UTC [17234] LOG:  duration: 0.057 ms  statement: COMMIT;
+2026-12-24 11:13:46.663 UTC [17234] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:47.180 UTC [17243] LOG:  connection received: host=[local]
+2026-12-24 11:13:47.181 UTC [17243] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:47.182 UTC [17243] LOG:  duration: 0.770 ms  statement: SELECT count(*) FROM orders WHERE item = 50;
+2026-12-24 11:13:47.183 UTC [17243] LOG:  duration: 0.322 ms  statement: SELECT n FROM stock WHERE item = 50;
+2026-12-24 11:13:47.183 UTC [17243] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:47.493 UTC [17249] LOG:  connection received: host=[local]
+2026-12-24 11:13:47.494 UTC [17249] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:47.495 UTC [17249] LOG:  duration: 0.071 ms  statement: BEGIN;
+2026-12-24 11:13:47.496 UTC [17249] LOG:  duration: 0.741 ms  statement: SELECT n FROM stock WHERE item = 35 FOR UPDATE;
+2026-12-24 11:13:47.497 UTC [17249] LOG:  duration: 0.216 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 35;
+2026-12-24 11:13:47.497 UTC [17249] LOG:  duration: 0.207 ms  statement: INSERT INTO orders(item, qty) VALUES (35, 3);
+2026-12-24 11:13:47.497 UTC [17249] LOG:  duration: 0.055 ms  statement: COMMIT;
+2026-12-24 11:13:47.497 UTC [17249] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:47.624 UTC [17250] LOG:  connection received: host=[local]
+2026-12-24 11:13:47.625 UTC [17250] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:47.626 UTC [17250] LOG:  duration: 0.587 ms  statement: SELECT count(*) FROM orders WHERE item = 6;
+2026-12-24 11:13:47.626 UTC [17250] LOG:  duration: 0.155 ms  statement: SELECT n FROM stock WHERE item = 6;
+2026-12-24 11:13:47.626 UTC [17250] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:47.715 UTC [17253] LOG:  connection received: host=[local]
+2026-12-24 11:13:47.715 UTC [17253] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:47.716 UTC [17253] LOG:  duration: 0.075 ms  statement: BEGIN;
+2026-12-24 11:13:47.717 UTC [17253] LOG:  duration: 0.712 ms  statement: SELECT n FROM stock WHERE item = 35 FOR UPDATE;
+2026-12-24 11:13:47.717 UTC [17253] LOG:  duration: 0.161 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 35;
+2026-12-24 11:13:47.718 UTC [17253] LOG:  duration: 0.186 ms  statement: INSERT INTO orders(item, qty) VALUES (35, 2);
+2026-12-24 11:13:47.718 UTC [17253] LOG:  duration: 0.049 ms  statement: COMMIT;
+2026-12-24 11:13:47.718 UTC [17253] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:47.892 UTC [17254] LOG:  connection received: host=[local]
+2026-12-24 11:13:47.892 UTC [17254] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:47.893 UTC [17254] LOG:  duration: 0.056 ms  statement: BEGIN;
+2026-12-24 11:13:47.894 UTC [17254] LOG:  duration: 0.565 ms  statement: SELECT n FROM stock WHERE item = 43 FOR UPDATE;
+2026-12-24 11:13:47.894 UTC [17254] LOG:  duration: 0.151 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 43;
+2026-12-24 11:13:47.894 UTC [17254] LOG:  duration: 0.172 ms  statement: INSERT INTO orders(item, qty) VALUES (43, 3);
+2026-12-24 11:13:47.894 UTC [17254] LOG:  duration: 0.053 ms  statement: COMMIT;
+2026-12-24 11:13:47.894 UTC [17254] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:47.944 UTC [17257] LOG:  connection received: host=[local]
+2026-12-24 11:13:47.945 UTC [17257] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:47.946 UTC [17257] LOG:  duration: 0.667 ms  statement: SELECT count(*) FROM orders WHERE item = 21;
+2026-12-24 11:13:47.947 UTC [17257] LOG:  duration: 0.354 ms  statement: SELECT n FROM stock WHERE item = 21;
+2026-12-24 11:13:47.947 UTC [17257] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:47.971 UTC [17258] LOG:  connection received: host=[local]
+2026-12-24 11:13:47.971 UTC [17258] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:47.972 UTC [17258] LOG:  duration: 0.063 ms  statement: BEGIN;
+2026-12-24 11:13:47.973 UTC [17258] LOG:  duration: 0.808 ms  statement: SELECT n FROM stock WHERE item = 42 FOR UPDATE;
+2026-12-24 11:13:47.974 UTC [17258] LOG:  duration: 0.209 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 42;
+2026-12-24 11:13:47.974 UTC [17258] LOG:  duration: 0.195 ms  statement: INSERT INTO orders(item, qty) VALUES (42, 1);
+2026-12-24 11:13:47.974 UTC [17258] LOG:  duration: 0.063 ms  statement: COMMIT;
+2026-12-24 11:13:47.974 UTC [17258] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:48.137 UTC [17262] LOG:  connection received: host=[local]
+2026-12-24 11:13:48.138 UTC [17262] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:48.139 UTC [17262] LOG:  duration: 0.806 ms  statement: SELECT count(*) FROM orders WHERE item = 5;
+2026-12-24 11:13:48.140 UTC [17262] LOG:  duration: 0.184 ms  statement: SELECT n FROM stock WHERE item = 5;
+2026-12-24 11:13:48.140 UTC [17262] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:48.411 UTC [17265] LOG:  connection received: host=[local]
+2026-12-24 11:13:48.412 UTC [17265] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:48.413 UTC [17265] LOG:  duration: 0.078 ms  statement: BEGIN;
+2026-12-24 11:13:48.414 UTC [17265] LOG:  duration: 0.850 ms  statement: SELECT n FROM stock WHERE item = 33 FOR UPDATE;
+2026-12-24 11:13:48.414 UTC [17265] LOG:  duration: 0.230 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 33;
+2026-12-24 11:13:48.415 UTC [17265] LOG:  duration: 0.355 ms  statement: INSERT INTO orders(item, qty) VALUES (33, 3);
+2026-12-24 11:13:48.415 UTC [17265] LOG:  duration: 0.061 ms  statement: COMMIT;
+2026-12-24 11:13:48.415 UTC [17265] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:48.884 UTC [17275] LOG:  connection received: host=[local]
+2026-12-24 11:13:48.884 UTC [17275] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:48.885 UTC [17275] LOG:  duration: 0.067 ms  statement: BEGIN;
+2026-12-24 11:13:48.886 UTC [17275] LOG:  duration: 0.659 ms  statement: SELECT n FROM stock WHERE item = 38 FOR UPDATE;
+2026-12-24 11:13:48.886 UTC [17275] LOG:  duration: 0.168 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 38;
+2026-12-24 11:13:48.886 UTC [17275] LOG:  duration: 0.193 ms  statement: INSERT INTO orders(item, qty) VALUES (38, 2);
+2026-12-24 11:13:48.887 UTC [17275] LOG:  duration: 0.065 ms  statement: COMMIT;
+2026-12-24 11:13:48.887 UTC [17275] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:48.951 UTC [17276] LOG:  connection received: host=[local]
+2026-12-24 11:13:48.951 UTC [17276] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:48.953 UTC [17276] LOG:  duration: 0.640 ms  statement: SELECT count(*) FROM orders WHERE item = 11;
+2026-12-24 11:13:48.953 UTC [17276] LOG:  duration: 0.165 ms  statement: SELECT n FROM stock WHERE item = 11;
+2026-12-24 11:13:48.953 UTC [17276] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:48.995 UTC [17277] LOG:  connection received: host=[local]
+2026-12-24 11:13:48.996 UTC [17277] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:48.998 UTC [17277] LOG:  duration: 0.767 ms  statement: SELECT count(*) FROM orders WHERE item = 43;
+2026-12-24 11:13:48.998 UTC [17277] LOG:  duration: 0.177 ms  statement: SELECT n FROM stock WHERE item = 43;
+2026-12-24 11:13:48.998 UTC [17277] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:49.108 UTC [17279] LOG:  connection received: host=[local]
+2026-12-24 11:13:49.108 UTC [17279] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:49.110 UTC [17279] LOG:  duration: 0.072 ms  statement: BEGIN;
+2026-12-24 11:13:49.110 UTC [17279] LOG:  duration: 0.811 ms  statement: SELECT n FROM stock WHERE item = 34 FOR UPDATE;
+2026-12-24 11:13:49.111 UTC [17279] LOG:  duration: 0.270 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 34;
+2026-12-24 11:13:49.111 UTC [17279] LOG:  duration: 0.293 ms  statement: INSERT INTO orders(item, qty) VALUES (34, 2);
+2026-12-24 11:13:49.111 UTC [17279] LOG:  duration: 0.071 ms  statement: COMMIT;
+2026-12-24 11:13:49.111 UTC [17279] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:49.527 UTC [17300] LOG:  connection received: host=[local]
+2026-12-24 11:13:49.528 UTC [17300] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:49.529 UTC [17300] LOG:  duration: 0.734 ms  statement: SELECT count(*) FROM orders WHERE item = 24;
+2026-12-24 11:13:49.529 UTC [17300] LOG:  duration: 0.218 ms  statement: SELECT n FROM stock WHERE item = 24;
+2026-12-24 11:13:49.530 UTC [17300] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:49.562 UTC [17303] LOG:  connection received: host=[local]
+2026-12-24 11:13:49.565 UTC [17303] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:49.565 UTC [17303] LOG:  duration: 0.067 ms  statement: BEGIN;
+2026-12-24 11:13:49.566 UTC [17303] LOG:  duration: 0.722 ms  statement: SELECT n FROM stock WHERE item = 13 FOR UPDATE;
+2026-12-24 11:13:49.567 UTC [17303] LOG:  duration: 0.189 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 13;
+2026-12-24 11:13:49.567 UTC [17303] LOG:  duration: 0.217 ms  statement: INSERT INTO orders(item, qty) VALUES (13, 2);
+2026-12-24 11:13:49.567 UTC [17303] LOG:  duration: 0.061 ms  statement: COMMIT;
+2026-12-24 11:13:49.567 UTC [17303] LOG:  disconnection: session time: 0:00:00.005 user=shop database=postgres host=[local]
+2026-12-24 11:13:49.730 UTC [17304] LOG:  connection received: host=[local]
+2026-12-24 11:13:49.731 UTC [17304] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:49.732 UTC [17304] LOG:  duration: 0.690 ms  statement: SELECT count(*) FROM orders WHERE item = 12;
+2026-12-24 11:13:49.733 UTC [17304] LOG:  duration: 0.201 ms  statement: SELECT n FROM stock WHERE item = 12;
+2026-12-24 11:13:49.733 UTC [17304] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:49.738 UTC [17305] LOG:  connection received: host=[local]
+2026-12-24 11:13:49.738 UTC [17305] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:49.739 UTC [17305] LOG:  duration: 0.066 ms  statement: BEGIN;
+2026-12-24 11:13:49.740 UTC [17305] LOG:  duration: 0.585 ms  statement: SELECT n FROM stock WHERE item = 15 FOR UPDATE;
+2026-12-24 11:13:49.740 UTC [17305] LOG:  duration: 0.145 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 15;
+2026-12-24 11:13:49.740 UTC [17305] LOG:  duration: 0.161 ms  statement: INSERT INTO orders(item, qty) VALUES (15, 1);
+2026-12-24 11:13:49.740 UTC [17305] LOG:  duration: 0.052 ms  statement: COMMIT;
+2026-12-24 11:13:49.740 UTC [17305] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:49.981 UTC [17309] LOG:  connection received: host=[local]
+2026-12-24 11:13:49.981 UTC [17309] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:49.983 UTC [17309] LOG:  duration: 0.639 ms  statement: SELECT count(*) FROM orders WHERE item = 13;
+2026-12-24 11:13:49.983 UTC [17309] LOG:  duration: 0.207 ms  statement: SELECT n FROM stock WHERE item = 13;
+2026-12-24 11:13:49.983 UTC [17309] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:49.997 UTC [17310] LOG:  connection received: host=[local]
+2026-12-24 11:13:49.997 UTC [17310] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:49.999 UTC [17310] LOG:  duration: 0.795 ms  statement: SELECT count(*) FROM orders WHERE item = 18;
+2026-12-24 11:13:49.999 UTC [17310] LOG:  duration: 0.171 ms  statement: SELECT n FROM stock WHERE item = 18;
+2026-12-24 11:13:49.999 UTC [17310] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:50.265 UTC [17315] LOG:  connection received: host=[local]
+2026-12-24 11:13:50.266 UTC [17315] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:50.267 UTC [17315] LOG:  duration: 0.669 ms  statement: SELECT count(*) FROM orders WHERE item = 47;
+2026-12-24 11:13:50.268 UTC [17315] LOG:  duration: 0.165 ms  statement: SELECT n FROM stock WHERE item = 47;
+2026-12-24 11:13:50.268 UTC [17315] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:50.276 UTC [17316] LOG:  connection received: host=[local]
+2026-12-24 11:13:50.277 UTC [17316] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:50.278 UTC [17316] LOG:  duration: 0.591 ms  statement: SELECT count(*) FROM orders WHERE item = 37;
+2026-12-24 11:13:50.278 UTC [17316] LOG:  duration: 0.163 ms  statement: SELECT n FROM stock WHERE item = 37;
+2026-12-24 11:13:50.278 UTC [17316] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:50.772 UTC [17327] LOG:  connection received: host=[local]
+2026-12-24 11:13:50.773 UTC [17327] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:50.774 UTC [17327] LOG:  duration: 0.721 ms  statement: SELECT count(*) FROM orders WHERE item = 30;
+2026-12-24 11:13:50.774 UTC [17327] LOG:  duration: 0.180 ms  statement: SELECT n FROM stock WHERE item = 30;
+2026-12-24 11:13:50.775 UTC [17327] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:50.878 UTC [17329] LOG:  connection received: host=[local]
+2026-12-24 11:13:50.878 UTC [17329] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:50.880 UTC [17329] LOG:  duration: 0.832 ms  statement: SELECT count(*) FROM orders WHERE item = 30;
+2026-12-24 11:13:50.881 UTC [17329] LOG:  duration: 0.297 ms  statement: SELECT n FROM stock WHERE item = 30;
+2026-12-24 11:13:50.881 UTC [17329] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:50.889 UTC [17331] LOG:  connection received: host=[local]
+2026-12-24 11:13:50.889 UTC [17331] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:50.890 UTC [17331] LOG:  duration: 0.055 ms  statement: BEGIN;
+2026-12-24 11:13:50.891 UTC [17331] LOG:  duration: 0.571 ms  statement: SELECT n FROM stock WHERE item = 25 FOR UPDATE;
+2026-12-24 11:13:50.891 UTC [17331] LOG:  duration: 0.237 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 25;
+2026-12-24 11:13:50.891 UTC [17331] LOG:  duration: 0.221 ms  statement: INSERT INTO orders(item, qty) VALUES (25, 3);
+2026-12-24 11:13:50.891 UTC [17331] LOG:  duration: 0.071 ms  statement: COMMIT;
+2026-12-24 11:13:50.892 UTC [17331] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:50.904 UTC [17332] LOG:  connection received: host=[local]
+2026-12-24 11:13:50.904 UTC [17332] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:50.906 UTC [17332] LOG:  duration: 0.637 ms  statement: SELECT count(*) FROM orders WHERE item = 32;
+2026-12-24 11:13:50.906 UTC [17332] LOG:  duration: 0.250 ms  statement: SELECT n FROM stock WHERE item = 32;
+2026-12-24 11:13:50.906 UTC [17332] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:51.652 UTC [17342] LOG:  connection received: host=[local]
+2026-12-24 11:13:51.653 UTC [17342] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:51.654 UTC [17342] LOG:  duration: 0.066 ms  statement: BEGIN;
+2026-12-24 11:13:51.655 UTC [17342] LOG:  duration: 0.651 ms  statement: SELECT n FROM stock WHERE item = 5 FOR UPDATE;
+2026-12-24 11:13:51.655 UTC [17342] LOG:  duration: 0.222 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 5;
+2026-12-24 11:13:51.655 UTC [17342] LOG:  duration: 0.209 ms  statement: INSERT INTO orders(item, qty) VALUES (5, 2);
+2026-12-24 11:13:51.655 UTC [17342] LOG:  duration: 0.063 ms  statement: COMMIT;
+2026-12-24 11:13:51.656 UTC [17342] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:51.702 UTC [17343] LOG:  connection received: host=[local]
+2026-12-24 11:13:51.702 UTC [17343] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:51.703 UTC [17343] LOG:  duration: 0.087 ms  statement: BEGIN;
+2026-12-24 11:13:51.704 UTC [17343] LOG:  duration: 0.763 ms  statement: SELECT n FROM stock WHERE item = 30 FOR UPDATE;
+2026-12-24 11:13:51.705 UTC [17343] LOG:  duration: 0.181 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 30;
+2026-12-24 11:13:51.705 UTC [17343] LOG:  duration: 0.200 ms  statement: INSERT INTO orders(item, qty) VALUES (30, 3);
+2026-12-24 11:13:51.705 UTC [17343] LOG:  duration: 0.065 ms  statement: COMMIT;
+2026-12-24 11:13:51.705 UTC [17343] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:51.739 UTC [17344] LOG:  connection received: host=[local]
+2026-12-24 11:13:51.739 UTC [17344] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:51.741 UTC [17344] LOG:  duration: 0.675 ms  statement: SELECT count(*) FROM orders WHERE item = 2;
+2026-12-24 11:13:51.741 UTC [17344] LOG:  duration: 0.158 ms  statement: SELECT n FROM stock WHERE item = 2;
+2026-12-24 11:13:51.741 UTC [17344] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:52.087 UTC [17351] LOG:  connection received: host=[local]
+2026-12-24 11:13:52.087 UTC [17351] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:52.089 UTC [17351] LOG:  duration: 0.755 ms  statement: SELECT count(*) FROM orders WHERE item = 47;
+2026-12-24 11:13:52.089 UTC [17351] LOG:  duration: 0.162 ms  statement: SELECT n FROM stock WHERE item = 47;
+2026-12-24 11:13:52.090 UTC [17351] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:52.091 UTC [17352] LOG:  connection received: host=[local]
+2026-12-24 11:13:52.091 UTC [17352] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:52.092 UTC [17352] LOG:  duration: 0.043 ms  statement: BEGIN;
+2026-12-24 11:13:52.093 UTC [17352] LOG:  duration: 0.471 ms  statement: SELECT n FROM stock WHERE item = 39 FOR UPDATE;
+2026-12-24 11:13:52.093 UTC [17352] LOG:  duration: 0.148 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 39;
+2026-12-24 11:13:52.093 UTC [17352] LOG:  duration: 0.167 ms  statement: INSERT INTO orders(item, qty) VALUES (39, 1);
+2026-12-24 11:13:52.093 UTC [17352] LOG:  duration: 0.054 ms  statement: COMMIT;
+2026-12-24 11:13:52.093 UTC [17352] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:52.951 UTC [17362] LOG:  connection received: host=[local]
+2026-12-24 11:13:52.952 UTC [17362] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:52.952 UTC [17362] LOG:  duration: 0.058 ms  statement: BEGIN;
+2026-12-24 11:13:52.953 UTC [17362] LOG:  duration: 0.561 ms  statement: SELECT n FROM stock WHERE item = 40 FOR UPDATE;
+2026-12-24 11:13:52.953 UTC [17362] LOG:  duration: 0.312 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 40;
+2026-12-24 11:13:52.954 UTC [17362] LOG:  duration: 0.237 ms  statement: INSERT INTO orders(item, qty) VALUES (40, 3);
+2026-12-24 11:13:52.954 UTC [17362] LOG:  duration: 0.065 ms  statement: COMMIT;
+2026-12-24 11:13:52.954 UTC [17362] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:53.081 UTC [17366] LOG:  connection received: host=[local]
+2026-12-24 11:13:53.082 UTC [17366] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:53.083 UTC [17366] LOG:  duration: 0.819 ms  statement: SELECT count(*) FROM orders WHERE item = 21;
+2026-12-24 11:13:53.084 UTC [17366] LOG:  duration: 0.183 ms  statement: SELECT n FROM stock WHERE item = 21;
+2026-12-24 11:13:53.084 UTC [17366] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:53.125 UTC [17367] LOG:  connection received: host=[local]
+2026-12-24 11:13:53.126 UTC [17367] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:53.128 UTC [17367] LOG:  duration: 0.909 ms  statement: SELECT count(*) FROM orders WHERE item = 41;
+2026-12-24 11:13:53.129 UTC [17367] LOG:  duration: 0.257 ms  statement: SELECT n FROM stock WHERE item = 41;
+2026-12-24 11:13:53.129 UTC [17367] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:53.264 UTC [17370] LOG:  connection received: host=[local]
+2026-12-24 11:13:53.264 UTC [17370] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:53.266 UTC [17370] LOG:  duration: 0.605 ms  statement: SELECT count(*) FROM orders WHERE item = 37;
+2026-12-24 11:13:53.266 UTC [17370] LOG:  duration: 0.163 ms  statement: SELECT n FROM stock WHERE item = 37;
+2026-12-24 11:13:53.266 UTC [17370] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:53.519 UTC [17371] LOG:  connection received: host=[local]
+2026-12-24 11:13:53.520 UTC [17371] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:53.521 UTC [17371] LOG:  duration: 0.066 ms  statement: BEGIN;
+2026-12-24 11:13:53.521 UTC [17371] LOG:  duration: 0.618 ms  statement: SELECT n FROM stock WHERE item = 50 FOR UPDATE;
+2026-12-24 11:13:53.521 UTC [17371] LOG:  duration: 0.165 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 50;
+2026-12-24 11:13:53.522 UTC [17371] LOG:  duration: 0.219 ms  statement: INSERT INTO orders(item, qty) VALUES (50, 2);
+2026-12-24 11:13:53.522 UTC [17371] LOG:  duration: 0.065 ms  statement: COMMIT;
+2026-12-24 11:13:53.522 UTC [17371] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:53.660 UTC [17374] LOG:  connection received: host=[local]
+2026-12-24 11:13:53.661 UTC [17374] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:53.662 UTC [17374] LOG:  duration: 0.062 ms  statement: BEGIN;
+2026-12-24 11:13:53.662 UTC [17374] LOG:  duration: 0.617 ms  statement: SELECT n FROM stock WHERE item = 2 FOR UPDATE;
+2026-12-24 11:13:53.663 UTC [17374] LOG:  duration: 0.217 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 2;
+2026-12-24 11:13:53.663 UTC [17374] LOG:  duration: 0.382 ms  statement: INSERT INTO orders(item, qty) VALUES (2, 2);
+2026-12-24 11:13:53.664 UTC [17374] LOG:  duration: 0.092 ms  statement: COMMIT;
+2026-12-24 11:13:53.664 UTC [17374] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:53.727 UTC [17375] LOG:  connection received: host=[local]
+2026-12-24 11:13:53.728 UTC [17375] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:53.729 UTC [17375] LOG:  duration: 0.057 ms  statement: BEGIN;
+2026-12-24 11:13:53.729 UTC [17375] LOG:  duration: 0.581 ms  statement: SELECT n FROM stock WHERE item = 15 FOR UPDATE;
+2026-12-24 11:13:53.730 UTC [17375] LOG:  duration: 0.153 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 15;
+2026-12-24 11:13:53.730 UTC [17375] LOG:  duration: 0.198 ms  statement: INSERT INTO orders(item, qty) VALUES (15, 2);
+2026-12-24 11:13:53.730 UTC [17375] LOG:  duration: 0.055 ms  statement: COMMIT;
+2026-12-24 11:13:53.730 UTC [17375] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:53.790 UTC [17376] LOG:  connection received: host=[local]
+2026-12-24 11:13:53.791 UTC [17376] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:53.792 UTC [17376] LOG:  duration: 0.075 ms  statement: BEGIN;
+2026-12-24 11:13:53.793 UTC [17376] LOG:  duration: 0.662 ms  statement: SELECT n FROM stock WHERE item = 8 FOR UPDATE;
+2026-12-24 11:13:53.793 UTC [17376] LOG:  duration: 0.163 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 8;
+2026-12-24 11:13:53.793 UTC [17376] LOG:  duration: 0.178 ms  statement: INSERT INTO orders(item, qty) VALUES (8, 3);
+2026-12-24 11:13:53.793 UTC [17376] LOG:  duration: 0.058 ms  statement: COMMIT;
+2026-12-24 11:13:53.793 UTC [17376] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:53.867 UTC [17380] LOG:  connection received: host=[local]
+2026-12-24 11:13:53.868 UTC [17380] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:53.869 UTC [17380] LOG:  duration: 0.117 ms  statement: BEGIN;
+2026-12-24 11:13:53.870 UTC [17380] LOG:  duration: 0.801 ms  statement: SELECT n FROM stock WHERE item = 39 FOR UPDATE;
+2026-12-24 11:13:53.870 UTC [17380] LOG:  duration: 0.204 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 39;
+2026-12-24 11:13:53.870 UTC [17380] LOG:  duration: 0.221 ms  statement: INSERT INTO orders(item, qty) VALUES (39, 3);
+2026-12-24 11:13:53.870 UTC [17380] LOG:  duration: 0.071 ms  statement: COMMIT;
+2026-12-24 11:13:53.870 UTC [17380] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:54.043 UTC [17384] LOG:  connection received: host=[local]
+2026-12-24 11:13:54.043 UTC [17384] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:54.045 UTC [17384] LOG:  duration: 0.961 ms  statement: SELECT count(*) FROM orders WHERE item = 45;
+2026-12-24 11:13:54.046 UTC [17384] LOG:  duration: 0.529 ms  statement: SELECT n FROM stock WHERE item = 45;
+2026-12-24 11:13:54.046 UTC [17384] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:54.190 UTC [17387] LOG:  connection received: host=[local]
+2026-12-24 11:13:54.191 UTC [17387] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:54.192 UTC [17387] LOG:  duration: 0.083 ms  statement: BEGIN;
+2026-12-24 11:13:54.193 UTC [17387] LOG:  duration: 0.755 ms  statement: SELECT n FROM stock WHERE item = 10 FOR UPDATE;
+2026-12-24 11:13:54.194 UTC [17387] LOG:  duration: 0.174 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 10;
+2026-12-24 11:13:54.194 UTC [17387] LOG:  duration: 0.198 ms  statement: INSERT INTO orders(item, qty) VALUES (10, 2);
+2026-12-24 11:13:54.194 UTC [17387] LOG:  duration: 0.058 ms  statement: COMMIT;
+2026-12-24 11:13:54.194 UTC [17387] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:54.388 UTC [17390] LOG:  connection received: host=[local]
+2026-12-24 11:13:54.389 UTC [17390] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:54.390 UTC [17390] LOG:  duration: 0.073 ms  statement: BEGIN;
+2026-12-24 11:13:54.391 UTC [17390] LOG:  duration: 0.643 ms  statement: SELECT n FROM stock WHERE item = 28 FOR UPDATE;
+2026-12-24 11:13:54.391 UTC [17390] LOG:  duration: 0.186 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 28;
+2026-12-24 11:13:54.391 UTC [17390] LOG:  duration: 0.237 ms  statement: INSERT INTO orders(item, qty) VALUES (28, 3);
+2026-12-24 11:13:54.391 UTC [17390] LOG:  duration: 0.062 ms  statement: COMMIT;
+2026-12-24 11:13:54.392 UTC [17390] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:54.396 UTC [17391] LOG:  connection received: host=[local]
+2026-12-24 11:13:54.397 UTC [17391] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:54.398 UTC [17391] LOG:  duration: 0.587 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:54.398 UTC [17391] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:54.675 UTC [17397] LOG:  connection received: host=[local]
+2026-12-24 11:13:54.676 UTC [17397] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:54.678 UTC [17397] LOG:  duration: 0.897 ms  statement: SELECT count(*) FROM orders WHERE item = 35;
+2026-12-24 11:13:54.678 UTC [17397] LOG:  duration: 0.255 ms  statement: SELECT n FROM stock WHERE item = 35;
+2026-12-24 11:13:54.678 UTC [17397] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:54.719 UTC [17398] LOG:  connection received: host=[local]
+2026-12-24 11:13:54.720 UTC [17398] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:54.721 UTC [17398] LOG:  duration: 0.911 ms  statement: SELECT count(*) FROM orders WHERE item = 27;
+2026-12-24 11:13:54.722 UTC [17398] LOG:  duration: 0.223 ms  statement: SELECT n FROM stock WHERE item = 27;
+2026-12-24 11:13:54.722 UTC [17398] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:54.926 UTC [17401] LOG:  connection received: host=[local]
+2026-12-24 11:13:54.926 UTC [17401] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:54.928 UTC [17401] LOG:  duration: 0.071 ms  statement: BEGIN;
+2026-12-24 11:13:54.928 UTC [17401] LOG:  duration: 0.675 ms  statement: SELECT n FROM stock WHERE item = 34 FOR UPDATE;
+2026-12-24 11:13:54.929 UTC [17401] LOG:  duration: 0.194 ms  statement: UPDATE stock SET n = n - 3 WHERE item = 34;
+2026-12-24 11:13:54.929 UTC [17401] LOG:  duration: 0.237 ms  statement: INSERT INTO orders(item, qty) VALUES (34, 3);
+2026-12-24 11:13:54.929 UTC [17401] LOG:  duration: 0.067 ms  statement: COMMIT;
+2026-12-24 11:13:54.929 UTC [17401] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:55.175 UTC [17410] LOG:  connection received: host=[local]
+2026-12-24 11:13:55.176 UTC [17410] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:55.178 UTC [17410] LOG:  duration: 0.784 ms  statement: SELECT count(*) FROM orders WHERE item = 50;
+2026-12-24 11:13:55.178 UTC [17410] LOG:  duration: 0.219 ms  statement: SELECT n FROM stock WHERE item = 50;
+2026-12-24 11:13:55.178 UTC [17410] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:55.263 UTC [17413] LOG:  connection received: host=[local]
+2026-12-24 11:13:55.264 UTC [17413] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:55.266 UTC [17413] LOG:  duration: 0.718 ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+2026-12-24 11:13:55.266 UTC [17413] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:55.270 UTC [17414] LOG:  connection received: host=[local]
+2026-12-24 11:13:55.271 UTC [17414] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:55.272 UTC [17414] LOG:  duration: 0.855 ms  statement: SELECT count(*) FROM orders WHERE item = 7;
+2026-12-24 11:13:55.273 UTC [17414] LOG:  duration: 0.215 ms  statement: SELECT n FROM stock WHERE item = 7;
+2026-12-24 11:13:55.273 UTC [17414] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:55.633 UTC [17415] LOG:  connection received: host=[local]
+2026-12-24 11:13:55.634 UTC [17415] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:55.635 UTC [17415] LOG:  duration: 0.137 ms  statement: BEGIN;
+2026-12-24 11:13:55.636 UTC [17415] LOG:  duration: 0.749 ms  statement: SELECT n FROM stock WHERE item = 23 FOR UPDATE;
+2026-12-24 11:13:55.636 UTC [17415] LOG:  duration: 0.194 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 23;
+2026-12-24 11:13:55.636 UTC [17415] LOG:  duration: 0.203 ms  statement: INSERT INTO orders(item, qty) VALUES (23, 1);
+2026-12-24 11:13:55.637 UTC [17415] LOG:  duration: 0.066 ms  statement: COMMIT;
+2026-12-24 11:13:55.637 UTC [17415] LOG:  disconnection: session time: 0:00:00.004 user=shop database=postgres host=[local]
+2026-12-24 11:13:55.686 UTC [17430] LOG:  connection received: host=[local]
+2026-12-24 11:13:55.687 UTC [17430] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:55.688 UTC [17430] LOG:  duration: 0.097 ms  statement: BEGIN;
+2026-12-24 11:13:55.688 UTC [17430] LOG:  duration: 0.716 ms  statement: SELECT n FROM stock WHERE item = 12 FOR UPDATE;
+2026-12-24 11:13:55.689 UTC [17430] LOG:  duration: 0.206 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 12;
+2026-12-24 11:13:55.689 UTC [17430] LOG:  duration: 0.419 ms  statement: INSERT INTO orders(item, qty) VALUES (12, 2);
+2026-12-24 11:13:55.690 UTC [17430] LOG:  duration: 0.066 ms  statement: COMMIT;
+2026-12-24 11:13:55.690 UTC [17430] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:56.078 UTC [17438] LOG:  connection received: host=[local]
+2026-12-24 11:13:56.079 UTC [17438] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:56.080 UTC [17438] LOG:  duration: 0.119 ms  statement: BEGIN;
+2026-12-24 11:13:56.081 UTC [17438] LOG:  duration: 0.910 ms  statement: SELECT n FROM stock WHERE item = 34 FOR UPDATE;
+2026-12-24 11:13:56.081 UTC [17438] LOG:  duration: 0.224 ms  statement: UPDATE stock SET n = n - 1 WHERE item = 34;
+2026-12-24 11:13:56.081 UTC [17438] LOG:  duration: 0.220 ms  statement: INSERT INTO orders(item, qty) VALUES (34, 1);
+2026-12-24 11:13:56.082 UTC [17438] LOG:  duration: 0.068 ms  statement: COMMIT;
+2026-12-24 11:13:56.082 UTC [17438] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:56.380 UTC [17441] LOG:  connection received: host=[local]
+2026-12-24 11:13:56.381 UTC [17441] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:56.382 UTC [17441] LOG:  duration: 0.624 ms  statement: SELECT count(*) FROM orders WHERE item = 13;
+2026-12-24 11:13:56.383 UTC [17441] LOG:  duration: 0.368 ms  statement: SELECT n FROM stock WHERE item = 13;
+2026-12-24 11:13:56.383 UTC [17441] LOG:  disconnection: session time: 0:00:00.002 user=shop database=postgres host=[local]
+2026-12-24 11:13:56.434 UTC [17442] LOG:  connection received: host=[local]
+2026-12-24 11:13:56.435 UTC [17442] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+2026-12-24 11:13:56.436 UTC [17442] LOG:  duration: 0.089 ms  statement: BEGIN;
+2026-12-24 11:13:56.437 UTC [17442] LOG:  duration: 0.795 ms  statement: SELECT n FROM stock WHERE item = 21 FOR UPDATE;
+2026-12-24 11:13:56.437 UTC [17442] LOG:  duration: 0.204 ms  statement: UPDATE stock SET n = n - 2 WHERE item = 21;
+2026-12-24 11:13:56.437 UTC [17442] LOG:  duration: 0.208 ms  statement: INSERT INTO orders(item, qty) VALUES (21, 2);
+2026-12-24 11:13:56.437 UTC [17442] LOG:  duration: 0.064 ms  statement: COMMIT;
+2026-12-24 11:13:56.438 UTC [17442] LOG:  disconnection: session time: 0:00:00.003 user=shop database=postgres host=[local]
+2026-12-24 11:13:56.441 UTC [16396] LOG:  received fast shutdown request
+2026-12-24 11:13:56.441 UTC [16396] LOG:  aborting any active transactions
+2026-12-24 11:13:56.443 UTC [16396] LOG:  background worker "logical replication launcher" (PID 16408) exited with exit code 1
+2026-12-24 11:13:56.444 UTC [16404] LOG:  shutting down
+2026-12-24 11:13:56.444 UTC [16404] LOG:  checkpoint starting: shutdown immediate
+2026-12-24 11:13:56.445 UTC [16404] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.001 s; sync files=0, longest=0.000 s, average=0.000 s; distance=25 kB, estimate=198 kB; lsn=0/153DE48, redo lsn=0/153DE48
+2026-12-24 11:13:56.449 UTC [16396] LOG:  database system is shut down

@@ -1,0 +1,20 @@
+2026-03-09T09:00:05Z Step: checkout
+2026-03-09T09:00:06Z HEAD is now at 15a4c9e1f7
+2026-03-09T09:00:07Z Step: install
+2026-03-09T09:00:13Z installed 212 packages in 1.5s
+2026-03-09T09:00:14Z Step: migrate
+2026-03-09T09:00:15Z applied 0041_refunds (15 ms)
+2026-03-09T09:00:16Z applied 0043_ledger_view (29 ms)
+2026-03-09T09:00:17Z Step: test
+2026-03-09T09:00:18Z PASS orders create order (45 ms)
+2026-03-09T09:00:19Z PASS orders cancel order
+2026-03-09T09:00:20Z PASS orders list orders
+2026-03-09T09:00:21Z PASS login keeps session (48 ms)
+2026-03-09T09:00:22Z 4 tests passed in 2.1s
+2026-03-09T09:00:23Z Step: build image
+2026-03-09T09:00:24Z [  7%] copy sources
+2026-03-09T09:00:25Z [ 58%] compile
+2026-03-09T09:00:26Z [100%] link
+2026-03-09T09:00:27Z image orders:latest
+2026-03-09T09:00:28Z Step: deploy
+2026-03-09T09:00:29Z staging is live

@@ -1,0 +1,243 @@
+# How the code is built
+
+The rules here protect two promises: the same file always gives the same answer, and nothing a person opens ever leaves their machine.
+
+## 1. Layout
+
+```
+Cargo.toml              workspace: the norgannon package, score/ and web/
+src/lib.rs              the library's public functions, nothing else
+src/hash.rs             our own 64-bit hash
+src/text.rs             lines, words and slots
+src/time.rs             finding and reading timestamps
+src/kinds.rs            kinds of line
+src/groups.rs           keys and groups
+src/rules/mod.rs        what every rule shares: who may speak, the excuse, "is it really missing?", one report per line
+src/rules/{neighbours,clock,number}.rs
+src/audit.rs            the promise for each line, and for whole groups
+src/rebuild.rs          filling in the words of a missing line
+src/like.rs             comparing with good runs
+src/table.rs            CSV: reading, grids, totals, numbering gaps
+src/report.rs           the screen and the JSON
+src/main.rs             the nor command: arguments, reading input, exit codes
+score/                  the scoreboard (never published)
+web/                    the page (never published)
+tests/                  expected screens, and laws that must always hold
+examples/               original example files used by the README and the tests
+research/               experiments from the planning session; removed as sessions replace them
+```
+
+One package, `norgannon`, is published. It holds the library and the `nor` command, so `cargo install norgannon` works. `score/` and `web/` have `publish = false`.
+
+## 2. Cargo.toml
+
+```toml
+[workspace]
+members = ["score"]              # and "web" from session 8
+
+[package]
+name = "norgannon"
+version = "0.0.1"                # 0.1.0 in session 10
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+description = "grep for what isn't there: finds the lines missing from a log or CSV"
+repository = "https://github.com/deluha/norgannon"
+include = ["/src", "/README.md", "/LICENSE"]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "nor"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[features]
+default = ["cli"]
+cli = ["dep:lexopt"]
+
+[dependencies]
+hashbrown = { version = "0.17", default-features = false }
+memchr    = { version = "2.8",  default-features = false }
+lexopt    = { version = "0.3", optional = true }
+
+[dev-dependencies]
+proptest = { version = "1.12", default-features = false, features = ["std"] }
+csv = "1.4"
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+overflow-checks = true
+```
+
+Also commit:
+
+- `rust-toolchain.toml` with `channel = "stable"`, `components = ["clippy", "rustfmt"]` and `targets = ["wasm32-unknown-unknown"]`. Do not pin an exact version there: in the planning container a pin downloaded a second 717 MB toolchain. Pin the exact version in CI only.
+- `.cargo/config.toml` with the alias `score = "run --release --quiet --package score --"`.
+- `.gitattributes` with `* text=auto eol=lf` and `tests/cases/** -text`.
+- `.gitignore` with `/target`, `/score/fetched` and `/web/dist`.
+
+**The version number.** crates.io takes each number only once, and an upload can never be replaced. So the package starts as 0.0.1. That is the version to upload after session 4, and 0.1.0 is kept for session 10.
+
+A new run-time dependency needs a reason written here and the owner's agreement. The `csv` crate is used only in tests, to check our own reader: nor needs the byte position of each record, which that crate does not hand back directly. `score/` and `web/` are never published, so they may use ordinary crates such as `serde_json`.
+
+## 3. The library
+
+`src/lib.rs` starts with `#![no_std]` and `#![forbid(unsafe_code)]`, and then `extern crate alloc;`. That makes reading a file, looking at the clock, starting a thread or using the network a compile error inside the library. Everything it knows arrives as bytes.
+
+```rust
+pub struct Good<'a> {
+    pub name: &'a str,              // the screen says "first at good-1.log:6"
+    pub bytes: &'a [u8],
+}
+pub struct Options<'a> {
+    pub like: &'a [Good<'a>],       // good runs, already read
+    pub ignore: &'a [&'a str],      // codes to leave out
+    pub lines: bool,                // read a CSV as plain lines (--lines)
+}
+pub enum Problem { Empty, Binary { at: u64 }, TooLong { limit: u32 } }
+
+pub fn examine(file: &[u8], options: &Options) -> Result<Findings, Problem>;
+
+impl Findings {
+    pub fn missing(&self) -> u64;                   // lines labelled missing: decides between exit 0 and 1
+    pub fn screen(&self, name: &str, width: Option<usize>, colour: bool) -> String;
+    pub fn why(&self, code: &str) -> Option<String>;
+    pub fn marks(&self) -> String;                  // one line per input line, for --audit
+    pub fn json(&self, name: &str, marks: bool) -> String;
+}
+```
+
+The command, the page and the scoreboard all call `examine`. None of them reaches inside. Only the command line and the JSON are promised to stay stable; say so in the crate documentation.
+
+## 4. Same file, same answer
+
+1. Output depends on the input bytes, the options and nor's version. It never depends on the time, the machine, the locale or the folder. The file's name is printed and changes nothing else.
+2. No `f32` or `f64` in the library. `ln` and `powf` gave different bits natively and in WebAssembly when tested. Compare two scores by cross-multiplying whole numbers in `u128`: see [engine.md](engine.md).
+3. Never let the order of a hash map reach the output or a decision. Collect and sort first, or use a `BTreeMap`. The prototype broke this rule twice, and one file's score swung by up to 24 points between identical runs.
+4. Every sort ends in a unique tie-break, such as a line number.
+5. Use only `src/hash.rs`: 64-bit arithmetic, little-endian reads. A popular hash crate gave different values on 64-bit and WebAssembly.
+6. `usize` never goes into a hash, a file format or a comparison between machines.
+7. Before printing a rebuilt value as fact, compare real bytes, never hashes. The hash is public, so somebody could build a collision.
+
+Ban `std::collections::HashMap` in `clippy.toml` (`disallowed-types`) and add `#![deny(clippy::float_arithmetic)]` to `lib.rs`.
+
+## 5. Reading input
+
+The command reads the whole file into memory once. Logs get cut short while they are open, and a mapped file would then crash the program.
+
+| Input | What happens |
+|---|---|
+| A path | Read once; later growth is ignored |
+| `-`, or no path with a pipe | Read to the end |
+| Windows line endings | The `\r` is ignored for learning; output uses `\n` |
+| UTF-8 byte-order mark | Skipped |
+| UTF-16 with a byte-order mark | Converted by the command before the library sees it |
+| Bytes that are not UTF-8 | Kept; shown as `\xNN` |
+| A zero byte in the first 8 KiB | Exit 2 |
+| Starts with the gzip bytes `1f 8b` | Exit 2, suggesting `zcat` |
+| No newline at the end | The last line may be half written, so anything next to it counts as the edge of the file |
+| Over 4 GiB, or over 4 billion lines | Exit 2 |
+
+File contents are hostile. Before printing, replace control characters (including escape) and characters that reverse text direction with visible codes. If the reader closes the pipe (`nor x | head`), stop quietly.
+
+## 6. Speed and memory
+
+Targets, on four ordinary cores:
+
+| Input | Command | Page |
+|---|---|---|
+| 2,000 lines | 0.2 s | missing lines in 1 s, everything in 5 s |
+| 50 MB, where the page stops at first | 6 s | 30 s |
+| 1,000,000 lines, about 92 MB | 10 s and 500 MB of memory | not accepted |
+
+The prototype takes 21 s and 1.5 GB for a million lines on one thread, using the standard hash maps and one string per value. Store slots in one flat array and values as positions in the file, and both numbers fall. Start with one thread. Add threads only if session 9 measures a missed target, and then only for steps whose results can be merged in file order.
+
+Gate CI on a count of rules evaluated, not on seconds: when the lines double, the count may grow at most 2.2 times.
+
+## 7. Tests
+
+| Test | What it protects | When it runs |
+|---|---|---|
+| Unit tests beside the code | Words, timestamps, CSV splitting | always |
+| `tests/screens.rs` | Exact screen and JSON for each folder in `tests/cases/` | always |
+| `tests/laws.rs` | The laws below, on generated input | always |
+| `cargo score` | How much nor finds, and whether its promises hold: [scoreboard.md](scoreboard.md) | after every engine change |
+| `web/same.mjs` | The page's engine gives byte-identical JSON to the command | CI, and before merging page work |
+| `web/check.mjs` | The page itself, in a real browser | CI, and before merging page work |
+
+`NOR_BLESS=1 cargo test --test screens` rewrites the expected output. Read the difference and explain it in the commit. Never bless a file to make a failure go away.
+
+**The laws**
+
+1. **A promise is kept.** For any file and any line marked rebuild or notice, nor reports that line when it is deleted and everything is learned again. The other way round is allowed: a line marked vanish may still be noticed. Test it on the made-up `small` logs of [scoreboard.md](scoreboard.md) section 5, every line of a few dozen in CI. The prototype still breaks about one promise in 1,000 there. So keep a list of the known seeds that fail, let the test accept only those, and shorten the list.
+2. No input makes nor crash, hang or print a raw control character.
+3. The order in which equal things are stored never changes the output.
+4. Our CSV reader agrees with the `csv` crate on where records start and end.
+5. A file and the same file with different fixed words (a consistent made-up vocabulary) get the same verdict on every line.
+
+## 8. The page's engine
+
+**The sample needs no engine in the browser.** `web/build.mjs` runs the ordinary `nor` command on the record, and on a copy for each line with that line deleted. It writes the answers into the page and fails if one of them breaks a promise. The page needs no npm package. The browser tests need one, Playwright, and CI installs its three browsers.
+
+**A visitor's own file does** (session 8). For that, `web/` is also a small crate around the library, compiled for `wasm32-unknown-unknown`. It is the only crate allowed to use `unsafe`. No `wasm-bindgen`: the interface is bytes in, text out.
+
+```rust
+#[unsafe(no_mangle)] pub extern "C" fn input(name: usize, file: usize) -> *mut u8   // room for both, one after the other
+#[unsafe(no_mangle)] pub extern "C" fn run(op: u32) -> usize                        // length of the text
+#[unsafe(no_mangle)] pub extern "C" fn output() -> *const u8
+```
+
+`op` is 0 for the JSON with every mark. Add 1 for the text of the screen instead, which **Copy the report** needs, and 2 to read a CSV as plain lines.
+
+Everything is packed into one HTML file. The page's rules are in [page.md](page.md).
+
+## 9. Continuous integration
+
+`.github/workflows/ci.yml`, on pull requests and on pushes to `main`, with `permissions: contents: read`:
+
+- **test** on Linux, macOS and Windows: format (Linux only), `clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --locked`.
+- **score** on Linux: `cargo score --check`, which fails if the committed results no longer match.
+- **deny**: licences, known vulnerabilities, and a ban on networking crates (`reqwest`, `hyper`, `ureq`, `curl`, `tokio`, `socket2`, `openssl-sys`). Building this tool took 4 min 35 s, so it runs only here.
+- **page**, from session 7: build and `check.mjs`, in Chromium, Firefox and WebKit. From session 8 also `same.mjs` and the ten ways out.
+
+Pin every action to a commit. These were current on 24 December 2026:
+
+```
+actions/checkout             v7.0.1  3d3c42e5aac5ba805825da76410c181273ba90b1
+actions/deploy-pages         v5.0.1  368f82528645a54fb793d4d04e342629a3f51346
+rust-lang/crates-io-auth-action v1.0.6  3268eb413133e2960fa4ae0e963ca76380c54cd9
+EmbarkStudios/cargo-deny-action v2.1.5  bb119f768ea239e765aeaef5769558d4f21213aa
+```
+
+Two more are needed later: `actions/upload-pages-artifact` in session 7 and `actions/attest-build-provenance` in session 10. Look up their newest release and pin its commit in the same way.
+
+## 10. Release
+
+A tag `v*` runs `release.yml`. It first fails if the tag and `Cargo.toml` disagree, then builds:
+
+| Target | Runner |
+|---|---|
+| `x86_64-unknown-linux-musl` | ubuntu-24.04 |
+| `aarch64-unknown-linux-musl` | ubuntu-24.04-arm |
+| `aarch64-apple-darwin`, `x86_64-apple-darwin` | macos-15 |
+| `x86_64-pc-windows-msvc` | windows-2025 |
+
+Each archive holds `nor`, the README, the licence, and `THIRD_PARTY.md` with the notices of the crates inside. Add `SHA256SUMS` and a build attestation.
+
+The first upload to crates.io needs the owner's own token, because trusted publishing only works for a package that already exists. The owner signs in to crates.io with GitHub, confirms an e-mail address, makes a token, and runs `cargo publish` on their own computer. **A token never goes into a chat.** After that, use trusted publishing and store no secret.
+
+**Names, checked on 24 December 2026.** On crates.io `norgannon` is free and `nor` is taken by an unrelated 2021 package. On npm, the unrelated and active `nor-cli` package installs a command that is also called `nor`. So the package is `norgannon`, the command is `nor`, `nor --version` prints the package name, and we publish nothing on npm that installs a command.
+
+## 11. Traps already found
+
+- On the static Linux build, copying a few bytes of variable length in the hash made reading three times slower. Measure that build, since it is the one that ships.
+- Chromium cannot unpack a file made of two joined gzip parts, which is common for rotated logs. Node can, so a Node-only test would miss it. This matters when gzip support is added after 0.1.
+- GitHub release downloads were refused in the planning container. Do not depend on a tool that needs one.
+- Wall-clock limits in CI fail at random. The same job varied by up to twice.

@@ -1,0 +1,236 @@
+# The page
+
+The page is where a stranger meets nor. It has one job: within ten seconds, somebody who has never heard of the tool removes a line, and the page already knew what would happen.
+
+There is no landing page above it. The first screen is a record, already marked, under this headline:
+
+> **Remove any line. I have already written down whether I will notice.**
+
+A working sketch is in [`research/page/`](../research/page/). Open `index.html` in a browser. Its predictions are real output from the prototype engine. Copy its layout and behaviour, not its code. Where the sketch and this document differ, this document wins.
+
+## 1. The setting
+
+**Corrow House** is a listening house on a hill road. People come at night, take a disc from the shelf, hear it on the plate and leave. An instrument by the door writes everything down. The page is that instrument speaking. It has no name and calls itself "I".
+
+Corrow, who had the instrument made, came last. She took down disc 001, heard it, and never put it back. Her own instrument recorded that.
+
+**Voice**
+
+- First person, short plain sentences, at most 14 words each.
+- It says only what the engine really found.
+- No jokes, threats, old-fashioned spelling or exclamation marks.
+- Small grey text is the tool's own voice: facts and counts.
+- The story voice speaks only about the sample. On a visitor's own file, the page uses plain tool language. Somebody with a broken log needs answers, not atmosphere. Keep the two sets of text in separate files.
+
+Everything is original. No names, places, art or text from any game. The nod to Norgannon is the idea itself: a keeper of records, a set of discs, and one that is not where it should be.
+
+## 2. The sample record
+
+One winter night, 16:30 to 08:08, in 339 lines: 32 visitors, and then Corrow. [`research/page/record.mjs`](../research/page/record.mjs) writes it.
+
+```
+16:30 clock: bell 4112
+16:32 glass: the last of the light
+16:36 door: opened by Ashby with key 9
+16:37 lamp: lit for Ashby
+16:38 shelf: disc 183 taken down by Ashby
+16:50 plate: disc 183 heard, 11 minutes
+16:51 shelf: disc 183 put back
+16:52 lamp: put out after Ashby
+16:53 door: closed after Ashby with key 9
+16:54 glass: rain on the skylight
+```
+
+| What the prototype finds in it | |
+|---|---|
+| Lines written back, noticed, lost | 60%, 27%, 13% |
+| Marks that came true when every line was really removed | 339 of 339, and 339 of 339 in the numbered copy |
+| Missing from the untouched record | One line, `shelf: disc 001 put back` |
+| Whole visits noticed when taken out | 0 of 32 |
+| The same, with a visit number on each opening of the door | 31 of 32. Nothing comes before the first |
+
+- `glass:` remarks happen once and nothing depends on them. They are the lines a visitor can get away with: 10% to 15% of all lines, at least three of them on the first laptop screen. No five may differ in one word only, or the engine takes that word for a slot.
+- Disc numbers have three digits, because the engine ignores shorter numbers as identities. Visit numbers start above them, so the two never meet.
+- Bells and a few remarks follow Corrow's visit until morning. Otherwise her missing line would sit at the edge of the file and not be counted.
+- The first and the last line of any file can always go unnoticed. The page says so: "It stands at the edge of the record. I need something on both sides."
+- **Work out everything at build time with the real engine:** the marks, the reasons, the percentages, and what appears after each removal. Write it into the page. The sample then needs no engine in the browser. Never type a figure by hand.
+- **The build fails if a single mark is wrong.** It really removes every line, one at a time, and compares. A line marked lost must raise no report at all. If a mark breaks, change the record, never the result.
+
+## 3. Layout
+
+**1000 px and wider.** Two columns, 5 to 7, each scrolling on its own. Left: the headline, the disc picture, two lines of explanation, the key to the marks, and the panel where the instrument speaks. Right: the record, in rows 27 px high.
+
+**Under 760 px.** One column: a header with `nor` and the file button, the headline with a 104 px disc, the explanation, the key, the record in rows 44 px high. What the instrument says, and every button, live in a sheet fixed to the bottom. Buttons above the record push it down on the first removal.
+
+**In between.** The phone layout with a 160 px disc.
+
+Below the record, in ordinary page flow: Install. What it can and cannot do. How it works. Source.
+
+The key to the marks has a fourth row, in the colour of missing lines: `+ Missing before you came. one line`. It jumps to disc 001, which is missing after line 328, where few visitors would scroll.
+
+## 4. What happens, step by step
+
+### Arrival
+
+- "This is one night in the record of a listening house. The mark beside each line is my prediction, made before you arrived."
+- Key: full mark "I will write it back. N%". Half mark "I will know something is gone. N%". Empty mark "You will get away with it. N%".
+- Panel: "Choose a line." Small: "Point at one to see what holds it. Click to remove it. Arrow keys and Enter work too."
+
+### Pointing at a line
+
+| Mark | The instrument says |
+|---|---|
+| Full | "Remove this and I will write it back, word for word." |
+| Half | "Remove this and I will know what is gone, but not every word of it." |
+| Empty | "Remove this and I will not know. Nothing else in the record tells me to expect it." |
+
+Small, at most two reasons, taken from the engine: `For the same number, "shelf: disc ... put back" comes last, after "plate: disc ... heard, ... minutes". 44 of 45 times.` The plainest rules come first, and the same habit is told once. If there are more: "And N more." Mark the lines those reasons rest on, and light this line's tick on the disc. A pointer that rests while rows move under it must not trigger this. On a phone the first tap does this, and two buttons appear: **Remove it** and **Leave it**.
+
+### Removing it
+
+The row closes in 160 ms. Nothing happens for 350 ms. Then the missing line writes itself back in from the left over 450 ms, at its predicted place, scrolled into view.
+
+- The row looks like this: `+  about 16:51  shelf: disc 183 put back          missing`. An unknown word is `?`.
+- Place it at the usual distance from its nearest witness, not at the far end of its range. The JSON calls this `likely`. Spread lines that are missing from a clock or from running numbers evenly over the gap.
+- Written back: "You removed "shelf: disc 183 put back". I have written it back." Small: "I can place it between two lines, not to the minute. Prediction kept."
+- Noticed: "Something is gone. I know what kind of line it was and where it stood." Small: "A question mark is a word I could not recover. Prediction kept."
+- Lost: "It is gone, and I have nothing to say. I told you that you would get away with it." Small: "Prediction kept."
+- Button: **Put everything back**. Small link, **How could you know?**: "I did not guess. I read the record once and marked what each line rests on." Small: "Then the marks were tested. Each of the 339 lines was really removed, one at a time, and the rest learned again from nothing. Every mark was right."
+
+### One at a time
+
+Choosing a second line puts the first one back, and the panel says so: "Remove another and this one goes back first."
+
+Do not redraw the marks after a removal. In this record one removal changes 6% of the other marks on average, and up to 43 at once: a rule that has just lost a line has no room left to promise another. To a visitor that looks random. With 64 visitors it is 0.1%, so a longer night could allow several removals later.
+
+### The whole visit
+
+After the first removal, offer **Take out Quill's whole visit**.
+
+- "Seven lines, and I have nothing to say. Everyone who could have contradicted you left with them." Small: "My marks are for one line at a time. I made no promise about a whole visit."
+- Button: **Number the visits**. Each opening line gains `, visit 310`. The same visit is removed again, and one line appears: `door: opened by ? with key ?, visit 310`.
+- "Someone came in between Imber and Tarn. I do not know who. I know they were numbered."
+- Small: "One added number per visit. That is all it took." And: "Tried on 32 visits, one at a time: I noticed 0 without numbers and 31 with them."
+- The numbered night is a second full record with its own marks, so its lines can be removed too.
+
+This is the honest half of the page. It shows the tool's real limit and the cheapest repair. Always use a visit from the middle of the night: a number cannot show a loss at the end of a file.
+
+### The line nobody removed
+
+The untouched record already has one missing line: disc 001 was never put back. When it is chosen: "You did not remove this. It was missing before you came." Small: "I cannot tell a line taken out from a line never written."
+
+- **Who is Corrow?** "The house was hers. She had me made, to write down everyone who came in. She did not ask to be left out."
+- **What was on disc 001?** "I record that it was heard, for 11 minutes. I do not record what it says."
+- **Where is it now?** "That is not in the file, and nothing in the file points to it."
+- Then: "Now show me something of yours." with **Open your own file**.
+
+### If something cannot start
+
+The sample works without WebAssembly. Only opening your own file needs it: "This needs WebAssembly, which this browser has not started. The command-line tool does the same job." Then the install command. With scripts switched off, the record and its marks still show as plain text.
+
+## 5. Your own file
+
+**Open a log or CSV.** "Drop a file here, choose one, or paste text." "It stays in this tab. Your browser stops this page from sending anything. Disconnect first if you would rather check than trust."
+
+Here the missing lines come first and the audit second, because what is missing is the practical question.
+
+| State | Text |
+|---|---|
+| Reading | "Reading 18,204 lines." |
+| Missing lines found | Heading "7 lines look missing." Each row: place, line, label, "Why" |
+| None found | "Nothing looks missing. That covers the 45% of lines I can defend. I cannot speak for the rest." |
+| Audit | "If any one line were deleted: 34% I would put back, 43% I would notice, 23% I would never know." Then the whole-group sentence from the command |
+| Nothing learned | "I found no habit strong enough to use. I cannot defend any line of this file, so my silence means nothing here." |
+| Under 50 lines | "This is short. Most habits need twenty examples or more." Show the results anyway |
+| CSV | "Read as CSV with 6 columns. The first row is a header." with **Read as plain lines instead** |
+| Not text | "This does not look like text. Compressed files need unpacking first." |
+| Too large | "This page stops at 50 MB. The command goes further." with `nor yourfile.log` |
+| Crashed | "The engine stopped. Your file is untouched and went nowhere. The command may manage it." |
+
+Buttons: **Copy the report** (the same text as the command), **Show the picture**, **Open another**. Every line is audited, at any size the page accepts. Removing a line works as in the sample, with plain wording.
+
+**There is no way to save or copy the edited file.** nor never helps a removal look natural.
+
+**The picture to share.** 1200 by 630 pixels: the disc, the audit's three numbers, and `nor: grep for what isn't there`. No file name and no text from the file. Show it as an ordinary image, to be copied or saved with the browser's own menu.
+
+## 6. How it looks
+
+Quiet, like a printed instrument sheet. No parchment, runes, glow or gradients.
+
+| Role | Light | Dark |
+|---|---|---|
+| Page | `#e6eaea` | `#101616` |
+| Record sheet | `#f4f6f5` | `#172020` |
+| Ink | `#17201f` | `#dfe6e3` |
+| Quiet text | `#4f5c5a` | `#98a6a3` |
+| Rules | `#c3cbc9` | `#33403e` |
+| Missing line, text | `#0b4fa8` | `#9cc6ff` |
+| Missing line, band | `#dbe6f6` | `#1a2c44` |
+
+- **Colour means one thing:** this line is not in the file. Predictions are carried by three levels of fill, so they survive greyscale and colour blindness.
+- Voice and headline: `"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",Georgia,serif`. Headline 27 to 40 px.
+- Record and commands: `ui-monospace,"Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace`. 14 px, or 13 px on phones.
+- Marks: an outlined box, 11 by 16 px. Filled, half filled from the bottom, or dotted and empty.
+- Missing rows: `+` in the mark column, a dashed line above and below, and the word `missing`.
+- **The disc:** one tick per line, clockwise from the top. Long for rebuilt, short for noticed, a dot for lost. Missing lines run inward in colour. Above 360 lines, one tick covers several and shows the weakest.
+- The only motion is the row closing, the pause, and the line writing itself in. With reduced motion, show the final state at once.
+- System fonts only: nothing to download, and no request to anyone.
+
+## 7. Keyboard and screen readers
+
+- The record is an ordered list and each row is a button. One tab stop; Up, Down, Home and End move.
+- Enter or Delete removes. Z puts the last line back. G goes to the next missing line. Escape closes a panel.
+- A row reads: "16:51, shelf: disc 183 put back. If removed: written back." A missing line reads: "Missing, about 16:51: shelf: disc 183 put back."
+- What the panel says is announced politely, by a hidden status line, but not for mere pointing; the row already says it.
+- After a removal, focus moves to the missing line, or to the next row if there is none.
+- Never draw more than 2,000 rows. For larger files, show each missing line with five lines around it and a box to jump to a line.
+
+## 8. Privacy, enforced by the browser
+
+No code on the page sends anything. The browser must also stop it from trying, so that nobody has to take our word for it. That takes three locks:
+
+1. **A policy** in the page:
+
+   ```
+   default-src 'none'; script-src 'sha256-...' 'wasm-unsafe-eval'; worker-src blob:;
+   style-src 'sha256-...'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'
+   ```
+
+2. **A frame** around everything that has a script: `<iframe sandbox="allow-scripts" srcdoc="...">`. It takes on the policy of the page around it. Give it a title for screen readers, and the full height of the window.
+3. **No WebRTC.** The first line of the script in the frame: `delete window.RTCPeerConnection; delete window.webkitRTCPeerConnection;`
+
+The policy alone is not enough. [`research/page/leak.mjs`](../research/page/leak.mjs) tries ten ways to send a line of the file to another computer. This is what got out in Chromium:
+
+| Way out | No lock | Policy | Policy and frame | All three |
+|---|---|---|---|---|
+| `fetch`, beacon, image, form, a worker's `fetch` | the line | nothing | nothing | nothing |
+| `location.href`, `top.location`, `window.open`, a link | the line | the line | nothing | nothing |
+| WebRTC | the line | the line | the line | nothing |
+
+- The page is one HTML file, with the engine inside it as base64 text. It also works saved to disk and opened offline.
+- **The page around the frame has no script.** It holds the plain record for browsers without scripts, and everything with a link in it: Install, Source, the download page. A link inside the frame does not open.
+- The engine runs in a worker **created from a blob**. A worker loaded from an ordinary address ignored the policy in Chromium and could reach the network, so the promise would have been false while looking correct. If the blob worker fails, run on the main thread. Never fall back to a worker with an address.
+- Copy text with `document.execCommand('copy')`. In the frame, `navigator.clipboard` was refused. Opening and dropping a file, and WebAssembly, work there. Do not add `allow-downloads`, `allow-popups` or `allow-same-origin` to the frame: each may open a way out again.
+- File text enters the page only through `textContent`. Control and direction-changing characters show as visible codes.
+- Nothing from a file goes into the address, local storage, the page title or a link. No analytics.
+
+## 9. Done means
+
+- An automated test removes every line of the sample once. Every outcome equals its mark.
+- The untouched record has exactly one missing line, and it survives the removal of any other line.
+- The missing line starts to appear within 700 ms of the click, deliberate pause included.
+- The page at most 60 KB compressed without the engine, and the engine at most 200 KB compressed.
+- A visitor's 2,000-line file: missing lines within 1 second, full audit within 5.
+- In Chromium, Firefox and WebKit, all ten ways out of section 8 fail. If one browser cannot be locked, change the sentence in section 5 for it.
+- Text contrast of at least 4.5 to 1 in both themes. No sideways scrolling at 390 px.
+- Before launch, five people who have not heard of nor try it. At least four remove a line within 20 seconds and can say what the half-filled mark means.
+
+## 10. After version 0.1
+
+**The second copy.** Once `--like` exists, the page can offer **There is another copy of this night**. "It is in better handwriting." In that copy disc 001 has been put back. But one bell never strikes, and one caller leaves without arriving. "She corrected one line. Each correction needed another." The engine must really find these. Write the words after seeing what it finds.
+
+**The duel.** The visitor tries to hide the secret by striking lines and changing words, without leaving a trace. It was tested and postponed: in all 48 levels a solver could prove, one of two memorised tricks reached the best possible score. That is one good realisation, not a game. Build it only if, on at least 60% of 200 generated levels, no plan that fits in one sentence reaches the best score, and at least 3 of 5 players ask for a fourth level. It must never accept a visitor's own file.
+
+## 11. Left out
+
+Sound, web fonts, a theme switch, accounts, saved history, analytics, links that carry a file, a spinning disc, more than one sample, and any export of an edited file.
