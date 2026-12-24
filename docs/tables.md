@@ -6,8 +6,8 @@ A working script is in [`research/tables/`](../research/tables/). Read it for be
 
 ## 1. Reading
 
-- The separator is whichever of comma, semicolon and tab is most common in the first 20 lines. Skip lines that begin with `#` before the header. If a header cell is a number or a date, there is no header.
-- **Never drop a row silently.** A row with the wrong number of cells is named: `16 rows not read: wrong number of cells, line 5475, ...`. The first version dropped such rows, and then reported one of them as missing.
+- [command.md](command.md) section 12 says when a file counts as a CSV: lines at the top that begin with `#` are left out, and the first record must look like names. The separator is whichever of comma, semicolon and tab is most common in the first 20 lines. The script also reads files without a header. nor does not: it takes them for logs.
+- **Never drop a row silently.** A row with the wrong number of cells is named: `16 rows not read: wrong number of cells, line 5475, ...`. If such a row contains the key and the step of a hole, it fills that hole. Never report it as missing. The first version did.
 
 | Column type | Recognised by |
 |---|---|
@@ -53,10 +53,12 @@ At least 99% of a column's cells must fit its type. A decimal column is never a 
 | An expected cell absent for a regular key | Missing. Join consecutive ones into a range |
 | The same, where several rows can share a cell | Unusual |
 | A step on a steady rhythm that nobody has | Missing for everyone, if there is one or at most 5% of all steps. If there are more: unusual for dates, months and years, and nothing for other numbers |
+| A total that does not match the rows above it | Missing |
+| A gap in a column of running numbers | Unusual |
 | A key that stops before the last step | Not counted. Say when it stopped |
 | An irregular key | Not judged. Say so by name |
 
-List holes by key or by step, whichever takes fewer lines: `2011-01-18  hr 0 to 11 (12 rows)`. If a quarter of the keys, and at least three, are missing on one day, say so in a line of its own: `Most at once: 2012-10-29, 23 of 24 judged.`
+Show the first hole in full, between its neighbours. List the others by key or by step, whichever takes fewer lines: `Also: 2011-01-18, hr 0 to 11   (12 rows)`. If a quarter of the keys, and at least three, are missing on one day, say so in a line of its own: `Most at once: 2012-10-29, 23 of 24 judged.`
 
 **Totals rows.** A row with a cell that says `total`, `totals`, `grand total`, `subtotal`, `sum` or `all` is taken out before looking for a grid. Judge each column by itself, with exact decimal arithmetic: its totals are real if at least five, and at least 80%, equal the sum of the block above them. Then every mismatch is evidence. With one hole in the block, the difference *is* the missing row, and nor prints its numbers. With several, it prints the combined amount. A grand total directly below a total has no block of its own.
 
@@ -66,7 +68,7 @@ List holes by key or by step, whichever takes fewer lines: `2011-01-18  hr 0 to 
 
 Each row gets the same promise as a line in a log. Apply the rules above to the counts as they would be without that row, the 90% limit included.
 
-- **notice:** the row has its cell to itself; its key is regular and would still be; the row lies strictly between the key's first and last; and its step would still be expected. A running number, or a total that would stop adding up, is also enough.
+- **notice:** the row has its cell to itself; its key is regular and would still be; the row lies strictly between the key's first and last; and its step would still be expected. A total that would stop adding up is also enough. A running number is not, and neither is a grid with several rows per cell: nor would only call the loss unusual, and a promise to notice means the word *missing*. The script once promised those too, and 298 of 298 such promises broke.
 - **rebuild:** the place of the row is known, its total matches now, and every column is the key, the step or a summed column.
 - **vanish:** everything else. That always includes a key's first and last row, and every row of an irregular key.
 
@@ -90,17 +92,17 @@ Nothing false was reported in any of these runs. The election file loses so many
 
 - **Invented tables,** 100 of them in five layouts, among them shops that open late, close on Sundays or all miss one day: 1,750 holes, 1,750 reported, none false.
 - **Totals,** 200 invented tables with one row deleted: silent when complete in all 200, the difference found in all 200, the row rebuilt exactly in 187. Those are the 187 the audit had promised.
-- **Ordinary tables,** 5,629 public CSV files up to 1.5 MB: a grid in 571, holes in 32. The totals rule fired in none, so its evidence is invented data only. Whether those 32 are right was not checked against anything.
+- **Ordinary tables,** 5,629 public CSV files up to 1.5 MB, from the collections named below: a grid in 571, holes in 32. The totals rule fired in none, so its evidence is invented data only. Whether those 32 are right was not checked against anything.
 
 To repeat it: `python3 check_tables.py` for the invented tables, and `./fetch_ghcn.sh` for the weather stations, both in `research/tables/`.
 
-Before the limits above were set, 45 ordinary tables produced reports, and about 14 of those were wrong. The limits were tuned on one collection of 3,239 tables and then checked on 1,843 from elsewhere, by reading them.
+Before the limits above were set, 45 ordinary tables produced reports, and about 14 of those were wrong. The limits were tuned on [Rdatasets](https://github.com/vincentarelbundock/Rdatasets), 3,239 tables. Then they were checked, by reading, on 1,843 tables from five other collections on GitHub: `plotly/datasets`, `mwaskom/seaborn-data`, `jbrownlee/Datasets`, `vega/vega-datasets` and `curran/data`, without the copy of Rdatasets in the last one. Every table counted has at least 20 rows.
 
 ## 6. Targets for session 6
 
 - Weather stations and bike hire: every reported hole is a hole in the calendar, and none is missed for a regular key. The calendar is exact, so anything less is a bug.
 - No promise broken.
-- Ordinary tables: at most 1 file in 500 with a wrong hole.
+- Ordinary tables: at most 1 file in 500 with a wrong hole. Download the six collections of section 5 into a folder that git ignores, look at every report, and write down which ones are wrong. Their licences differ and are often not stated, so commit none of these tables.
 - Totals: every row the audit promises to rebuild is rebuilt exactly. It is plain arithmetic.
 
 ## 7. Traps

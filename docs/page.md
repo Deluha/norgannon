@@ -44,7 +44,7 @@ One winter night, 16:30 to 08:08, in 339 lines: 32 visitors, and then Corrow. [`
 | What the prototype finds in it | |
 |---|---|
 | Lines written back, noticed, lost | 60%, 27%, 13% |
-| Marks that came true when every line was really removed | 339 of 339 |
+| Marks that came true when every line was really removed | 339 of 339, and 339 of 339 in the numbered copy |
 | Missing from the untouched record | One line, `shelf: disc 001 put back` |
 | Whole visits noticed when taken out | 0 of 32 |
 | The same, with a visit number on each opening of the door | 31 of 32. Nothing comes before the first |
@@ -91,7 +91,7 @@ Small, at most two reasons, taken from the engine: `For the same number, "shelf:
 The row closes in 160 ms. Nothing happens for 350 ms. Then the missing line writes itself back in from the left over 450 ms, at its predicted place, scrolled into view.
 
 - The row looks like this: `+  about 16:51  shelf: disc 183 put back          missing`. An unknown word is `?`.
-- Place it at the usual distance from its nearest witness, not at the far end of its range. Spread lines that are missing from a clock or from running numbers evenly over the gap.
+- Place it at the usual distance from its nearest witness, not at the far end of its range. The JSON calls this `likely`. Spread lines that are missing from a clock or from running numbers evenly over the gap.
 - Written back: "You removed "shelf: disc 183 put back". I have written it back." Small: "I can place it between two lines, not to the minute. Prediction kept."
 - Noticed: "Something is gone. I know what kind of line it was and where it stood." Small: "A question mark is a word I could not recover. Prediction kept."
 - Lost: "It is gone, and I have nothing to say. I told you that you would get away with it." Small: "Prediction kept."
@@ -130,7 +130,7 @@ The sample works without WebAssembly. Only opening your own file needs it: "This
 
 ## 5. Your own file
 
-**Open a log or CSV.** "Drop a file here, choose one, or paste text." "It stays in this tab. Once loaded, this page is forbidden to make any network connection. Disconnect first if you would rather check than trust."
+**Open a log or CSV.** "Drop a file here, choose one, or paste text." "It stays in this tab. Your browser stops this page from sending anything. Disconnect first if you would rather check than trust."
 
 Here the missing lines come first and the audit second, because what is missing is the practical question.
 
@@ -147,11 +147,11 @@ Here the missing lines come first and the audit second, because what is missing 
 | Too large | "This page stops at 50 MB. The command goes further." with `nor yourfile.log` |
 | Crashed | "The engine stopped. Your file is untouched and went nowhere. The command may manage it." |
 
-Buttons: **Copy the report** (the same text as the command), **Copy the picture**, **Open another**. Every line is audited, at any size the page accepts. Removing a line works as in the sample, with plain wording.
+Buttons: **Copy the report** (the same text as the command), **Show the picture**, **Open another**. Every line is audited, at any size the page accepts. Removing a line works as in the sample, with plain wording.
 
 **There is no way to save or copy the edited file.** nor never helps a removal look natural.
 
-**The picture to share.** 1200 by 630 pixels: the disc, the audit's three numbers, and `nor: grep for what isn't there`. No file name and no text from the file.
+**The picture to share.** 1200 by 630 pixels: the disc, the audit's three numbers, and `nor: grep for what isn't there`. No file name and no text from the file. Show it as an ordinary image, to be copied or saved with the browser's own menu.
 
 ## 6. How it looks
 
@@ -187,24 +187,41 @@ Quiet, like a printed instrument sheet. No parchment, runes, glow or gradients.
 
 ## 8. Privacy, enforced by the browser
 
-```
-default-src 'none'; script-src 'sha256-...' 'wasm-unsafe-eval'; worker-src blob:;
-style-src 'sha256-...'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'
-```
+No code on the page sends anything. The browser must also stop it from trying, so that nobody has to take our word for it. That takes three locks:
+
+1. **A policy** in the page:
+
+   ```
+   default-src 'none'; script-src 'sha256-...' 'wasm-unsafe-eval'; worker-src blob:;
+   style-src 'sha256-...'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'
+   ```
+
+2. **A frame** around everything that has a script: `<iframe sandbox="allow-scripts" srcdoc="...">`. It takes on the policy of the page around it. Give it a title for screen readers, and the full height of the window.
+3. **No WebRTC.** The first line of the script in the frame: `delete window.RTCPeerConnection; delete window.webkitRTCPeerConnection;`
+
+The policy alone is not enough. [`research/page/leak.mjs`](../research/page/leak.mjs) tries ten ways to send a line of the file to another computer. This is what got out in Chromium:
+
+| Way out | No lock | Policy | Policy and frame | All three |
+|---|---|---|---|---|
+| `fetch`, beacon, image, form, a worker's `fetch` | the line | nothing | nothing | nothing |
+| `location.href`, `top.location`, `window.open`, a link | the line | the line | nothing | nothing |
+| WebRTC | the line | the line | the line | nothing |
 
 - The page is one HTML file, with the engine inside it as base64 text. It also works saved to disk and opened offline.
-- The engine runs in a worker **created from a blob**. A worker loaded from an ordinary address ignored this policy in Chromium and could reach the network, so the promise would have been false while looking correct. If the blob worker fails, run on the main thread. Never fall back to a worker with an address.
+- **The page around the frame has no script.** It holds the plain record for browsers without scripts, and everything with a link in it: Install, Source, the download page. A link inside the frame does not open.
+- The engine runs in a worker **created from a blob**. A worker loaded from an ordinary address ignored the policy in Chromium and could reach the network, so the promise would have been false while looking correct. If the blob worker fails, run on the main thread. Never fall back to a worker with an address.
+- Copy text with `document.execCommand('copy')`. In the frame, `navigator.clipboard` was refused. Opening and dropping a file, and WebAssembly, work there. Do not add `allow-downloads`, `allow-popups` or `allow-same-origin` to the frame: each may open a way out again.
 - File text enters the page only through `textContent`. Control and direction-changing characters show as visible codes.
-- Nothing from a file goes into the address, local storage or the page title. Never build a link from file contents: this policy does not stop a visitor from following one. No analytics.
+- Nothing from a file goes into the address, local storage, the page title or a link. No analytics.
 
 ## 9. Done means
 
 - An automated test removes every line of the sample once. Every outcome equals its mark.
 - The untouched record has exactly one missing line, and it survives the removal of any other line.
-- The missing line is visible within 700 ms of the click, deliberate pause included.
-- First view at most 60 KB compressed, engine at most 200 KB compressed.
+- The missing line starts to appear within 700 ms of the click, deliberate pause included.
+- The page at most 60 KB compressed without the engine, and the engine at most 200 KB compressed.
 - A visitor's 2,000-line file: missing lines within 1 second, full audit within 5.
-- In Chromium, Firefox and WebKit, a request from the page and one from the worker both fail after loading.
+- In Chromium, Firefox and WebKit, all ten ways out of section 8 fail. If one browser cannot be locked, change the sentence in section 5 for it.
 - Text contrast of at least 4.5 to 1 in both themes. No sideways scrolling at 390 px.
 - Before launch, five people who have not heard of nor try it. At least four remove a line within 20 seconds and can say what the half-filled mark means.
 

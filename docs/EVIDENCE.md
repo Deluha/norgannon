@@ -12,36 +12,60 @@ The scorer deletes one line, learns what is left from nothing, and looks for a n
 
 | Question | Result |
 |---|---|
-| Were promises kept? | All of them: 5,954 on six LogHub logs, 2,775 on the two example logs, 592 on the page's record, and 15,563 on the numbered copies below |
-| Does one lost line give one report, the right one? | In 1,172 of 1,193 noticed deletions on six logs, and in 623 of 628 on the two example logs |
-| Can a deletion produce only a wrong report? | In 22 of 2,400 deletions |
+| Were promises kept? | All of them: 6,035 on six LogHub logs, 4,755 on our own recordings, 2,775 on the two example logs, 590 on the page's two records, and 15,563 on the numbered copies below |
+| Does one lost line give one report, the right one? | In 1,194 of 1,211 noticed deletions on six logs, and in 623 of 628 on the two example logs |
+| Can a deletion produce only a wrong report? | In 7 of 2,400 deletions on six logs, and in 25 of 1,940 on our recordings, 20 of them in git's log |
 | How often does a report also fit a line that is still there? | Tried against 20 such lines for each deletion: 0.14% in OpenSSH, 0.5% in the example login log, never elsewhere |
-| Are the words right that nor claims to know? | At least one was wrong in 1.9% of the lines noticed in Spark, 0.7% in OpenSSH, 0.6% in Hadoop, and 0.2% or less elsewhere |
-| Three neighbours deleted: is anything noticed? | In 62% of the gaps, five-file average. Ten neighbours: 73% |
-| Whole groups: does the quick answer match a real deletion? | 674 of 677 groups on six logs, 295 of 295 on the examples |
-| Whole SSH sessions in the OpenSSH log | 32 of 200 noticed, against 92% of single lines |
+| Are the words right that nor claims to know? | At least one was wrong in 1.9% of the lines noticed in Spark, 0.6% in Hadoop, 0.5% in OpenSSH, and 0.4% or less elsewhere |
+| Three neighbours deleted: how many are named? | 41%, five-file average, when each report stands for one line. Something is noticed in 62% of the gaps. Ten neighbours: 28% and 73% |
+| Whole groups: does the quick answer match a real deletion? | 675 of 677 groups on six logs, 295 of 295 on the examples, 109 of 110 on our recordings. One group was promised and not noticed |
+| Whole SSH sessions in the OpenSSH log | 32 of 200 noticed, against 94% of single lines |
 | A tenth of one kind of line lost at once, 38 trials | 4 noticed as missing. 24 if *unusual* counts too |
-| Limit of 10, 20 or 50 guards for each ghost | 60%, 58% or 46% noticed. 33, 20 or 18 reports on 10,000 untouched lines |
+| Limit of 10, 20 or 50 guards for each ghost | 61%, 59% or 46% noticed. 22, 15 or 12 reports on 10,000 untouched lines |
+| Were promises kept on small random logs, 80 to 500 lines? | At first not: 334 of 24,018 broken on 240 logs. After the corrections in [engine.md](engine.md) section 6, none on those, and 38 of 41,719 on 520 new ones, all in 7 logs (`small.py small 300 340`, then `laws`) |
 | The same files with their lines shuffled | Nothing noticed, nothing reported |
 | The same files with every word swapped for a made-up one | The same counts of rebuild, notice, vanish and reports, on five files |
 | 2,000 random lines | Nothing reported, and every line marked as one that could vanish |
 | A running number at the start of every line, eight logs | Only the first and the last line could vanish. All others noticed, and the same reports as without numbers |
 | Harder numbers, 40 files: neighbours swapped, restarts, only some kinds numbered, or the number at the end | The same reports as without numbers in 37 files. In two, one missing line is reported twice. In one, small numbers that restart look like shared keys, which adds three unusual reports |
-| A piece of 60, 100 or 300 lines deleted at once | Noticed in 85%, 91% and 71% of 40 tries, five-file average. On numbered copies always, in 1,280 tries, with the exact number of missing lines in 1,273 |
+| A piece of 60, 100 or 300 lines deleted at once | Noticed in 85%, 90% and 70% of 40 tries, five-file average. On numbered copies always, in 1,280 tries, with the exact number of missing lines in 1,273 |
 | A made-up heartbeat, every minute for a day | One stop of 3 hours gives one unusual report. A stop every night gives none. Half an hour of lost beats gives 30 missing lines |
 | One million made-up lines, one thread | 21 seconds, 1.5 GB |
 
-To repeat it, in `research/engine`:
+### Logs it had never seen
+
+LogHub's samples are real, but nobody knows what is missing from them, and the rules were made while looking at them. So real programs were run in the planning container, and their complete logs kept: [`research/recordings/`](../research/recordings/). Every report on those is false, because nothing was deleted.
+
+| Recorded | Lines | False "missing" | "Unusual" | Noticed when deleted | Promises broken |
+|---|---|---|---|---|---|
+| PostgreSQL 16, small orders and pgbench | 1,823 | 1 | 0 | 97.7% | 0 of 1,776 |
+| Redis 7, clients that connect and leave | 825 | 2 | 0 | 76.8% | 0 of 617 |
+| PHP's own web server | 1,273 | 0 | 0 | 98.9% | 0 of 1,250 |
+| git, 45 small commits seen through `GIT_TRACE2` | 1,680 | 0 | 0 | 65.0% | 0 of 1,091 |
+| Redis, a second server copying one that keeps restarting | 342 | 0 | 0 | 6.2% | 0 of 21 |
+| pip, installing with full detail | 2,000 | 0 | 14 | 4.2% | 0 of 82 |
+
+The table shows the finished prototype. The story behind it matters more:
+
+1. **PostgreSQL and Redis came first**, when the prototype was thought to be finished. It broke 2 of 634 promises in Redis, and called 9 lines missing that were not, 7 and 2. The broken promises were a plain mistake. Four new checks came out of the nine false reports: [engine.md](engine.md) sections 7 and 8. So these two logs now flatter it.
+2. **The other four were recorded afterwards**, and no rule against false reports was changed because of them. Naming several kinds for one gap ([engine.md](engine.md) section 9) was added after PHP's log showed the need, so its 98.9% flatters: before that it was 86.1%. No false "missing", no broken promise, 14 unusual reports in pip.
+
+Six logs from one container are few, and all six programs did made-up work. pip's log is not kept, because it is full of that machine's paths. `record.sh` makes a new one.
+
+### To repeat it
+
+In `research/engine`:
 
 ```
-./fetch.sh                          downloads the LogHub samples. Research use only: never commit them
-python3 -I prep.py samples lines    turns them into the prototype's input
+./fetch.sh                             downloads the LogHub samples. Research use only: never commit them
+python3 -I prep.py samples lines       turns them into the prototype's input
+python3 -I prep.py recordings lines    the same for our own recordings
 cargo build --release
 ./target/release/reference-engine counts lines/*.tsv
 ./target/release/reference-engine score lines/OpenSSH.tsv
 ```
 
-`counts` prints one row per file in seconds. `score` really deletes every line and takes up to two minutes for each file. The other commands are `audit`, `broken`, `extra`, `groups`, `accidents`, `chunks`, `adds`, `visits`, `kinds` and `bench`. The comment at the top of `src/main.rs` says what each one does. `prep.py` also makes the numbered, renamed, random and heartbeat files.
+`counts` prints one row per file in seconds. `score` really deletes every line and takes up to two minutes for each file. The other commands are `audit`, `marks`, `broken`, `extra`, `groups`, `accidents`, `chunks`, `adds`, `visits`, `kinds` and `bench`. The comment at the top of `src/main.rs` says what each one does. `prep.py` also makes the numbered, renamed, random and heartbeat files.
 
 ## 2. Comparing with good runs
 
@@ -68,7 +92,7 @@ Eight public projects were built from scratch, four to six clean runs each, with
 
 The main results are in [tables.md](tables.md) section 5. They come from the script in `research/tables`. The calendar gives the exact truth for the weather stations, so that result was checked twice, the second time without using any of the tool's own judgements about what should be there.
 
-Two results come from the version before it, by reading every report:
+[tables.md](tables.md) section 5 also names the six collections of ordinary tables. Two results on them come from the version before it, by reading every report:
 
 | Ordinary public tables | With reported holes | Wrong |
 |---|---|---|
@@ -79,8 +103,8 @@ In the example `sales.csv`, deleting every row of one day was noticed for 90 of 
 
 ## 4. The page
 
-- **Privacy.** In Chromium, a policy of `connect-src 'none'` blocked requests from the page and from a worker created from a blob. A worker loaded from an ordinary address **could still reach the network**. WebAssembly ran in both.
-- **Length of the sample.** With 7 to 13 visits, one removal changed about 10% of the other marks, which looks random. With 21 it changed under 1%.
+- **Privacy.** A policy in the page is not enough. In Chromium it stopped five of ten ways to send a line of the file away, and let the other five through. A sandboxed frame stops four of those, and removing WebRTC stops the last: [page.md](page.md) section 8, repeated by `research/page/leak.mjs`. A worker loaded from an ordinary address ignored the policy altogether.
+- **Length of the sample.** With 7 to 21 visits, one removal changed about a tenth of the other marks, which looks random. With 32 it changes 6%, and with 48 under 1%.
 - **Whole visits.** The night has 32 visits. When every line of one visit was removed, the prototype noticed 0 of the 32. Once the visits were numbered, it noticed 31: nothing comes before the first.
 - **The duel.** In 48 of 48 levels a solver could prove, one of two fixed tricks reached the best score.
 
@@ -89,7 +113,7 @@ In the example `sales.csv`, deleting every row of one day was noticed for 90 of 
 | Question | Answer |
 |---|---|
 | Were the marks right? | All 339, and again all 339 in the numbered copy of the night |
-| What do they say? | 205 would be written back, 91 would be noticed, 43 would vanish |
+| What do they say? | 205 would be written back, 90 would be noticed, 44 would vanish |
 | Is something missing before anyone touches it? | One line, "shelf: disc 001 put back", and nothing else |
 | How many other marks change when one line goes? | 6% of them on average, and 43 marks at most. With 48 visits, 0.9% and 41. With 64 visits, 0.1% and 3 |
 | Does what appears on a click equal the mark? | 678 of 678 clicks |
@@ -133,11 +157,11 @@ Ideas nor builds on. Items marked * were checked online during planning. The oth
 ## 8. Never tested
 
 - Timestamps read by nor itself. The prototype was given them by a script.
-- Any log outside the eight LogHub samples. The rules were chosen on six of them, and the other two gave no reports at all, so neither says how well nor does on a log it has never seen.
+- A log from a real service at work, with nothing known to be missing. LogHub's samples are real but may lack lines, and our recordings are complete but come from made-up work. Whether the 17 reports on 16,000 LogHub lines are true, nobody has checked.
 - Real logs longer than 2,000 lines. The million-line runs used a made-up log.
 - Records that span several lines, such as stack traces.
 - Numbers that count down, and silences of many steps, except in small made-up files.
-- Windows, macOS, Firefox, Safari, a real phone, or a screen reader.
+- Windows, macOS, Firefox, Safari, a real phone, or a screen reader. That includes the ten ways out of the page.
 - Logs downloaded from GitHub Actions.
 - Tables that spread a date over several columns, and totals in real files: the totals rule never fired on 5,629 public tables.
 - Somebody who deletes lines cleverly, rather than at random.

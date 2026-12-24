@@ -41,7 +41,7 @@ The first version asked how much of the *checked* log was familiar. That fails w
 
 - **With one good run**, compare it with the checked log in the same way, but leave out whatever the checked log has after the last line they share.
 - **Below 80%**, compare habits instead: learn the ordinary rules of [engine.md](engine.md) from the good files, keep those that would be allowed to speak there, and apply them to the checked file. Label everything unusual, and say so: `The good runs share only 46% of their lines, so nor compared habits, not lines.` This part is not in the script and has hardly been tested.
-- **Below 20%** between the checked log and every good run, it is probably a log of something else. Say that, and stop with exit code 2.
+- **A log of something else.** If the good runs do repeat each other, but the checked log shares under 20% with every one of them, say that, and stop with exit code 2. Never ask this of service logs: quarters of one and the same OpenSSH log share 0% of their lines.
 
 Never make this a flag that users can get wrong. Line by line, service logs gave 20 to 302 false reports. One Hadoop sample passed the test and still gave 302, which is why the number of printed blocks is capped.
 
@@ -67,6 +67,7 @@ Ignore order completely. Two clean runs of the same build gave 25 to 43 false li
 6. **Stopped early.** Match the two logs copy by copy, from the front. Everything required after the last match is one block, but only if at least one of those lines is gone, not merely short.
 7. Report what is left as `1 of 3 copies did not come`.
 8. Print the ten largest blocks, three lines each, then `and N more places`.
+9. In a missing line, print everything that section 1 replaces or removes as `{?}`, unit included: `applied 0042_ledger ({?})`. The script prints the good run's own number there, as if it were known.
 
 With two or more good runs, also check each one against the others and say how often they disagree: `The good runs share 98% of their lines and differ in 3 places.` That tells the reader how much noise to expect.
 
@@ -95,9 +96,14 @@ Real defects, three good runs:
 | One test skipped, three projects | Named, all three times |
 | One test file left out, three projects | The file or its tests shown, all three times |
 
-With no false report in 42 different runs, the true rate could still be about 7%. Session 5 widens the test to ten or more projects.
+With no false report in 42 different runs, the true rate could still be about 7%, and that is for these projects. It may be higher elsewhere, because two of the rules in section 1, on padded percentages and on optional durations, were found on five of these eight. Session 5 widens the test to ten or more projects.
 
-**Not tested:** logs downloaded from GitHub Actions, Windows logs, files over 74 MB, and habits compared across service logs. The good runs of two projects contained failing tests of their own, so they repeat each other without being green.
+**Weak spots of this trial.**
+
+- commander.js was run with jest, which is not its own test runner, and most of its test files failed to load. Three tests of hexyl failed too. Their runs repeat each other without being green.
+- A fourth skipped test, in express, was recorded wrongly: the test was not skipped in fact. It is not counted above. `capture.sh` has been corrected and not run again.
+
+**Not tested:** logs downloaded from GitHub Actions, Windows logs, files over 74 MB, and habits compared across service logs.
 
 To repeat it: `./capture.sh captures`, then `python3 check_compare.py captures/logs`, both in `research/compare/`.
 

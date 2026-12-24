@@ -12,7 +12,7 @@ src/text.rs             lines, words and slots
 src/time.rs             finding and reading timestamps
 src/kinds.rs            kinds of line
 src/groups.rs           keys and groups
-src/rules/mod.rs        what every rule shares: who may speak, the excuse, moved lines, one report per line
+src/rules/mod.rs        what every rule shares: who may speak, the excuse, "is it really missing?", one report per line
 src/rules/{neighbours,clock,number}.rs
 src/audit.rs            the promise for each line, and for whole groups
 src/rebuild.rs          filling in the words of a missing line
@@ -37,7 +37,7 @@ members = ["score"]              # and "web" from session 8
 
 [package]
 name = "norgannon"
-version = "0.1.0"
+version = "0.0.1"                # 0.1.0 in session 10
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
@@ -83,23 +83,30 @@ Also commit:
 - `.gitattributes` with `* text=auto eol=lf` and `tests/cases/** -text`.
 - `.gitignore` with `/target`, `/score/fetched` and `/web/dist`.
 
-A new run-time dependency needs a reason written here and the owner's agreement. The `csv` crate is used only in tests, to check our own reader: nor needs the byte position of each record, which that crate does not hand back directly.
+**The version number.** crates.io takes each number only once, and an upload can never be replaced. So the package starts as 0.0.1. That is the version to upload after session 4, and 0.1.0 is kept for session 10.
+
+A new run-time dependency needs a reason written here and the owner's agreement. The `csv` crate is used only in tests, to check our own reader: nor needs the byte position of each record, which that crate does not hand back directly. `score/` and `web/` are never published, so they may use ordinary crates such as `serde_json`.
 
 ## 3. The library
 
-`src/lib.rs` starts with `#![no_std]`, `extern crate alloc;` and `#![forbid(unsafe_code)]`. That makes reading a file, looking at the clock, starting a thread or using the network a compile error inside the library. Everything it knows arrives as bytes.
+`src/lib.rs` starts with `#![no_std]` and `#![forbid(unsafe_code)]`, and then `extern crate alloc;`. That makes reading a file, looking at the clock, starting a thread or using the network a compile error inside the library. Everything it knows arrives as bytes.
 
 ```rust
+pub struct Good<'a> {
+    pub name: &'a str,              // the screen says "first at good-1.log:6"
+    pub bytes: &'a [u8],
+}
 pub struct Options<'a> {
-    pub like: &'a [&'a [u8]],       // good runs, already read
+    pub like: &'a [Good<'a>],       // good runs, already read
     pub ignore: &'a [&'a str],      // codes to leave out
-    pub as_log: bool,               // treat a CSV as plain lines
+    pub lines: bool,                // read a CSV as plain lines (--lines)
 }
 pub enum Problem { Empty, Binary { at: u64 }, TooLong { limit: u32 } }
 
 pub fn examine(file: &[u8], options: &Options) -> Result<Findings, Problem>;
 
 impl Findings {
+    pub fn missing(&self) -> u64;                   // lines labelled missing: decides between exit 0 and 1
     pub fn screen(&self, name: &str, width: Option<usize>, colour: bool) -> String;
     pub fn why(&self, code: &str) -> Option<String>;
     pub fn marks(&self) -> String;                  // one line per input line, for --audit
@@ -111,7 +118,7 @@ The command, the page and the scoreboard all call `examine`. None of them reache
 
 ## 4. Same file, same answer
 
-1. Output depends on the input bytes, the options and nor's version. It never depends on the time, the machine, the locale or the path.
+1. Output depends on the input bytes, the options and nor's version. It never depends on the time, the machine, the locale or the folder. The file's name is printed and changes nothing else.
 2. No `f32` or `f64` in the library. `ln` and `powf` gave different bits natively and in WebAssembly when tested. Compare two scores by cross-multiplying whole numbers in `u128`: see [engine.md](engine.md).
 3. Never let the order of a hash map reach the output or a decision. Collect and sort first, or use a `BTreeMap`. The prototype broke this rule twice, and one file's score swung by up to 24 points between identical runs.
 4. Every sort ends in a unique tie-break, such as a line number.
@@ -146,7 +153,7 @@ Targets, on four ordinary cores:
 
 | Input | Command | Page |
 |---|---|---|
-| 2,000 lines | 0.2 s | 1 s |
+| 2,000 lines | 0.2 s | missing lines in 1 s, everything in 5 s |
 | 50 MB, where the page stops at first | 6 s | 30 s |
 | 1,000,000 lines, about 92 MB | 10 s and 500 MB of memory | not accepted |
 
@@ -169,7 +176,7 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 
 **The laws**
 
-1. **A promise is kept.** For any file and any line, what the audit says would happen is what happens when that line is deleted and everything is learned again.
+1. **A promise is kept.** For any file and any line marked rebuild or notice, nor reports that line when it is deleted and everything is learned again. The other way round is allowed: a line marked vanish may still be noticed. Test it on the made-up `small` logs of [scoreboard.md](scoreboard.md) section 5, every line of a few dozen in CI. The prototype still breaks about one promise in 1,000 there. So keep a list of the known seeds that fail, let the test accept only those, and shorten the list.
 2. No input makes nor crash, hang or print a raw control character.
 3. The order in which equal things are stored never changes the output.
 4. Our CSV reader agrees with the `csv` crate on where records start and end.
@@ -177,15 +184,17 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 
 ## 8. The page's engine
 
-**The sample needs no engine in the browser.** `web/build.mjs` runs the ordinary `nor` command on the record, and on a copy for each line with that line deleted. It writes the answers into the page and fails if one of them breaks a promise. No npm packages.
+**The sample needs no engine in the browser.** `web/build.mjs` runs the ordinary `nor` command on the record, and on a copy for each line with that line deleted. It writes the answers into the page and fails if one of them breaks a promise. The page needs no npm package. The browser tests need one, Playwright, and CI installs its three browsers.
 
-**A visitor's own file does** (session 8). For that, `web/` is also a small crate around the library, compiled for `wasm32-unknown-unknown`. It is the only crate allowed to use `unsafe`. No `wasm-bindgen`: the interface is bytes in, JSON out.
+**A visitor's own file does** (session 8). For that, `web/` is also a small crate around the library, compiled for `wasm32-unknown-unknown`. It is the only crate allowed to use `unsafe`. No `wasm-bindgen`: the interface is bytes in, text out.
 
 ```rust
-#[unsafe(no_mangle)] pub extern "C" fn input(len: usize) -> *mut u8   // room for the file
-#[unsafe(no_mangle)] pub extern "C" fn run(op: u32) -> usize          // length of the JSON
+#[unsafe(no_mangle)] pub extern "C" fn input(name: usize, file: usize) -> *mut u8   // room for both, one after the other
+#[unsafe(no_mangle)] pub extern "C" fn run(op: u32) -> usize                        // length of the text
 #[unsafe(no_mangle)] pub extern "C" fn output() -> *const u8
 ```
+
+`op` is 0 for the JSON with every mark. Add 1 for the text of the screen instead, which **Copy the report** needs, and 2 to read a CSV as plain lines.
 
 Everything is packed into one HTML file. The page's rules are in [page.md](page.md).
 
@@ -193,10 +202,10 @@ Everything is packed into one HTML file. The page's rules are in [page.md](page.
 
 `.github/workflows/ci.yml`, on pull requests and on pushes to `main`, with `permissions: contents: read`:
 
-- **test** on Linux, macOS and Windows: format (Linux only), `clippy --workspace --all-targets -- -D warnings`, `cargo test --locked`.
+- **test** on Linux, macOS and Windows: format (Linux only), `clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --locked`.
 - **score** on Linux: `cargo score --check`, which fails if the committed results no longer match.
 - **deny**: licences, known vulnerabilities, and a ban on networking crates (`reqwest`, `hyper`, `ureq`, `curl`, `tokio`, `socket2`, `openssl-sys`). Building this tool took 4 min 35 s, so it runs only here.
-- **page**, from session 7: build and `check.mjs`. From session 8 also `same.mjs`.
+- **page**, from session 7: build and `check.mjs`, in Chromium, Firefox and WebKit. From session 8 also `same.mjs` and the ten ways out.
 
 Pin every action to a commit. These were current on 24 December 2026:
 
@@ -206,6 +215,8 @@ actions/deploy-pages         v5.0.1  368f82528645a54fb793d4d04e342629a3f51346
 rust-lang/crates-io-auth-action v1.0.6  3268eb413133e2960fa4ae0e963ca76380c54cd9
 EmbarkStudios/cargo-deny-action v2.1.5  bb119f768ea239e765aeaef5769558d4f21213aa
 ```
+
+Two more are needed later: `actions/upload-pages-artifact` in session 7 and `actions/attest-build-provenance` in session 10. Look up their newest release and pin its commit in the same way.
 
 ## 10. Release
 
@@ -220,9 +231,9 @@ A tag `v*` runs `release.yml`. It first fails if the tag and `Cargo.toml` disagr
 
 Each archive holds `nor`, the README, the licence, and `THIRD_PARTY.md` with the notices of the crates inside. Add `SHA256SUMS` and a build attestation.
 
-The first upload to crates.io needs the owner's own token, because trusted publishing only works for a package that already exists. After that, use trusted publishing and store no secret.
+The first upload to crates.io needs the owner's own token, because trusted publishing only works for a package that already exists. The owner signs in to crates.io with GitHub, confirms an e-mail address, makes a token, and runs `cargo publish` on their own computer. **A token never goes into a chat.** After that, use trusted publishing and store no secret.
 
-**Names, checked on 24 December 2026.** On crates.io `norgannon` is free and `nor` is taken by an unrelated 2021 package. On npm, the unrelated and active `nor-cli` package installs a command that is also called `nor`. So the package is `norgannon`, the command is `nor`, `nor --version` prints `norgannon 0.1.0`, and we publish nothing on npm that installs a command.
+**Names, checked on 24 December 2026.** On crates.io `norgannon` is free and `nor` is taken by an unrelated 2021 package. On npm, the unrelated and active `nor-cli` package installs a command that is also called `nor`. So the package is `norgannon`, the command is `nor`, `nor --version` prints the package name, and we publish nothing on npm that installs a command.
 
 ## 11. Traps already found
 

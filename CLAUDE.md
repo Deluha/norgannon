@@ -16,12 +16,13 @@
 - **Slot**: a part that varies. **Key**: a slot that ties lines together, such as a job number. **Group**: the lines sharing one key.
 - **Rule**: a habit nor learned. A rule **guards** a line if it would speak up when that line goes missing.
 - **Ghost**: a line that should be there and is not. Use this word in code and docs. The screen says "missing".
+- **Sisters**: kinds that differ in one word only, such as the same line for two users.
 - **Promise**: what nor says about one line before anything is deleted: rebuild, notice or vanish.
 
 ## Rules that must not break
 
-1. **A promise is kept.** What nor says about a line must equal what happens when that line is really deleted and everything is learned again. If the two disagree, the fast calculation is wrong.
-2. A broken promise is worse than a missed line. When unsure, promise less.
+1. **A promise is kept.** If nor says it would rebuild or notice a line, then it does, when that line is really deleted and everything is learned again. If the two disagree, the fast calculation is wrong.
+2. A broken promise is worse than a missed line. When unsure, promise less: a line marked vanish may still be noticed.
 3. The library reads no files and uses no network, clock, threads, floats or `unsafe`.
 4. Same bytes in, same bytes out, on every machine. Never let hash map order reach the output.
 5. nor never edits a file, never helps a removal look natural, sends nothing anywhere, and contains no language model.
