@@ -352,6 +352,7 @@ nor: bad.log shares only 4% of its lines with the good runs. It looks like a log
 | `because` | The lines the reasoning rests on |
 | `absent` | One entry for each missing line, also when the screen folds them into one. The scorer compares these with the line it deleted. A gap of more than 50 running numbers has one entry, with `numbers`: the first and the last that are missing |
 | `text`, `parts` | The missing line without its time, first whole and then in pieces: `fixed` words of this kind of line, a `value` nor claims to know, or `unknown` |
+| `or` | Only when several quite different kinds fit one gap: up to two more, each with its `text` and `parts`. The screen writes them after "or" |
 | `time` | The earliest and the latest moment, or `null` |
 | `place` | The line belongs after the first number and before the second. 0 is the start of the file; `lines` + 1 is its end |
 | `likely` | The line it most likely followed, judging by the usual distance from its nearest witness. The page draws it there |

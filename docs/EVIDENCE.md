@@ -16,7 +16,7 @@ The scorer deletes one line, learns what is left from nothing, and looks for a n
 | Does one lost line give one report, the right one? | In 1,194 of 1,211 noticed deletions on six logs, and in 623 of 628 on the two example logs |
 | Can a deletion produce only a wrong report? | In 7 of 2,400 deletions on six logs, and in 25 of 1,940 on our recordings, 20 of them in git's log |
 | How often does a report also fit a line that is still there? | Tried against 20 such lines for each deletion: 0.14% in OpenSSH, 0.5% in the example login log, never elsewhere |
-| Are the words right that nor claims to know? | At least one was wrong in 1.9% of the lines noticed in Spark, 0.6% in Hadoop, 0.5% in OpenSSH, and 0.4% or less elsewhere |
+| Are the words right that nor claims to know? | At least one was wrong in 1.9% of the lines noticed in Spark, 1.2% in pip's log, 0.6% in Hadoop, 0.5% in OpenSSH, and 0.4% or less elsewhere |
 | Three neighbours deleted: how many are named? | 41%, five-file average, when each report stands for one line. Something is noticed in 62% of the gaps. Ten neighbours: 28% and 73% |
 | Whole groups: does the quick answer match a real deletion? | 675 of 677 groups on six logs, 295 of 295 on the examples, 109 of 110 on our recordings. One group was promised and not noticed |
 | Whole SSH sessions in the OpenSSH log | 32 of 200 noticed, against 94% of single lines |
@@ -49,8 +49,9 @@ The table shows the finished prototype. The story behind it matters more:
 
 1. **PostgreSQL and Redis came first**, when the prototype was thought to be finished. It broke 2 of 634 promises in Redis, and called 9 lines missing that were not, 7 and 2. The broken promises were a plain mistake. Four new checks came out of the nine false reports: [engine.md](engine.md) sections 7 and 8. So these two logs now flatter it.
 2. **The other four were recorded afterwards**, and no rule against false reports was changed because of them. Naming several kinds for one gap ([engine.md](engine.md) section 9) was added after PHP's log showed the need, so its 98.9% flatters: before that it was 86.1%. No false "missing", no broken promise, 14 unusual reports in pip.
+3. **A third round found the noise again.** Three more logs, recorded last and used for nothing: Java's garbage collector (2,000 lines) gave no false report. A trace of system calls (`strace`, 2,000 lines) gave 5 false "missing" and 2 unusual. The debug log of `cargo` (975 lines) gave 2 false "missing". All 1,744 promises on the three were kept. In the last two, several processes write at once or one record spans several lines. Expect false reports there.
 
-Six logs from one container are few, and all six programs did made-up work. pip's log is not kept, because it is full of that machine's paths. `record.sh` makes a new one.
+Nine logs from one container are few, and all nine programs did made-up work. pip's log and the three of the third round are not kept: they are full of that machine's paths, or were only a test. `record.sh` makes a new one.
 
 ### To repeat it
 

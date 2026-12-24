@@ -43,12 +43,12 @@ Sessions 5, 6 and 7 can be done in any order, one after another. The riskiest wo
 
 1. The workspace with the `norgannon` package and the `score` crate. Leave `web` until session 7, and its crate until session 8.
 2. `nor FILE` reads any input in the table of code.md section 5, prints the first line of the screen (name, line count), and exits with 0 or 2. `--json` prints a complete object with no reports, and `--audit --json` marks every line `v`. `--help` and `--version` are final.
-3. The scorer, its ten fake engines, the made-up files, the LogHub download, and `score/results.txt`. Move `research/recordings/` into `score/files/`.
+3. The scorer, its fourteen fake engines, the made-up files, the LogHub download, and `score/results.txt`. Move `research/recordings/` into `score/files/`.
 4. CI on Linux, macOS and Windows.
 
 **Done when**
 
-- The ten fakes get exactly the scores in scoreboard.md section 4, and taking out any one rule of the scorer makes a fake fail.
+- The fourteen fakes get exactly the scores in scoreboard.md section 4, and taking out any one rule of the scorer makes a fake fail.
 - `cargo score` prints 0.0% noticed and 0 promises broken for the silent engine, on every file, in about a minute.
 - Every row of the input table that changes the exit code or the number of lines has a test. The other rows get theirs in session 2.
 - CI is green on all three systems.
@@ -63,13 +63,13 @@ Sessions 5, 6 and 7 can be done in any order, one after another. The riskiest wo
 
 **You will see** `nor` name a line that is missing from an ordinary server log, with no rule written by anyone.
 
-**Read first:** [engine.md](engine.md) sections 1 to 6 and 8. `research/engine/` for how the prototype did it.
+**Read first:** [engine.md](engine.md) sections 1 to 6, 8 and 9. `research/engine/` for how the prototype did it.
 
 **Build**
 
 1. Words and slots, and timestamps in every format listed in engine.md. The prototype was handed its timestamps by a script, so this is new work.
 2. Kinds of line, keys and groups.
-3. The neighbour rules, with the limit of 20 and the excuse, and the checks of engine.md section 8 that ask whether a line is really missing. All of it both for speaking up and for promising.
+3. The neighbour rules, with the limit of 20 and the excuse, and the checks of engine.md section 8 that ask whether a line is really missing. All of it both for speaking up and for promising. Section 9 belongs to this too, because the limit of 20 counts ghosts after merging.
 4. A plain list of missing lines on the screen. The proper screen comes in session 4.
 5. Law 3 in `tests/laws.rs`: the order in which equal things are stored never changes the output.
 
@@ -94,7 +94,7 @@ Sessions 5, 6 and 7 can be done in any order, one after another. The riskiest wo
 
 **Build**
 
-1. The remaining rules, and one report for each missing line.
+1. The rules of engine.md section 7: one side only, several lines in one gap, clocks and running numbers.
 2. The promise for every line, and for whole groups. Use the made-up `small` logs from the first day: section 6 of engine.md lists seven ways a promise broke there and nowhere else.
 3. Rebuilding the words of a missing line, with unknown words left unknown.
 4. Laws 1 and 5 in `tests/laws.rs`: a promise is kept, and other words get the same verdict.

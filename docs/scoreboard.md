@@ -33,6 +33,7 @@ These words need exact meanings. In a trial build of the scorer, each of them co
 - **A bare number.** A report that gives only a running number fits if the deleted line begins or ends with that number, and no other line has it in the same place. Elsewhere in a line, the same number is often a port or a duration.
 - **Equal lines.** If the line sat in a run of lines with the same text, whatever their times, any place in that run counts.
 - **New.** A report is old if the untouched file has one with the same label and text, and their places overlap. Count both in the line numbers of the untouched file.
+- **Several names.** When a report offers other kinds under `or`, it fits if any of them fits. The one that fits best speaks for the report. Such a report never counts as rebuilt, because nor did not decide.
 - **Best.** Of several reports that fit, the one with the fewest wrong words, then the one with the fewest unknown parts.
 
 For a CSV, the row's key and date replace the place, and rebuilt means the key and date are right.
@@ -55,7 +56,7 @@ For a CSV, the row's key and date replace the place, and rebuilt means the key a
 | Lines reported *missing* on our own recordings, where nothing is, per 1,000 lines | at most 1 | 0.5 |
 | Promises broken, all files together | at most 1 in 1,000, and none in the page's sample | 0 of 14,155 |
 | Promises broken on the made-up `small` logs, seeds nobody has looked at | at most 1 in 1,000 | 0.9 in 1,000 |
-| Noticed lines that are close, in the worst file | at least 90% | 95% |
+| Noticed lines that are close, in the worst file | at least 90% | 99% |
 | Noticed deletions where the right line is reported and nothing else | at least 95% | 99.2% |
 | Deletions answered only by a wrong report, in the worst file | at most 8% | 5%, in git's log |
 | Wrong values, of lines noticed, in the worst file | at most 3% | 1.9% |
@@ -91,7 +92,7 @@ Never sample when quoting a number. Samples of 120 lines vary by about four poin
 
 ## 4. Testing the scorer itself
 
-Before any engine exists, ten fake engines must get the scores they deserve:
+Before any engine exists, fourteen fake engines must get the scores they deserve:
 
 | Fake | What it does | Must score |
 |---|---|---|
@@ -105,8 +106,12 @@ Before any engine exists, ten fake engines must get the scores they deserve:
 | Timid | The Oracle, but it labels everything unusual | 0% noticed, 100% mentioned |
 | Old news | Calls every line missing, before and after | 0% noticed |
 | Slip | The Oracle, but one word it claims is wrong | 100% noticed, 0% rebuilt, 100% wrong value |
+| Counter | On `numbered`, reports only the running number that is gone | 100% noticed, 0% rebuilt |
+| Stray number | Reports only the last number of the line, in a file where other lines end with it too | 0% noticed |
+| Stammer | The Oracle, but beside each report it gives a vaguer one and one with a wrong word | 100% noticed, 100% rebuilt, 0% wrong value |
+| Far end | The Oracle, on a file with runs of equal lines. It names the other end of the run | 100% noticed |
 
-The last six are there because of a trial. With only the first four, five rules of the scorer could be taken out one at a time, and every fake still got its score. So test the tests: take out each rule of section 1 in turn, and at least one fake must fail.
+The six from Lost to Slip are there because of a trial. With only the first four, five rules of the scorer could be taken out one at a time, and every fake still got its score. The last four were added on paper, for rules that none of the ten touches, and have not been tried. So test the tests: take out each rule of section 1 in turn, and at least one fake must fail. If a rule survives, add a fake for it.
 
 ## 5. The files
 
@@ -125,6 +130,8 @@ The last six are there because of a trial. With only the first four, five rules 
 
 **Recorded by us, and complete.** [`research/recordings/`](../research/recordings/) holds five logs that real programs wrote on our machine: PostgreSQL, Redis, a second Redis that copies it, PHP's web server and git. Nothing was deleted from them. So here, and nowhere else among the real logs, a report on the untouched file is known to be false. `record.sh` records such logs anew. Session 1 moves both into `score/files/`.
 
+**Written by our own scripts.** `research/page/record.mjs` writes the two records of the page's sample. `research/examples/make_examples.py` writes the two example logs, `checkout` and `auth`. Session 1 runs both once and commits the four files into `score/files/`.
+
 **Real files that may be committed.** Keep each slice under 1 MB. Record its address, retrieval date, hash, licence and credit in `score/files/SOURCES.md`. The MIT licence of this repository does not cover them.
 
 | Source | Licence found on the page | Use |
@@ -140,7 +147,7 @@ The last six are there because of a trial. With only the first four, five rules 
 
 | Source | Why |
 |---|---|
-| [LogHub](https://github.com/logpai/loghub) | "freely available for research or academic work". Cite Zhu et al., ISSRE 2023. Some re-uploads elsewhere carry a freer licence label; do not trust it. For each of the eight samples, fetch the raw `NAME_2k.log` and the labelled `NAME_2k.log_structured.csv`, with the system's `curl`. The addresses are in `research/engine/fetch.sh`. Write down the commit and a hash of each file at the first download, and refuse anything else later |
+| [LogHub](https://github.com/logpai/loghub) | "freely available for research or academic work". Cite Zhu et al., ISSRE 2023. Some re-uploads elsewhere carry a freer licence label; do not trust it. For each of the eight samples, fetch the raw `NAME_2k.log` and the labelled `NAME_2k.log_structured.csv`, with the system's `curl`. Both are under `https://raw.githubusercontent.com/logpai/loghub/COMMIT/NAME/`; `research/engine/fetch.sh` fetches only the labelled ones. Write down the commit and a hash of each file at the first download, and refuse anything else later |
 | [NASA-HTTP](https://ita.ee.lbl.gov/html/contrib/NASA-HTTP.html) | Large. Contains one documented hole of 37 hours, during a hurricane shutdown |
 
 **Build logs.** The captured ones behind [compare.md](compare.md) are our own recordings of public projects. Session 5 commits a small set.
@@ -175,7 +182,7 @@ Every public file can be tuned against, even by accident. So, once, in session 9
 
 Until that has happened, the README quotes scores only with the words "on the files we developed against".
 
-A first taste of it, during planning: the prototype had been tuned on LogHub alone. On the first two logs it had never seen, it broke 2 of 2,412 promises and made 9 false reports. See [engine.md](engine.md) section 14.
+A first taste of it, during planning: the prototype had been tuned on LogHub alone. On the first two logs it had never seen, it broke 2 of 2,412 promises and made 9 false reports. See [EVIDENCE.md](EVIDENCE.md) section 1.
 
 ## 8. What may be said
 

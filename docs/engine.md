@@ -113,6 +113,8 @@ with the suspect put back, which means:
 
 Both rows give the same number for the same line. That equality is the promise. If `a`, `T` and `b` are all the same kind, subtract 2 from `c(a,b)` in the second row, because two of those pairs contain the line itself.
 
+"As counted" holds only for the line's own kind. Every other candidate still gets 1 added to each count, because it is not at this place either way. The same goes for the rule with one more line of history and for the rules that look at one side.
+
 `T` must have been seen at least twice on each side, itself included.
 
 **Every kind that fits has a vote.** Its weight is `c(a,T) × c(T,b) / c(T)`. The heaviest wins, and its odds count. For a promise, the winner must be the line's own kind.
@@ -294,7 +296,7 @@ The prototype copies whole lists and needs 10 to 100 ms for each group. Touch on
 
 ## 11. Filling in the words
 
-For each slot of a missing line, try every source below on the **other** lines of that kind, where the answer is known. A source that was right `r` times out of `n` has the confidence `(r + ½) / (n + 1)`. The most trusted source wins.
+For each slot of a missing line, try every source below on the **other** lines of that kind, where the answer is known. A source that was right `r` times out of `n` has the confidence `(r + ½) / (n + 1)`. The most trusted source wins. One exception: when a counting rule covers the slot, its answer is final, also when its answer is "unknown".
 
 1. The commonest value in this position.
 2. A value from the line before or after the gap, from any of its positions, unchanged or a constant step away. Zeros in front are kept: after `007` comes `008`.
@@ -307,7 +309,7 @@ The first prototype also had a lookup, where one known slot decides another, as 
 
 At 0.9 or more, print the value. Below that, print `{?}`. A line counts as **rebuild** only if every slot reaches 0.9.
 
-Take the gap from one rule: one that looks at both neighbours inside a group if there is one, else the one with the best odds, and only if its place is at most 50 lines wide. It must name a single kind. The line is still there, so compare: if any word would be wrong, promise notice. Without that check, 38 *rebuild* promises were wrong on four logs.
+Take the gap from one rule: a neighbour rule inside a group if there is one, whether it looks at one side or both, else the one with the best odds, and only if its place is at most 50 lines wide. It must name a single kind. The line is still there, so compare: if any word would be wrong, promise notice. Without that check, 38 *rebuild* promises were wrong on four logs.
 
 On six logs the final prototype claimed every word of 4,639 deleted lines, and 99.2% of those were right in every word. In the first prototype, values between 0.5 and 0.9 were right anywhere from never to always, depending on the file.
 
@@ -315,10 +317,11 @@ Never learn from the line under test while judging whether it could be rebuilt. 
 
 ## 12. Whole numbers only
 
-The same sum in floating point gave different bits in the browser and on the command line, which breaks rule 4 of [CLAUDE.md](../CLAUDE.md). It is not needed anywhere:
+The same sum in floating point gave different bits in the browser and on the command line, which breaks rule 4 of [CLAUDE.md](../CLAUDE.md). It is not needed anywhere. The prototype still uses it.
 
 - Odds are fractions. Compare `p/q` with `r/s` by comparing `p × s` with `r × q` in `u128`. At 50 million lines the largest product needs 105 bits.
 - The half becomes doubling: `c(a,b) + ½` is `(2c + 1) / 2`.
+- Votes have to be added up, and fractions with many different bottoms do not fit. So give every vote a whole weight, `c(a,T) × c(T,b) × 2³² / c(T)` rounded down, in `u128`. Use that one weight for the order of the votes and for the shares of 0.9, both at gaps and in promises. Equal weights go in the order in which the kinds first appear in the file.
 - Odds of 8, 20 guards for each ghost and 90% are all comparisons of whole numbers.
 - Never print odds. The screen says "845 of 846".
 
@@ -327,7 +330,7 @@ The same sum in floating point gave different bits in the browser and on the com
 Measured on a made-up log of one million lines and 92 MB, on one thread: 21 seconds and 1.5 GB. The target is 10 seconds and 500 MB. What will get it there:
 
 - Store values as places in the file, not as strings. Store slots in one flat list, not one list per line.
-- **Keep the best two candidates for each pair `(a, b)`.** `c(a,b)` divides every candidate alike, so the winner is the same for every gap between that pair. The second best is needed when a promise asks for "the best other than `T`".
+- **Keep the best four candidates for each pair `(a, b)`**, the sum of all votes, and the sum for each group of sisters among the four. `c(a,b)` divides every candidate alike, so the winner is the same for every gap between that pair. The others are needed when a report names three kinds, and when a promise weighs the line's own kind again and has to compare it with the rest.
 - To find candidates for `(a, b)`, go through the shorter of two lists: what follows `a`, and what comes before `b`. Otherwise a file with one very common kind and thousands of rare ones takes a time that grows with the square of its length.
 - Merge ghosts in one sweep over their sorted places. Comparing each with every other is the same trap.
 - Sort before breaking ties, and never let the order of a hash map decide anything. The prototype broke this twice before anybody noticed, and scores moved by up to 24 points between two equal runs.
