@@ -7,6 +7,9 @@ use std::collections::{BTreeMap, BTreeSet};
 /// Lines tried for each file, evenly spread.
 const TRIES: usize = 400;
 
+/// Was the right line named, how many wrong ones at the gap, how many elsewhere, and their texts.
+type Row = (bool, usize, usize, Vec<String>);
+
 pub fn extra(paths: &[String]) {
     println!(
         "file            tried  named  alone | wrong lines at the gap, elsewhere | only wrong ones"
@@ -33,9 +36,7 @@ pub fn extra(paths: &[String]) {
             let names: Vec<String> = other.iter().map(name).collect();
             (!right.is_empty(), near, other.len() - near, names)
         });
-        let count = |f: &dyn Fn(&(bool, usize, usize, Vec<String>)) -> bool| {
-            rows.iter().filter(|r| f(r)).count()
-        };
+        let count = |f: &dyn Fn(&Row) -> bool| rows.iter().filter(|r| f(r)).count();
         println!(
             "{:15} {:5} {:6} {:6} | {:5} {:5} | {:5}",
             name_of(path),

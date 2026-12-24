@@ -1,7 +1,7 @@
 //! Which rules may speak, and how their ghosts are reported.
 
-use crate::model::{Model, ANY, NONE};
-use crate::rules::{Family, Ghost, Rule};
+use crate::model::{Kind, Model, ANY, NONE};
+use crate::rules::{Family, Ghost, Loss, Rule};
 use crate::settings::*;
 use std::collections::BTreeMap;
 
@@ -14,8 +14,10 @@ pub enum Label {
 /// What a rule guards and what it costs.
 #[derive(Clone, Copy, Default)]
 pub struct Account {
-    /// Lines whose absence the rule would notice.
+    /// Lines whose absence the rule would notice, and how many of them it would still notice after
+    /// the loss of another.
     pub guards: usize,
+    pub firm: usize,
     /// Gaps the rule complains about now.
     pub ghosts: usize,
 }
@@ -38,8 +40,16 @@ impl Account {
         }
     }
 
-    /// The same test after one more loss: one guarded line fewer, one ghost more.
-    pub fn would_still_speak(&self, rule: &Rule) -> bool {
+    /// The same test after the loss of one line that it guards. When unsure, no.
+    /// `rivals` are the ghosts of the rules for the other kinds it names. When their votes are
+    /// nearly equal, a loss can change the winner, and it then answers for those gaps too.
+    pub fn would_still_speak(&self, ghost: &Ghost, rivals: usize) -> bool {
+        let loss = ghost.loss;
+        loss.firm && self.firm > price(&ghost.rule, self.ghosts + rivals + loss.gaps) + loss.kin
+    }
+
+    /// When unsure, yes: may another rule say something else about the same gap?
+    fn might_still_speak(&self, rule: &Rule) -> bool {
         self.guards > price(rule, self.ghosts + 1)
     }
 }
@@ -88,8 +98,13 @@ impl Opened {
             guards.push(rules);
         }
         let mut accounts = Accounts::new();
-        for rule in guards.iter().flatten() {
-            accounts.entry(*rule).or_default().guards += 1;
+        for (i, rules) in guards.iter().enumerate() {
+            for rule in rules {
+                let account = accounts.entry(*rule).or_default();
+                account.guards += 1;
+                let firm = |g: &Ghost| g.rule == *rule && g.loss.firm && model.fits(g, i);
+                account.firm += usize::from(promises[i].iter().any(firm));
+            }
         }
         let ghosts = settle(&model, hear(&raw, &mut accounts));
         let softer = |r: &Rule| accounts[r].label(r) == Some(Label::Unusual);
@@ -102,10 +117,27 @@ impl Opened {
         let mut unusual = settle(&model, unusual);
         unusual.extend(stops(&raw, &accounts));
         for (i, line) in promises.iter_mut().enumerate() {
-            line.retain(|g| accounts.get(&g.rule).is_some_and(|a| a.would_still_speak(&g.rule)));
+            line.retain(|g| accounts.get(&g.rule).is_some_and(|a| a.might_still_speak(&g.rule)));
             if !line.is_empty() {
+                // What is reported here already may win over it. Such ghosts are marked by gaps: 0.
+                let near = |x: &&Ghost| line.iter().any(|g| x.lo < g.hi && g.lo < x.hi);
+                let old: Vec<Ghost> = ghosts.iter().filter(near).cloned().collect();
+                line.extend(
+                    old.into_iter().map(|x| Ghost { loss: Loss { gaps: 0, ..x.loss }, ..x }),
+                );
                 *line = settle(&model, std::mem::take(line));
-                line.retain(|g| model.fits(g, i));
+                line.retain(|g| {
+                    let rule = |&kind: &Kind| Rule { kind, ..g.rule };
+                    let rules = g.others.iter().map(rule);
+                    let rivals = rules.filter_map(|r| accounts.get(&r)).map(|a| a.ghosts).sum();
+                    g.loss.gaps > 0
+                        && model.fits(g, i)
+                        && accounts[&g.rule].would_still_speak(g, rivals)
+                });
+            }
+            // Without the only line that shows a needed word, the kinds would be others.
+            if model.needed[i] {
+                line.clear();
             }
         }
         Opened { model, ghosts, unusual, accounts, promises, raw, guards }

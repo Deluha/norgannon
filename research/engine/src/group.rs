@@ -62,7 +62,7 @@ pub fn without(model: &mut Model, opened: &Opened, gone: &BTreeSet<usize>) -> Ve
             let inside = before.iter().map(|&i| i as i64).filter(|&i| left < i && i < right);
             inside.into_iter().any(|i| gone.contains(&(i as usize)))
         };
-        model.missing_in(g, key, group, &look, &mut raw, &mut Suspects::new());
+        model.missing_in(g, key, group, &look, &mut raw, &mut Suspects::default());
     }
     swap(model, &new, &old);
     let whole = |x: &Option<usize>| x.is_none_or(|i| !gone.contains(&i));

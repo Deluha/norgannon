@@ -52,6 +52,7 @@ class Table:
     rows: list[list[str]]
     line: list[int]  # line number in the file of each row
     odd: list[int] = field(default_factory=list)  # lines with another number of cells
+    odd_cells: list[set[str]] = field(default_factory=list)  # and what is in them
 
 
 def read_table(path: str) -> Table:
@@ -73,8 +74,11 @@ def read_table(path: str) -> Table:
     else:
         records = records[1:]
     fits = [(n, record) for n, record in records if len(record) == len(header)]
-    odd = [n for n, record in records if len(record) != len(header)]
-    return Table(header, [record for _, record in fits], [n for n, _ in fits], odd)
+    odd = [(n, set(record)) for n, record in records if len(record) != len(header)]
+    lines = [n for n, _ in fits]
+    return Table(
+        header, [record for _, record in fits], lines, [n for n, _ in odd], [c for _, c in odd]
+    )
 
 
 def number(cell: str) -> Decimal | None:
@@ -437,6 +441,8 @@ def analyse(table: Table) -> Result:
     cells = zip(*(table.rows[i] for i in plain), strict=True)
     columns = [describe(name, column) for name, column in zip(table.columns, cells, strict=False)]
     grid = find_grid(columns) or find_series(columns)
+    if grid:
+        fill_with_unread(grid, table.odd_cells)
     numbering = find_numbering(columns)
 
     copies: Counter = Counter()
@@ -450,16 +456,18 @@ def analyse(table: Table) -> Result:
     verdict = ["vanish"] * len(table.rows)
     short = {total for total, _ in totals.short} if totals else set()
     for position, i in enumerate(plain):
-        noticed = False
+        placed = False  # would its place be known?
         if grid and copies[where[position]] == 1:
             key, step = where[position]
-            noticed = judge(grid, key, step, steady)
+            placed = judge(grid, key, step, steady)
+        # Holes where several rows may share a cell, and gaps in running numbers, are only ever
+        # called unusual. A promise to notice means the word missing.
+        noticed = placed and grid.one_row
         for run in numbering:
             value = columns[run.column].values[position]
             if value is not None and run.first < value < run.last and run.count[value] == 1:
                 dense = len(run.count) - 1 >= 0.95 * (run.last - run.first + 1)
-                noticed = noticed or dense
-        located = noticed
+                placed = placed or dense
         if totals and i in totals.block:
             total = totals.block[i]
             differs = any(number(table.rows[i][c]) for c in totals.summed)
@@ -467,12 +475,30 @@ def analyse(table: Table) -> Result:
             known = set(totals.summed)
             if grid:
                 known |= {*grid.key_columns, grid.step_column}
-            if located and total not in short and len(known) == len(columns):
+            if placed and total not in short and len(known) == len(columns):
                 verdict[i] = "rebuild"
                 continue
         if noticed:
             verdict[i] = "notice"
     return Result(table, columns, plain, totals, grid, numbering, Audit(verdict))
+
+
+def fill_with_unread(grid: Grid, unread: list[set[str]]) -> None:
+    """A row with too many or too few cells is there all the same: it fills the hole whose key
+    and step stand in it. It is named as unread, never as missing."""
+    if not unread:
+        return
+    times = [{t[1] for cell in cells if (t := parse_time(cell))} for cells in unread]
+
+    def filled(key: tuple, step: int) -> bool:
+        return any(
+            set(key) <= cells and (step in found or str(step) in cells)
+            for cells, found in zip(unread, times, strict=True)
+        )
+
+    grid.holes = [(key, step) for key, step in grid.holes if not filled(key, step)]
+    if not grid.key_columns:
+        grid.nobody = [step for step in grid.nobody if not filled((), step)]
 
 
 def judge(grid: Grid, key: tuple, step: int | None, steady: bool) -> bool:

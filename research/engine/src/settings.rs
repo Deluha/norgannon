@@ -50,6 +50,9 @@ pub const SHARED_BY_PERCENT: usize = 90;
 /// Lines either side of a gap where a number that is due may stand out of order.
 pub const NEAR_BY: usize = 8;
 
+/// Kinds that one report may name when several fit and none has most of the votes.
+pub const MAX_KINDS: usize = 3;
+
 /// A value is claimed only at this confidence.
 pub const SURE: f64 = 0.9;
 /// Examples examined for each source of a value.

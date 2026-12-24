@@ -17,6 +17,9 @@ pub struct Kinds<'a> {
     pub text: Vec<String>,
     /// The values of each line, left to right.
     pub values: Vec<Vec<&'a str>>,
+    /// Is this line the only one with one of the words that just suffice to make a position a
+    /// value? Without it that position would hold a fixed word again.
+    pub needed: Vec<bool>,
 }
 
 pub fn find_kinds<'a>(lines: &[&'a str]) -> Kinds<'a> {
@@ -42,7 +45,10 @@ pub fn find_kinds<'a>(lines: &[&'a str]) -> Kinds<'a> {
         });
         skeleton_of.push(id);
     }
-    while open_single_words(&mut skeletons, &fixed) {}
+    let mut lines_of = vec![0; skeletons.len()];
+    skeleton_of.iter().for_each(|&s| lines_of[s] += 1);
+    let mut needed = vec![false; skeletons.len()];
+    while open_single_words(&mut skeletons, &fixed, &lines_of, &mut needed) {}
 
     let mut ids: HashMap<String, u32> = HashMap::new();
     let mut text = vec![];
@@ -62,6 +68,7 @@ pub fn find_kinds<'a>(lines: &[&'a str]) -> Kinds<'a> {
     });
     Kinds {
         values: values.collect(),
+        needed: skeleton_of.iter().map(|&s| needed[s]).collect(),
         of_line: skeleton_of.iter().map(|&s| kind_of[s]).collect(),
         text,
     }
@@ -75,7 +82,13 @@ fn with_hole(skeleton: &[Word], at: usize) -> Vec<Word> {
 
 /// A position is a value when at least MIN_FILLERS different words fill it in otherwise equal
 /// skeletons. A number seen there counts as MIN_FILLERS - 2 words. Returns whether it changed any.
-fn open_single_words(skeletons: &mut [Vec<Word>], fixed: &[Vec<bool>]) -> bool {
+/// Marks as `needed` what stands on a single line and could not be spared.
+fn open_single_words(
+    skeletons: &mut [Vec<Word>],
+    fixed: &[Vec<bool>],
+    lines_of: &[usize],
+    needed: &mut [bool],
+) -> bool {
     let mut same: HashMap<Vec<Word>, Vec<usize>> = HashMap::new();
     for (id, skeleton) in skeletons.iter().enumerate() {
         same.entry(skeleton.clone()).or_default().push(id);
@@ -93,12 +106,26 @@ fn open_single_words(skeletons: &mut [Vec<Word>], fixed: &[Vec<bool>]) -> bool {
             if fixed[ids[0]][at] || skeleton[at] == SLOT {
                 continue;
             }
-            let words = &fillers[&with_hole(skeleton, at)];
+            let frame = with_hole(skeleton, at);
+            let words = &fillers[&frame];
             let has_number = words.contains(&SLOT);
             let count = words.len() - has_number as usize;
-            if count + if has_number { MIN_FILLERS - 2 } else { 0 } >= MIN_FILLERS {
-                ids.iter().for_each(|&id| skeletons[id][at] = SLOT);
-                changed = true;
+            let bonus = if has_number { MIN_FILLERS - 2 } else { 0 };
+            if count + bonus < MIN_FILLERS {
+                continue;
+            }
+            ids.iter().for_each(|&id| skeletons[id][at] = SLOT);
+            changed = true;
+            // The words themselves, then the number: could the position do without it?
+            let mut spare = vec![(skeleton[at], count + bonus > MIN_FILLERS)];
+            spare.push((SLOT, !has_number || count >= MIN_FILLERS));
+            for (word, spare) in spare {
+                let mut whole = frame.clone();
+                whole[at] = word;
+                let Some(ids) = same.get(&whole).filter(|_| !spare) else { continue };
+                if ids.iter().map(|&id| lines_of[id]).sum::<usize>() == 1 {
+                    needed[ids[0]] = true;
+                }
             }
         }
     }

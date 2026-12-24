@@ -37,6 +37,21 @@ pub fn counts(paths: &[String]) {
     }
 }
 
+/// Every line with what would become of it, as `nor FILE --audit` will print it.
+pub fn marks(paths: &[String]) {
+    for path in paths {
+        let intact = Intact::open(path);
+        for (i, promise) in intact.opened.promises.iter().enumerate() {
+            let mark = match (intact.says_rebuild(i) == Some(true), promise.is_empty()) {
+                (true, _) => "rebuild",
+                (_, false) => "notice",
+                _ => "vanish",
+            };
+            println!("{mark:7} {:6}  {}", i + 1, intact.record.lines[i]);
+        }
+    }
+}
+
 /// How many lines could be rebuilt, how many would be noticed, and how many of each kind lost.
 fn fates(intact: &Intact) -> (usize, usize, BTreeMap<Kind, usize>) {
     let (model, promises) = (&intact.opened.model, &intact.opened.promises);
@@ -138,7 +153,7 @@ fn not_counted(intact: &Intact) {
             let last = group.len() - 1;
             let gap = model.gap(g, key, Some(group[last]), None);
             let ends = (sequence[last], model.kind(group[last] as usize), END);
-            let judged = model.judge(&gap, group.len(), ends, None, &Suspects::new());
+            let judged = model.judge(&gap, group.len(), ends, None, &Suspects::default());
             found.extend(judged.into_iter().map(|x| x.1));
         }
     }

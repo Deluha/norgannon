@@ -53,6 +53,8 @@ pub struct Ghost {
     pub via: Vec<Rule>,
     /// Its part of the votes that went to its kind and to those differing in one word.
     pub share: f64,
+    /// Quite different kinds that may be missing in its place, when they fit nearly as well.
+    pub others: Vec<Kind>,
     /// How many missing lines this one report stands for. More than one only in a long gap in
     /// numbers, which then begins at `number` and ends at `last`.
     pub lines: usize,
@@ -60,6 +62,8 @@ pub struct Ghost {
     /// More likely a program that stopped, or a counter set anew, than lines that were lost. It
     /// is only ever unusual, and does not count against its rule.
     pub soft: bool,
+    /// For a line that is still there: what losing it would do to the rule.
+    pub loss: Loss,
 }
 
 impl Ghost {
@@ -71,6 +75,11 @@ impl Ghost {
     /// Is its every word known? If not, a sister may be missing in its place.
     pub fn clear(&self) -> bool {
         self.share >= SURE
+    }
+
+    /// Does it name one kind, and know its every word?
+    pub fn single(&self) -> bool {
+        self.clear() && self.others.is_empty()
     }
 
     /// Is this the second, third ... line of a silence in a rhythm?
@@ -88,9 +97,33 @@ pub struct Spot {
     b: Kind,
 }
 
-/// How many current ghosts stand at each kind of spot. Putting them back before counting what a
-/// rule guards ("excusing" the rule) keeps one missing line from hiding the next.
-pub type Suspects = HashMap<Spot, u32>;
+/// How many current ghosts stand at each kind of spot, and how many gaps each rhythm has. Putting
+/// them back before counting what a rule guards ("excusing" the rule) keeps one missing line from
+/// hiding the next.
+#[derive(Default)]
+pub struct Suspects {
+    spots: HashMap<Spot, u32>,
+    beats: HashMap<(usize, Kind, Beat), u32>,
+}
+
+/// What the loss of a guarded line would do to the rule that guards it.
+#[derive(Clone, Copy, Debug)]
+pub struct Loss {
+    /// Would the rule still guard a line like this if it had lost another one before?
+    pub firm: bool,
+    /// The gaps it would see. Two when the line stands between equal ones: in "a, a, T, a, a, T"
+    /// the first T leaves four a, and T is expected after the second and after the third.
+    pub gaps: usize,
+    /// Lines beside it that the rule guards too, and might not once this one is gone.
+    pub kin: usize,
+}
+
+/// The line whose loss is imagined: its kind, and how many lines like it are gone already.
+#[derive(Clone, Copy, Default)]
+struct Mine {
+    kind: Option<Kind>,
+    less: f64,
+}
 
 #[derive(Clone, Copy)]
 pub struct Gap {
@@ -118,20 +151,22 @@ impl Gap {
             number: None,
             via: vec![],
             share: 1.0,
+            others: vec![],
             lines: 1,
             last: None,
             soft: false,
+            loss: Loss { firm: true, gaps: 1, kin: 0 },
         }
     }
 }
 
-/// The kind that fits a gap best, how sure that is, and its share of the votes that went to it
-/// and to its sisters.
-#[derive(Clone, Copy)]
+/// The kind that fits a gap best, how sure that is, its share of the votes that went to it and to
+/// its sisters, and the other kinds that must be named with it.
 struct Best {
     kind: Kind,
     score: f64,
     share: f64,
+    others: Vec<Kind>,
 }
 
 fn get<K: std::hash::Hash + Eq>(table: &HashMap<K, u32>, key: K) -> f64 {
@@ -151,9 +186,9 @@ fn expected(a_t: f64, t_b: f64, t: f64) -> Option<f64> {
 
 /// In every formula a kind that is not in the file at this spot yet counts once more than it was
 /// seen; the line whose loss is imagined (`mine`) has been counted already.
-fn extra(t: Kind, mine: Option<Kind>) -> f64 {
-    if mine == Some(t) {
-        0.0
+fn extra(t: Kind, mine: Mine) -> f64 {
+    if mine.kind == Some(t) {
+        -mine.less
     } else {
         1.0
     }
@@ -171,19 +206,34 @@ impl Model {
         let theirs: f64 =
             votes.iter().filter(|x| sisters.binary_search(&x.0).is_ok()).map(|x| x.1).sum();
         let score = (weight / (against(kind).max(0.0) + HALF)).log2();
-        Some(Best { kind, score, share: weight / (weight + theirs) })
+        let share = weight / (weight + theirs);
+        let others = self.runners_up(kind, share, votes);
+        Some(Best { kind, score, share, others })
+    }
+
+    /// The kinds to name beside the winner, so that together they have nearly all the votes. The
+    /// winner's sisters are named with it already when its share of their votes is small.
+    fn runners_up(&self, winner: Kind, share: f64, votes: Vec<(Kind, f64)>) -> Vec<Kind> {
+        let sisters = &self.sisters[winner as usize];
+        let named = |t: Kind| t == winner || share < SURE && sisters.binary_search(&t).is_ok();
+        let all: f64 = votes.iter().map(|x| x.1).sum();
+        let (inside, mut rest): (Vec<_>, Vec<_>) = votes.into_iter().partition(|x| named(x.0));
+        let mut covered: f64 = inside.iter().map(|x| x.1).sum();
+        rest.sort_by(|x, y| y.1.total_cmp(&x.1).then(x.0.cmp(&y.0)));
+        let mut others = vec![];
+        for (kind, weight) in rest {
+            if covered >= SURE * all || others.len() + 1 == MAX_KINDS {
+                break;
+            }
+            covered += weight;
+            others.push(kind);
+        }
+        others
     }
 
     /// The best T for "a, T, b", against "a, b". `skip` of the times b directly followed a are
     /// left out.
-    fn best_between(
-        &self,
-        g: usize,
-        a: Kind,
-        b: Kind,
-        skip: f64,
-        mine: Option<Kind>,
-    ) -> Option<Best> {
+    fn best_between(&self, g: usize, a: Kind, b: Kind, skip: f64, mine: Mine) -> Option<Best> {
         let table = &self.groupings[g];
         let vote = |&t: &Kind| {
             let more = extra(t, mine);
@@ -201,7 +251,7 @@ impl Model {
         g: usize,
         [z, a, b]: [Kind; 3],
         skip: f64,
-        mine: Option<Kind>,
+        mine: Mine,
     ) -> Option<Best> {
         let table = &self.groupings[g];
         let vote = |&t: &Kind| {
@@ -224,7 +274,7 @@ impl Model {
         side: Kind,
         after: bool,
         skip: f64,
-        mine: Option<Kind>,
+        mine: Mine,
     ) -> Option<Best> {
         let table = &self.groupings[g];
         let (next, all) = match after {
@@ -233,7 +283,8 @@ impl Model {
         };
         let seen = |t: Kind| get(&table.pairs, if after { (side, t) } else { (t, side) });
         let votes = next.iter().map(|&t| (t, seen(t) + extra(t, mine))).collect();
-        self.elect(votes, |t| all - seen(t) - skip)
+        // Nothing else comes near here: the winner has eight times the votes of all others.
+        self.elect(votes, |t| all - seen(t) - skip).map(|x| Best { others: vec![], ..x })
     }
 
     /// Has T merely moved? True when a T near the gap stands where T does not belong: beside
@@ -243,7 +294,10 @@ impl Model {
         let Spot { grouping, a, b, .. } = spot;
         let table = &self.groupings[grouping];
         let group = &table.groups[&gap.key];
-        let near = at.saturating_sub(MOVED_REACH)..(at + MOVED_REACH).min(group.len());
+        // A line under test stands at `at` and is not one of the places to look at. Forgetting
+        // that looked one place less far when promising than after a real loss.
+        let after = at + usize::from(mine.is_some()) + MOVED_REACH;
+        let near = at.saturating_sub(MOVED_REACH)..after.min(group.len());
         let line = |i: usize| Some(group[i] as usize).filter(|&l| Some(l) != mine);
         near.filter(|&i| line(i).is_some_and(|l| self.kind(l) == t)).any(|i| {
             let previous = (0..i).rev().find_map(line).map_or(START, |l| self.kind(l));
@@ -255,6 +309,63 @@ impl Model {
                 previous != a && next != b && rarer((previous, t), (a, t))
             }
         })
+    }
+
+    /// Is there a simpler reason why T is not between the two lines of this gap?
+    fn explained(&self, gap: &Gap, at: usize, spot: Spot, t: Kind, mine: Option<usize>) -> bool {
+        self.moved(gap, at, spot, t, mine)
+            || gap.grouping == 0 && self.next_in_its_job(gap, spot, t, mine)
+            || gap.grouping > 0 && self.has_a_variant(gap, t, mine)
+    }
+
+    /// Several jobs write at the same time, so in the whole file their lines mix. T is not missing
+    /// if it is the very next line of the same job as the line before the gap, or the one before
+    /// in the job of the line after it.
+    fn next_in_its_job(&self, gap: &Gap, spot: Spot, t: Kind, mine: Option<usize>) -> bool {
+        let beside = |line: Option<usize>, forward: bool| {
+            let Some(line) = line else { return false };
+            let mut jobs = self.places_of[line].iter().filter(|p| p.grouping > 0);
+            jobs.any(|p| {
+                let group = &self.groupings[p.grouping].groups[&p.key];
+                let split = group.partition_point(|&i| i as usize <= line);
+                let other = |i: &&u32| Some(**i as usize) != mine && **i as usize != line;
+                let next = match forward {
+                    true => group[split..].iter().find(other),
+                    false => group[..split].iter().rev().find(other),
+                };
+                next.is_some_and(|&i| self.kind(i as usize) == t)
+            })
+        };
+        spot.a != NONE && beside(gap.left, true) || spot.b != NONE && beside(gap.right, false)
+    }
+
+    /// Does a line with the same key that differs from T in one word stand in the gap? A kind seen
+    /// once or twice shares too few keys to be part of any group, so the rules do not see it.
+    fn has_a_variant(&self, gap: &Gap, t: Kind, mine: Option<usize>) -> bool {
+        let sisters = &self.sisters[t as usize];
+        let stands = |i: usize| {
+            Some(i) != mine
+                && sisters.contains(&self.kind(i))
+                && self.lines[i].values.contains(&gap.key)
+        };
+        let first = gap.left.map_or(gap.lo, |l| l + 1);
+        let last = gap.right.unwrap_or(gap.hi).min(self.lines.len());
+        !sisters.is_empty() && (first..last).any(stands)
+    }
+
+    /// Is `b` as good as a T, being the same but for one word? Then nothing is missing there.
+    fn alike(&self, t: Kind, b: Kind) -> bool {
+        t == b || b < NONE && t < NONE && self.sisters[t as usize].contains(&b)
+    }
+
+    /// What a rule expects after a line it does not expect after the last line of that kind in the
+    /// whole file, nor before the first: something that has ended, or not yet begun, owes nothing.
+    fn owes(&self, gap: &Gap, after: bool, mine: Option<usize>) -> bool {
+        let Some(line) = (if after { gap.left } else { gap.right }) else { return true };
+        // The line under test may be of the same kind, and would be gone.
+        let mut all = self.lines_of[self.kind(line) as usize].iter().filter(|&&i| Some(i) != mine);
+        let edge = if after { all.next_back() } else { all.next() };
+        gap.grouping > 0 || edge != Some(&line)
     }
 
     /// The window of a gap. At the edge of a group it reaches as far as the longest step seen
@@ -284,36 +395,49 @@ impl Model {
         let t = mine.map(|i| self.kind(i));
         let mut out = vec![];
         // `own` is how often this very gap was counted as one without T.
-        let mut ask = |family, before_a, a, b, own: f64, best: &dyn Fn(f64) -> Option<Best>| {
-            let spot = Spot { grouping: g, before_a, a, b };
-            let excused = if mine.is_some() { get(suspects, spot) } else { 0.0 };
-            let Some(x) = best(own + excused).filter(|x| x.score >= MIN_BITS) else { return };
-            if self.moved(gap, at, spot, x.kind, mine) {
-                return;
-            }
-            let beside = if a == NONE { b } else { a };
-            let share = x.share;
-            out.push((spot, Ghost { share, ..gap.ghost(family, beside, x.kind, x.score) }));
-        };
+        let mut ask =
+            |family, before_a, a, b, own: f64, best: &dyn Fn(f64, Mine) -> Option<Best>| {
+                let spot = Spot { grouping: g, before_a, a, b };
+                let excused = if mine.is_some() { get(&suspects.spots, spot) } else { 0.0 };
+                let ask = |less| {
+                    best(own + excused, Mine { kind: t, less }).filter(|x| x.score >= MIN_BITS)
+                };
+                let Some(x) = ask(0.0) else { return };
+                if self.explained(gap, at, spot, x.kind, mine) {
+                    return;
+                }
+                let firm = mine.is_none() || ask(1.0).is_some_and(|y| y.kind == x.kind);
+                let loss = Loss { firm, gaps: 1, kin: 0 };
+                let beside = if a == NONE { b } else { a };
+                let (share, others) = (x.share, x.others);
+                let ghost = gap.ghost(family, beside, x.kind, x.score);
+                out.push((spot, Ghost { share, others, loss, ..ghost }));
+            };
         let real = if mine.is_none() { 1.0 } else { 0.0 };
         // In a run of T, two of the counted "a, b" pairs contain the line itself.
         let own = if t == Some(a) && a == b { 2.0 } else { real };
-        ask(Family::Between, NONE, a, b, own, &|skip| self.best_between(g, a, b, skip, t));
+        ask(Family::Between, NONE, a, b, own, &|skip, t| self.best_between(g, a, b, skip, t));
         if let Some(z) = z {
-            let best = |skip| self.best_after_two(g, [z, a, b], skip, t);
+            let best = |skip, t| self.best_after_two(g, [z, a, b], skip, t);
             ask(Family::BetweenAfterTwo, z, a, b, real, &best);
         }
-        // When the same kind stands on the other side already, nothing is missing on this one.
-        let after = |skip| self.best_beside(g, a, true, skip, t).filter(|x| x.kind != b);
-        ask(Family::After, NONE, a, NONE, real, &after);
-        let before = |skip| self.best_beside(g, b, false, skip, t).filter(|x| x.kind != a);
-        ask(Family::Before, NONE, NONE, b, real, &before);
+        // When T stands on the other side already, nothing is missing on this one.
+        let after =
+            |skip, t| self.best_beside(g, a, true, skip, t).filter(|x| !self.alike(x.kind, b));
+        if self.owes(gap, true, mine) {
+            ask(Family::After, NONE, a, NONE, real, &after);
+        }
+        let before =
+            |skip, t| self.best_beside(g, b, false, skip, t).filter(|x| !self.alike(x.kind, a));
+        if self.owes(gap, false, mine) {
+            ask(Family::Before, NONE, NONE, b, real, &before);
+        }
         out
     }
 
     /// Every ghost in the file as it stands, and how many of them stand at each kind of spot.
     pub fn missing_now(&self) -> (Vec<Ghost>, Suspects) {
-        let (mut out, mut suspects) = (vec![], Suspects::new());
+        let (mut out, mut suspects) = (vec![], Suspects::default());
         for (g, grouping) in self.groupings.iter().enumerate() {
             for (&key, group) in &grouping.groups {
                 self.missing_in(g, key, group, &|_, _| true, &mut out, &mut suspects);
@@ -343,8 +467,8 @@ impl Model {
             }
             let gap = self.gap(g, key, before, after);
             let z = left.and_then(|p| sequence[p]);
-            for (spot, ghost) in self.judge(&gap, at, (z, a, b), None, &Suspects::new()) {
-                *suspects.entry(spot).or_default() += 1;
+            for (spot, ghost) in self.judge(&gap, at, (z, a, b), None, &Suspects::default()) {
+                *suspects.spots.entry(spot).or_default() += 1;
                 out.push(ghost);
             }
             self.chain(&gap, at, (a, b), out);
@@ -353,7 +477,11 @@ impl Model {
             for at in 1..stream.len() {
                 let (left, right) = stream.split_at(at);
                 if look(left[at - 1].0 as i64, right[0].0 as i64) {
+                    let known = out.len();
                     self.silence(g, key, (kind, beat), left, right, out);
+                    if out[known..].iter().any(|x| !x.soft) {
+                        *suspects.beats.entry((g, kind, beat)).or_default() += 1;
+                    }
                 }
             }
         }
@@ -369,9 +497,16 @@ impl Model {
         let mut via: Vec<Rule> = vec![];
         for nth in 1..=MAX_CHAIN {
             let enough = |x: &Best| x.score >= MIN_BITS;
-            let after = self.best_beside(g, a, true, real_a, None).filter(|x| x.kind != b);
-            let before = || self.best_beside(g, b, false, real_b, None).filter(|x| x.kind != a);
-            let between = || self.best_between(g, a, b, real_a * real_b, None);
+            // The two ends of the gap must owe something. A line just placed always does.
+            let after = self.best_beside(g, a, true, real_a, Mine::default()).filter(|x| {
+                !self.alike(x.kind, b) && (real_a == 0.0 || self.owes(gap, true, None))
+            });
+            let before = || {
+                self.best_beside(g, b, false, real_b, Mine::default()).filter(|x| {
+                    !self.alike(x.kind, a) && (real_b == 0.0 || self.owes(gap, false, None))
+                })
+            };
+            let between = || self.best_between(g, a, b, real_a * real_b, Mine::default());
             let (family, best, real, a_side, b_side) = if let Some(best) = after.filter(enough) {
                 (Family::After, best, real_a, a, NONE)
             } else if let Some(best) = before().filter(enough) {
@@ -383,12 +518,12 @@ impl Model {
             };
             let t = best.kind;
             let spot = Spot { grouping: g, before_a: NONE, a: a_side, b: b_side };
-            if self.moved(gap, at, spot, t, None) {
+            if self.explained(gap, at, spot, t, None) {
                 return;
             }
             let beside = if family == Family::Before { b } else { a };
-            let share = best.share;
-            let ghost = Ghost { share, ..gap.ghost(family, beside, t, best.score) };
+            let (share, others) = (best.share, best.others);
+            let ghost = Ghost { share, others, ..gap.ghost(family, beside, t, best.score) };
             let rule = ghost.rule;
             if real == 0.0 {
                 out.push(Ghost { nth, via: via.clone(), left: None, right: None, ..ghost });
@@ -430,14 +565,12 @@ impl Model {
         match beat {
             Beat::Clock if fits && steps <= MAX_STEPS => {
                 for due in (1..steps).map(|k| then + k * step) {
-                    let mut gap = gap;
-                    if steps > 2 {
-                        // Each line has its own window: half a step either side of when it is due.
-                        let time = |j: &usize| self.lines[*j].time;
-                        let early = (before..after).rev().find(|j| time(j) <= due - step / 2);
-                        let late = (before + 1..=after).find(|j| time(j) >= due + step / 2);
-                        (gap.lo, gap.hi) = (early.unwrap_or(before), late.unwrap_or(after));
-                    }
+                    // Each line has its own window: half a step either side of when it is due.
+                    let time = |j: &usize| self.lines[*j].time;
+                    let early = (before..after).rev().find(|j| time(j) <= due - step / 2);
+                    let late = (before + 1..=after).find(|j| time(j) >= due + step / 2);
+                    let (lo, hi) = (early.unwrap_or(before), late.unwrap_or(after));
+                    let gap = Gap { lo, hi, ..gap };
                     let nth = ((due - then) / step) as usize;
                     out.push(Ghost { nth, ..gap.ghost(beat.family(), NONE, kind, score) });
                 }
@@ -528,6 +661,7 @@ impl Model {
             });
         }
         named == kind
+            || ghost.others.contains(&kind)
             || named < NONE && !ghost.clear() && self.sisters[named as usize].contains(&kind)
     }
 
@@ -535,52 +669,120 @@ impl Model {
     /// intact file.
     pub fn guards(&self, suspects: &Suspects) -> Vec<Vec<Ghost>> {
         let mut out: Vec<Vec<Ghost>> = vec![vec![]; self.lines.len()];
-        let mut add = |i: usize, ghost: Ghost| {
-            if ghost.lo <= i && i <= ghost.hi {
-                out[i].push(ghost);
-            }
-        };
         for (g, grouping) in self.groupings.iter().enumerate() {
             for (&key, group) in grouping.groups.iter().filter(|x| x.1.len() >= 2) {
-                let sequence = self.sequence(grouping, group);
-                for (at, &i) in group.iter().enumerate() {
-                    // The line itself is number at + 1 of the sequence, which begins with START.
-                    let (Some(a), Some(b)) = (sequence[at], sequence[at + 2]) else { continue };
-                    let left = at.checked_sub(1);
-                    let gap = self.gap(g, key, left.map(|p| group[p]), group.get(at + 1).copied());
-                    let z = left.and_then(|p| sequence[p]);
-                    for (_, ghost) in self.judge(&gap, at, (z, a, b), Some(i as usize), suspects) {
-                        add(i as usize, ghost);
-                    }
+                for (&i, ghosts) in group.iter().zip(self.guards_in(g, key, group, suspects)) {
+                    out[i as usize].extend(ghosts);
                 }
-                for ((kind, beat), stream) in self.streams(g, group) {
-                    let Some(rhythm) = self.rhythm(g, kind, beat) else { continue };
-                    let score = rhythm_score(rhythm.regular, rhythm.total - rhythm.regular);
-                    for at in (2..stream.len()).filter(|_| score >= MIN_BITS) {
-                        let [(left, before), (i, now), (right, after)] =
-                            stream[at - 2..=at].try_into().unwrap();
-                        let step = rhythm.step;
-                        if beat.fits(now - before, step, step)
-                            && beat.fits(after - now, step, step)
-                            && beat.fits(after - before, 2 * step, step)
-                        {
-                            let mut number = None;
-                            if let Beat::Number(slot) = beat {
-                                let ends = (&stream[..at - 1], &stream[at..]);
-                                if self.near_by(slot, ends.0, ends.1, Some(i)).any(|n| n == now) {
-                                    continue;
-                                }
-                                number = Some((slot, now));
-                            }
-                            let gap = self.gap(g, key, Some(left as u32), Some(right as u32));
-                            let ghost = gap.ghost(beat.family(), NONE, kind, score);
-                            add(i, Ghost { number, ..ghost });
-                        }
-                    }
-                }
+                self.guards_by_rhythm(g, key, group, suspects, &mut out);
             }
         }
         out
+    }
+
+    /// The part of it that rests on the neighbours of each line in one group.
+    fn guards_in(
+        &self,
+        g: usize,
+        key: Value,
+        group: &[u32],
+        suspects: &Suspects,
+    ) -> Vec<Vec<Ghost>> {
+        let sequence = self.sequence(&self.groupings[g], group);
+        let mut out: Vec<Vec<Ghost>> = vec![vec![]; group.len()];
+        for (at, i) in group.iter().map(|&i| i as usize).enumerate() {
+            // The line itself is number at + 1 of the sequence, which begins with START.
+            let (Some(a), Some(b)) = (sequence[at], sequence[at + 2]) else { continue };
+            let left = at.checked_sub(1);
+            let gap = self.gap(g, key, left.map(|p| group[p]), group.get(at + 1).copied());
+            let z = left.and_then(|p| sequence[p]);
+            for (_, mut ghost) in self.judge(&gap, at, (z, a, b), Some(i), suspects) {
+                if i < ghost.lo || ghost.hi < i {
+                    continue;
+                }
+                // At the open end of a group the window may be a line shorter after the loss.
+                let inside =
+                    (gap.left.is_some() || ghost.lo < i) && (gap.right.is_some() || i < ghost.hi);
+                ghost.loss.firm &= inside;
+                let next = sequence.get(at + 3).copied().flatten();
+                if let (Family::BetweenAfterTwo, Some(c), true) = (ghost.rule.family, next, a == b)
+                {
+                    let again = self.best_after_two(g, [a, b, c], 0.0, Mine::default());
+                    let same = |x: Best| {
+                        let named = x.kind == ghost.kind()
+                            || ghost.others.contains(&x.kind)
+                            || x.others.contains(&ghost.kind());
+                        named && x.score >= MIN_BITS
+                    };
+                    ghost.loss.gaps += usize::from(again.is_some_and(same));
+                }
+                out[at].push(ghost);
+            }
+        }
+        let rules: Vec<Vec<Rule>> =
+            out.iter().map(|line| line.iter().map(|x| x.rule).collect()).collect();
+        for (at, line) in out.iter_mut().enumerate() {
+            for ghost in line {
+                let beside = at.saturating_sub(2)..(at + 3).min(rules.len());
+                let kin = beside.filter(|&k| k != at && rules[k].contains(&ghost.rule));
+                ghost.loss.kin = kin.count();
+            }
+        }
+        out
+    }
+
+    /// The part of it that rests on a number or a clock.
+    fn guards_by_rhythm(
+        &self,
+        g: usize,
+        key: Value,
+        group: &[u32],
+        suspects: &Suspects,
+        out: &mut [Vec<Ghost>],
+    ) {
+        for ((kind, beat), stream) in self.streams(g, group) {
+            let Some(rhythm) = self.rhythm(g, kind, beat) else { continue };
+            // The loss turns two regular steps into one gap, which is excused like the others.
+            let irregular = rhythm.total - rhythm.regular;
+            let excused = suspects.beats.get(&(g, kind, beat)).map_or(0, |&n| n as usize);
+            let score = |regular: usize, lost: usize, irregular: usize| {
+                rhythm_score(regular.saturating_sub(2 * lost), irregular)
+            };
+            let guarded = score(rhythm.regular, 1, irregular - excused);
+            if guarded < MIN_BITS {
+                continue;
+            }
+            let n = self.lines.len() - 1;
+            let common = kind != ANY || 100 * rhythm.total >= SHARED_BY_PERCENT * n;
+            let (least, more) = (rhythm.least, rhythm.total - rhythm.least);
+            let sure = score(least, 1, more) >= MIN_BITS
+                && score(least, 2, more.saturating_sub(excused)) >= MIN_BITS;
+            for at in 2..stream.len() {
+                let [(left, before), (i, now), (right, after)] =
+                    stream[at - 2..=at].try_into().unwrap();
+                let step = rhythm.step;
+                if !beat.fits(now - before, step, step)
+                    || !beat.fits(after - now, step, step)
+                    || !beat.fits(after - before, 2 * step, step)
+                {
+                    continue;
+                }
+                let still = |s: i64| beat.fits(after - before, 2 * s, s);
+                let firm = common && sure && still(rhythm.range.0) && still(rhythm.range.1);
+                let loss = Loss { firm, gaps: 1 + rhythm.more_gaps, kin: 2 };
+                let mut number = None;
+                if let Beat::Number(slot) = beat {
+                    let ends = (&stream[..at - 1], &stream[at..]);
+                    if self.near_by(slot, ends.0, ends.1, Some(i)).any(|n| n == now) {
+                        continue;
+                    }
+                    number = Some((slot, now));
+                }
+                let gap = self.gap(g, key, Some(left as u32), Some(right as u32));
+                let ghost = gap.ghost(beat.family(), NONE, kind, guarded);
+                out[i].push(Ghost { number, loss, ..ghost });
+            }
+        }
     }
 
     /// The number running through lines of every kind: its position and rhythm.

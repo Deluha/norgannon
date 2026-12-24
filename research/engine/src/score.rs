@@ -58,8 +58,9 @@ impl Reopened {
         if ghost.kind() < NONE && !ghost.clear() {
             let sisters = model.sisters[ghost.kind() as usize].iter();
             kinds.extend(sisters.map(|&s| model.kinds[s as usize].clone()));
-            kinds.sort();
         }
+        kinds.extend(ghost.others.iter().map(|&k| model.kinds[k as usize].clone()));
+        kinds.sort();
         let key = match ghost.key {
             WHOLE => "-".to_string(),
             key => format!("{}:{}", ghost.rule.grouping, model.values[key as usize]),
@@ -77,7 +78,7 @@ impl Reopened {
 pub fn best_witness<'a>(ghosts: &[&'a Ghost]) -> Option<&'a Ghost> {
     let in_group =
         |g: &Ghost| g.rule.grouping > 0 && !matches!(g.rule.family, Family::Clock | Family::Number);
-    let known = |g: &Ghost| (g.clear() && g.kind() != ANY, in_group(g));
+    let known = |g: &Ghost| (g.single() && g.kind() != ANY, in_group(g));
     let order = |x: &&Ghost, y: &&Ghost| known(x).cmp(&known(y)).then(x.score.total_cmp(&y.score));
     ghosts.iter().copied().max_by(order)
 }
@@ -91,7 +92,7 @@ fn claim(
     leave_out: Option<usize>,
 ) -> Option<bool> {
     let ghosts: Vec<&Ghost> = ghosts.iter().copied().filter(|g| is_close(g)).collect();
-    let witness = best_witness(&ghosts).filter(|g| g.clear() && g.kind() < NONE)?;
+    let witness = best_witness(&ghosts).filter(|g| g.single() && g.kind() < NONE)?;
     let guesses = rebuild(model, witness, leave_out);
     let sure = guesses.iter().all(|g| g.confidence >= SURE);
     let right = || guesses.iter().map(|g| g.value.as_str()).eq(truth.iter().copied());
@@ -100,7 +101,7 @@ fn claim(
 
 /// Is some word wrong that the report on the screen claims to know?
 fn is_wrong(model: &Model, (kind, truth): (&str, &[&str]), ghosts: &[&Ghost]) -> bool {
-    let Some(witness) = best_witness(ghosts).filter(|g| g.clear() && g.kind() < NONE) else {
+    let Some(witness) = best_witness(ghosts).filter(|g| g.single() && g.kind() < NONE) else {
         return false;
     };
     let guesses = rebuild(model, witness, None);
@@ -306,7 +307,7 @@ pub fn broken(paths: &[String]) {
         let intact = Intact::open(path);
         let opened = &intact.opened;
         let show = |ghost: &Ghost| {
-            let Account { guards, ghosts } = opened.accounts[&ghost.rule];
+            let Account { guards, ghosts, .. } = opened.accounts[&ghost.rule];
             let kind = opened.model.kinds.get(ghost.kind() as usize).map_or("?", |k| k.as_str());
             let (lo, hi) = (ghost.lo + 1, ghost.hi + 1);
             let family = ghost.rule.family;
@@ -373,5 +374,6 @@ pub fn text_of(model: &Model, ghost: &Ghost) -> String {
     let mut parts = text.split("<*>");
     let first = parts.next().unwrap_or_default().to_string();
     let filled = parts.fold(first, |text, part| text + values.next().unwrap_or("?") + part);
-    filled.replace("<?>", "?")
+    let others = ghost.others.iter().map(|&k| model.kinds[k as usize].replace("<*>", "?"));
+    others.fold(filled.replace("<?>", "?"), |text, other| text + "\n        or  " + &other)
 }

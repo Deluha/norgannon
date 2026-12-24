@@ -3,8 +3,10 @@
 //! usage: reference-engine COMMAND FILE...
 //!   audit      prints what the main screen of `nor` will say
 //!   counts     prints one row for each file: its promises and its reports
+//!   marks      prints every line with its mark: rebuild, notice or vanish
 //!   score      deletes every line in turn, relearns, and compares with what was promised
 //!   broken     lists the ghosts of each file, and the promises that `score` finds broken
+//!   laws       deletes every line of many small files and counts broken promises
 //!   extra      deletes up to 400 lines, one at a time, and counts the wrong lines reported
 //!   groups     compares the quick answer for whole groups with really deleting them
 //!   accidents  deletes a tenth of one kind of line at once
@@ -28,6 +30,7 @@ mod chunk;
 mod extra;
 mod group;
 mod kinds;
+mod laws;
 mod model;
 mod page;
 mod price;
@@ -49,6 +52,8 @@ fn main() {
         "broken" => score::broken(&paths),
         "audit" => audit::audit(&paths),
         "counts" => audit::counts(&paths),
+        "marks" => audit::marks(&paths),
+        "laws" => laws::laws(&paths),
         "extra" => extra::extra(&paths),
         "groups" => group::groups(&paths),
         "accidents" => accident::accidents(&paths),
@@ -60,7 +65,7 @@ fn main() {
         "kinds" => paths.iter().for_each(|p| list_kinds(p)),
         _ => {
             eprintln!(
-                "usage: reference-engine COMMAND FILE...\ncommands: audit counts score broken extra groups accidents chunks adds visits page kinds bench"
+                "usage: reference-engine COMMAND FILE...\ncommands: audit counts marks score broken laws extra groups accidents chunks adds visits page kinds bench"
             );
             std::process::exit(2);
         }

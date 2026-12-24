@@ -44,6 +44,12 @@ pub struct Rhythm {
     pub step: i64,
     pub regular: usize,
     pub total: usize,
+    /// The middle step of a clock can move when a line goes: how far down and up, and the fewest
+    /// regular steps there would then be.
+    pub range: (i64, i64),
+    pub least: usize,
+    /// How many more of its irregular steps could then look like missing lines.
+    pub more_gaps: usize,
 }
 
 /// One way of cutting the file into groups. Grouping 0 is the whole file as a single group; each
@@ -91,6 +97,8 @@ pub struct Model {
     /// For each kind, those that differ from it in a single fixed word.
     pub sisters: Vec<Vec<Kind>>,
     pub places_of: Vec<Vec<Place>>,
+    /// Lines without which the kinds would be others.
+    pub needed: Vec<bool>,
 }
 
 impl Grouping {
@@ -135,6 +143,7 @@ impl Model {
             values,
             sisters: sisters(&found.text),
             kinds: found.text,
+            needed: found.needed,
             lines_of,
             groupings: vec![],
         };
@@ -284,11 +293,23 @@ fn rhythm(beat: Beat, mut steps: Vec<i64>) -> Rhythm {
     let total = steps.len();
     if beat == Beat::Clock {
         let step = steps[total / 2];
-        let regular = steps.iter().filter(|&&s| (s - step).abs() <= slack(step)).count();
-        return Rhythm { step, regular, total };
+        let near = |step: i64| steps.iter().filter(|&&s| (s - step).abs() <= slack(step)).count();
+        let middle = (total / 2).saturating_sub(1)..(total / 2 + 3).min(total);
+        let least = steps[middle.clone()].iter().map(|&s| near(s)).min().unwrap_or(0);
+        let gaps = |step: i64| {
+            let gap = |s: i64| {
+                let k = (s + step / 2).div_euclid(step.max(1));
+                k >= 2 && (s - k * step).abs() <= slack(step)
+            };
+            steps.iter().filter(|&&s| gap(s)).count()
+        };
+        let most = steps[middle.clone()].iter().map(|&s| gaps(s)).max().unwrap_or(0);
+        let more_gaps = most.saturating_sub(gaps(step));
+        let range = (steps[middle.start], steps[middle.end - 1]);
+        return Rhythm { step, regular: near(step), total, range, least, more_gaps };
     }
     let (step, regular) = commonest_step(steps.into_iter()).unwrap_or((0, 0));
-    Rhythm { step, regular, total }
+    Rhythm { step, regular, total, range: (step, step), least: regular, more_gaps: 0 }
 }
 
 /// The commonest difference that is not zero, and how often it occurs. Ties go to the smallest.
