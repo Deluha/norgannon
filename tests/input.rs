@@ -114,3 +114,11 @@ fn over_4_gib() {
         "big.log is 4.1 GiB. nor reads up to 4 GiB. Split it by time and check each part.";
     assert_eq!(ran, refused(message));
 }
+
+#[test]
+fn a_zero_in_utf16_is_shown_where_it_is_in_the_file() {
+    let dir = Folder::new("a_zero_in_utf16");
+    dir.put("app.log", b"\xff\xfea\0b\0\0\0c\0");
+    let message = "app.log looks binary (zero byte at position 6). Nothing was read.";
+    assert_eq!(dir.nor(&["app.log"]), refused(message));
+}

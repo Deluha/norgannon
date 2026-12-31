@@ -147,12 +147,12 @@ The command reads the whole file into memory once. Logs get cut short while they
 | UTF-8 byte-order mark | Skipped |
 | UTF-16 with a byte-order mark | Converted by the command before the library sees it |
 | Bytes that are not UTF-8 | Kept; shown as `\xNN` |
-| A zero byte in the first 8 KiB | Exit 2 |
+| A zero byte in the first 8 KiB, of a UTF-16 file once it is converted | Exit 2, with its position in the file as it was given |
 | Starts with the gzip bytes `1f 8b` | Exit 2, suggesting `zcat` |
 | No newline at the end | The last line may be half written, so anything next to it counts as the edge of the file |
 | Over 4 GiB, or over 4 billion lines | Exit 2 |
 
-File contents are hostile. Before printing, replace control characters (including escape) and characters that reverse text direction or cannot be seen with visible codes. `\x1b` stands for a byte and `\u{202e}` for a longer character. Tabs stay. If the reader closes the pipe (`nor x | head`), stop quietly.
+File contents are hostile. Before printing, replace control characters (including escape) and characters that reverse text direction or cannot be seen with visible codes. `\x1b` stands for a byte and `\u{202e}` for a longer character. Tabs stay, and so do U+FE0E and U+FE0F, which many emoji carry. If the reader closes the pipe (`nor x | head`), stop quietly.
 
 ## 6. Speed and memory
 

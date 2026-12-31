@@ -72,13 +72,16 @@ pub fn push_printable(out: &mut String, bytes: &[u8]) {
     }
 }
 
-/// Characters that steer a terminal, change the direction of the text, or cannot be seen.
+/// Characters that steer a terminal, change the direction of the text, or cannot be seen. The two
+/// that choose between a plain and a coloured emoji are let through: ordinary text has them.
 pub fn is_hostile(c: char) -> bool {
     c.is_control()
         || matches!(c,
-            '\u{ad}' | '\u{61c}' | '\u{180e}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}'
-            | '\u{2060}'..='\u{206f}' | '\u{feff}' | '\u{fff9}'..='\u{fffb}'
-            | '\u{e0000}'..='\u{e007f}')
+            '\u{ad}' | '\u{34f}' | '\u{61c}' | '\u{115f}' | '\u{1160}' | '\u{17b4}' | '\u{17b5}'
+            | '\u{180b}'..='\u{180f}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}'
+            | '\u{2060}'..='\u{206f}' | '\u{3164}' | '\u{fe00}'..='\u{fe0d}' | '\u{feff}'
+            | '\u{ffa0}' | '\u{fff0}'..='\u{fffb}' | '\u{1bca0}'..='\u{1bca3}'
+            | '\u{1d173}'..='\u{1d17a}' | '\u{e0000}'..='\u{e0fff}')
 }
 
 #[cfg(test)]
@@ -116,13 +119,15 @@ mod tests {
 
     #[test]
     fn printing() {
-        let cases: [(&[u8], &str); 7] = [
+        let cases: [(&[u8], &str); 9] = [
             ("plain\tcaf\u{e9} \u{1f600}".as_bytes(), "plain\tcaf\u{e9} \u{1f600}"),
             (b"\x1b[31m\x07\r\n\0\x7f", r"\x1b[31m\x07\x0d\x0a\x00\x7f"),
             (b"caf\xe9 \xff\xfe", r"caf\xe9 \xff\xfe"),
             (b"cut \xe2\x82", r"cut \xe2\x82"),
             ("\u{9b}31m\u{85}".as_bytes(), r"\u{9b}31m\u{85}"),
             ("a\u{202e}b\u{2066}c\u{200f}".as_bytes(), r"a\u{202e}b\u{2066}c\u{200f}"),
+            ("\u{2714}\u{fe0f}".as_bytes(), "\u{2714}\u{fe0f}"),
+            ("\u{3164}\u{34f}\u{e0101}".as_bytes(), r"\u{3164}\u{34f}\u{e0101}"),
             ("\u{200b}\u{2028}\u{feff}\u{e0041}".as_bytes(), r"\u{200b}\u{2028}\u{feff}\u{e0041}"),
         ];
         for (bytes, expected) in cases {

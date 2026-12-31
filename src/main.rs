@@ -8,7 +8,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use lexopt::{Arg, Parser};
-use norgannon::{Options, examine, printable};
+use norgannon::{Options, Problem, examine, printable};
 
 const HELP: &str = "\
 nor: grep for what isn't there
@@ -101,10 +101,17 @@ fn run() -> Result<ExitCode, String> {
         }
         None => (read(io::stdin().lock(), STDIN, 0, MOST)?, STDIN.into(), STDIN.into()),
     };
-    let bytes = from_utf16(&bytes).map(String::into_bytes).unwrap_or(bytes);
+    let text = from_utf16(&bytes).map(String::into_bytes);
     let ignore: Vec<&str> = args.ignore.iter().map(String::as_str).collect();
     let options = Options { ignore: &ignore, lines: args.lines, ..Options::default() };
-    let findings = examine(&bytes, &options).map_err(|problem| problem.message(&typed))?;
+    let findings = examine(text.as_deref().unwrap_or(&bytes), &options).map_err(|problem| {
+        // The place in the file that the person has, not in the converted text.
+        let zero = text.as_ref().and_then(|_| zero_in_utf16(&bytes));
+        match (problem, zero) {
+            (Problem::Binary { .. }, Some(at)) => Problem::Binary { at }.message(&typed),
+            (problem, _) => problem.message(&typed),
+        }
+    })?;
 
     // There are no reports yet, so no code matches one.
     for code in &ignore {
@@ -292,6 +299,11 @@ fn from_utf16(bytes: &[u8]) -> Option<String> {
         text.push(char::REPLACEMENT_CHARACTER);
     }
     Some(text)
+}
+
+/// Where the first zero character of a UTF-16 file begins, in bytes.
+fn zero_in_utf16(bytes: &[u8]) -> Option<u64> {
+    bytes.as_chunks().0.iter().position(|pair| *pair == [0, 0]).map(|unit| 2 * unit as u64)
 }
 
 fn print(text: &str) -> Result<(), String> {
