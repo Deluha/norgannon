@@ -195,6 +195,18 @@ impl Board {
         out
     }
 
+    /// The limits that do not hold, each as one line. A limit for which there is nothing to judge
+    /// does not hold either: an engine that promises nothing breaks no promise.
+    pub fn not_held(&self, expected: &BTreeMap<String, (u64, u64)>) -> Vec<String> {
+        let limits = Limits { board: self, expected }.all().into_iter();
+        let failing = limits.filter(|limit| limit.3 != Some(true));
+        let line = |(what, allowed, measured, holds): Limit| match holds {
+            Some(_) => format!("{what}: allowed {allowed}, measured {measured}"),
+            None => format!("{what}: allowed {allowed}, but there is nothing to judge"),
+        };
+        failing.map(line).collect()
+    }
+
     /// The whole of score/results.txt.
     pub fn file(&self, expected: &BTreeMap<String, (u64, u64)>) -> String {
         let mut out = String::from(
@@ -521,6 +533,36 @@ mod tests {
         assert_eq!(show(percent((0, 10_000))), "0.0");
         assert_eq!(show(percent((7, 7))), "100.0");
         assert_eq!(show(percent((0, 0))), "-");
+    }
+
+    #[test]
+    fn every_limit_that_does_not_hold_is_named() {
+        let expected = BTreeMap::from([("Spark".to_string(), (0, 0))]);
+        let named = |board: &Board, what: &str| {
+            let lines = board.not_held(&expected);
+            let found: Vec<String> = lines.into_iter().filter(|x| x.starts_with(what)).collect();
+            found.join("\n")
+        };
+        let mut board = board();
+        let noticed = "Noticed, average of the five";
+        assert_eq!(
+            named(&board, noticed),
+            format!("{noticed}: allowed at least 54%, measured 51.0")
+        );
+        assert_eq!(named(&board, "Spark"), "");
+        assert!(named(&board, "Claims to rebuild").ends_with("nothing to judge"));
+        for (_, entry) in &mut board.rows {
+            entry.counts.noticed = 108;
+            entry.counts.missing = 1;
+        }
+        assert_eq!(named(&board, noticed), "", "exactly the limit is enough");
+        assert_eq!(named(&board, "Spark"), "Spark: missing, unusual: allowed 0, 0, measured 1, 0");
+
+        // The table and the list never disagree.
+        let table = board.limits(&expected);
+        let holding = table.lines().filter(|line| line.ends_with("  holds")).count();
+        let all = table.lines().count() - 2;
+        assert_eq!(holding + board.not_held(&expected).len(), all);
     }
 
     #[test]

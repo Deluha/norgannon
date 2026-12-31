@@ -216,7 +216,7 @@ Everything is packed into one HTML file. The page's rules are in [page.md](page.
 
 - **test** on Linux, macOS and Windows: format (Linux only), `clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --locked`.
 - **library** on Linux: the library alone, built for `wasm32-unknown-unknown`, where there is no operating system it could call.
-- **score** on Linux: `cargo score --check`, which fails if the committed results no longer match.
+- **score** on Linux: `cargo score --check`, which fails if the committed results no longer match, or if a limit does not hold in them.
 - **deny**: licences, known vulnerabilities, and a ban on networking crates (`reqwest`, `hyper`, `ureq`, `curl`, `tokio`, `socket2`, `openssl-sys`). Building this tool took 4 min 35 s, so it runs only here.
 - **page**, from session 7: build and `check.mjs`, in Chromium, Firefox and WebKit. From session 8 also `same.mjs` and the ten ways out.
 

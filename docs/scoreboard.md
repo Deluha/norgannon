@@ -82,7 +82,8 @@ cargo score [FILE...]          promises and untouched reports, plus 200 real del
 cargo score --every [FILE...]  every line really deleted. Several minutes for all, so run files side by side.
                                Rewrites their rows in score/results.txt
 cargo score --check            recompute what is committed or generated, and compare it with score/results.txt.
-                               Used by CI. Skips every row made from LogHub
+                               Skips every row made from LogHub. Then every limit of section 2 must hold.
+                               Used by CI
 cargo score --fetch            download what may not be committed (section 5) into score/fetched
 cargo score --line FILE:N      one deletion explained: the line, the new reports, why each counted or not
 cargo score --cards FILE...    cards for judging real reports by hand (section 6). Not built yet: session 9
@@ -98,7 +99,7 @@ Never sample when quoting a number. Samples of 120 lines vary by about four poin
 
 Both tables have a column for *the cheat*, the Oracle of section 4: how often it notices what was deleted. For single lines it must read 100%. If the scorer turns down one of those answers, the command stops, because then no other figure can be trusted. For several lines at once it may be slightly less: where the same lines stand twice in a file, down to the last byte, nobody can say which ones went. In the tables, *false* counts false reports, *alone* is the share of noticed lines with nothing extra beside them, and *best* is the share that any engine could notice, where the generator knows it.
 
-A limit that is not met is printed as `FAILS` and does not yet stop CI. Session 3 changes that.
+A limit that is not met is printed as `FAILS`. `cargo score --check` names each of them and ends with exit code 1, and that stops CI. The limits are judged by the committed counts, so those about LogHub are judged as well, though CI cannot measure them again. A limit with nothing to judge does not hold either: an engine that promises nothing breaks no promise.
 
 ## 4. Testing the scorer itself
 
