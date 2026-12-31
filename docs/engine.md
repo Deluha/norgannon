@@ -193,9 +193,9 @@ Session 2 found more, by deleting every promised line of some 2,000 small logs a
 - **The whole grouping goes.** Five groups of two lines or more are needed, and a group may hold half the file at most. A line can stand at either limit.
 - **The first line of its kind.** If equal votes went to the kind that appears first, a loss could change which that is. So they go by the text of the kind.
 
-On 1,560 small logs with seeds nobody had looked at (`small:100-160` and `small:200-239`), 22 of 61,228 promises broke, 20 of them in one log.
+On the 1,313 small logs that showed most of these (`small:100-160` and `small:200-239`), 22 of 61,228 promises still break, 20 of them in one log. On 520 logs with seeds nobody had looked at (`small:300-339`) it was 61 of 24,574, or 2.5 in 1,000, 50 of them in one log.
 
-**Still open.** What is left happens where a rule stands exactly at a limit: the lost line tips the odds or a check of section 8 for several other lines, and the rule falls silent. Demanding two spare guards hid most of it, but costs OpenStack 550 of its 850 promises, because its rules guard 21 or 22 lines each. A better remedy to try in session 3: only for a rule with fewer than three guards to spare, take the line out of the counts, count that rule's guards again, and put it back.
+**Still open.** What is left happens where a rule stands exactly at a limit, as in `small/jobs-307`: the lost line tips the odds or a check of section 8 for several other lines, and the rule falls silent. Demanding two spare guards hid most of it, but costs OpenStack 550 of its 850 promises, because its rules guard 21 or 22 lines each. A better remedy to try in session 3: only for a rule with fewer than three guards to spare, take the line out of the counts, count that rule's guards again, and put it back.
 
 **The excuse.** A second, quieter version of the same mistake. Suppose a rule already has one true ghost. That gap is in `c(a,b)`, so every other line the rule watches looks a little less certain, and those close to the limit lose their guard. So, when counting what a rule guards, put its own current ghosts back first: subtract from `c(a,b)` the ghosts it now has between `a` and `b`. In the first prototype this cut broken promises from 20 to 4 in 5,757.
 
