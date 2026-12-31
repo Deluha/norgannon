@@ -443,20 +443,8 @@ impl Grouping {
         let before = |at: usize| (0..at).rev().find(|&at| stays(at));
         let after = |at: usize| (at + 1..=end).find(|&at| stays(at));
 
-        let marks = |first: u32, last: u32, all: u32| {
-            let is_start = self.reach > 0 && first > self.reach;
-            let is_end = self.reach > 0 && all - last > self.reach;
-            [if is_start { START } else { NONE }, if is_end { END } else { NONE }]
-        };
-        let old = marks(lines[0], lines[lines.len() - 1], kinds.lines());
-        let new = match (after(0), before(end)) {
-            (Some(first), Some(last)) if first < end => {
-                let less = |line: u32| line - gone.partition_point(|&x| x < line) as u32;
-                let (first, last) = (lines[first - 1], lines[last - 1]);
-                marks(less(first), less(last), kinds.lines() - gone.len() as u32)
-            }
-            _ => [NONE; 2],
-        };
+        let old = self.marks(lines, kinds.lines(), &[]);
+        let new = self.marks(lines, kinds.lines(), gone);
         let kind = |marks: [Kind; 2], at: usize| match at {
             0 => marks[0],
             at if at == end => marks[1],
@@ -542,6 +530,60 @@ impl Grouping {
             }
         }
         holes
+    }
+
+    /// START and END of a group, or NONE where nor cannot be sure, once some lines are gone.
+    fn marks(&self, lines: &[u32], all: u32, gone: &[u32]) -> [Kind; 2] {
+        let stays = |line: &&u32| gone.binary_search(line).is_err();
+        let [Some(&first), Some(&last)] =
+            [lines.iter().find(stays), lines.iter().rev().find(stays)]
+        else {
+            return [NONE; 2];
+        };
+        let less = |line: u32| line - gone.partition_point(|&other| other < line) as u32;
+        let all = all - gone.len() as u32;
+        let is_start = self.reach > 0 && less(first) > self.reach;
+        let is_end = self.reach > 0 && all - less(last) > self.reach;
+        [if is_start { START } else { NONE }, if is_end { END } else { NONE }]
+    }
+
+    pub fn marks_without(&self, group: u32, kinds: &Kinds, gone: &[u32]) -> [Kind; 2] {
+        self.marks(self.lines(&self.groups[group as usize]), kinds.lines(), gone)
+    }
+
+    /// The next line of a group that stays.
+    pub fn after(&self, group: u32, line: u32, gone: &[u32]) -> Option<u32> {
+        let lines = self.lines(&self.groups[group as usize]);
+        let from = lines.partition_point(|&other| other <= line);
+        lines[from..].iter().find(|line| gone.binary_search(line).is_err()).copied()
+    }
+
+    /// The gap before a line of a group, or at its end, as it is when some lines are gone. If the
+    /// line itself is gone, the gap is the one that it leaves. The last argument is what stands before
+    /// the first line and after the last one.
+    pub fn around(
+        &self,
+        group: u32,
+        right: Option<u32>,
+        kinds: &Kinds,
+        gone: &[u32],
+        [start, end]: [Kind; 2],
+    ) -> Option<Hole> {
+        let lines = self.lines(&self.groups[group as usize]);
+        let at = match right {
+            Some(right) => lines.binary_search(&right).ok()?,
+            None => lines.len(),
+        };
+        let stays = |line: &&u32| gone.binary_search(line).is_err();
+        let mut before = lines[..at].iter().rev().filter(stays).copied();
+        let (left, before) = (before.next(), before.next());
+        let right = lines[at..].iter().find(stays).copied();
+        let kind = |line: Option<u32>, mark: Kind| line.map_or(mark, |line| kinds.of(line));
+        // Before the first line stands the mark, and before the mark nothing.
+        let z = if left.is_some() { kind(before, start) } else { NONE };
+        let ends = [z, kind(left, start), kind(right, end)];
+        let at = right.map_or(lines.len(), |right| lines.partition_point(|&line| line < right));
+        Some(Hole { at, before, left, right, ends })
     }
 
     /// Takes back the latest changes first.

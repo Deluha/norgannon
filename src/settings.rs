@@ -40,6 +40,11 @@ pub const PRICE_AGAIN: u32 = 60;
 pub const PLACED: usize = 5;
 /// Places searched on either side of a gap for a line that only moved.
 pub const MOVED: usize = 40;
+/// A rule that would have fewer guards to spare after a loss has them counted again without the line,
+/// ...
+pub const SPARE_GUARDS: u32 = 8;
+/// ... but not if it has more than this many. Then it promises nothing.
+pub const MOST_COUNTED_ANEW: u32 = 500;
 /// Lines in a group, on either side of a lost one, that may lose their guard with it.
 pub const KIN: usize = 2;
 /// So many different kinds may be named in one report.

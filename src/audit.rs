@@ -9,13 +9,14 @@ use crate::groups::ANY;
 use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds, Part};
 use crate::rebuild::{Blank, Sources};
+use crate::recount::Recount;
 use crate::rules::neighbours::Guard;
 use crate::rules::rhythm::{Counted, Rhythms};
 use crate::rules::{
     Accounts, Family, Gap, Ghost, Gone, Line, Model, Numbers, Rule, Shelf, is_same_line, settle,
     who_speaks,
 };
-use crate::settings::{KIN, WIDEST};
+use crate::settings::{KIN, SPARE_GUARDS, WIDEST};
 
 /// What nor would say if a line were gone.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -59,6 +60,8 @@ pub struct Heard<'h> {
     pub missing: &'h [Line],
     /// What else each line would let speak if it were gone.
     pub held_back: &'h [(u32, Ghost)],
+    /// For the rules at their limit.
+    pub recount: &'h Recount,
 }
 
 /// Says for each line what nor would say about it if it were gone. A rule that expects a kind
@@ -70,7 +73,7 @@ pub fn promises(
     sources: &mut Sources,
 ) -> Promises {
     let seed = sources.seed;
-    let &Heard { rhythms, guards, accounts, missing, held_back } = heard;
+    let &Heard { rhythms, guards, accounts, missing, held_back, recount } = heard;
     let mut out = vec![Promise::Vanish; model.kinds.lines() as usize];
     let mut reasons = Vec::new();
     let known = Known::new(missing, seed);
@@ -118,14 +121,19 @@ pub fn promises(
                 is_named && other.rule == Rule { expects: other.kind(), ..ghost.rule }
             };
             let more = released.iter().filter(is_mine).count() as u32;
+            let account = &accounts[&ghost.rule];
+            let more = rivals + guard.gaps + more;
+            let speaks = match recount.get(&(ghost.rule, line)) {
+                Some(speaks) => *speaks,
+                None => {
+                    let is_rhythm = ghost.rule.family.is_rhythm();
+                    let spare = if is_rhythm { guard.kin } else { guard.kin.max(SPARE_GUARDS) };
+                    guard.firm && account.affords(ghost.rule.family, more, spare)
+                }
+            };
             guard.holds
                 && guard.inside
-                && guard.firm
-                && accounts[&ghost.rule].affords(
-                    ghost.rule.family,
-                    rivals + guard.gaps + more,
-                    guard.kin,
-                )
+                && speaks
                 && !is_ignored(ghost)
                 && model.groups.all[ghost.gap.grouping as usize].survives(ghost.gap.group)
         };

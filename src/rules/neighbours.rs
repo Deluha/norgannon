@@ -369,36 +369,110 @@ impl<'m> Neighbours<'m> {
         ends: [Kind; 3],
         lost: Option<(u32, Kind)>,
     ) -> [Option<(Spot, Ghost)>; 4] {
+        let all = [Family::Between, Family::BetweenAfterTwo, Family::After, Family::Before];
+        all.map(|family| self.judge_by(family, gap, at, before, ends, lost))
+    }
+
+    /// The same, by one of the rules.
+    fn judge_by(
+        &mut self,
+        family: Family,
+        gap: &Gap,
+        at: usize,
+        before: Option<u32>,
+        ends: [Kind; 3],
+        lost: Option<(u32, Kind)>,
+    ) -> Option<(Spot, Ghost)> {
         let [z, a, b] = ends;
-        if a == NONE || b == NONE {
-            return [None; 4];
+        if a == NONE || b == NONE || family == Family::BetweenAfterTwo && z == NONE {
+            return None;
         }
+        let spot = spot_of(family, gap.grouping, ends);
+        let loss = lost.map_or(NO_LOSS, |(line, next)| {
+            Loss::new(self.model.kinds.of(line), spot.before, [a, b], next)
+        });
+        let best = self.best(spot, loss, Excuse::Given)?;
         let line = lost.map(|(line, _)| line);
-        let gone = if line.is_some() { line.as_slice() } else { self.gone };
-        [Family::Between, Family::BetweenAfterTwo, Family::After, Family::Before].map(|family| {
-            if family == Family::BetweenAfterTwo && z == NONE {
-                return None;
+        let mut more = Vec::new();
+        let gone = match (line, self.gone) {
+            (None, gone) => gone,
+            (Some(_), []) => line.as_slice(),
+            (Some(line), gone) => {
+                more.extend(gone);
+                more.push(line);
+                more.sort_unstable();
+                &more[..]
             }
-            let spot = spot_of(family, gap.grouping, ends);
-            let loss = lost.map_or(NO_LOSS, |(line, next)| {
-                Loss::new(self.model.kinds.of(line), spot.before, [a, b], next)
+        };
+        if !self.is_due(family, gap, best.kind, [a, b], loss, gone) {
+            return None;
+        }
+        let reason = self.explain(gap, at, spot, best.kind, loss, gone);
+        if reason != Reason::Nothing && (line.is_some() || reason == Reason::Several) {
+            return None;
+        }
+        let mut ghost = self.ghost(family, gap, spot, &best);
+        ghost.before = before.filter(|_| spot.before != NONE && z != START);
+        if let Reason::Only(line) = reason {
+            self.held_back.push((line, ghost));
+            return None;
+        }
+        Some((spot, ghost))
+    }
+
+    /// Counts the ghosts and the guards of one rule anew, now that some lines are gone. `gaps` are
+    /// those where it may have a ghost: a group, and the line after the gap, or none at the end of
+    /// the group. `lines` are those that it guarded.
+    pub fn count_anew(
+        &mut self,
+        rule: Rule,
+        gaps: &[(u32, Option<u32>)],
+        lines: &[u32],
+    ) -> (Vec<Ghost>, u32) {
+        let model = self.model;
+        let table = &model.groups.all[rule.grouping as usize];
+        let mut ghosts = Vec::new();
+        for &(group, right) in gaps {
+            let marks = table.marks_without(group, &model.kinds, self.gone);
+            let hole = table.around(group, right, &model.kinds, self.gone, marks);
+            let Some(hole) = hole else { continue };
+            let gap = self.gap(rule.grouping, group, hole.left, hole.right);
+            let found = self.judge_by(rule.family, &gap, hole.at, hole.before, hole.ends, None);
+            if let Some((spot, ghost)) = found.filter(|(_, ghost)| ghost.rule == rule) {
+                *self.suspects.entry(spot).or_default() += 1;
+                ghosts.push(ghost);
+            }
+        }
+        // All was learned while no ghost was put back.
+        self.known.clear();
+        self.hopeless.clear();
+        let mut guards = 0;
+        for &line in lines.iter().filter(|&&line| !is_gone(self.gone, line)) {
+            let places = model.groups.places(line).iter().filter(|x| x.grouping == rule.grouping);
+            let whole = (rule.grouping == 0).then_some(0);
+            let is_guarded = places.map(|x| x.group).chain(whole).any(|group| {
+                let mut gone = self.gone.to_vec();
+                gone.push(line);
+                gone.sort_unstable();
+                // Whether the group is complete is judged with this line still there.
+                let marks = table.marks_without(group, &model.kinds, self.gone);
+                let hole = table.around(group, Some(line), &model.kinds, &gone, marks);
+                let Some(hole) = hole else { return false };
+                let next = match hole.right {
+                    Some(right) => {
+                        table.after(group, right, &gone).map_or(marks[1], |x| model.kinds.of(x))
+                    }
+                    None => NONE,
+                };
+                let gap = self.gap(rule.grouping, group, hole.left, hole.right);
+                let lost = Some((line, next));
+                let found = self.judge_by(rule.family, &gap, hole.at, hole.before, hole.ends, lost);
+                let holds = gap.lo <= line + 1 && line < gap.hi;
+                holds && found.is_some_and(|(_, ghost)| ghost.rule == rule)
             });
-            let best = self.best(spot, loss, Excuse::Given)?;
-            if !self.is_due(family, gap, best.kind, [a, b], loss, gone) {
-                return None;
-            }
-            let reason = self.explain(gap, at, spot, best.kind, loss, gone);
-            if reason != Reason::Nothing && (line.is_some() || reason == Reason::Several) {
-                return None;
-            }
-            let mut ghost = self.ghost(family, gap, spot, &best);
-            ghost.before = before.filter(|_| spot.before != NONE && z != START);
-            if let Reason::Only(line) = reason {
-                self.held_back.push((line, ghost));
-                return None;
-            }
-            Some((spot, ghost))
-        })
+            guards += u32::from(is_guarded);
+        }
+        (ghosts, guards)
     }
 
     fn explain(&self, gap: &Gap, at: usize, spot: Spot, t: Kind, loss: Loss, gone: Gone) -> Reason {

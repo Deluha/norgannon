@@ -14,6 +14,7 @@ mod hash;
 mod kinds;
 mod learn;
 mod rebuild;
+mod recount;
 mod report;
 mod rules;
 mod settings;

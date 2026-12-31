@@ -12,6 +12,7 @@ use crate::groups::{ANY, Groups, NONE};
 use crate::hash::{self, Map, Seed};
 use crate::kinds::{Kind, Kinds, Part};
 use crate::rebuild::Sources;
+use crate::recount;
 use crate::rules::neighbours::{Neighbours, count_guards};
 use crate::rules::rhythm::{Counted, Rhythms};
 use crate::rules::{Family, Gap, Ghost, Label, Line, Model, Numbers, Shelf, hear, merge, rank};
@@ -153,7 +154,9 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
     }
     let verdict = hear(&raw, &placed, &mut accounts, &model.kinds, seed);
     let [missing, unusual] = [verdict.missing, verdict.unusual].map(|ghosts| merge(&ghosts, seed));
+    let recount = recount::count_anew(&mut model, &raw, &guards, &accounts, seed);
     let heard = Heard {
+        recount: &recount,
         rhythms: &rhythms,
         guards: &guards,
         accounts: &accounts,

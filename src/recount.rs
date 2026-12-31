@@ -1,0 +1,119 @@
+//! The guards of a rule that has hardly any to spare, counted again without one line.
+//! docs/engine.md section 6, "The promise".
+//!
+//! For most rules it is enough to say how much one loss can change at most. A rule that stands right
+//! at its limit would then promise nothing, or promise what it cannot keep. So take the line out of
+//! the counts, ask the rule about all its gaps and all its guards again, and put the line back.
+
+use alloc::vec::Vec;
+
+use crate::hash::{Map, Seed};
+use crate::rules::neighbours::{Guard, Neighbours};
+use crate::rules::{Account, Accounts, Ghost, Label, Model, Rule};
+use crate::settings::{MOST_COUNTED_ANEW, SPARE_GUARDS};
+
+/// Whether a rule would say that a line is missing, for each rule at its limit and each of its lines.
+pub type Recount = Map<(Rule, u32), bool>;
+
+/// `raw` are the ghosts that the rules have now. The counts in `model` are changed on the way, and
+/// are in the end what they were.
+pub fn count_anew(
+    model: &mut Model,
+    raw: &[Ghost],
+    guards: &[Guard],
+    accounts: &Accounts,
+    seed: Seed,
+) -> Recount {
+    let is_at_limit = |rule: &Rule, account: &Account| {
+        !rule.family.is_rhythm()
+            && account.guards <= MOST_COUNTED_ANEW
+            && account.might_afford(rule.family)
+            && !account.affords(rule.family, 1, SPARE_GUARDS)
+    };
+    let mut gaps: Map<Rule, Vec<Ghost>> = seed.map();
+    let mut lines: Map<Rule, Vec<u32>> = seed.map();
+    for (rule, _) in accounts.iter().filter(|(rule, account)| is_at_limit(rule, account)) {
+        gaps.insert(*rule, Vec::new());
+        lines.insert(*rule, Vec::new());
+    }
+    for ghost in raw {
+        if let Some(gaps) = gaps.get_mut(&ghost.rule) {
+            gaps.push(*ghost);
+        }
+    }
+    let mut todo: Vec<(u32, Rule)> = Vec::new();
+    for guard in guards.iter().filter(|guard| guard.holds) {
+        let rule = guard.ghost.rule;
+        let is_named = guard.ghost.names(model.kinds.of(guard.line), &model.kinds);
+        if let Some(lines) = lines.get_mut(&rule).filter(|_| is_named) {
+            lines.push(guard.line);
+            todo.push((guard.line, rule));
+        }
+    }
+    lines.values_mut().for_each(|lines| lines.dedup());
+    todo.sort_unstable_by_key(|(line, rule)| (*line, rule.grouping, *rule));
+    todo.dedup();
+
+    let mut out: Recount = seed.map();
+    for same in todo.chunk_by(|x, y| (x.0, x.1.grouping) == (y.0, y.1.grouping)) {
+        let (line, grouping) = (same[0].0, same[0].1.grouping);
+        let groups: Vec<u32> = match grouping {
+            0 => Vec::from([0]),
+            _ => {
+                let places = model.groups.places(line).iter().filter(|x| x.grouping == grouping);
+                places.map(|place| place.group).collect()
+            }
+        };
+        let gone = [line];
+        let mut undo = Vec::new();
+        for &group in &groups {
+            let table = &mut model.groups.all[grouping as usize];
+            table.take_out(group, &model.kinds, &gone, &mut undo);
+        }
+        for (_, rule) in same {
+            let verdict = would_speak(model, *rule, line, &groups, &gaps[rule], &lines[rule], seed);
+            let (raises, guards, ghosts) = verdict;
+            let nearly = accounts[rule].nearly;
+            let account = Account { guards, ghosts: ghosts + nearly, ..Account::default() };
+            let speaks = raises && account.label(rule.family) == Some(Label::Missing);
+            out.insert((*rule, line), speaks);
+        }
+        model.groups.all[grouping as usize].put_back(undo);
+    }
+    out
+}
+
+/// Without the line: does the rule see that it is missing, and how many guards and ghosts has it?
+fn would_speak(
+    model: &Model,
+    rule: Rule,
+    line: u32,
+    groups: &[u32],
+    known: &[Ghost],
+    lines: &[u32],
+    seed: Seed,
+) -> (bool, u32, u32) {
+    let table = &model.groups.all[rule.grouping as usize];
+    let gone = [line];
+    // A gap is known by the line after it. The loss leaves a gap, and the next one follows another
+    // pair of lines.
+    let mut gaps: Vec<(u32, Option<u32>)> = Vec::new();
+    let others = known.iter().map(|ghost| (ghost.gap.group, ghost.gap.right));
+    gaps.extend(others.filter(|(_, right)| *right != Some(line)));
+    let mut left_by_it = Vec::new();
+    for &group in groups {
+        let next = table.after(group, line, &gone);
+        left_by_it.push((group, next));
+        gaps.push((group, next));
+        gaps.extend(next.map(|next| (group, table.after(group, next, &gone))));
+    }
+    gaps.sort_unstable();
+    gaps.dedup();
+    let mut rules = Neighbours::new(model, &gone, seed);
+    let (ghosts, guards) = rules.count_anew(rule, &gaps, lines);
+    let kind = model.kinds.of(line);
+    let raises = ghosts.iter().any(|ghost| {
+        left_by_it.contains(&(ghost.gap.group, ghost.gap.right)) && ghost.names(kind, &model.kinds)
+    });
+    (raises, guards, ghosts.len() as u32)
+}
