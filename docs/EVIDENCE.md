@@ -34,7 +34,7 @@ The scorer deletes one line, learns what is left from nothing, and looks for a n
 
 ### Logs it had never seen
 
-LogHub's samples are real, but nobody knows what is missing from them, and the rules were made while looking at them. So real programs were run in the planning container, and their complete logs kept: [`research/recordings/`](../research/recordings/). Every report on those is false, because nothing was deleted.
+LogHub's samples are real, but nobody knows what is missing from them, and the rules were made while looking at them. So real programs were run in the planning container, and their complete logs kept: [`score/files/`](../score/files/). Every report on those is false, because nothing was deleted.
 
 | Recorded | Lines | False "missing" | "Unusual" | Noticed when deleted | Promises broken |
 |---|---|---|---|---|---|
@@ -167,3 +167,32 @@ Ideas nor builds on. Items marked * were checked online during planning. The oth
 - Tables that spread a date over several columns, and totals in real files: the totals rule never fired on 5,629 public tables.
 - Somebody who deletes lines cleverly, rather than at random.
 - Whether people understand the screens, or enjoy the page. No person has seen either.
+- Warnings from whole runs, one log for each. In section 9 the jobs share one file.
+
+## 9. Warnings
+
+Measured on 31 December 2026 with [`research/predict/`](../research/predict/), on the full BGL and HDFS logs of LogHub. A copy on Hugging Face was used, because Zenodo refused the originals; it was not compared with them. Always learned on the first half and tested on the second.
+
+**Signs before an error, in one log** (`signs.py`, BGL, 4.7 million lines). A rule was kept if it held five times, for the share given, and three times as often as chance.
+
+| Alert within | Rule had held | Rules kept, spoke again | Right | By chance | Alerts warned of |
+|---|---|---|---|---|---|
+| 10 minutes | 20% or more | 0 | | | 0 of 474 |
+| 1 hour | 20% or more | 4, 2 | 7 of 80 | 0.4% | 5 of 474 |
+| 1 hour | 50% or more | 1, 0 | | | 0 of 474 |
+| 6 hours | 20% or more | 28, 19 | 23 of 498 | 2% | 13 of 347 |
+| 6 hours | 50% or more | 10, 2 | 17 of 32 | 19% | 9 of 347 |
+| 6 hours | 80% or more | 7, 0 | | | 0 of 347 |
+| 1 hour, same part of the machine | 20% or more | 18, 5 | 0 of 16 | under 0.1% | 0 of 6,904 |
+
+**The fate of a job** (`fate.py`, HDFS, 287,531 jobs tested, 6,668 of them failed).
+
+| Method | Right | Wrong | Before the job's last line: right, wrong |
+|---|---|---|---|
+| Points that known failures had reached | 6,560 | 1,614 | 3,274, 1,136 |
+| Silent for longer than 99 of 100 | 1,779 | 17,346 | 665, 7,761 |
+| Silent for twice that | 1,411 | 2,775 | 299, 2,595 |
+
+Half of the early, right warnings of the first method came at least 19 minutes before the last line, a quarter within a minute of it. Whether the failure had already shown by then was not checked.
+
+**A mistake worth keeping.** The first version learned from every job that *started* in the first half, though some ended after the test had begun. It gave 228 wrong warnings instead of 1,614, so 97% right instead of 80%.

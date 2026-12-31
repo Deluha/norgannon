@@ -1,0 +1,38 @@
+[workspace]
+members = ["score"]
+exclude = ["research"]
+
+[package]
+name = "norgannon"
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+description = "grep for what isn't there: finds the lines missing from a log or CSV"
+repository = "https://github.com/deluha/norgannon"
+include = ["/src", "/README.md", "/LICENSE"]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "nor"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[features]
+default = ["cli"]
+cli = ["dep:lexopt"]
+
+[dependencies]
+lexopt = { version = "0.3", optional = true }
+memchr = { version = "2.8", default-features = false }
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+overflow-checks = true

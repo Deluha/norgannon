@@ -1,0 +1,241 @@
+//! The nor command as docs/command.md describes it: flags, messages, JSON and exit codes.
+
+mod common;
+
+use std::fs;
+
+use common::{Folder, good, refused};
+
+const HELP: &str = "\
+nor: grep for what isn't there
+
+Usage: nor FILE                     what is missing, and what could be
+       nor FILE --like GOOD...      what good runs have and this one lacks
+       command | nor                read a pipe
+
+FILE is a log or a CSV. Use - to read a pipe together with --like.
+
+  --like GOOD...   learn from these files instead of from FILE
+  --why CODE       show all the evidence behind one report
+  --ignore CODE    leave out a report you know is false (repeatable)
+  --audit          print every line marked rebuild, notice or vanish
+  --lines          read a CSV as plain lines, not as a table
+  --json           print everything as one JSON object
+  --color WHEN     auto, always or never
+  -h, --help       -V, --version
+
+Exit code: 0 nothing missing, 1 something missing, 2 nor could not do the job.
+nor never changes a file and never uses the network.
+";
+
+const NONE: &[&str] = &[];
+
+/// A folder with one ordinary file of two lines.
+fn folder(test: &str) -> Folder {
+    let dir = Folder::new(test);
+    dir.put("app.log", "one\ntwo\n");
+    dir
+}
+
+#[test]
+fn help_and_version() {
+    let dir = folder("help_and_version");
+    for args in [&["--help"][..], &["-h"], &["app.log", "--audit", "-h"]] {
+        assert_eq!(dir.nor(args), good(HELP));
+    }
+    let version = format!("norgannon {}\n", env!("CARGO_PKG_VERSION"));
+    for flag in ["--version", "-V"] {
+        assert_eq!(dir.nor(&[flag]), good(&version));
+    }
+}
+
+/// A new terminal, opened without any extra crate.
+#[test]
+#[cfg(target_os = "linux")]
+fn no_file_on_a_terminal() {
+    let dir = folder("no_file_on_a_terminal");
+    let terminal = fs::File::open("/dev/ptmx").unwrap();
+    let output = dir.command(NONE).stdin(terminal).output().unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(output.stdout, b"");
+    assert_eq!(output.stderr, HELP.as_bytes());
+}
+
+#[test]
+fn files_that_cannot_be_checked() {
+    let dir = folder("files_that_cannot_be_checked");
+    dir.put("empty.log", "");
+    fs::create_dir(dir.0.join("logs")).unwrap();
+    assert_eq!(dir.nor(&["gone.log"]), refused("gone.log: no such file"));
+    assert_eq!(dir.nor(&["logs/gone.log"]), refused("logs/gone.log: no such file"));
+    assert_eq!(dir.nor(&["app.log/x"]), refused("app.log/x: no such file"));
+    assert_eq!(dir.nor(&["empty.log"]), refused("empty.log is empty"));
+    assert_eq!(dir.nor(NONE), refused("standard input is empty"));
+    assert_eq!(dir.nor(&["logs"]), refused("logs is a folder. nor checks one file at a time."));
+    // The same with every kind of output.
+    assert_eq!(dir.nor(&["empty.log", "--json"]), refused("empty.log is empty"));
+    assert_eq!(dir.nor(&["empty.log", "--audit"]), refused("empty.log is empty"));
+}
+
+#[test]
+fn wrong_arguments() {
+    let dir = folder("wrong_arguments");
+    let cases = [
+        (
+            &["app.log.1", "app.log"][..],
+            "one file at a time. For rotated logs: cat app.log.1 app.log | nor",
+        ),
+        (&["--lik"], "unknown option --lik. See nor --help"),
+        (&["app.log", "-x"], "unknown option -x. See nor --help"),
+        (&["app.log", "--\u{1b}[2J"], "unknown option --\\x1b[2J. See nor --help"),
+        (&["app.log", "--why"], "--why needs a value. See nor --help"),
+        (&["app.log", "--like"], "--like needs a value. See nor --help"),
+        (&["app.log", "--json=yes"], "--json takes no value. See nor --help"),
+        (&["app.log", "--color", "red"], "--color takes auto, always or never, not red"),
+    ];
+    for (args, message) in cases {
+        assert_eq!(dir.nor(args), refused(message));
+    }
+}
+
+#[test]
+fn like() {
+    let dir = folder("like");
+    let no_file = "no file to check. Put it first: nor bad.log --like good.log";
+    assert_eq!(dir.nor(&["--like", "app.log", "app.log"]), refused(no_file));
+    let not_built = "--like is not built yet";
+    assert_eq!(dir.nor(&["app.log", "--like", "a", "b"]), refused(not_built));
+    assert_eq!(dir.nor(&["--like", "a", "b", "--json", "app.log"]), refused(not_built));
+    assert_eq!(dir.nor(&["--like", "a", "--", "app.log"]), refused(not_built));
+    assert_eq!(dir.nor(&["-", "--like", "a"]), refused(not_built));
+}
+
+#[test]
+fn why() {
+    let dir = folder("why");
+    let message = "no report has the code q7d9 in this file";
+    assert_eq!(dir.nor(&["app.log", "--why", "q7d9"]), refused(message));
+}
+
+#[test]
+fn ignoring_a_code_that_matches_nothing() {
+    let dir = folder("ignoring_a_code_that_matches_nothing");
+    let (code, out, err) = dir.nor(&["app.log", "--ignore", "m3xf", "--ignore", "q7d2"]);
+    assert_eq!((code, out.as_str()), (0, "app.log  2 lines\n"));
+    let expected = "nor: --ignore m3xf did nothing: no report has that code\n\
+                    nor: --ignore q7d2 did nothing: no report has that code\n";
+    assert_eq!(err, expected);
+}
+
+#[test]
+fn flags_that_change_nothing_yet() {
+    let dir = folder("flags_that_change_nothing_yet");
+    let flags = [&["--lines"][..], &["--color", "auto"], &["--color=always"], &["--color=never"]];
+    for flags in flags {
+        assert_eq!(dir.nor(&[flags, &["app.log"]].concat()), good("app.log  2 lines\n"));
+    }
+}
+
+#[test]
+fn audit() {
+    let dir = folder("audit");
+    let marked = "vanish       1  one\nvanish       2  two\n";
+    assert_eq!(dir.nor(&["app.log", "--audit"]), good(marked));
+}
+
+#[test]
+fn json() {
+    let dir = folder("json");
+    let start = concat!(
+        r#"{"schema":1,"file":"app.log","format":"log","lines":2,"from":null,"to":null,"#,
+        r#""audit":{"one_line":{"rebuild":0,"notice":0,"vanish":2},"vanish_kinds":[],"groups":[]},"#,
+        r#""missing":0,"reports":[],"ignored":[]"#,
+    );
+    assert_eq!(dir.nor(&["app.log", "--json"]), good(&format!("{start}}}\n")));
+    let marks = r#","marks":"vv","held_by":[{"reasons":[],"more":0},{"reasons":[],"more":0}]"#;
+    let expected = good(&format!("{start}{marks}}}\n"));
+    assert_eq!(dir.nor(&["app.log", "--audit", "--json"]), expected);
+    let (_, out, _) = dir.pipe(b"one\n", &["--json"]);
+    assert!(out.starts_with(r#"{"schema":1,"file":"standard input","#), "{out}");
+}
+
+#[test]
+fn the_folder_is_shown_only_in_messages() {
+    let dir = folder("the_folder_is_shown_only_in_messages");
+    fs::create_dir(dir.0.join("logs")).unwrap();
+    dir.put("logs/app.log", "one\n");
+    dir.put("logs/empty.log", "");
+    assert_eq!(dir.nor(&["logs/app.log"]), good("app.log  1 line\n"));
+    let (_, out, _) = dir.nor(&["logs/app.log", "--json"]);
+    assert!(out.starts_with(r#"{"schema":1,"file":"app.log","#), "{out}");
+    assert_eq!(dir.nor(&["logs/empty.log"]), refused("logs/empty.log is empty"));
+}
+
+#[test]
+fn a_name_that_starts_with_a_dash() {
+    let dir = folder("a_name_that_starts_with_a_dash");
+    dir.put("-x.log", "one\n");
+    assert_eq!(dir.nor(&["--", "-x.log"]), good("-x.log  1 line\n"));
+}
+
+#[test]
+fn hostile_content() {
+    let dir = folder("hostile_content");
+    dir.put("app.log", "\u{1b}]0;x\u{7}\tred\u{9b}31m\nabc\u{202e}def\rghi\n");
+    let marked = "vanish       1  \\x1b]0;x\\x07\tred\\u{9b}31m\n\
+                  vanish       2  abc\\u{202e}def\\x0dghi\n";
+    assert_eq!(dir.nor(&["app.log", "--audit"]), good(marked));
+}
+
+#[test]
+fn hostile_names_that_do_not_exist() {
+    let dir = folder("hostile_names_that_do_not_exist");
+    let message = r"a\x1b[2J\u{202e}b: no such file";
+    assert_eq!(dir.nor(&["a\u{1b}[2J\u{202e}b"]), refused(message));
+}
+
+#[test]
+#[cfg(target_os = "linux")]
+fn hostile_names() {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+
+    let dir = folder("hostile_names");
+    dir.put("a\n\u{1b}[2J\"b", "one\n");
+    assert_eq!(dir.nor(&["a\n\u{1b}[2J\"b"]), good("a\\x0a\\x1b[2J\"b  1 line\n"));
+    let (_, out, _) = dir.nor(&["a\n\u{1b}[2J\"b", "--json"]);
+    assert!(out.starts_with(r#"{"schema":1,"file":"a\u000a\u001b[2J\"b","#), "{out}");
+
+    let name = OsStr::from_bytes(b"caf\xe9.log");
+    dir.put(name, "one\n");
+    assert_eq!(dir.nor(&[name]), good("caf\\xe9.log  1 line\n"));
+    assert_eq!(dir.nor(&[OsStr::from_bytes(b"\xff")]), refused("\\xff: no such file"));
+
+    dir.put("a; reboot.gz", b"\x1f\x8b");
+    let message = "a; reboot.gz is compressed. Try: zcat 'a; reboot.gz' | nor";
+    assert_eq!(dir.nor(&["a; reboot.gz"]), refused(message));
+}
+
+#[test]
+fn a_reader_that_stops_early() {
+    let dir = folder("a_reader_that_stops_early");
+    // Far more than a pipe holds, so that writing must fail.
+    dir.put("app.log", "a line\n".repeat(200_000));
+    for flags in [&["--audit"][..], &["--audit", "--json"]] {
+        let mut child = dir.command(&[&["app.log"], flags].concat()).spawn().unwrap();
+        drop(child.stdout.take());
+        let output = child.wait_with_output().unwrap();
+        assert_eq!(output.status.code(), Some(0));
+        assert_eq!(String::from_utf8(output.stderr).unwrap(), "");
+    }
+}
+
+#[test]
+#[cfg(target_os = "linux")]
+fn output_that_cannot_be_written() {
+    let dir = folder("output_that_cannot_be_written");
+    let full = fs::File::options().write(true).open("/dev/full").unwrap();
+    let output = dir.command(&["app.log"]).stdout(full).output().unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(output.stderr, b"nor: the output could not be written\n");
+}

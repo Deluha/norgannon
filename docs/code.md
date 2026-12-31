@@ -112,7 +112,14 @@ impl Findings {
     pub fn marks(&self) -> String;                  // one line per input line, for --audit
     pub fn json(&self, name: &str, marks: bool) -> String;
 }
+
+impl Problem {
+    pub fn message(&self, name: &str) -> String;    // the sentence shown to a person
+}
+pub fn printable(text: &[u8]) -> String;            // safe for a terminal; also for file names
 ```
+
+`Findings` borrows the file.
 
 The command, the page and the scoreboard all call `examine`. None of them reaches inside. Only the command line and the JSON are promised to stay stable; say so in the crate documentation.
 
@@ -140,12 +147,12 @@ The command reads the whole file into memory once. Logs get cut short while they
 | UTF-8 byte-order mark | Skipped |
 | UTF-16 with a byte-order mark | Converted by the command before the library sees it |
 | Bytes that are not UTF-8 | Kept; shown as `\xNN` |
-| A zero byte in the first 8 KiB | Exit 2 |
+| A zero byte in the first 8 KiB, of a UTF-16 file once it is converted | Exit 2, with its position in the file as it was given |
 | Starts with the gzip bytes `1f 8b` | Exit 2, suggesting `zcat` |
 | No newline at the end | The last line may be half written, so anything next to it counts as the edge of the file |
 | Over 4 GiB, or over 4 billion lines | Exit 2 |
 
-File contents are hostile. Before printing, replace control characters (including escape) and characters that reverse text direction with visible codes. If the reader closes the pipe (`nor x | head`), stop quietly.
+File contents are hostile. Before printing, replace control characters (including escape) and characters that reverse text direction or cannot be seen with visible codes. `\x1b` stands for a byte and `\u{202e}` for a longer character. Tabs stay, and so do U+FE0E and U+FE0F, which many emoji carry. If the reader closes the pipe (`nor x | head`), stop quietly.
 
 ## 6. Speed and memory
 
@@ -203,6 +210,7 @@ Everything is packed into one HTML file. The page's rules are in [page.md](page.
 `.github/workflows/ci.yml`, on pull requests and on pushes to `main`, with `permissions: contents: read`:
 
 - **test** on Linux, macOS and Windows: format (Linux only), `clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --locked`.
+- **library** on Linux: the library alone, built for `wasm32-unknown-unknown`, where there is no operating system it could call.
 - **score** on Linux: `cargo score --check`, which fails if the committed results no longer match.
 - **deny**: licences, known vulnerabilities, and a ban on networking crates (`reqwest`, `hyper`, `ureq`, `curl`, `tokio`, `socket2`, `openssl-sys`). Building this tool took 4 min 35 s, so it runs only here.
 - **page**, from session 7: build and `check.mjs`, in Chromium, Firefox and WebKit. From session 8 also `same.mjs` and the ten ways out.
