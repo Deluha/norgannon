@@ -23,8 +23,11 @@ pub enum Label {
 
 pub struct Report {
     pub label: Label,
-    /// How many missing lines it stands for. 0 for a clock that stopped.
+    /// How many missing lines it stands for. 0 for a clock that stopped, and for lines that a long
+    /// gap in the numbers counts already.
     pub count: u64,
+    /// It is about a clock that stopped.
+    stopped: bool,
     pub absent: Vec<Absent>,
 }
 
@@ -127,14 +130,20 @@ fn check_marks(marks: &[u8], promised: [u64; 3], lines: usize, csv: bool) -> Res
     Ok(())
 }
 
-/// Each entry is one line, or as many as its numbers hold. Beside such a long gap, a line named by
-/// another report as well is counted only once, and a counter may take steps larger than 1. So then
-/// the entries only give the most that a report can stand for.
+/// Each entry is one line. A long gap in the numbers stands for as many as it holds, or for fewer if
+/// the counter takes larger steps. A line inside such a gap that another report names as well is
+/// counted with the gap only.
 fn check_counts(reports: &[Report]) -> Result<(), String> {
-    let long_gap = reports.iter().flat_map(|r| &r.absent).any(|entry| entry.numbers.is_some());
-    for Report { count, absent, .. } in reports.iter().filter(|r| r.count > 0) {
+    let entries = || reports.iter().filter(|r| r.label != Label::Edge).flat_map(|r| &r.absent);
+    let gaps: Vec<&Absent> = entries().filter(|entry| entry.stands_for() > 1).collect();
+    let inside = |entry: &Absent| {
+        let (from, to) = entry.place;
+        gaps.iter().any(|gap| from.max(gap.place.0) < to.min(gap.place.1))
+    };
+    for Report { count, absent, .. } in reports.iter().filter(|r| !r.stopped) {
         let most = absent.iter().map(Absent::stands_for).fold(0u64, u64::saturating_add);
-        if *count > most || (*count < most && !long_gap) {
+        let least = absent.iter().filter(|x| x.numbers.is_some() || !inside(x)).count() as u64;
+        if !(least..=most).contains(count) {
             return Err(format!("a report counts {count} lines, but its entries stand for {most}"));
         }
     }
@@ -166,16 +175,14 @@ fn report(value: &Value, lines: usize) -> Result<Report, String> {
     if stopped {
         whole(of, "silent_ms")?;
     }
-    if stopped != (count == 0) {
-        return Err(
-            "count must be 0 for a clock that stopped, with silent_ms, and only then".into()
-        );
+    if stopped && (count, label) != (0, Label::Unusual) {
+        return Err("a clock that stopped, with silent_ms, is unusual and has a count of 0".into());
     }
     let absent = each(of, "absent", |x| entry(x, lines))?;
     if absent.is_empty() {
         return Err("a report without an absent line".into());
     }
-    Ok(Report { label, count, absent })
+    Ok(Report { label, count, stopped, absent })
 }
 
 fn entry(value: &Value, lines: usize) -> Result<Absent, String> {
@@ -198,6 +205,10 @@ fn entry(value: &Value, lines: usize) -> Result<Absent, String> {
         range.ok_or_else(|| "numbers must be the first and the last whole number".to_string())
     });
     let or = if of.contains_key("or") { each(of, "or", name)? } else { vec![] };
+    // Whoever may offer every line of the file as a possibility is always right.
+    if of.contains_key("or") && !(1..=2).contains(&or.len()) {
+        return Err(format!("or offers {} more names, not one or two", or.len()));
+    }
     Ok(Absent { name: name(value)?, or, place: (from, to), numbers: numbers.transpose()? })
 }
 
@@ -312,6 +323,10 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    fn good_name() -> Value {
+        json!({"text": "c", "parts": [{"fixed": "c"}]})
+    }
+
     fn good() -> Value {
         json!({
             "schema": 1, "file": "log", "format": "log", "lines": 4, "from": "10:00", "to": null,
@@ -371,9 +386,34 @@ mod tests {
         long["reports"][0]["count"] = json!(301);
         long["missing"] = json!(301);
         assert!(Answer::read(&long.to_string(), true).is_ok());
+        // The other line of the report lies inside the gap, so it may be counted with it.
+        long["reports"][0]["count"] = json!(300);
+        long["missing"] = json!(300);
+        assert!(Answer::read(&long.to_string(), true).is_ok());
         long["reports"][0]["count"] = json!(302);
         long["missing"] = json!(302);
         assert!(Answer::read(&long.to_string(), true).is_err());
+
+        // A report about nothing but a line inside the gap counts none.
+        let mut inside = good();
+        let mut gap = inside["reports"][0].clone();
+        gap["absent"].as_array_mut().unwrap().truncate(1);
+        gap["absent"][0]["numbers"] = json!([100, 399]);
+        gap["count"] = json!(300);
+        inside["reports"][0]["absent"].as_array_mut().unwrap().remove(0);
+        inside["reports"][0]["count"] = json!(0);
+        inside["reports"].as_array_mut().unwrap().push(gap);
+        inside["missing"] = json!(300);
+        assert!(Answer::read(&inside.to_string(), true).is_ok());
+        // Not if it lies elsewhere.
+        inside["reports"][2]["absent"][0]["place"] = json!([3, 5]);
+        assert!(Answer::read(&inside.to_string(), true).is_err());
+        // One number is no long gap that could hide other lines.
+        inside["reports"][2]["absent"][0]["place"] = json!([0, 5]);
+        inside["reports"][2]["absent"][0]["numbers"] = json!([7, 7]);
+        inside["reports"][2]["count"] = json!(1);
+        inside["missing"] = json!(1);
+        assert!(Answer::read(&inside.to_string(), true).is_err());
     }
 
     #[test]
@@ -425,7 +465,11 @@ mod tests {
             ("/reports/0/absent/0/place", json!([-1, 3])),
             ("/reports/0/absent/0/parts/0", json!({"fixed": "job ", "value": "job "})),
             ("/reports/0/absent/0/parts/3", json!({"unknown": false})),
+            ("/reports/0/count", json!(0)),
+            ("/reports/0/absent/1/or", json!([])),
+            ("/reports/0/absent/1/or", json!([good_name(), good_name(), good_name()])),
             ("/reports/1/count", json!(1)),
+            ("/reports/1/label", json!("missing")),
         ] {
             let mut broken = good();
             *broken.pointer_mut(path).unwrap() = value.clone();

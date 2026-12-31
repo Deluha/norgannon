@@ -2,7 +2,7 @@
 name = "score"
 version = "0.0.0"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.89"
 license = "MIT"
 description = "Measures how much nor finds, and whether it keeps its promises"
 publish = false

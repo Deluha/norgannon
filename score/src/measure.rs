@@ -61,6 +61,8 @@ counts! {
     groups, groups_noticed, groups_promised, groups_broken,
     /// A tenth of the lines of one kind deleted together.
     accidents, accidents_missing, accidents_mentioned,
+    /// Times that several lines went at once, and how often the Oracle notices.
+    together, together_cheat,
 }
 
 /// Deletions per row in the quick mode, and tries with neighbours in the full one.
@@ -79,6 +81,22 @@ enum Task {
     Piece(Vec<usize>),
     Group { lines: Vec<usize>, promised: bool },
     Accident(Vec<usize>),
+}
+
+impl Task {
+    /// The lines, if several go at once.
+    fn together(&self) -> Option<&[usize]> {
+        match self {
+            Task::One(_) => None,
+            Task::Three(lines)
+            | Task::Ten(lines)
+            | Task::Hundred(lines)
+            | Task::ThreeHundred(lines)
+            | Task::Piece(lines)
+            | Task::Group { lines, .. }
+            | Task::Accident(lines) => Some(lines),
+        }
+    }
 }
 
 /// Measures one row. With `every`, each line is deleted in turn, and then several at once.
@@ -105,7 +123,9 @@ pub fn measure(engine: &dyn Engine, row: &Row, every: bool) -> Result<Counts, St
         total.protectable += known.iter().filter(|&&is| is).count() as u64;
         tasks.extend((0..real.len()).map(|i| (s, Task::One(i))));
     }
-    let mut chance = Random::named(&format!("what is deleted from {}", row.name));
+    // A renamed file loses the same lines as the original, so that the two can be compared.
+    let original = row.name.strip_prefix("renamed-").unwrap_or(&row.name);
+    let mut chance = Random::named(&format!("what is deleted from {original}"));
     if every {
         for (s, sample) in samples.iter().enumerate() {
             let (real, _) = &opened[s];
@@ -175,7 +195,11 @@ fn together(
 }
 
 fn run((real, cheat): &(Intact<'_>, Intact<'_>), task: &Task) -> Result<Counts, String> {
-    let zero = Counts::default();
+    let mut zero = Counts::default();
+    if let Some(lines) = task.together() {
+        zero.together = 1;
+        zero.together_cheat = cheat.delete_many(lines)?.any as u64;
+    }
     Ok(match task {
         Task::One(i) => {
             let one = real.delete_one(*i)?;

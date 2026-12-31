@@ -12,7 +12,7 @@ use board::{Board, Entry};
 use corpus::{Origin, Row, Sample};
 use engine::Nor;
 use std::collections::BTreeMap;
-use std::io::IsTerminal;
+use std::io::{IsTerminal, Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
@@ -112,6 +112,8 @@ fn measured(rows: &[Row], every: bool, commit: &str) -> Result<Vec<(String, Entr
         progress(&format!("{} ...", row.name));
         let counts = measure::measure(&Nor, row, every)?;
         // The Oracle knows what was deleted. If the scorer does not believe it, trust no figure.
+        // With several lines gone at once it may be wrong: where the same lines stand twice in a
+        // file, down to the last byte, nobody can say which ones went.
         if counts.cheat != counts.deleted {
             let missed = counts.deleted - counts.cheat;
             return Err(format!("{}: the scorer turned down {missed} right answers", row.name));
@@ -144,16 +146,26 @@ fn every(words: &[&str]) -> Result<bool, String> {
     if ours.is_empty() {
         return Ok(true);
     }
-    // Read only now: others may have written their rows while this one was measuring.
-    let mut board = match std::fs::read_to_string(results_file()) {
-        Ok(text) => Board::read(&text)?,
-        Err(_) => Board::default(),
-    };
-    board.update(ours, &order);
-    let text = board.file(&expected());
-    std::fs::write(results_file(), text).map_err(|e| format!("score/results.txt: {e}"))?;
+    write_down(ours, &order).map_err(|e| format!("score/results.txt: {e}"))?;
     println!("Written to score/results.txt");
     Ok(true)
+}
+
+/// Several files may be measured side by side, so each waits until it has the results for itself.
+fn write_down(rows: Vec<(String, Entry)>, order: &[String]) -> std::io::Result<()> {
+    let mut open = std::fs::OpenOptions::new();
+    let mut file = open.read(true).write(true).create(true).truncate(false).open(results_file())?;
+    file.lock()?;
+    let mut text = String::new();
+    file.read_to_string(&mut text)?;
+    let mut board = match text.is_empty() {
+        true => Board::default(),
+        false => Board::read(&text).map_err(std::io::Error::other)?,
+    };
+    board.update(rows, order);
+    file.rewind()?;
+    file.set_len(0)?;
+    file.write_all(board.file(&expected()).as_bytes())
 }
 
 /// The commit the engine was built from, with a `+` if the engine has been changed since.

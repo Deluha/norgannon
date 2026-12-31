@@ -66,7 +66,7 @@ const DESERVED: &[(Act, &str, &str)] = &[
     (Act::Boaster, "ordinary", "noticed 0, broken 100"),
     (Act::Babbler, "ordinary", "noticed 0, only-wrong 100, placebo 0, extra 14400"),
     (Act::Babbler, "no letters", "noticed 0, placebo 0"),
-    (Act::Lost, "ordinary", "noticed 0"),
+    (Act::Lost, "ordinary", "noticed 0, extra 100, only-wrong 100"),
     (Act::Vague, "ordinary", "noticed 100, close 0, broken 0"),
     (Act::Mumbler, "ordinary", "noticed 0"),
     (Act::Timid, "ordinary", "noticed 0, mentioned 100, only-wrong 0"),
@@ -86,6 +86,11 @@ const DESERVED: &[(Act, &str, &str)] = &[
     (Act::Mover, "ordinary", "noticed 100"),
     (Act::ChangeOfMind, "ordinary", "noticed 100"),
     (Act::ShortCount, "runs", "three 33"),
+    (Act::Choosy, "ordinary", "noticed 100, rebuilt 0, wrong 0"),
+    (Act::Doubter, "ordinary", "noticed 100, rebuilt 100"),
+    (Act::Fifty, "ordinary", "noticed 100, close 100"),
+    (Act::FiftyOne, "ordinary", "noticed 100, close 0"),
+    (Act::Stretcher, "numbered", "noticed 100, rebuilt 0, wrong 0"),
 ];
 
 /// Never rounds to none or to all.
@@ -167,7 +172,8 @@ impl Engine for Says {
         let fake = Fake::new(Act::Silent, file, &Time(None));
         let mut answer: serde_json::Value = serde_json::from_str(&fake.json(file, marks)?).unwrap();
         if !marks {
-            answer["missing"] = self.0.len().into();
+            let counts = self.0.iter().filter_map(|report| report["count"].as_u64());
+            answer["missing"] = counts.sum::<u64>().into();
             answer["reports"] = self.0.clone().into();
         }
         Ok(answer.to_string())
@@ -231,6 +237,41 @@ fn the_parts_are_laid_so_that_the_fewest_words_are_wrong() {
     };
     assert!(two("copied y").wrong && two("copied x").rebuilt);
     assert!(!two("copied a b").noticed && !two("copied ").noticed);
+}
+
+#[test]
+fn the_right_words_must_cover_half_of_the_letters() {
+    let parts = || serde_json::json!([{"fixed": "abc "}, {"unknown": true}]);
+    assert!(judged(&["other", "abc def", "other"], 1, parts()).noticed);
+    assert!(!judged(&["other", "abc defg", "other"], 1, parts()).noticed);
+}
+
+/// The number of a long gap may stand in the middle of a line, among words that are known.
+#[test]
+fn every_number_of_a_long_gap_is_right() {
+    let one = |line: &str, last: u64| {
+        let parts = serde_json::json!([{"fixed": "req "}, {"value": "100"}, {"fixed": " done"}]);
+        let mut report = says(parts, [0, 3]);
+        report["count"] = (last - 99).into();
+        report["absent"][0]["numbers"] = serde_json::json!([100, last]);
+        let lines = ["other", line, "other"].map(String::from);
+        let (log, engine) = (sample("log", &lines), Says(vec![report]));
+        Intact::open(&engine, &log, Rules::default()).unwrap().delete_one(1).unwrap()
+    };
+    for (line, wrong) in [("req 100 done", false), ("req 130 done", false), ("req 160 done", true)]
+    {
+        let one = one(line, 159);
+        assert_eq!((one.noticed, one.rebuilt, one.wrong), (true, false, wrong), "{line}");
+    }
+}
+
+/// Continuous integration colours its logs, and nor takes the codes out before it learns.
+#[test]
+fn colour_is_no_part_of_a_line() {
+    let line = "\x1b[1;32mok\x1b[0m compiled\x1b[K";
+    let one = judged(&["other", line, "other"], 1, serde_json::json!([{"fixed": "ok compiled"}]));
+    assert!(one.rebuilt && one.extra == 0);
+    assert_eq!(super::without_colour("a\x1b[b\x1b[\u{e9}\x1b["), "a\x1b[\u{e9}\x1b[");
 }
 
 /// Trying every way to lay these parts would never end.

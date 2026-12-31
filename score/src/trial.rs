@@ -107,7 +107,22 @@ pub fn cut(raw: &[u8], time: &Time) -> String {
 
 fn readable(raw: &[u8]) -> String {
     let raw = raw.strip_prefix(b"\xef\xbb\xbf").unwrap_or(raw);
-    String::from_utf8_lossy(raw.strip_suffix(b"\r").unwrap_or(raw)).into_owned()
+    without_colour(&String::from_utf8_lossy(raw.strip_suffix(b"\r").unwrap_or(raw)))
+}
+
+/// The codes with which programs colour their lines are no part of what a line says. Each begins
+/// with an escape character and a bracket, and ends with a letter.
+fn without_colour(text: &str) -> String {
+    let mut pieces = text.split("\x1b[");
+    let mut out = pieces.next().unwrap_or_default().to_string();
+    for piece in pieces {
+        let code = piece.trim_start_matches(|c: char| matches!(c, ' '..='?'));
+        match code.chars().next() {
+            Some('@'..='~') => out += &code[1..],
+            _ => out.extend(["\x1b[", piece]),
+        }
+    }
+    out
 }
 
 impl<'a> Intact<'a> {
@@ -173,7 +188,7 @@ impl<'a> Intact<'a> {
         let noticed = !hits.is_empty();
         let mentioned = noticed || self.mentions(new(), i);
         let best = if self.rules.on(Rule::Best) {
-            hits.iter().map(|hit| hit.0).min()
+            hits.iter().map(|hit| hit.0).min_by_key(|fit| fit.order(&self.rules))
         } else {
             hits.first().map(|hit| hit.0)
         };
@@ -267,13 +282,22 @@ impl<'a> Intact<'a> {
         for (at, entry) in self.known.iter().enumerate() {
             old.entry(self.kind(entry)).or_default().push(at);
         }
+        // A long gap that has grown is news, even if its first number is the same.
+        let holds = |old: &Entry, new: &Entry| match (old.absent.numbers, new.absent.numbers) {
+            (Some(old), Some(new)) if self.rules.on(Rule::OldNumbers) => {
+                old.0 <= new.0 && new.1 <= old.1
+            }
+            (old, new) => old.is_some() == new.is_some() || !self.rules.on(Rule::OldNumbers),
+        };
         let overlap = |x: &Entry, y: &Entry| {
             let (from, to) = (x.place.0.max(y.place.0), x.place.1.min(y.place.1));
             from < to || !self.rules.on(Rule::OldPlace)
         };
         let excuses = |entry: &Entry| -> Vec<usize> {
             let same = old.get(&self.kind(entry)).into_iter().flatten().copied();
-            same.filter(|&at| overlap(entry, &self.known[at])).collect()
+            let known =
+                |&at: &usize| overlap(entry, &self.known[at]) && holds(&self.known[at], entry);
+            same.filter(known).collect()
         };
         let mut order: Vec<(bool, usize, Vec<usize>)> = (shown.iter().enumerate())
             .map(|(at, entry)| {
@@ -334,7 +358,11 @@ impl<'a> Intact<'a> {
     }
 
     fn is_close(&self, entry: &Entry) -> bool {
-        entry.width <= CLOSE || !self.rules.on(Rule::CloseWidth)
+        let width = match self.rules.on(Rule::Standing) {
+            true => entry.width,
+            false => entry.place.1 - entry.place.0 - 1,
+        };
+        width <= CLOSE || !self.rules.on(Rule::CloseWidth)
     }
 
     fn is_rebuilt(&self, fit: Fit) -> bool {

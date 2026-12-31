@@ -23,12 +23,24 @@ enum Side {
 /// How many lines have a number on that side.
 pub struct Holders(BTreeMap<(Side, u64), usize>);
 
-/// How well a report fits. The smallest is the best.
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+/// How well a report fits.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Fit {
     pub wrong: usize,
     pub unknown: usize,
     pub names: usize,
+}
+
+impl Fit {
+    /// The smallest is the best.
+    pub fn order(self, rules: &Rules) -> (usize, usize, usize) {
+        let count = |n: usize, rule: Rule| if rules.on(rule) { n } else { 0 };
+        (
+            count(self.wrong, Rule::FewestWrong),
+            count(self.unknown, Rule::FewestUnknown),
+            count(self.names, Rule::FewestNames),
+        )
+    }
 }
 
 impl Line {
@@ -108,11 +120,15 @@ fn fit_name(
     rules: &Rules,
 ) -> Result<(usize, usize), Rule> {
     let unknown = name.parts.iter().filter(|part| **part == Part::Unknown).count();
-    let by_words = wrong_words(&name.parts, line, rules).map(|wrong| (wrong, unknown));
+    let range = range.filter(|_| rules.on(Rule::LongGap));
+    let by_words = match range {
+        // The rest of the line is not known, even if the report does not say so.
+        Some(range) => any_in(range, &name.parts, line, rules).map(|w| (w, unknown.max(1))),
+        None => wrong_words(&name.parts, line, rules).map(|wrong| (wrong, unknown)),
+    };
     if by_words.is_ok() || !rules.on(Rule::BareNumber) {
         return by_words;
     }
-    let range = range.filter(|_| rules.on(Rule::LongGap));
     let Some((first, last)) = range.or_else(|| bare_number(&name.parts).map(|n| (n, n))) else {
         return by_words;
     };
@@ -123,8 +139,31 @@ fn fit_name(
     if rules.on(Rule::NumberUnique) && !same.any(|number| holders.0[number] == 1) {
         return Err(Rule::NumberUnique);
     }
-    // The rest of the line is not known, even if the report does not say so.
     Ok((0, unknown.max(1)))
+}
+
+/// The parts of a long gap show its first number, but each number in it is as good.
+fn any_in(
+    (first, last): (u64, u64),
+    parts: &[Part],
+    line: &Line,
+    rules: &Rules,
+) -> Result<usize, Rule> {
+    let is_first = |part: &Part| match part {
+        Part::Value(text) => text.parse() == Ok(first),
+        _ => false,
+    };
+    let numbers = digits(&line.text);
+    let inside = numbers.filter(|x| x.parse().is_ok_and(|n: u64| (first..=last).contains(&n)));
+    let with = |number: &str| -> Vec<Part> {
+        let swap = |part: &Part| match is_first(part) {
+            true => Part::Value(number.into()),
+            false => part.clone(),
+        };
+        parts.iter().map(swap).collect()
+    };
+    let ways = inside.filter_map(|number| wrong_words(&with(number), line, rules).ok());
+    ways.min().map_or_else(|| wrong_words(parts, line, rules), Ok)
 }
 
 /// Wrong words, then right letters, counted downwards. The smallest is the best.

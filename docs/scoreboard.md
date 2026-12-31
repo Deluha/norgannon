@@ -30,10 +30,11 @@ These words need exact meanings. In a trial build of the scorer, each of them co
 
 - **The time.** The scorer cuts the time, and one space after it, out of every line before comparing. It has its own fixed pattern for each file and never uses nor's reader. The JSON leaves the time out of `text` and `parts` as well.
 - **Fits.** Compare a report's `parts` with the whole deleted line. The fixed words must match. An unknown part matches anything, also nothing. A `value` matches any one word, and is wrong if it is a different one. The words that are right must cover at least half of the line's letters. A line without letters is fitted only by a report that knows every part and has every word right.
-- **A bare number.** A report that gives only a running number fits if the deleted line begins or ends with that number, and no other line has it in the same place. Elsewhere in a line, the same number is often a port or a duration. Punctuation may stand beside it, as in `#1234`. A report with `numbers`, a long gap, fits by any number in it. Such a report never counts as rebuilt.
+- **A bare number.** A report that gives only a running number fits if the deleted line begins or ends with that number, and no other line has it in the same place. Elsewhere in a line, the same number is often a port or a duration. Punctuation may stand beside it, as in `#1234`. A report with `numbers`, a long gap, fits by any number in it. Such a report never counts as rebuilt, and its first number is not a wrong word.
+- **Colour codes** are cut out as well, because nor removes them before it learns.
 - **Its place contains the gap.** Places count the lines of the damaged file, so first turn both ends into line numbers of the untouched file. The deleted line must then lie strictly between them. The width, for *close*, is the number of lines still standing between the two ends.
 - **Equal lines.** If the line sat in a run of lines with the same text, whatever their times, any place in that run counts.
-- **New.** A report is old if the untouched file has one with the same label and text, and their places overlap. Count both in the line numbers of the untouched file. Each old report excuses only one: where four readings were missing before and five are now, the fifth is new.
+- **New.** A report is old if the untouched file has one with the same label and text, and their places overlap. Count both in the line numbers of the untouched file. Each old report excuses only one: where four readings were missing before and five are now, the fifth is new. An old long gap in the numbers excuses a new one only if it held all of its numbers.
 - **Several names.** When a report offers other kinds under `or`, it fits if any of them fits. The one that fits best speaks for the report. Such a report never counts as rebuilt, because nor did not decide.
 - **Best.** Of several reports that fit, the one with the fewest wrong words, then the one with the fewest unknown parts, then the one that offers the fewest names.
 - **Extra** includes a report with the right words in the wrong place. **First** means the first missing line of the first report in the JSON. A report labelled `edge` counts for nothing.
@@ -95,7 +96,7 @@ Never sample when quoting a number. Samples of 120 lines vary by about four poin
 
 `score/results.txt` is committed. It holds one row per file, the averages, the worst file, every limit of section 2 with what was measured, and for each row the commit that produced it. A `+` behind the commit means there were changes on top of it. Nobody types a number into it by hand: the bare counts are at its end, everything above is worked out from them, and `--check` does that again.
 
-Every table has a column for *the cheat*, the Oracle of section 4. It must read 100%. If the scorer turns down one of the Oracle's answers, the command stops, because then no other figure can be trusted. In the tables, *false* counts false reports, *alone* is the share of noticed lines with nothing extra beside them, and *best* is the share that any engine could notice, where the generator knows it.
+Both tables have a column for *the cheat*, the Oracle of section 4: how often it notices what was deleted. For single lines it must read 100%. If the scorer turns down one of those answers, the command stops, because then no other figure can be trusted. For several lines at once it may be slightly less: where the same lines stand twice in a file, down to the last byte, nobody can say which ones went. In the tables, *false* counts false reports, *alone* is the share of noticed lines with nothing extra beside them, and *best* is the share that any engine could notice, where the generator knows it.
 
 A limit that is not met is printed as `FAILS` and does not yet stop CI. Session 3 changes that.
 
@@ -109,7 +110,7 @@ Fourteen fake engines must get the scores they deserve:
 | Oracle | Secretly knows the original | 100% noticed, 100% rebuilt |
 | Boaster | Promises everything, reports nothing | Every promise broken |
 | Babbler | Says nothing about the untouched file, then reports "some line is missing" everywhere | 0% noticed, because nothing it says fits |
-| Lost | The Oracle, but it puts the line at the wrong end of the file | 0% noticed |
+| Lost | The Oracle, but it puts the line at the wrong end of the file | 0% noticed, all answered only by a wrong one |
 | Vague | The Oracle, but its place is always the whole file | 100% noticed, 0% close |
 | Mumbler | The Oracle, but it says only the first three quarters of the line | 0% noticed |
 | Timid | The Oracle, but it labels everything unusual | 0% noticed, 100% mentioned |
@@ -120,9 +121,9 @@ Fourteen fake engines must get the scores they deserve:
 | Stammer | The Oracle, but beside each report it gives a vaguer one and one with a wrong word | 100% noticed, 100% rebuilt, 0% wrong value |
 | Far end | The Oracle, on a file with runs of equal lines. It names the other end of the run | 100% noticed |
 
-The six from Lost to Slip are there because of a trial. With only the first four, five rules of the scorer could be taken out one at a time, and every fake still got its score. So the tests are tested: each rule of section 1 has a switch, a test turns them off one by one, and at least one fake must then fail. If a rule survives, add a fake for it.
+The six from Lost to Slip are there because of a trial. With only the first four, five rules of the scorer could be taken out one at a time, and every fake still got its score. So the tests are tested: each rule of section 1 has a switch, a test turns them off one by one, and at least one fake must then fail. Colour codes have an ordinary test instead. If a rule survives, add a fake for it.
 
-The fourteen left some rules untouched. Nine more catch those:
+The fourteen left some rules untouched. More fakes catch those:
 
 | Fake | What it does | Must score |
 |---|---|---|
@@ -135,6 +136,10 @@ The fourteen left some rules untouched. Nine more catch those:
 | Mover | Says beforehand that each line is missing at the end of the file, and afterwards names the right place | 100% noticed |
 | Change of mind | Beforehand it calls each line unusual and something else missing. Afterwards it is the Oracle | 100% noticed |
 | Short count | The Oracle, but it names only the first of several lines | 1 of 3 equal neighbours named |
+| Choosy | Gives the whole line with one wrong word, and beside it the line with one unknown word | 100% noticed, 0% wrong value |
+| Doubter | The Oracle, but first it gives the same line with another name under `or` | 100% rebuilt |
+| Fifty, Fifty-one | The Oracle, but its place still has 50 or 51 lines in it | 100% and 0% close |
+| Stretcher | Knows a long gap in the numbers beforehand. After a deletion the gap reaches further | 100% noticed |
 
 `cargo test -p score taken_out -- --nocapture` lists every rule and the fakes that fail without it.
 

@@ -72,6 +72,18 @@ pub enum Act {
     ChangeOfMind,
     /// The Oracle, but of several lines it names only the first: a third of three equal ones.
     ShortCount,
+    /// Gives the whole line with a wrong word, and beside it the line with a gap: 100% noticed, 0%
+    /// wrong value.
+    Choosy,
+    /// The Oracle, but first it gives the same line with another name under `or`: 100% rebuilt.
+    Doubter,
+    /// The Oracle, but its place leaves room for exactly 50 lines: 100% close.
+    Fifty,
+    /// The same for 51 lines: 0% close.
+    FiftyOne,
+    /// Knows a long gap in the numbers from the start. After a deletion the gap begins at the same
+    /// number, but reaches as far as the deleted line: 100% noticed on a numbered log.
+    Stretcher,
 }
 
 impl Act {
@@ -99,6 +111,11 @@ impl Act {
         Act::Mover,
         Act::ChangeOfMind,
         Act::ShortCount,
+        Act::Choosy,
+        Act::Doubter,
+        Act::Fifty,
+        Act::FiftyOne,
+        Act::Stretcher,
     ];
 }
 
@@ -136,6 +153,18 @@ fn fixed(text: &str) -> Vec<Part> {
 
 fn missing(parts: Vec<Part>, place: (usize, usize)) -> Say {
     Say { label: Label::Missing, names: vec![parts], place, numbers: None }
+}
+
+/// A gap in the running numbers from 1 to this one.
+fn gap_to(last: u64, place: (usize, usize)) -> Say {
+    let parts = vec![Part::Fixed("#".into()), Part::Value("1".into()), Part::Unknown];
+    Say { numbers: Some((1, last)), ..missing(parts, place) }
+}
+
+/// A place around the gap after line `before` with so many of the `kept` lines in it.
+fn room(before: usize, lines: usize, kept: usize) -> (usize, usize) {
+    let from = before.saturating_sub(lines / 2).min(kept - lines);
+    (from, from + lines + 1)
 }
 
 impl Fake {
@@ -182,6 +211,7 @@ impl Fake {
                 says.push(missing(fixed("some line is missing"), (0, n + 1)));
                 says
             }
+            Act::Stretcher => vec![gap_to(999, (0, n + 1))],
             _ => vec![],
         }
     }
@@ -266,6 +296,22 @@ impl Fake {
                 let mut says = self.somewhere(kept);
                 says.extend(gone.iter().map(oracle));
                 says
+            }
+            Act::Choosy => each(&|line, say| {
+                let wrong = missing(with_word(line, Part::Value("wrong".into())), say.place);
+                vec![wrong, Say { names: vec![with_word(line, Part::Unknown)], ..say }]
+            }),
+            Act::Doubter => each(&|line, say| {
+                let names = vec![fixed(line), other()];
+                vec![Say { names, ..missing(vec![], say.place) }, say]
+            }),
+            Act::Fifty => each(&|_, say| vec![Say { place: room(say.place.0, 50, kept), ..say }]),
+            Act::FiftyOne => {
+                each(&|_, say| vec![Say { place: room(say.place.0, 51, kept), ..say }])
+            }
+            Act::Stretcher => {
+                let number = |i: usize| digits(&self.lines[i]).next().and_then(|x| x.parse().ok());
+                gone.iter().map(|x| gap_to(number(x.0).unwrap_or(999), whole)).collect()
             }
             Act::ShortCount => gone.iter().take(1).map(oracle).collect(),
         }

@@ -64,7 +64,7 @@ const ONE: [Column; 13] = [
     good("cheat", |c| (c.cheat, c.deleted)),
 ];
 
-const MANY: [Column; 13] = [
+const MANY: [Column; 14] = [
     good("3 lines", |c| (c.three_named, 3 * c.three)),
     good("gaps", |c| (c.three_gaps, c.three)),
     good("10 lines", |c| (c.ten_named, 10 * c.ten)),
@@ -78,6 +78,7 @@ const MANY: [Column; 13] = [
     good("tenth missing", |c| (c.accidents_missing, c.accidents)),
     good("mentioned", |c| (c.accidents_mentioned, c.accidents)),
     good("kinds", |c| (c.accidents, 0)),
+    good("cheat", |c| (c.together_cheat, c.together)),
 ];
 
 type Count = fn(&Counts) -> u64;
@@ -229,7 +230,11 @@ impl Board {
                 let counts = Counts::from_values(&values?)?;
                 Some((name.to_string(), Entry { counts, commit: commit.to_string() }))
             };
-            rows.push(row().ok_or_else(|| bad("a line of counts cannot be read"))?);
+            let row = row().ok_or_else(|| bad("a line of counts cannot be read"))?;
+            if rows.iter().any(|(name, _)| *name == row.0) {
+                return Err(bad(&format!("{} is there twice", row.0)));
+            }
+            rows.push(row);
         }
         Ok(Board { rows })
     }
@@ -489,6 +494,14 @@ mod tests {
         let again = Board::read(&text).unwrap();
         assert_eq!(board.rows, again.rows);
         assert_eq!(text, again.file(&BTreeMap::new()));
+    }
+
+    #[test]
+    fn a_row_cannot_be_there_twice() {
+        let mut board = board();
+        board.rows.push(board.rows[0].clone());
+        let error = Board::read(&board.file(&BTreeMap::new())).err().unwrap();
+        assert!(error.contains("OpenSSH is there twice"), "{error}");
     }
 
     #[test]
