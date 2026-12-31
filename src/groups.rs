@@ -419,8 +419,12 @@ impl Grouping {
         let lines = &self.lines[about.from as usize..about.to as usize];
         // Places count from 1 here. START stands at 0 and END behind the last line.
         let end = lines.len() + 1;
-        let places: Vec<usize> =
-            gone.iter().filter_map(|line| Some(lines.binary_search(line).ok()? + 1)).collect();
+        let places: Vec<usize> = if gone.len() < lines.len() {
+            gone.iter().filter_map(|line| Some(lines.binary_search(line).ok()? + 1)).collect()
+        } else {
+            let all = (1..).zip(lines);
+            all.filter(|(_, line)| gone.binary_search(line).is_ok()).map(|(at, _)| at).collect()
+        };
         let is_line = |at: usize| (1..end).contains(&at);
         let stays = |at: usize| !is_line(at) || places.binary_search(&at).is_err();
         let before = |at: usize| (0..at).rev().find(|&at| stays(at));

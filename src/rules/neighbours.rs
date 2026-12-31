@@ -73,7 +73,7 @@ struct Counted<'t> {
 }
 
 impl Counted<'_> {
-    fn same(&self, x: &[Kind], y: &[Kind]) -> i64 {
+    fn same<const N: usize>(&self, x: &[Kind; N], y: &[Kind; N]) -> i64 {
         i64::from(self.loss.of != NONE && x == y)
     }
 
@@ -130,6 +130,8 @@ pub struct Neighbours<'m> {
     suspects: Suspects,
     /// Answers already worked out, because the same neighbours come again and again.
     known: Map<(Spot, Loss, Excuse), Option<Best>>,
+    /// Spots where nothing can have the odds, whichever line is lost. Most spots in a busy file are.
+    hopeless: Map<Spot, bool>,
     votes: Vec<Vote>,
     /// Lines placed into a gap after another one.
     placed: Vec<Placed>,
@@ -155,6 +157,7 @@ impl<'m> Neighbours<'m> {
             gone,
             suspects: seed.map(),
             known: seed.map(),
+            hopeless: seed.map(),
             votes: Vec::new(),
             placed: Vec::new(),
             nearly: Vec::new(),
@@ -520,6 +523,9 @@ impl<'m> Neighbours<'m> {
     /// The best kind for a spot, if its odds are good enough, with this very gap and the ghosts
     /// the rule has now left out of what speaks against it.
     fn best(&mut self, spot: Spot, loss: Loss, excuse: Excuse) -> Option<Best> {
+        if self.is_hopeless(spot) {
+            return None;
+        }
         if let Some(best) = self.known.get(&(spot, loss, excuse)) {
             return *best;
         }
@@ -534,6 +540,42 @@ impl<'m> Neighbours<'m> {
         };
         self.known.insert((spot, loss, excuse), best);
         best
+    }
+
+    /// A loss changes no count by more than two. If the best kind would fail the odds even then, no
+    /// loss has to be looked at. Where the rule has ghosts now, a kind had the odds already.
+    fn is_hopeless(&mut self, spot: Spot) -> bool {
+        if let Some(known) = self.hopeless.get(&spot) {
+            return *known;
+        }
+        let Spot { grouping, before: z, a, b } = spot;
+        let table = &self.model.groups.all[grouping as usize];
+        let suspects = self.suspects.get(&spot).copied().unwrap_or(0);
+        let least = |against: u32| 2 * u64::from(against.saturating_sub(suspects + 3)) + 1;
+        let most = |count: u32| u64::from(count) + 3;
+        let has_hope = if a == NONE || b == NONE {
+            let side = if b == NONE { a } else { b };
+            let (kinds, all) = table.beside(side, b == NONE);
+            let mut seen = kinds.iter().map(|&t| match b {
+                NONE => table.pairs(side, t),
+                _ => table.pairs(t, side),
+            });
+            seen.any(|seen| Fraction(2 * most(seen), least(all - seen)).reaches(ODDS))
+        } else {
+            let against = if z == NONE { table.pairs(a, b) } else { table.triples(z, a, b) };
+            let ends = [a, b].into_iter().filter(|&t| t < NONE);
+            table.between(a, b).chain(ends).any(|t| {
+                let (first, second, all) = match z {
+                    NONE => (table.pairs(a, t), table.pairs(t, b), table.count_of(t)),
+                    z => (table.triples(z, a, t), table.triples(a, t, b), table.pairs(a, t)),
+                };
+                let product = u128::from(2 * most(first)) * u128::from(most(second));
+                let all = u64::from(all.saturating_sub(3).max(1));
+                product >= u128::from(ODDS) * u128::from(all) * u128::from(least(against))
+            })
+        };
+        self.hopeless.insert(spot, !has_hope);
+        !has_hope
     }
 
     /// The kind that nearly always comes directly after `a`, or directly before `b`. Its votes are
