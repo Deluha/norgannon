@@ -152,7 +152,7 @@ pub fn promises(
         };
         let is_said = |ghost: &Ghost| {
             spokesmen(*ghost).all(|other| other.holds && other.inside)
-                && !released.iter().any(|other| is_loud(other) && is_same_line(ghost, other))
+                && !released.iter().any(|other| is_same_line(ghost, other))
                 && !old.iter().any(|(other, at)| {
                     // A line that is missing already must not swallow this one, nor may the new
                     // report merely take the place of one that goes or moves.
@@ -194,7 +194,16 @@ pub fn promises(
             let mut same: Vec<&&&Guard> =
                 said.iter().filter(|x| core::ptr::eq(**x, *guard) || same(x)).collect();
             same.sort_by(|x, y| best_known(&x.ghost, &y.ghost));
-            let sure = same.iter().position(|guard| is_kept(guard)).unwrap_or(0);
+            // One that knows the words may be taken in by another report, and take them along.
+            let stays = |guard: &Guard| {
+                !said.iter().any(|other| {
+                    who_speaks(&other.ghost, &guard.ghost).is_lt()
+                        && is_same_line(&other.ghost, &guard.ghost)
+                        && !is_same_line(&other.ghost, ghost)
+                })
+            };
+            let sure = same.iter().position(|guard| is_kept(guard) && stays(guard));
+            let sure = sure.unwrap_or(same.len() - 1);
             let mut words = Words { is_whole: true, letters: usize::MAX };
             for other in &same[..=sure] {
                 let ghost = &other.ghost;

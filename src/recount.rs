@@ -30,14 +30,17 @@ pub fn count_anew(
             && account.might_afford(rule.family)
             && !account.affords(rule.family, 1, SPARE_GUARDS)
     };
+    // Where the votes are close, the loss may give a gap of one rule to its neighbour. So the gaps
+    // of all rules that look at the same kind are asked about.
+    let place = |rule: &Rule| Rule { expects: 0, ..*rule };
     let mut gaps: Map<Rule, Vec<Ghost>> = seed.map();
     let mut lines: Map<Rule, Vec<u32>> = seed.map();
     for (rule, _) in accounts.iter().filter(|(rule, account)| is_at_limit(rule, account)) {
-        gaps.insert(*rule, Vec::new());
+        gaps.insert(place(rule), Vec::new());
         lines.insert(*rule, Vec::new());
     }
     for ghost in raw {
-        if let Some(gaps) = gaps.get_mut(&ghost.rule) {
+        if let Some(gaps) = gaps.get_mut(&place(&ghost.rule)) {
             gaps.push(*ghost);
         }
     }
@@ -71,7 +74,8 @@ pub fn count_anew(
             table.take_out(group, &model.kinds, &gone, &mut undo);
         }
         for (_, rule) in same {
-            let verdict = would_speak(model, *rule, line, &groups, &gaps[rule], &lines[rule], seed);
+            let verdict =
+                would_speak(model, *rule, line, &groups, &gaps[&place(rule)], &lines[rule], seed);
             let (raises, guards, ghosts) = verdict;
             let nearly = accounts[rule].nearly;
             let account = Account { guards, ghosts: ghosts + nearly, ..Account::default() };

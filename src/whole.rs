@@ -6,10 +6,11 @@
 use alloc::vec::Vec;
 
 use crate::audit::{Heard, Reader, is_like};
+use crate::groups::ANY;
 use crate::groups::Change;
 use crate::hash::{Map, Seed};
 use crate::rules::neighbours::Neighbours;
-use crate::rules::{Account, Ghost, Label, Model, Placed, Rule, Shelf, settle};
+use crate::rules::{Account, Ghost, Label, Model, Placed, Rule, Shelf, is_same_line, settle};
 
 /// Groups tried in each grouping.
 const TRIED: usize = 200;
@@ -132,6 +133,7 @@ fn is_heard(
         for rule in rules {
             if let Some(account) = accounts.get_mut(&rule) {
                 account.guards = account.guards.saturating_sub(1);
+                account.firm = account.firm.saturating_sub(1);
             }
         }
     }
@@ -158,10 +160,22 @@ fn is_heard(
         let ends = [ghost.gap.left, ghost.gap.right];
         ends.into_iter().flatten().all(|line| gone.binary_search(&line).is_err())
     };
-    let near = |ghost: &&(Ghost, u32)| {
-        ghosts[..new].iter().any(|x| x.gap.lo < ghost.0.gap.hi && ghost.0.gap.lo < x.gap.hi)
+    // An open end reaches further, because lines that it counts are gone.
+    let more = gone.len() as u32;
+    let widened = |mut ghost: Ghost| {
+        if ghost.gap.left.is_none() {
+            ghost.gap.lo = ghost.gap.lo.saturating_sub(more);
+        }
+        if ghost.gap.right.is_none() {
+            ghost.gap.hi = ghost.gap.hi.saturating_add(more);
+        }
+        ghost
     };
-    let nearby: Vec<Ghost> = old.overlapping(lo, hi).filter(near).map(|x| x.0).collect();
+    let near = |ghost: &Ghost| {
+        ghosts[..new].iter().any(|x| x.gap.lo < ghost.gap.hi && ghost.gap.lo < x.gap.hi)
+    };
+    let nearby = old.overlapping(lo.saturating_sub(more), hi.saturating_add(more));
+    let nearby: Vec<Ghost> = nearby.map(|x| widened(x.0)).filter(near).collect();
     ghosts.extend(nearby.iter().filter(|ghost| whole(ghost)));
     let keep = settle(&ghosts, &model.kinds, seed);
     ghosts[..new].iter().zip(keep).any(|(ghost, stays)| {
@@ -174,7 +188,15 @@ fn is_heard(
                 && has_its_number(heard, model, ghost, line)
                 && Reader::new(line, model, heard.rhythms).recognises(ghost, 0)
         };
+        // As for a single line: count only guards that will surely be left.
+        let account = &accounts[&ghost.rule];
+        let kin = if ghost.rule.family.is_rhythm() { 2 * gone.len() } else { 0 };
+        let is_taken = |other: &Ghost| {
+            ghost.kind() == ANY && other.kind() != ANY && is_same_line(ghost, other)
+        };
         stays
+            && account.affords(ghost.rule.family, 0, kin as u32)
+            && !nearby.iter().any(is_taken)
             && !is_ignored(ghost)
             && (grouping == 0 || table.survives_without(&groups, gone, model.kinds.lines()))
             && !nearby.iter().any(|other| is_like(other, ghost))

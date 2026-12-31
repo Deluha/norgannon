@@ -781,6 +781,8 @@ impl<'m> Rhythms<'m> {
             {
                 continue;
             }
+            // With a fast clock, two steps may be long enough for three.
+            let is_two = |step: i64| steps_in(twice, step) == 2;
             let line = beat.line;
             let mut gap = Gap {
                 grouping: rule.grouping,
@@ -803,13 +805,18 @@ impl<'m> Rhythms<'m> {
                 (gap.lo, gap.hi) = place;
             }
             let still = |step: i64| {
-                fits(family, twice, 2 * step, step)
+                is_two(step)
+                    && fits(family, twice, 2 * step, step)
                     && steps.iter().all(|&one| fits(family, one, step, step))
             };
-            let holds = gap.lo < line + 1 && line + 1 < gap.hi;
+            if !is_two(step) {
+                (gap.lo, gap.hi) = (before.line + 1, after.line + 1);
+            }
+            let holds = is_two(step) && gap.lo < line + 1 && line + 1 < gap.hi;
             out.push(Guard {
                 line,
-                ghost: Ghost { numbers, ..self.ghost(rule, lost, other, gap) },
+                // What the report would really have, without any excuse.
+                ghost: Ghost { numbers, ..self.ghost(rule, lost, total - regular, gap) },
                 holds,
                 inside: holds,
                 firm: is_sure && still(range.0) && still(range.1),

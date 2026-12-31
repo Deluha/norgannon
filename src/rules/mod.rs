@@ -241,22 +241,27 @@ impl Account {
 
 pub type Accounts = Map<Rule, Account>;
 
-/// The lines that explain why nothing is missing in a gap.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Reason {
-    Nothing,
-    /// This line alone. Without it the gap would be a ghost.
-    Only(u32),
-    Several,
+/// The lines that explain why nothing is missing in a gap: the first few of them. Without any one of
+/// them the gap may be a ghost, because one line can be the reason why another looks like one.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
+pub struct Reasons {
+    lines: [u32; Reasons::MOST],
+    count: usize,
 }
 
-impl Reason {
-    fn and(self, line: u32) -> Reason {
-        match self {
-            Reason::Nothing => Reason::Only(line),
-            Reason::Only(known) if known == line => self,
-            _ => Reason::Several,
+impl Reasons {
+    const MOST: usize = 4;
+
+    fn and(mut self, line: u32) -> Reasons {
+        if self.count < Reasons::MOST && !self.lines().contains(&line) {
+            self.lines[self.count] = line;
+            self.count += 1;
         }
+        self
+    }
+
+    pub fn lines(&self) -> &[u32] {
+        &self.lines[..self.count]
     }
 }
 
@@ -285,12 +290,11 @@ impl Model<'_> {
         t: Kind,
         gone: Gone,
         pairs: &impl Fn(Kind, Kind) -> u32,
-    ) -> Reason {
-        let reason = self.moved(gap, at, ends, t, gone, pairs);
+    ) -> Reasons {
+        let reasons = self.moved(gap, at, ends, t, gone, pairs);
         match gap.grouping {
-            _ if reason == Reason::Several => reason,
-            0 => self.next_in_its_job(gap, ends, t, gone).fold(reason, Reason::and),
-            _ => self.variants(gap, t, gone).fold(reason, Reason::and),
+            0 => self.next_in_its_job(gap, ends, t, gone).fold(reasons, Reasons::and),
+            _ => self.variants(gap, t, gone).take(Reasons::MOST).fold(reasons, Reasons::and),
         }
     }
 
@@ -304,7 +308,7 @@ impl Model<'_> {
         t: Kind,
         gone: Gone,
         pairs: &impl Fn(Kind, Kind) -> u32,
-    ) -> Reason {
+    ) -> Reasons {
         let table = &self.groups.all[gap.grouping as usize];
         let group = table.lines(&table.groups[gap.group as usize]);
         let stays = |&line: &u32| !is_gone(gone, line);
@@ -322,7 +326,8 @@ impl Model<'_> {
         let before = (0..at).rev().filter(|&i| stays(&group[i])).take(MOVED);
         let after = (at..group.len()).filter(|&i| stays(&group[i])).take(MOVED);
         let all = before.chain(after).filter(|&i| kind_of(&group[i]) == t);
-        all.filter(is_astray).map(|i| group[i]).take(2).fold(Reason::Nothing, Reason::and)
+        let astray = all.filter(is_astray).map(|i| group[i]).take(Reasons::MOST);
+        astray.fold(Reasons::default(), Reasons::and)
     }
 
     /// In the whole file the lines of several jobs mix. The missing line may simply be the next one

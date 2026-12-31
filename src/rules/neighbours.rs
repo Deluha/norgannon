@@ -7,7 +7,8 @@
 use alloc::vec::Vec;
 
 use super::{
-    Accounts, Family, Fraction, Gap, Ghost, Gone, Model, Placed, Reason, Rule, are_sisters, is_gone,
+    Accounts, Family, Fraction, Gap, Ghost, Gone, Model, Placed, Reasons, Rule, are_sisters,
+    is_gone,
 };
 use crate::groups::{END, Grouping, Hole, NONE, START};
 use crate::hash::{Map, Seed};
@@ -41,9 +42,11 @@ struct Loss {
     around: [Kind; 4],
     /// Another line of that kind is gone as well.
     twice: bool,
+    /// A kind that loses a vote while all others win one. Otherwise NONE.
+    behind: Kind,
 }
 
-const NO_LOSS: Loss = Loss { of: NONE, around: [NONE; 4], twice: false };
+const NO_LOSS: Loss = Loss { of: NONE, around: [NONE; 4], twice: false, behind: NONE };
 
 /// How much of what speaks against a line is left out.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -60,7 +63,7 @@ impl Loss {
     fn new(of: Kind, before: Kind, [a, b]: [Kind; 2], next: Kind) -> Loss {
         // The rules that look at one or two lines do not ask what stands further away.
         let next = if before == NONE { NONE } else { next };
-        Loss { of, around: [before, a, b, next], twice: false }
+        Loss { of, around: [before, a, b, next], twice: false, behind: NONE }
     }
 }
 
@@ -289,7 +292,7 @@ impl<'m> Neighbours<'m> {
         // The rule may see the same there already.
         let now = self.best(Spot { before: of, ..spot }, NO_LOSS, Excuse::Given);
         if now.is_some_and(|now| now.kind == best.kind)
-            || self.explain(gap, at, spot, best.kind, loss, &[line]) != Reason::Nothing
+            || self.explain(gap, at, spot, best.kind, loss, &[line]) != Reasons::default()
         {
             return;
         }
@@ -332,11 +335,35 @@ impl<'m> Neighbours<'m> {
         let [_, a, b] = ends;
         let spot = spot_of(family, ghost.gap.grouping, ends);
         let once = Loss::new(kinds.of(line), spot.before, [a, b], next);
-        let again = self.best(spot, Loss { twice: true, ..once }, Excuse::Given);
-        let mut firm = again.is_some_and(|best| best.kind == ghost.kind());
+        let kind = kinds.of(line);
+        let expects = ghost.kind();
+        // The same winner, and the line is still among the names.
+        let is_same = |best: Option<Best>| {
+            best.is_some_and(|best| {
+                let is_sister = !best.share.is_sure() && are_sisters(kinds, best.kind, kind);
+                let is_named = best.kind == kind || best.others.contains(&kind) || is_sister;
+                best.kind == expects && is_named
+            })
+        };
+        let twice = Loss { twice: true, ..once };
+        let mut firm = is_same(self.best(spot, twice, Excuse::Given));
+        if ghost.others[0] != NONE || !ghost.is_clear() {
+            // Where the votes are close, another of the kinds may take the lead.
+            let rivals = Loss { behind: expects, ..once };
+            firm &= is_same(self.best(spot, rivals, Excuse::Given));
+        }
+        let places = model.groups.places(line).iter();
+        if places.filter(|place| place.grouping == ghost.gap.grouping).count() > 1 {
+            // Its other group changes too.
+            firm &= is_same(self.best(spot, twice, Excuse::Placed));
+        }
         if self.suspects.contains_key(&spot) {
             let unexcused = self.best(spot, once, Excuse::Refused);
-            firm &= unexcused.is_some_and(|best| best.kind == ghost.kind());
+            firm &= is_same(unexcused);
+            if let Some(best) = unexcused.filter(|best| best.kind == expects) {
+                // What the report would really have. It decides which rule speaks.
+                ghost.odds = best.odds;
+            }
         }
         Guard { line, ghost, holds, inside, firm, gaps: 1, kin: 0 }
     }
@@ -409,14 +436,14 @@ impl<'m> Neighbours<'m> {
         if !self.is_due(family, gap, best.kind, [a, b], loss, gone) {
             return None;
         }
-        let reason = self.explain(gap, at, spot, best.kind, loss, gone);
-        if reason != Reason::Nothing && (line.is_some() || reason == Reason::Several) {
+        let reasons = self.explain(gap, at, spot, best.kind, loss, gone);
+        if reasons != Reasons::default() && line.is_some() {
             return None;
         }
         let mut ghost = self.ghost(family, gap, spot, &best);
         ghost.before = before.filter(|_| spot.before != NONE && z != START);
-        if let Reason::Only(line) = reason {
-            self.held_back.push((line, ghost));
+        if reasons != Reasons::default() {
+            self.held_back.extend(reasons.lines().iter().map(|&line| (line, ghost)));
             return None;
         }
         Some((spot, ghost))
@@ -477,7 +504,15 @@ impl<'m> Neighbours<'m> {
         (ghosts, guards)
     }
 
-    fn explain(&self, gap: &Gap, at: usize, spot: Spot, t: Kind, loss: Loss, gone: Gone) -> Reason {
+    fn explain(
+        &self,
+        gap: &Gap,
+        at: usize,
+        spot: Spot,
+        t: Kind,
+        loss: Loss,
+        gone: Gone,
+    ) -> Reasons {
         let counted = Counted { table: &self.model.groups.all[gap.grouping as usize], loss };
         let pairs = |x: Kind, y: Kind| u32::try_from(counted.pairs(x, y)).unwrap_or(0);
         self.model.explain(gap, at, [spot.a, spot.b], t, gone, &pairs)
@@ -596,7 +631,7 @@ impl<'m> Neighbours<'m> {
                 .or_else(|| ask(self, Family::Before))
                 .or_else(|| ask(self, Family::Between));
             let Some((family, spot, best)) = found else { return };
-            if self.explain(gap, at, spot, best.kind, NO_LOSS, self.gone) != Reason::Nothing {
+            if self.explain(gap, at, spot, best.kind, NO_LOSS, self.gone) != Reasons::default() {
                 return;
             }
             let ghost = Ghost { nth, ..self.ghost(family, gap, spot, &best) };
@@ -692,7 +727,7 @@ impl<'m> Neighbours<'m> {
         };
         // Judged as if one more stood in the gap.
         let votes = |t: Kind| {
-            let more = i64::from(!(loss.twice && t == loss.of));
+            let more = i64::from(!(loss.twice && t == loss.of)) - i64::from(loss.behind == t);
             u64::try_from(seen(t) + more).unwrap_or(0)
         };
         let all = table.beside(side, is_after).0;
@@ -725,7 +760,7 @@ impl<'m> Neighbours<'m> {
         let Spot { grouping, before: z, a, b } = spot;
         let table = &self.model.groups.all[grouping as usize];
         let counted = Counted { table, loss };
-        let Loss { of, twice, .. } = loss;
+        let Loss { of, twice, behind, .. } = loss;
         let is_lost = of != NONE;
         let against = if z == NONE { counted.pairs(a, b) } else { counted.triples(z, a, b) };
         let against = 2 * u64::try_from(against - i64::from(skip)).unwrap_or(0) + 1;
@@ -749,6 +784,8 @@ impl<'m> Neighbours<'m> {
                 z => (counted.triples(z, a, t), counted.triples(a, t, b), counted.pairs(a, t)),
             };
             let more = i64::from(!(twice && t == of));
+            let more = more - i64::from(behind == t);
+            let first = first + i64::from(behind != NONE && behind != t);
             let corrected = |count: i64| u64::try_from(count + more).unwrap_or(0);
             let (first, second, all) = (corrected(first), corrected(second), corrected(all));
             if first < 2 || second < 2 {
