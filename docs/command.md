@@ -347,7 +347,7 @@ Positions count from 0. For a pipe, the name is `standard input`. The words are 
 | `file` | The name without its folder, or `standard input` |
 | `format` | `log` or `csv` |
 | `lines` | Lines in the file. In a CSV these include the header |
-| `from`, `to` | The first and the last time as the file writes them, or `null` if the lines carry no time |
+| `from`, `to` | The first and the last time as the file writes them, or `null` if the lines carry no time. A last line without a line end may be half written, so it is left out here and in `vanish_kinds` |
 | `missing` | Lines labelled missing, without those left out by `--ignore`. More than 0 means exit code 1 |
 | `label` | `missing`, `unusual` or `edge` |
 | `count` | How many missing lines the report stands for. 0 for a clock that stopped: it has `silent_ms` instead, the length of the silence. Also 0 if every line of the report lies in a long gap of running numbers with the same label, because the gap has counted them already |
