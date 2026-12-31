@@ -656,7 +656,13 @@ impl<'m> Neighbours<'m> {
         } else {
             let against = if z == NONE { table.pairs(a, b) } else { table.triples(z, a, b) };
             let ends = [a, b].into_iter().filter(|&t| t < NONE);
-            table.between(a, b).chain(ends).any(|t| {
+            // A loss can bring any kind after three of one kind.
+            let (all, few) = match z == NONE || z == a && a == b {
+                true => (Some(table.between(a, b)), None),
+                false => (None, Some(table.between_after(z, a, b))),
+            };
+            let all = all.into_iter().flatten().chain(few.into_iter().flatten());
+            all.chain(ends).any(|t| {
                 let (first, second, all) = match z {
                     NONE => (table.pairs(a, t), table.pairs(t, b), table.count_of(t)),
                     z => (table.triples(z, a, t), table.triples(a, t, b), table.pairs(a, t)),
@@ -726,7 +732,16 @@ impl<'m> Neighbours<'m> {
         let known = |t: Kind| table.pairs(a, t) > 0 && table.pairs(t, b) > 0;
         let new = [a, if a == b { NONE } else { b }].into_iter();
         let new = new.filter(|&t| is_lost && t < NONE && !known(t));
-        for t in table.between(a, b).chain(new) {
+        // Three in a row can be new because of the loss only with one of its neighbours.
+        let (all, few) = match z == NONE || z == a && a == b {
+            true => (Some(table.between(a, b)), None),
+            false => (None, Some(table.between_after(z, a, b))),
+        };
+        let is_listed = |t: Kind| z == NONE || z == a && a == b || table.triples(z, a, t) > 0;
+        let beside = [a, if a == b { NONE } else { b }].into_iter();
+        let beside = beside.filter(|&t| t < NONE && known(t) && !is_listed(t));
+        let all = all.into_iter().flatten().chain(few.into_iter().flatten()).chain(beside);
+        for t in all.chain(new) {
             let (first, second, all) = match z {
                 NONE => (counted.pairs(a, t), counted.pairs(t, b), counted.count_of(t)),
                 z => (counted.triples(z, a, t), counted.triples(a, t, b), counted.pairs(a, t)),

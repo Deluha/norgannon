@@ -54,6 +54,8 @@ struct Counts {
     triples: Map<(Kind, Kind, Kind), u32>,
     /// What came directly after, and directly before, each kind. Sorted.
     after: Map<Kind, Vec<Kind>>,
+    /// What came directly after two kinds. Sorted.
+    after_two: Map<(Kind, Kind), Vec<Kind>>,
     before: Map<Kind, Vec<Kind>>,
     /// How often each kind was followed, and preceded, by anything known.
     followed: Map<Kind, u32>,
@@ -79,6 +81,8 @@ pub enum Change {
     Triple([Kind; 3], i32),
     /// This pair was never seen before.
     New([Kind; 2]),
+    /// Nor were these three.
+    NewTriple([Kind; 3]),
 }
 
 fn change(count: &mut u32, by: i32) {
@@ -117,6 +121,13 @@ impl Counts {
 
     fn add_triple(&mut self, three: [Kind; 3], by: i32, undo: &mut Vec<Change>) {
         if !three.contains(&NONE) {
+            if !self.triples.contains_key(&(three[0], three[1], three[2])) {
+                let list = self.after_two.entry((three[0], three[1])).or_default();
+                if let Err(at) = list.binary_search(&three[2]) {
+                    list.insert(at, three[2]);
+                }
+                undo.push(Change::NewTriple(three));
+            }
             change(self.triples.entry((three[0], three[1], three[2])).or_default(), by);
             undo.push(Change::Triple(three, by));
         }
@@ -128,6 +139,13 @@ impl Counts {
             Change::Pair(pair, by) => self.change_pair(pair, -by),
             Change::Triple([a, b, c], by) => {
                 change(self.triples.entry((a, b, c)).or_default(), -by);
+            }
+            Change::NewTriple([a, b, c]) => {
+                self.triples.remove(&(a, b, c));
+                let list = self.after_two.entry((a, b)).or_default();
+                if let Ok(at) = list.binary_search(&c) {
+                    list.remove(at);
+                }
             }
             Change::New([a, b]) => {
                 self.pairs.remove(&(a, b));
@@ -341,6 +359,7 @@ impl Grouping {
             pairs: seed.map(),
             triples: seed.map(),
             after: seed.map(),
+            after_two: seed.map(),
             before: seed.map(),
             followed: seed.map(),
             preceded: seed.map(),
@@ -634,6 +653,11 @@ impl Grouping {
         }
         let mut pairs: Vec<(Kind, Kind)> = self.counts.pairs.keys().copied().collect();
         pairs.sort_unstable();
+        let mut triples: Vec<(Kind, Kind, Kind)> = self.counts.triples.keys().copied().collect();
+        triples.sort_unstable();
+        for (a, b, c) in triples {
+            self.counts.after_two.entry((a, b)).or_default().push(c);
+        }
         for (a, b) in pairs {
             self.counts.after.entry(a).or_default().push(b);
             self.counts.before.entry(b).or_default().push(a);
@@ -668,6 +692,16 @@ impl Grouping {
     /// shorter list: one very common kind and thousands of rare ones would take too long.
     pub fn between(&self, a: Kind, b: Kind) -> impl Iterator<Item = Kind> {
         let after = self.counts.after.get(&a).map_or(&[][..], |list| list);
+        let before = self.counts.before.get(&b).map_or(&[][..], |list| list);
+        let (short, long) =
+            if after.len() <= before.len() { (after, before) } else { (before, after) };
+        let both = short.iter().copied().filter(|kind| long.binary_search(kind).is_ok());
+        both.filter(|&kind| kind < NONE)
+    }
+
+    /// Of `between(a, b)`, at least those seen directly after `z` and `a`.
+    pub fn between_after(&self, z: Kind, a: Kind, b: Kind) -> impl Iterator<Item = Kind> {
+        let after = self.counts.after_two.get(&(z, a)).map_or(&[][..], |list| list);
         let before = self.counts.before.get(&b).map_or(&[][..], |list| list);
         let (short, long) =
             if after.len() <= before.len() { (after, before) } else { (before, after) };
