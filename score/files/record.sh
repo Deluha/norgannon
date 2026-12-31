@@ -7,6 +7,8 @@
 # known for no log found on the internet. Everything runs on this machine, side by side, in about
 # a minute. It needs whichever of the programs you name; the servers listen on sockets or on
 # 127.0.0.1 only, and are stopped at the end.
+#
+# The logs beside this script are kept as they are: name another folder. See SOURCES.md.
 set -eu
 out=$(mkdir -p "$1" && cd "$1" && pwd)
 shift

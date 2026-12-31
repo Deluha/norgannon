@@ -1,0 +1,2229 @@
+2026-12-19 14:00:00.000 worker-3 job 8600 started
+2026-12-19 14:00:00.048 api POST /orders 201 77ms
+2026-12-19 14:00:00.134 queue depth 28
+2026-12-19 14:00:02.010 worker-5 job 8601 started
+2026-12-19 14:00:02.428 api POST /orders 201 39ms
+2026-12-19 14:00:03.281 worker-5 job 8602 started
+2026-12-19 14:00:03.908 api POST /orders 201 16ms
+2026-12-19 14:00:04.099 worker-5 job 8601 finished in 2089 ms
+2026-12-19 14:00:04.443 worker-2 job 8603 started
+2026-12-19 14:00:04.570 worker-5 job 8602 finished in 1289 ms
+2026-12-19 14:00:04.801 worker-1 job 8604 started
+2026-12-19 14:00:05.052 worker-5 job 8605 started
+2026-12-19 14:00:05.053 worker-2 job 8603 finished in 609 ms
+2026-12-19 14:00:05.599 api POST /orders 201 17ms
+2026-12-19 14:00:07.271 worker-4 job 8606 started
+2026-12-19 14:00:07.585 api POST /orders 201 67ms
+2026-12-19 14:00:07.928 worker-2 job 8607 started
+2026-12-19 14:00:08.502 api POST /orders 201 76ms
+2026-12-19 14:00:08.541 worker-3 job 8600 finished in 8541 ms
+2026-12-19 14:00:08.896 worker-4 job 8608 started
+2026-12-19 14:00:10.025 worker-1 job 8604 finished in 5224 ms
+2026-12-19 14:00:10.141 worker-3 job 8609 started
+2026-12-19 14:00:10.180 api POST /orders 201 18ms
+2026-12-19 14:00:10.874 worker-5 job 8605 finished in 5822 ms
+2026-12-19 14:00:11.630 worker-4 job 8608 finished in 2733 ms
+2026-12-19 14:00:11.679 worker-3 job 8609 finished in 1537 ms
+2026-12-19 14:00:12.099 worker-3 job 8610 started
+2026-12-19 14:00:12.325 worker-3 job 8611 started
+2026-12-19 14:00:12.595 api POST /orders 201 67ms
+2026-12-19 14:00:13.459 worker-4 job 8606 finished in 6187 ms
+2026-12-19 14:00:14.279 worker-2 job 8607 finished in 6351 ms
+2026-12-19 14:00:15.105 worker-6 job 8612 started
+2026-12-19 14:00:15.292 worker-3 job 8610 finished in 3193 ms
+2026-12-19 14:00:16.697 worker-3 job 8611 finished in 4372 ms
+2026-12-19 14:00:18.005 worker-6 job 8613 started
+2026-12-19 14:00:20.177 worker-4 job 8614 started
+2026-12-19 14:00:20.391 worker-6 job 8612 finished in 5285 ms
+2026-12-19 14:00:20.831 worker-4 job 8615 started
+2026-12-19 14:00:20.895 worker-4 job 8614 finished in 718 ms
+2026-12-19 14:00:20.997 api POST /orders 201 60ms
+2026-12-19 14:00:21.259 worker-6 job 8613 finished in 3253 ms
+2026-12-19 14:00:25.773 worker-4 job 8616 started
+2026-12-19 14:00:26.189 api POST /orders 201 54ms
+2026-12-19 14:00:26.874 worker-2 job 8617 started
+2026-12-19 14:00:27.106 api POST /orders 201 38ms
+2026-12-19 14:00:27.576 worker-1 job 8618 started
+2026-12-19 14:00:27.706 cache evicted 286 entries
+2026-12-19 14:00:28.403 worker-2 job 8617 finished in 1528 ms
+2026-12-19 14:00:28.458 worker-2 job 8619 started
+2026-12-19 14:00:29.058 worker-1 job 8618 finished in 1481 ms
+2026-12-19 14:00:29.099 worker-4 job 8615 finished in 8267 ms
+2026-12-19 14:00:30.204 queue depth 12
+2026-12-19 14:00:31.051 worker-1 job 8620 started
+2026-12-19 14:00:33.576 worker-4 job 8616 finished in 7803 ms
+2026-12-19 14:00:33.676 worker-5 job 8621 started
+2026-12-19 14:00:33.780 api POST /orders 201 60ms
+2026-12-19 14:00:33.837 worker-2 job 8622 started
+2026-12-19 14:00:33.988 cache evicted 203 entries
+2026-12-19 14:00:34.437 api POST /orders 201 22ms
+2026-12-19 14:00:34.734 worker-2 job 8619 finished in 6276 ms
+2026-12-19 14:00:35.270 worker-1 job 8620 finished in 4218 ms
+2026-12-19 14:00:37.329 worker-5 job 8621 finished in 3652 ms
+2026-12-19 14:00:37.914 worker-2 job 8622 finished in 4077 ms
+2026-12-19 14:00:40.679 worker-5 job 8623 started
+2026-12-19 14:00:41.049 worker-3 job 8624 started
+2026-12-19 14:00:41.103 worker-5 job 8623 finished in 424 ms
+2026-12-19 14:00:41.331 worker-4 job 8625 started
+2026-12-19 14:00:41.815 api POST /orders 201 19ms
+2026-12-19 14:00:44.516 worker-6 job 8626 started
+2026-12-19 14:00:44.570 worker-5 job 8627 started
+2026-12-19 14:00:47.046 worker-6 job 8626 finished in 2529 ms
+2026-12-19 14:00:47.835 worker-3 job 8628 started
+2026-12-19 14:00:47.953 worker-5 job 8627 finished in 3383 ms
+2026-12-19 14:00:48.531 worker-3 job 8629 started
+2026-12-19 14:00:48.753 api POST /orders 201 78ms
+2026-12-19 14:00:49.451 worker-2 job 8630 started
+2026-12-19 14:00:49.657 worker-3 job 8624 finished in 8608 ms
+2026-12-19 14:00:49.950 worker-2 job 8631 started
+2026-12-19 14:00:50.270 worker-4 job 8625 finished in 8939 ms
+2026-12-19 14:00:51.627 worker-3 job 8632 started
+2026-12-19 14:00:53.097 worker-2 job 8633 started
+2026-12-19 14:00:55.047 worker-2 job 8630 finished in 5596 ms
+2026-12-19 14:00:56.645 worker-3 job 8628 finished in 8810 ms
+2026-12-19 14:00:56.723 worker-3 job 8629 finished in 8192 ms
+2026-12-19 14:00:57.351 worker-2 job 8631 finished in 7401 ms
+2026-12-19 14:00:58.260 worker-3 job 8632 finished in 6632 ms
+2026-12-19 14:00:59.391 worker-2 job 8633 finished in 6294 ms
+2026-12-19 14:00:59.456 worker-3 job 8634 started
+2026-12-19 14:00:59.677 api POST /orders 201 38ms
+2026-12-19 14:01:00.343 queue depth 38
+2026-12-19 14:01:00.404 worker-4 job 8635 started
+2026-12-19 14:01:01.906 worker-6 job 8636 started
+2026-12-19 14:01:02.199 worker-4 job 8637 started
+2026-12-19 14:01:02.652 worker-6 job 8638 started
+2026-12-19 14:01:03.811 worker-4 job 8639 started
+2026-12-19 14:01:03.970 api POST /orders 201 25ms
+2026-12-19 14:01:04.401 cache evicted 576 entries
+2026-12-19 14:01:05.133 worker-6 job 8636 finished in 3227 ms
+2026-12-19 14:01:05.778 worker-6 job 8638 finished in 3126 ms
+2026-12-19 14:01:06.096 worker-4 job 8635 finished in 5691 ms
+2026-12-19 14:01:07.588 worker-2 job 8640 started
+2026-12-19 14:01:08.060 worker-3 job 8634 finished in 8604 ms
+2026-12-19 14:01:09.284 worker-4 job 8637 finished in 7084 ms
+2026-12-19 14:01:10.552 worker-4 job 8639 finished in 6741 ms
+2026-12-19 14:01:13.170 worker-2 job 8640 finished in 5581 ms
+2026-12-19 14:01:13.964 worker-2 job 8641 started
+2026-12-19 14:01:13.978 api POST /orders 201 22ms
+2026-12-19 14:01:18.992 worker-2 job 8641 finished in 5028 ms
+2026-12-19 14:01:20.203 worker-4 job 8642 started
+2026-12-19 14:01:21.000 worker-2 job 8643 started
+2026-12-19 14:01:21.077 api POST /orders 201 12ms
+2026-12-19 14:01:21.544 api POST /orders 201 25ms
+2026-12-19 14:01:24.098 worker-4 job 8644 started
+2026-12-19 14:01:27.920 worker-2 job 8643 finished in 6920 ms
+2026-12-19 14:01:28.135 worker-5 job 8645 started
+2026-12-19 14:01:28.645 api POST /orders 201 65ms
+2026-12-19 14:01:29.084 worker-4 job 8642 finished in 8881 ms
+2026-12-19 14:01:29.486 worker-5 job 8645 finished in 1350 ms
+2026-12-19 14:01:30.127 worker-4 job 8644 finished in 6029 ms
+2026-12-19 14:01:30.206 queue depth 34
+2026-12-19 14:01:30.292 worker-2 job 8646 started
+2026-12-19 14:01:31.017 api POST /orders 201 80ms
+2026-12-19 14:01:32.009 worker-2 job 8646 finished in 1716 ms
+2026-12-19 14:01:32.930 worker-5 job 8647 started
+2026-12-19 14:01:34.819 worker-2 job 8648 started
+2026-12-19 14:01:34.917 api POST /orders 201 66ms
+2026-12-19 14:01:36.703 worker-2 job 8648 finished in 1883 ms
+2026-12-19 14:01:38.017 worker-5 job 8647 finished in 5087 ms
+2026-12-19 14:01:38.102 worker-1 job 8649 started
+2026-12-19 14:01:39.752 worker-6 job 8650 started
+2026-12-19 14:01:41.383 worker-2 job 8651 started
+2026-12-19 14:01:42.074 worker-5 job 8652 started
+2026-12-19 14:01:42.202 worker-1 job 8649 finished in 4100 ms
+2026-12-19 14:01:42.392 worker-6 job 8650 finished in 2639 ms
+2026-12-19 14:01:42.521 api POST /orders 201 62ms
+2026-12-19 14:01:43.416 worker-1 job 8653 started
+2026-12-19 14:01:43.629 api POST /orders 201 47ms
+2026-12-19 14:01:47.736 worker-2 job 8651 finished in 6353 ms
+2026-12-19 14:01:48.645 worker-2 job 8654 started
+2026-12-19 14:01:49.316 worker-2 job 8655 started
+2026-12-19 14:01:49.522 worker-1 job 8653 finished in 6106 ms
+2026-12-19 14:01:49.725 worker-6 job 8656 started
+2026-12-19 14:01:50.130 worker-5 job 8652 finished in 8056 ms
+2026-12-19 14:01:50.156 api POST /orders 201 74ms
+2026-12-19 14:01:50.269 api POST /orders 201 59ms
+2026-12-19 14:01:50.983 worker-3 job 8657 started
+2026-12-19 14:01:51.537 cache evicted 551 entries
+2026-12-19 14:01:53.776 worker-4 job 8658 started
+2026-12-19 14:01:53.929 worker-2 job 8659 started
+2026-12-19 14:01:53.986 worker-3 job 8657 finished in 3003 ms
+2026-12-19 14:01:54.194 api POST /orders 201 14ms
+2026-12-19 14:01:54.390 worker-2 job 8660 started
+2026-12-19 14:01:56.893 worker-4 job 8658 finished in 3117 ms
+2026-12-19 14:01:57.112 worker-2 job 8654 finished in 8467 ms
+2026-12-19 14:01:57.250 worker-6 job 8656 finished in 7525 ms
+2026-12-19 14:01:58.030 worker-2 job 8655 finished in 8714 ms
+2026-12-19 14:02:00.070 queue depth 27
+2026-12-19 14:02:01.103 worker-4 job 8661 started
+2026-12-19 14:02:01.804 worker-2 job 8660 finished in 7414 ms
+2026-12-19 14:02:02.617 worker-4 job 8661 finished in 1514 ms
+2026-12-19 14:02:02.680 worker-2 job 8659 finished in 8750 ms
+2026-12-19 14:02:03.875 worker-1 job 8662 started
+2026-12-19 14:02:06.531 worker-1 job 8662 finished in 2655 ms
+2026-12-19 14:02:09.065 worker-3 job 8663 started
+2026-12-19 14:02:09.266 worker-2 job 8664 started
+2026-12-19 14:02:10.053 worker-2 job 8664 finished in 786 ms
+2026-12-19 14:02:10.219 worker-5 job 8665 started
+2026-12-19 14:02:10.321 worker-6 job 8666 started
+2026-12-19 14:02:10.482 api POST /orders 201 15ms
+2026-12-19 14:02:12.619 worker-6 job 8666 finished in 2298 ms
+2026-12-19 14:02:14.095 worker-5 job 8665 finished in 3876 ms
+2026-12-19 14:02:16.512 worker-6 job 8667 started
+2026-12-19 14:02:17.523 worker-3 job 8663 finished in 8457 ms
+2026-12-19 14:02:18.107 worker-2 job 8668 started
+2026-12-19 14:02:18.193 worker-1 job 8669 started
+2026-12-19 14:02:19.396 worker-6 job 8667 finished in 2884 ms
+2026-12-19 14:02:19.674 worker-4 job 8670 started
+2026-12-19 14:02:20.687 worker-2 job 8668 finished in 2580 ms
+2026-12-19 14:02:20.810 worker-4 job 8670 finished in 1135 ms
+2026-12-19 14:02:21.246 worker-4 job 8671 started
+2026-12-19 14:02:21.461 api POST /orders 201 38ms
+2026-12-19 14:02:24.844 worker-1 job 8669 finished in 6651 ms
+2026-12-19 14:02:25.352 worker-6 job 8672 started
+2026-12-19 14:02:25.385 worker-6 job 8673 started
+2026-12-19 14:02:25.549 api POST /orders 201 19ms
+2026-12-19 14:02:26.342 api POST /orders 201 15ms
+2026-12-19 14:02:26.488 worker-5 job 8674 started
+2026-12-19 14:02:26.673 cache evicted 375 entries
+2026-12-19 14:02:26.730 api POST /orders 201 46ms
+2026-12-19 14:02:27.846 worker-3 job 8675 started
+2026-12-19 14:02:28.831 api POST /orders 201 50ms
+2026-12-19 14:02:29.984 worker-4 job 8671 finished in 8738 ms
+2026-12-19 14:02:30.062 queue depth 3
+2026-12-19 14:02:31.250 worker-3 job 8675 finished in 3404 ms
+2026-12-19 14:02:31.966 worker-6 job 8672 finished in 6613 ms
+2026-12-19 14:02:32.105 worker-6 job 8673 finished in 6719 ms
+2026-12-19 14:02:32.589 worker-5 job 8674 finished in 6100 ms
+2026-12-19 14:02:35.600 worker-3 job 8676 started
+2026-12-19 14:02:35.936 api POST /orders 201 19ms
+2026-12-19 14:02:37.207 worker-2 job 8677 started
+2026-12-19 14:02:37.718 worker-3 job 8676 finished in 2117 ms
+2026-12-19 14:02:39.591 worker-2 job 8677 finished in 2383 ms
+2026-12-19 14:02:41.114 worker-2 job 8678 started
+2026-12-19 14:02:41.137 api POST /orders 201 47ms
+2026-12-19 14:02:41.317 worker-5 job 8679 started
+2026-12-19 14:02:42.210 api POST /orders 201 58ms
+2026-12-19 14:02:44.250 worker-4 job 8680 started
+2026-12-19 14:02:44.353 worker-6 job 8681 started
+2026-12-19 14:02:44.830 worker-2 job 8678 finished in 3715 ms
+2026-12-19 14:02:45.766 worker-4 job 8680 finished in 1515 ms
+2026-12-19 14:02:48.200 worker-2 job 8682 started
+2026-12-19 14:02:49.026 worker-5 job 8679 finished in 7708 ms
+2026-12-19 14:02:52.055 worker-1 job 8683 started
+2026-12-19 14:02:52.403 worker-6 job 8681 finished in 8049 ms
+2026-12-19 14:02:54.697 worker-6 job 8684 started
+2026-12-19 14:02:54.739 api POST /orders 201 55ms
+2026-12-19 14:02:55.784 worker-4 job 8685 started
+2026-12-19 14:02:56.407 worker-2 job 8682 finished in 8207 ms
+2026-12-19 14:02:58.409 worker-4 job 8686 started
+2026-12-19 14:02:58.479 api POST /orders 201 73ms
+2026-12-19 14:02:58.631 worker-5 job 8687 started
+2026-12-19 14:02:58.809 worker-3 job 8688 started
+2026-12-19 14:02:59.412 worker-5 job 8687 finished in 781 ms
+2026-12-19 14:02:59.528 worker-1 job 8683 finished in 7472 ms
+2026-12-19 14:03:00.200 queue depth 35
+2026-12-19 14:03:00.554 worker-6 job 8684 finished in 5857 ms
+2026-12-19 14:03:00.899 worker-4 job 8685 finished in 5115 ms
+2026-12-19 14:03:00.931 worker-4 job 8686 finished in 2521 ms
+2026-12-19 14:03:01.075 worker-3 job 8688 finished in 2266 ms
+2026-12-19 14:03:01.223 worker-4 job 8689 started
+2026-12-19 14:03:01.702 api POST /orders 201 45ms
+2026-12-19 14:03:03.430 worker-6 job 8690 started
+2026-12-19 14:03:05.375 worker-6 job 8690 finished in 1944 ms
+2026-12-19 14:03:05.770 worker-4 job 8689 finished in 4546 ms
+2026-12-19 14:03:05.855 worker-6 job 8691 started
+2026-12-19 14:03:05.916 cache evicted 375 entries
+2026-12-19 14:03:08.734 worker-6 job 8691 finished in 2878 ms
+2026-12-19 14:03:14.121 worker-1 job 8692 started
+2026-12-19 14:03:15.793 worker-4 job 8693 started
+2026-12-19 14:03:17.625 worker-3 job 8694 started
+2026-12-19 14:03:18.083 cache evicted 939 entries
+2026-12-19 14:03:19.249 worker-4 job 8695 started
+2026-12-19 14:03:19.467 worker-6 job 8696 started
+2026-12-19 14:03:20.093 worker-4 job 8693 finished in 4299 ms
+2026-12-19 14:03:20.166 api POST /orders 201 35ms
+2026-12-19 14:03:20.412 worker-1 job 8692 finished in 6291 ms
+2026-12-19 14:03:23.414 worker-5 job 8697 started
+2026-12-19 14:03:23.779 api POST /orders 201 72ms
+2026-12-19 14:03:24.279 worker-6 job 8696 finished in 4811 ms
+2026-12-19 14:03:24.945 worker-1 job 8698 started
+2026-12-19 14:03:26.074 worker-5 job 8697 finished in 2660 ms
+2026-12-19 14:03:26.141 worker-6 job 8699 started
+2026-12-19 14:03:26.432 worker-3 job 8694 finished in 8807 ms
+2026-12-19 14:03:26.457 api POST /orders 201 51ms
+2026-12-19 14:03:26.545 worker-1 job 8698 finished in 1599 ms
+2026-12-19 14:03:26.892 cache evicted 959 entries
+2026-12-19 14:03:27.309 worker-2 job 8700 started
+2026-12-19 14:03:27.579 worker-6 job 8699 finished in 1438 ms
+2026-12-19 14:03:28.196 worker-4 job 8695 finished in 8946 ms
+2026-12-19 14:03:28.380 worker-4 job 8701 started
+2026-12-19 14:03:30.375 queue depth 26
+2026-12-19 14:03:32.013 worker-4 job 8701 finished in 3633 ms
+2026-12-19 14:03:33.784 worker-2 job 8700 finished in 6474 ms
+2026-12-19 14:03:34.350 worker-3 job 8702 started
+2026-12-19 14:03:34.402 api POST /orders 201 45ms
+2026-12-19 14:03:34.721 worker-3 job 8703 started
+2026-12-19 14:03:35.494 api POST /orders 201 63ms
+2026-12-19 14:03:38.565 worker-6 job 8704 started
+2026-12-19 14:03:38.760 worker-3 job 8703 finished in 4038 ms
+2026-12-19 14:03:39.088 worker-1 job 8705 started
+2026-12-19 14:03:39.723 worker-1 job 8705 finished in 635 ms
+2026-12-19 14:03:42.068 worker-3 job 8702 finished in 7717 ms
+2026-12-19 14:03:42.285 worker-6 job 8704 finished in 3720 ms
+2026-12-19 14:03:42.301 worker-6 job 8706 started
+2026-12-19 14:03:43.213 api POST /orders 201 79ms
+2026-12-19 14:03:43.771 worker-3 job 8707 started
+2026-12-19 14:03:44.398 worker-4 job 8708 started
+2026-12-19 14:03:44.510 api POST /orders 201 42ms
+2026-12-19 14:03:44.565 api POST /orders 201 29ms
+2026-12-19 14:03:45.995 worker-4 job 8709 started
+2026-12-19 14:03:46.328 api POST /orders 201 66ms
+2026-12-19 14:03:46.450 worker-3 job 8707 finished in 2679 ms
+2026-12-19 14:03:47.820 worker-2 job 8710 started
+2026-12-19 14:03:47.911 api POST /orders 201 39ms
+2026-12-19 14:03:48.819 worker-2 job 8710 finished in 998 ms
+2026-12-19 14:03:49.502 worker-4 job 8708 finished in 5104 ms
+2026-12-19 14:03:50.153 worker-6 job 8706 finished in 7851 ms
+2026-12-19 14:03:51.038 worker-4 job 8709 finished in 5043 ms
+2026-12-19 14:03:51.632 worker-2 job 8711 started
+2026-12-19 14:03:52.861 worker-5 job 8712 started
+2026-12-19 14:03:53.613 api POST /orders 201 72ms
+2026-12-19 14:03:54.909 worker-5 job 8712 finished in 2048 ms
+2026-12-19 14:03:59.640 worker-2 job 8711 finished in 8007 ms
+2026-12-19 14:04:00.165 queue depth 15
+2026-12-19 14:04:00.755 worker-2 job 8713 started
+2026-12-19 14:04:05.098 worker-1 job 8714 started
+2026-12-19 14:04:05.497 api POST /orders 201 66ms
+2026-12-19 14:04:05.958 worker-1 job 8715 started
+2026-12-19 14:04:06.721 api POST /orders 201 69ms
+2026-12-19 14:04:06.999 worker-2 job 8713 finished in 6243 ms
+2026-12-19 14:04:07.278 worker-1 job 8715 finished in 1319 ms
+2026-12-19 14:04:07.506 worker-1 job 8716 started
+2026-12-19 14:04:07.683 worker-1 job 8714 finished in 2584 ms
+2026-12-19 14:04:11.151 worker-1 job 8716 finished in 3645 ms
+2026-12-19 14:04:11.954 worker-4 job 8717 started
+2026-12-19 14:04:12.109 api POST /orders 201 75ms
+2026-12-19 14:04:12.220 worker-6 job 8718 started
+2026-12-19 14:04:12.424 worker-1 job 8719 started
+2026-12-19 14:04:12.636 worker-1 job 8719 finished in 212 ms
+2026-12-19 14:04:12.993 api POST /orders 201 13ms
+2026-12-19 14:04:13.257 worker-2 job 8720 started
+2026-12-19 14:04:14.341 worker-4 job 8717 finished in 2386 ms
+2026-12-19 14:04:16.576 worker-1 job 8721 started
+2026-12-19 14:04:17.395 worker-1 job 8721 finished in 819 ms
+2026-12-19 14:04:17.706 worker-2 job 8722 started
+2026-12-19 14:04:18.243 api POST /orders 201 67ms
+2026-12-19 14:04:18.581 worker-2 job 8723 started
+2026-12-19 14:04:18.588 worker-6 job 8718 finished in 6368 ms
+2026-12-19 14:04:18.828 api POST /orders 201 61ms
+2026-12-19 14:04:18.970 worker-2 job 8720 finished in 5712 ms
+2026-12-19 14:04:19.425 worker-1 job 8724 started
+2026-12-19 14:04:19.620 worker-2 job 8725 started
+2026-12-19 14:04:19.700 worker-3 job 8726 started
+2026-12-19 14:04:20.096 api POST /orders 201 9ms
+2026-12-19 14:04:21.334 worker-1 job 8724 finished in 1908 ms
+2026-12-19 14:04:22.790 worker-5 job 8727 started
+2026-12-19 14:04:22.963 worker-2 job 8723 finished in 4382 ms
+2026-12-19 14:04:22.991 api POST /orders 201 33ms
+2026-12-19 14:04:23.366 worker-3 job 8728 started
+2026-12-19 14:04:23.584 worker-5 job 8727 finished in 793 ms
+2026-12-19 14:04:24.525 worker-3 job 8728 finished in 1159 ms
+2026-12-19 14:04:24.862 worker-2 job 8722 finished in 7156 ms
+2026-12-19 14:04:25.693 worker-2 job 8725 finished in 6072 ms
+2026-12-19 14:04:26.221 worker-3 job 8726 finished in 6521 ms
+2026-12-19 14:04:28.582 worker-4 job 8729 started
+2026-12-19 14:04:28.946 worker-4 job 8730 started
+2026-12-19 14:04:29.089 worker-4 job 8731 started
+2026-12-19 14:04:29.365 worker-1 job 8732 started
+2026-12-19 14:04:29.440 worker-6 job 8733 started
+2026-12-19 14:04:29.542 api POST /orders 201 62ms
+2026-12-19 14:04:29.551 api POST /orders 201 76ms
+2026-12-19 14:04:29.625 worker-4 job 8730 finished in 678 ms
+2026-12-19 14:04:30.227 queue depth 29
+2026-12-19 14:04:30.783 worker-1 job 8734 started
+2026-12-19 14:04:31.009 worker-1 job 8734 finished in 225 ms
+2026-12-19 14:04:31.135 api POST /orders 201 24ms
+2026-12-19 14:04:32.452 worker-4 job 8729 finished in 3869 ms
+2026-12-19 14:04:33.246 worker-4 job 8731 finished in 4156 ms
+2026-12-19 14:04:34.054 worker-4 job 8735 started
+2026-12-19 14:04:35.357 worker-1 job 8736 started
+2026-12-19 14:04:35.899 api POST /orders 201 66ms
+2026-12-19 14:04:36.023 worker-6 job 8733 finished in 6583 ms
+2026-12-19 14:04:36.399 worker-4 job 8737 started
+2026-12-19 14:04:36.434 cache evicted 164 entries
+2026-12-19 14:04:36.865 worker-4 job 8737 finished in 466 ms
+2026-12-19 14:04:37.211 api POST /orders 201 60ms
+2026-12-19 14:04:37.393 worker-4 job 8735 finished in 3338 ms
+2026-12-19 14:04:37.763 worker-1 job 8732 finished in 8398 ms
+2026-12-19 14:04:40.139 worker-1 job 8738 started
+2026-12-19 14:04:41.092 worker-3 job 8739 started
+2026-12-19 14:04:41.763 worker-1 job 8736 finished in 6406 ms
+2026-12-19 14:04:41.838 cache evicted 806 entries
+2026-12-19 14:04:41.967 worker-3 job 8740 started
+2026-12-19 14:04:42.601 worker-1 job 8738 finished in 2461 ms
+2026-12-19 14:04:44.240 worker-3 job 8739 finished in 3147 ms
+2026-12-19 14:04:44.784 worker-3 job 8740 finished in 2817 ms
+2026-12-19 14:04:45.735 worker-1 job 8741 started
+2026-12-19 14:04:46.148 worker-1 job 8741 finished in 413 ms
+2026-12-19 14:04:46.210 api POST /orders 201 68ms
+2026-12-19 14:04:46.858 worker-3 job 8742 started
+2026-12-19 14:04:48.437 worker-1 job 8743 started
+2026-12-19 14:04:51.845 worker-5 job 8744 started
+2026-12-19 14:04:54.123 worker-5 job 8744 finished in 2278 ms
+2026-12-19 14:04:55.098 worker-3 job 8742 finished in 8239 ms
+2026-12-19 14:04:55.368 worker-5 job 8745 started
+2026-12-19 14:04:55.699 worker-1 job 8743 finished in 7262 ms
+2026-12-19 14:04:56.121 api POST /orders 201 40ms
+2026-12-19 14:04:56.264 worker-5 job 8745 finished in 895 ms
+2026-12-19 14:04:57.780 worker-4 job 8746 started
+2026-12-19 14:04:58.488 worker-1 job 8747 started
+2026-12-19 14:04:58.760 api POST /orders 201 22ms
+2026-12-19 14:04:58.816 worker-4 job 8748 started
+2026-12-19 14:04:59.476 api POST /orders 201 66ms
+2026-12-19 14:05:00.133 queue depth 33
+2026-12-19 14:05:00.521 worker-1 job 8747 finished in 2033 ms
+2026-12-19 14:05:02.843 worker-4 job 8746 finished in 5062 ms
+2026-12-19 14:05:03.133 worker-6 job 8749 started
+2026-12-19 14:05:03.887 worker-3 job 8750 started
+2026-12-19 14:05:04.474 worker-4 job 8748 finished in 5658 ms
+2026-12-19 14:05:04.541 worker-2 job 8751 started
+2026-12-19 14:05:05.448 api POST /orders 201 33ms
+2026-12-19 14:05:05.701 worker-2 job 8752 started
+2026-12-19 14:05:05.949 worker-4 job 8753 started
+2026-12-19 14:05:06.068 worker-5 job 8754 started
+2026-12-19 14:05:06.243 cache evicted 222 entries
+2026-12-19 14:05:06.397 api POST /orders 201 56ms
+2026-12-19 14:05:06.509 api POST /orders 201 68ms
+2026-12-19 14:05:06.813 worker-2 job 8751 finished in 2272 ms
+2026-12-19 14:05:07.139 worker-2 job 8755 started
+2026-12-19 14:05:07.369 worker-3 job 8750 finished in 3482 ms
+2026-12-19 14:05:07.917 api POST /orders 201 9ms
+2026-12-19 14:05:09.224 worker-5 job 8756 started
+2026-12-19 14:05:09.564 api POST /orders 201 14ms
+2026-12-19 14:05:09.901 worker-5 job 8757 started
+2026-12-19 14:05:10.018 worker-6 job 8749 finished in 6884 ms
+2026-12-19 14:05:10.365 worker-2 job 8752 finished in 4664 ms
+2026-12-19 14:05:11.291 worker-2 job 8755 finished in 4152 ms
+2026-12-19 14:05:12.502 worker-5 job 8756 finished in 3277 ms
+2026-12-19 14:05:13.830 worker-4 job 8758 started
+2026-12-19 14:05:13.918 worker-4 job 8753 finished in 7968 ms
+2026-12-19 14:05:13.980 worker-1 job 8759 started
+2026-12-19 14:05:14.142 api POST /orders 201 35ms
+2026-12-19 14:05:14.326 cache evicted 595 entries
+2026-12-19 14:05:14.830 worker-5 job 8754 finished in 8762 ms
+2026-12-19 14:05:15.737 worker-6 job 8760 started
+2026-12-19 14:05:16.503 worker-3 job 8761 started
+2026-12-19 14:05:16.545 worker-5 job 8757 finished in 6643 ms
+2026-12-19 14:05:16.545 worker-3 job 8762 started
+2026-12-19 14:05:16.937 worker-1 job 8763 started
+2026-12-19 14:05:16.950 api POST /orders 201 9ms
+2026-12-19 14:05:17.248 api POST /orders 201 54ms
+2026-12-19 14:05:17.257 worker-1 job 8764 started
+2026-12-19 14:05:17.377 worker-6 job 8760 finished in 1640 ms
+2026-12-19 14:05:17.471 worker-5 job 8765 started
+2026-12-19 14:05:17.820 api POST /orders 201 67ms
+2026-12-19 14:05:18.455 worker-2 job 8766 started
+2026-12-19 14:05:19.999 worker-4 job 8758 finished in 6169 ms
+2026-12-19 14:05:20.006 worker-2 job 8767 started
+2026-12-19 14:05:20.132 worker-6 job 8768 started
+2026-12-19 14:05:20.380 worker-3 job 8761 finished in 3877 ms
+2026-12-19 14:05:20.919 cache evicted 422 entries
+2026-12-19 14:05:21.184 worker-1 job 8759 finished in 7203 ms
+2026-12-19 14:05:22.311 worker-1 job 8764 finished in 5053 ms
+2026-12-19 14:05:22.417 worker-3 job 8762 finished in 5871 ms
+2026-12-19 14:05:22.860 worker-2 job 8767 finished in 2854 ms
+2026-12-19 14:05:23.241 worker-2 job 8766 finished in 4786 ms
+2026-12-19 14:05:23.746 worker-6 job 8768 finished in 3613 ms
+2026-12-19 14:05:24.135 worker-2 job 8769 started
+2026-12-19 14:05:24.356 worker-1 job 8763 finished in 7419 ms
+2026-12-19 14:05:25.831 worker-5 job 8765 finished in 8359 ms
+2026-12-19 14:05:26.329 worker-2 job 8770 started
+2026-12-19 14:05:26.547 api POST /orders 201 60ms
+2026-12-19 14:05:26.720 worker-3 job 8771 started
+2026-12-19 14:05:27.283 cache evicted 875 entries
+2026-12-19 14:05:27.445 api POST /orders 201 33ms
+2026-12-19 14:05:28.003 worker-3 job 8771 finished in 1282 ms
+2026-12-19 14:05:29.286 worker-6 job 8772 started
+2026-12-19 14:05:29.885 api POST /orders 201 79ms
+2026-12-19 14:05:29.970 worker-2 job 8769 finished in 5834 ms
+2026-12-19 14:05:30.382 queue depth 13
+2026-12-19 14:05:32.749 worker-6 job 8773 started
+2026-12-19 14:05:33.826 worker-2 job 8770 finished in 7496 ms
+2026-12-19 14:05:35.222 worker-4 job 8774 started
+2026-12-19 14:05:35.225 api POST /orders 201 71ms
+2026-12-19 14:05:36.584 worker-5 job 8775 started
+2026-12-19 14:05:36.645 worker-6 job 8773 finished in 3896 ms
+2026-12-19 14:05:36.744 worker-3 job 8776 started
+2026-12-19 14:05:36.763 api POST /orders 201 69ms
+2026-12-19 14:05:36.839 worker-2 job 8777 started
+2026-12-19 14:05:36.862 worker-6 job 8772 finished in 7576 ms
+2026-12-19 14:05:37.186 api POST /orders 201 74ms
+2026-12-19 14:05:37.763 worker-2 job 8777 finished in 923 ms
+2026-12-19 14:05:38.487 worker-1 job 8778 started
+2026-12-19 14:05:39.853 worker-4 job 8774 finished in 4631 ms
+2026-12-19 14:05:40.733 worker-3 job 8776 finished in 3989 ms
+2026-12-19 14:05:42.014 worker-1 job 8779 started
+2026-12-19 14:05:43.648 worker-5 job 8775 finished in 7063 ms
+2026-12-19 14:05:45.305 worker-1 job 8778 finished in 6818 ms
+2026-12-19 14:05:45.895 worker-2 job 8780 started
+2026-12-19 14:05:47.253 worker-2 job 8780 finished in 1358 ms
+2026-12-19 14:05:49.727 worker-2 job 8781 started
+2026-12-19 14:05:49.756 worker-1 job 8779 finished in 7742 ms
+2026-12-19 14:05:53.844 worker-5 job 8782 started
+2026-12-19 14:05:54.740 api POST /orders 201 44ms
+2026-12-19 14:05:55.246 worker-3 job 8783 started
+2026-12-19 14:05:55.947 worker-5 job 8784 started
+2026-12-19 14:05:55.965 worker-2 job 8781 finished in 6237 ms
+2026-12-19 14:05:56.146 api POST /orders 201 60ms
+2026-12-19 14:05:58.236 worker-5 job 8784 finished in 2289 ms
+2026-12-19 14:05:59.865 worker-3 job 8783 finished in 4619 ms
+2026-12-19 14:06:00.126 queue depth 27
+2026-12-19 14:06:00.698 worker-5 job 8782 finished in 6854 ms
+2026-12-19 14:06:02.284 worker-6 job 8785 started
+2026-12-19 14:06:03.076 api POST /orders 201 42ms
+2026-12-19 14:06:04.024 worker-6 job 8786 started
+2026-12-19 14:06:05.369 worker-6 job 8785 finished in 3084 ms
+2026-12-19 14:06:05.719 worker-6 job 8787 started
+2026-12-19 14:06:06.712 api POST /orders 201 59ms
+2026-12-19 14:06:06.787 worker-4 job 8788 started
+2026-12-19 14:06:10.114 worker-4 job 8789 started
+2026-12-19 14:06:10.923 worker-5 job 8790 started
+2026-12-19 14:06:11.777 worker-6 job 8786 finished in 7752 ms
+2026-12-19 14:06:12.339 worker-4 job 8789 finished in 2224 ms
+2026-12-19 14:06:12.951 worker-6 job 8791 started
+2026-12-19 14:06:13.355 worker-5 job 8790 finished in 2432 ms
+2026-12-19 14:06:13.527 worker-3 job 8792 started
+2026-12-19 14:06:13.685 worker-6 job 8787 finished in 7966 ms
+2026-12-19 14:06:14.040 api POST /orders 201 15ms
+2026-12-19 14:06:14.120 worker-6 job 8793 started
+2026-12-19 14:06:14.687 api POST /orders 201 47ms
+2026-12-19 14:06:14.721 worker-6 job 8793 finished in 601 ms
+2026-12-19 14:06:15.136 worker-2 job 8794 started
+2026-12-19 14:06:15.270 api POST /orders 201 55ms
+2026-12-19 14:06:15.704 worker-4 job 8788 finished in 8916 ms
+2026-12-19 14:06:16.618 worker-2 job 8795 started
+2026-12-19 14:06:16.942 worker-2 job 8795 finished in 324 ms
+2026-12-19 14:06:17.996 worker-1 job 8796 started
+2026-12-19 14:06:18.973 worker-2 job 8794 finished in 3836 ms
+2026-12-19 14:06:19.148 worker-3 job 8792 finished in 5621 ms
+2026-12-19 14:06:19.179 worker-3 job 8797 started
+2026-12-19 14:06:20.000 api POST /orders 201 53ms
+2026-12-19 14:06:21.033 worker-6 job 8791 finished in 8082 ms
+2026-12-19 14:06:21.166 worker-5 job 8798 started
+2026-12-19 14:06:23.812 worker-1 job 8796 finished in 5816 ms
+2026-12-19 14:06:26.544 worker-1 job 8799 started
+2026-12-19 14:06:26.729 api POST /orders 201 29ms
+2026-12-19 14:06:27.285 worker-1 job 8799 finished in 741 ms
+2026-12-19 14:06:27.889 worker-3 job 8797 finished in 8710 ms
+2026-12-19 14:06:29.613 worker-5 job 8798 finished in 8446 ms
+2026-12-19 14:06:30.014 worker-1 job 8800 started
+2026-12-19 14:06:30.076 queue depth 16
+2026-12-19 14:06:31.240 worker-5 job 8801 started
+2026-12-19 14:06:35.101 worker-2 job 8802 started
+2026-12-19 14:06:35.116 worker-4 job 8803 started
+2026-12-19 14:06:35.605 worker-1 job 8800 finished in 5591 ms
+2026-12-19 14:06:35.727 api POST /orders 201 70ms
+2026-12-19 14:06:35.858 api POST /orders 201 66ms
+2026-12-19 14:06:36.791 worker-5 job 8801 finished in 5551 ms
+2026-12-19 14:06:39.777 worker-2 job 8802 finished in 4675 ms
+2026-12-19 14:06:41.873 worker-4 job 8803 finished in 6757 ms
+2026-12-19 14:06:48.196 worker-3 job 8804 started
+2026-12-19 14:06:48.532 api POST /orders 201 42ms
+2026-12-19 14:06:48.907 worker-5 job 8805 started
+2026-12-19 14:06:50.440 worker-3 job 8804 finished in 2244 ms
+2026-12-19 14:06:55.085 worker-5 job 8805 finished in 6177 ms
+2026-12-19 14:06:57.122 worker-3 job 8806 started
+2026-12-19 14:07:00.316 queue depth 3
+2026-12-19 14:07:02.000 worker-1 job 8807 started
+2026-12-19 14:07:02.521 worker-2 job 8808 started
+2026-12-19 14:07:02.972 worker-3 job 8806 finished in 5849 ms
+2026-12-19 14:07:03.401 api POST /orders 201 51ms
+2026-12-19 14:07:03.618 worker-6 job 8809 started
+2026-12-19 14:07:03.694 worker-1 job 8807 finished in 1693 ms
+2026-12-19 14:07:05.386 worker-4 job 8810 started
+2026-12-19 14:07:06.708 worker-6 job 8811 started
+2026-12-19 14:07:07.851 worker-5 job 8812 started
+2026-12-19 14:07:07.914 worker-1 job 8813 started
+2026-12-19 14:07:08.052 cache evicted 758 entries
+2026-12-19 14:07:08.736 worker-5 job 8812 finished in 884 ms
+2026-12-19 14:07:08.891 api POST /orders 201 12ms
+2026-12-19 14:07:08.966 worker-6 job 8811 finished in 2257 ms
+2026-12-19 14:07:09.287 worker-2 job 8808 finished in 6766 ms
+2026-12-19 14:07:10.225 worker-6 job 8814 started
+2026-12-19 14:07:11.022 worker-6 job 8814 finished in 796 ms
+2026-12-19 14:07:11.081 api POST /orders 201 55ms
+2026-12-19 14:07:11.929 worker-6 job 8809 finished in 8310 ms
+2026-12-19 14:07:12.976 worker-4 job 8810 finished in 7589 ms
+2026-12-19 14:07:13.587 worker-1 job 8813 finished in 5673 ms
+2026-12-19 14:07:17.336 worker-5 job 8815 started
+2026-12-19 14:07:17.865 worker-1 job 8816 started
+2026-12-19 14:07:18.203 api POST /orders 201 58ms
+2026-12-19 14:07:18.363 worker-1 job 8816 finished in 497 ms
+2026-12-19 14:07:21.089 worker-1 job 8817 started
+2026-12-19 14:07:21.331 worker-1 job 8818 started
+2026-12-19 14:07:22.274 worker-3 job 8819 started
+2026-12-19 14:07:22.557 api POST /orders 201 56ms
+2026-12-19 14:07:22.658 worker-3 job 8819 finished in 384 ms
+2026-12-19 14:07:25.379 worker-5 job 8815 finished in 8043 ms
+2026-12-19 14:07:25.647 worker-5 job 8820 started
+2026-12-19 14:07:25.719 worker-4 job 8821 started
+2026-12-19 14:07:26.194 worker-4 job 8821 finished in 474 ms
+2026-12-19 14:07:27.175 worker-1 job 8822 started
+2026-12-19 14:07:27.953 worker-4 job 8823 started
+2026-12-19 14:07:28.037 api POST /orders 201 20ms
+2026-12-19 14:07:28.165 worker-4 job 8823 finished in 211 ms
+2026-12-19 14:07:28.444 cache evicted 603 entries
+2026-12-19 14:07:28.500 worker-1 job 8818 finished in 7169 ms
+2026-12-19 14:07:28.549 worker-1 job 8817 finished in 7460 ms
+2026-12-19 14:07:28.715 api POST /orders 201 15ms
+2026-12-19 14:07:30.280 worker-5 job 8820 finished in 4632 ms
+2026-12-19 14:07:30.396 queue depth 23
+2026-12-19 14:07:30.686 worker-2 job 8824 started
+2026-12-19 14:07:32.108 worker-1 job 8822 finished in 4933 ms
+2026-12-19 14:07:32.351 worker-5 job 8825 started
+2026-12-19 14:07:32.566 api POST /orders 201 38ms
+2026-12-19 14:07:32.619 worker-6 job 8826 started
+2026-12-19 14:07:33.610 api POST /orders 201 80ms
+2026-12-19 14:07:34.893 worker-3 job 8827 started
+2026-12-19 14:07:35.930 worker-3 job 8827 finished in 1037 ms
+2026-12-19 14:07:38.038 worker-4 job 8828 started
+2026-12-19 14:07:38.244 api POST /orders 201 42ms
+2026-12-19 14:07:39.397 worker-2 job 8824 finished in 8710 ms
+2026-12-19 14:07:39.567 worker-6 job 8826 finished in 6947 ms
+2026-12-19 14:07:39.848 worker-2 job 8829 started
+2026-12-19 14:07:40.857 worker-5 job 8825 finished in 8506 ms
+2026-12-19 14:07:41.269 worker-5 job 8830 started
+2026-12-19 14:07:41.349 worker-5 job 8831 started
+2026-12-19 14:07:41.776 worker-4 job 8832 started
+2026-12-19 14:07:42.007 api POST /orders 201 51ms
+2026-12-19 14:07:42.192 api POST /orders 201 79ms
+2026-12-19 14:07:43.386 worker-2 job 8829 finished in 3537 ms
+2026-12-19 14:07:44.423 worker-5 job 8831 finished in 3074 ms
+2026-12-19 14:07:46.056 worker-4 job 8828 finished in 8018 ms
+2026-12-19 14:07:46.697 worker-5 job 8830 finished in 5427 ms
+2026-12-19 14:07:46.753 worker-2 job 8833 started
+2026-12-19 14:07:47.508 api POST /orders 201 28ms
+2026-12-19 14:07:48.040 worker-4 job 8832 finished in 6263 ms
+2026-12-19 14:07:51.421 worker-2 job 8833 finished in 4667 ms
+2026-12-19 14:07:55.216 worker-6 job 8834 started
+2026-12-19 14:07:56.131 worker-2 job 8835 started
+2026-12-19 14:07:56.544 worker-6 job 8836 started
+2026-12-19 14:07:57.528 api POST /orders 201 47ms
+2026-12-19 14:07:57.639 worker-6 job 8836 finished in 1094 ms
+2026-12-19 14:07:57.857 worker-2 job 8837 started
+2026-12-19 14:07:58.290 worker-6 job 8834 finished in 3073 ms
+2026-12-19 14:07:58.607 worker-2 job 8835 finished in 2476 ms
+2026-12-19 14:07:59.019 worker-2 job 8837 finished in 1161 ms
+2026-12-19 14:08:00.127 queue depth 38
+2026-12-19 14:08:02.837 worker-4 job 8838 started
+2026-12-19 14:08:03.335 worker-4 job 8838 finished in 498 ms
+2026-12-19 14:08:03.628 api POST /orders 201 37ms
+2026-12-19 14:08:05.138 worker-4 job 8839 started
+2026-12-19 14:08:05.533 worker-4 job 8839 finished in 394 ms
+2026-12-19 14:08:05.876 api POST /orders 201 9ms
+2026-12-19 14:08:10.626 worker-4 job 8840 started
+2026-12-19 14:08:14.929 worker-6 job 8841 started
+2026-12-19 14:08:16.996 worker-4 job 8840 finished in 6370 ms
+2026-12-19 14:08:17.699 worker-2 job 8842 started
+2026-12-19 14:08:18.562 worker-6 job 8843 started
+2026-12-19 14:08:19.737 worker-6 job 8844 started
+2026-12-19 14:08:20.161 api POST /orders 201 67ms
+2026-12-19 14:08:20.596 cache evicted 630 entries
+2026-12-19 14:08:21.484 worker-6 job 8841 finished in 6555 ms
+2026-12-19 14:08:22.324 worker-2 job 8845 started
+2026-12-19 14:08:22.335 api POST /orders 201 71ms
+2026-12-19 14:08:22.583 worker-3 job 8846 started
+2026-12-19 14:08:22.828 worker-5 job 8847 started
+2026-12-19 14:08:23.304 api POST /orders 201 11ms
+2026-12-19 14:08:23.365 api POST /orders 201 34ms
+2026-12-19 14:08:23.879 worker-2 job 8842 finished in 6180 ms
+2026-12-19 14:08:24.928 worker-6 job 8843 finished in 6365 ms
+2026-12-19 14:08:25.478 worker-6 job 8844 finished in 5740 ms
+2026-12-19 14:08:26.890 worker-5 job 8848 started
+2026-12-19 14:08:27.048 worker-5 job 8847 finished in 4219 ms
+2026-12-19 14:08:27.565 worker-3 job 8846 finished in 4981 ms
+2026-12-19 14:08:30.104 queue depth 24
+2026-12-19 14:08:30.107 worker-5 job 8848 finished in 3217 ms
+2026-12-19 14:08:30.396 worker-2 job 8845 finished in 8071 ms
+2026-12-19 14:08:37.547 worker-2 job 8849 started
+2026-12-19 14:08:41.201 worker-2 job 8849 finished in 3653 ms
+2026-12-19 14:08:47.126 worker-3 job 8850 started
+2026-12-19 14:08:47.508 api POST /orders 201 16ms
+2026-12-19 14:08:47.544 cache evicted 530 entries
+2026-12-19 14:08:49.404 worker-6 job 8851 started
+2026-12-19 14:08:49.628 api POST /orders 201 60ms
+2026-12-19 14:08:51.126 worker-2 job 8852 started
+2026-12-19 14:08:51.539 worker-1 job 8853 started
+2026-12-19 14:08:52.702 worker-6 job 8851 finished in 3298 ms
+2026-12-19 14:08:52.936 worker-3 job 8850 finished in 5810 ms
+2026-12-19 14:08:53.438 worker-2 job 8854 started
+2026-12-19 14:08:54.104 api POST /orders 201 61ms
+2026-12-19 14:08:54.240 worker-5 job 8855 started
+2026-12-19 14:08:57.761 worker-2 job 8856 started
+2026-12-19 14:08:58.014 api POST /orders 201 63ms
+2026-12-19 14:08:58.864 worker-1 job 8853 finished in 7324 ms
+2026-12-19 14:08:59.272 worker-6 job 8857 started
+2026-12-19 14:08:59.926 api POST /orders 201 50ms
+2026-12-19 14:09:00.063 queue depth 37
+2026-12-19 14:09:00.075 worker-2 job 8852 finished in 8949 ms
+2026-12-19 14:09:00.157 worker-5 job 8855 finished in 5916 ms
+2026-12-19 14:09:00.314 worker-2 job 8856 finished in 2553 ms
+2026-12-19 14:09:00.558 worker-6 job 8858 started
+2026-12-19 14:09:00.807 worker-2 job 8854 finished in 7368 ms
+2026-12-19 14:09:01.389 worker-4 job 8859 started
+2026-12-19 14:09:01.510 worker-6 job 8858 finished in 951 ms
+2026-12-19 14:09:02.091 worker-4 job 8859 finished in 702 ms
+2026-12-19 14:09:04.914 worker-2 job 8860 started
+2026-12-19 14:09:05.086 worker-3 job 8861 started
+2026-12-19 14:09:05.229 api POST /orders 201 38ms
+2026-12-19 14:09:05.497 api POST /orders 201 10ms
+2026-12-19 14:09:06.469 worker-2 job 8862 started
+2026-12-19 14:09:06.502 worker-6 job 8857 finished in 7230 ms
+2026-12-19 14:09:07.004 api POST /orders 201 20ms
+2026-12-19 14:09:07.486 worker-3 job 8861 finished in 2400 ms
+2026-12-19 14:09:08.505 worker-2 job 8862 finished in 2035 ms
+2026-12-19 14:09:09.784 worker-2 job 8860 finished in 4869 ms
+2026-12-19 14:09:11.629 worker-6 job 8863 started
+2026-12-19 14:09:12.322 api POST /orders 201 76ms
+2026-12-19 14:09:15.834 worker-6 job 8864 started
+2026-12-19 14:09:16.448 worker-2 job 8865 started
+2026-12-19 14:09:19.211 worker-6 job 8863 finished in 7581 ms
+2026-12-19 14:09:20.812 worker-2 job 8865 finished in 4364 ms
+2026-12-19 14:09:21.873 worker-6 job 8866 started
+2026-12-19 14:09:22.412 api POST /orders 201 9ms
+2026-12-19 14:09:22.762 worker-6 job 8867 started
+2026-12-19 14:09:23.802 worker-6 job 8864 finished in 7967 ms
+2026-12-19 14:09:23.843 worker-4 job 8868 started
+2026-12-19 14:09:24.871 worker-6 job 8869 started
+2026-12-19 14:09:25.322 worker-6 job 8869 finished in 451 ms
+2026-12-19 14:09:26.397 worker-6 job 8866 finished in 4524 ms
+2026-12-19 14:09:27.913 worker-6 job 8867 finished in 5150 ms
+2026-12-19 14:09:30.195 queue depth 20
+2026-12-19 14:09:31.037 worker-3 job 8870 started
+2026-12-19 14:09:31.349 worker-1 job 8871 started
+2026-12-19 14:09:31.521 api POST /orders 201 27ms
+2026-12-19 14:09:31.755 cache evicted 740 entries
+2026-12-19 14:09:31.823 api POST /orders 201 76ms
+2026-12-19 14:09:32.843 worker-4 job 8868 finished in 8999 ms
+2026-12-19 14:09:36.948 worker-3 job 8872 started
+2026-12-19 14:09:37.502 api POST /orders 201 46ms
+2026-12-19 14:09:38.352 worker-3 job 8870 finished in 7315 ms
+2026-12-19 14:09:39.132 worker-1 job 8871 finished in 7782 ms
+2026-12-19 14:09:40.977 worker-3 job 8872 finished in 4029 ms
+2026-12-19 14:09:40.993 worker-4 job 8873 started
+2026-12-19 14:09:41.965 worker-2 job 8874 started
+2026-12-19 14:09:42.842 worker-3 job 8875 started
+2026-12-19 14:09:44.129 worker-4 job 8873 finished in 3136 ms
+2026-12-19 14:09:44.165 worker-3 job 8875 finished in 1322 ms
+2026-12-19 14:09:47.925 worker-2 job 8874 finished in 5960 ms
+2026-12-19 14:09:55.846 worker-4 job 8876 started
+2026-12-19 14:09:55.963 worker-3 job 8877 started
+2026-12-19 14:09:56.785 api POST /orders 201 69ms
+2026-12-19 14:09:57.118 worker-3 job 8877 finished in 1154 ms
+2026-12-19 14:09:58.431 worker-5 job 8878 started
+2026-12-19 14:10:00.343 queue depth 8
+2026-12-19 14:10:00.698 worker-6 job 8879 started
+2026-12-19 14:10:00.791 worker-6 job 8880 started
+2026-12-19 14:10:01.251 worker-1 job 8881 started
+2026-12-19 14:10:02.182 api POST /orders 201 10ms
+2026-12-19 14:10:02.406 worker-4 job 8876 finished in 6559 ms
+2026-12-19 14:10:05.020 worker-6 job 8880 finished in 4229 ms
+2026-12-19 14:10:05.161 worker-1 job 8881 finished in 3909 ms
+2026-12-19 14:10:05.229 worker-3 job 8882 started
+2026-12-19 14:10:05.249 cache evicted 679 entries
+2026-12-19 14:10:05.531 api POST /orders 201 62ms
+2026-12-19 14:10:06.638 worker-5 job 8878 finished in 8206 ms
+2026-12-19 14:10:06.963 worker-6 job 8879 finished in 6264 ms
+2026-12-19 14:10:07.590 worker-1 job 8883 started
+2026-12-19 14:10:10.375 worker-3 job 8882 finished in 5146 ms
+2026-12-19 14:10:11.008 worker-4 job 8884 started
+2026-12-19 14:10:11.041 worker-4 job 8885 started
+2026-12-19 14:10:11.429 worker-4 job 8886 started
+2026-12-19 14:10:11.901 api POST /orders 201 28ms
+2026-12-19 14:10:12.170 worker-1 job 8883 finished in 4580 ms
+2026-12-19 14:10:12.710 worker-1 job 8887 started
+2026-12-19 14:10:13.007 worker-4 job 8888 started
+2026-12-19 14:10:13.364 worker-4 job 8888 finished in 356 ms
+2026-12-19 14:10:13.676 api POST /orders 201 20ms
+2026-12-19 14:10:16.049 worker-2 job 8889 started
+2026-12-19 14:10:16.252 worker-6 job 8890 started
+2026-12-19 14:10:16.271 worker-4 job 8884 finished in 5262 ms
+2026-12-19 14:10:16.376 worker-1 job 8891 started
+2026-12-19 14:10:16.459 worker-4 job 8886 finished in 5029 ms
+2026-12-19 14:10:16.467 worker-4 job 8885 finished in 5425 ms
+2026-12-19 14:10:16.677 worker-1 job 8891 finished in 300 ms
+2026-12-19 14:10:16.797 api POST /orders 201 27ms
+2026-12-19 14:10:16.921 api POST /orders 201 41ms
+2026-12-19 14:10:17.027 api POST /orders 201 19ms
+2026-12-19 14:10:17.238 worker-5 job 8892 started
+2026-12-19 14:10:17.380 worker-3 job 8893 started
+2026-12-19 14:10:17.799 worker-1 job 8894 started
+2026-12-19 14:10:18.899 worker-5 job 8892 finished in 1660 ms
+2026-12-19 14:10:18.927 worker-1 job 8887 finished in 6217 ms
+2026-12-19 14:10:19.043 worker-4 job 8895 started
+2026-12-19 14:10:19.187 worker-6 job 8896 started
+2026-12-19 14:10:19.315 api POST /orders 201 51ms
+2026-12-19 14:10:21.195 worker-1 job 8894 finished in 3396 ms
+2026-12-19 14:10:21.329 worker-1 job 8897 started
+2026-12-19 14:10:21.358 worker-6 job 8890 finished in 5105 ms
+2026-12-19 14:10:22.616 worker-2 job 8898 started
+2026-12-19 14:10:24.370 worker-2 job 8889 finished in 8320 ms
+2026-12-19 14:10:25.576 worker-6 job 8896 finished in 6388 ms
+2026-12-19 14:10:25.929 worker-3 job 8893 finished in 8549 ms
+2026-12-19 14:10:26.091 worker-4 job 8895 finished in 7047 ms
+2026-12-19 14:10:26.130 worker-2 job 8898 finished in 3514 ms
+2026-12-19 14:10:27.824 worker-4 job 8899 started
+2026-12-19 14:10:28.087 api POST /orders 201 63ms
+2026-12-19 14:10:28.844 worker-1 job 8897 finished in 7515 ms
+2026-12-19 14:10:30.196 queue depth 5
+2026-12-19 14:10:30.517 worker-4 job 8899 finished in 2693 ms
+2026-12-19 14:10:33.650 worker-1 job 8900 started
+2026-12-19 14:10:34.541 api POST /orders 201 27ms
+2026-12-19 14:10:36.389 worker-1 job 8900 finished in 2738 ms
+2026-12-19 14:10:38.032 worker-5 job 8901 started
+2026-12-19 14:10:38.236 worker-5 job 8902 started
+2026-12-19 14:10:38.373 worker-4 job 8903 started
+2026-12-19 14:10:38.627 api POST /orders 201 10ms
+2026-12-19 14:10:39.024 api POST /orders 201 38ms
+2026-12-19 14:10:39.789 worker-1 job 8904 started
+2026-12-19 14:10:39.851 api POST /orders 201 59ms
+2026-12-19 14:10:42.668 worker-4 job 8903 finished in 4294 ms
+2026-12-19 14:10:42.702 worker-5 job 8902 finished in 4465 ms
+2026-12-19 14:10:44.257 worker-5 job 8901 finished in 6224 ms
+2026-12-19 14:10:44.707 worker-1 job 8904 finished in 4918 ms
+2026-12-19 14:10:45.015 worker-5 job 8905 started
+2026-12-19 14:10:45.565 worker-1 job 8906 started
+2026-12-19 14:10:47.355 worker-1 job 8906 finished in 1790 ms
+2026-12-19 14:10:47.477 worker-4 job 8907 started
+2026-12-19 14:10:48.040 worker-5 job 8905 finished in 3024 ms
+2026-12-19 14:10:53.362 worker-4 job 8908 started
+2026-12-19 14:10:53.995 api POST /orders 201 19ms
+2026-12-19 14:10:54.537 worker-4 job 8907 finished in 7060 ms
+2026-12-19 14:10:55.454 worker-3 job 8909 started
+2026-12-19 14:10:55.980 worker-5 job 8910 started
+2026-12-19 14:10:56.854 worker-4 job 8908 finished in 3491 ms
+2026-12-19 14:10:58.123 worker-3 job 8909 finished in 2668 ms
+2026-12-19 14:10:59.455 worker-4 job 8911 started
+2026-12-19 14:10:59.543 worker-2 job 8912 started
+2026-12-19 14:10:59.571 api POST /orders 201 13ms
+2026-12-19 14:11:00.048 api POST /orders 201 25ms
+2026-12-19 14:11:00.059 queue depth 8
+2026-12-19 14:11:00.460 worker-5 job 8910 finished in 4479 ms
+2026-12-19 14:11:00.509 worker-4 job 8911 finished in 1054 ms
+2026-12-19 14:11:04.248 worker-4 job 8913 started
+2026-12-19 14:11:08.496 worker-2 job 8912 finished in 8952 ms
+2026-12-19 14:11:08.732 worker-4 job 8913 finished in 4484 ms
+2026-12-19 14:11:08.819 worker-6 job 8914 started
+2026-12-19 14:11:09.430 worker-1 job 8915 started
+2026-12-19 14:11:09.778 api POST /orders 201 41ms
+2026-12-19 14:11:10.798 worker-2 job 8916 started
+2026-12-19 14:11:10.938 worker-5 job 8917 started
+2026-12-19 14:11:11.054 cache evicted 460 entries
+2026-12-19 14:11:11.519 api POST /orders 201 31ms
+2026-12-19 14:11:11.725 cache evicted 826 entries
+2026-12-19 14:11:12.516 worker-6 job 8914 finished in 3697 ms
+2026-12-19 14:11:14.033 worker-4 job 8918 started
+2026-12-19 14:11:14.262 worker-2 job 8916 finished in 3464 ms
+2026-12-19 14:11:14.724 worker-4 job 8918 finished in 690 ms
+2026-12-19 14:11:14.788 api POST /orders 201 34ms
+2026-12-19 14:11:14.849 worker-5 job 8919 started
+2026-12-19 14:11:15.918 worker-4 job 8920 started
+2026-12-19 14:11:16.087 api POST /orders 201 39ms
+2026-12-19 14:11:17.211 worker-4 job 8920 finished in 1292 ms
+2026-12-19 14:11:18.046 worker-1 job 8915 finished in 8616 ms
+2026-12-19 14:11:18.933 worker-5 job 8919 finished in 4083 ms
+2026-12-19 14:11:19.099 worker-5 job 8917 finished in 8160 ms
+2026-12-19 14:11:21.569 worker-1 job 8921 started
+2026-12-19 14:11:21.962 worker-2 job 8922 started
+2026-12-19 14:11:22.846 worker-2 job 8922 finished in 884 ms
+2026-12-19 14:11:25.142 worker-4 job 8923 started
+2026-12-19 14:11:25.192 worker-1 job 8924 started
+2026-12-19 14:11:25.886 worker-1 job 8921 finished in 4317 ms
+2026-12-19 14:11:26.015 api POST /orders 201 70ms
+2026-12-19 14:11:26.241 worker-3 job 8925 started
+2026-12-19 14:11:26.954 api POST /orders 201 79ms
+2026-12-19 14:11:27.570 worker-2 job 8926 started
+2026-12-19 14:11:27.726 api POST /orders 201 43ms
+2026-12-19 14:11:28.379 worker-2 job 8927 started
+2026-12-19 14:11:28.391 worker-3 job 8925 finished in 2150 ms
+2026-12-19 14:11:28.835 api POST /orders 201 70ms
+2026-12-19 14:11:29.373 worker-1 job 8924 finished in 4180 ms
+2026-12-19 14:11:30.114 worker-2 job 8926 finished in 2544 ms
+2026-12-19 14:11:30.229 queue depth 21
+2026-12-19 14:11:30.873 worker-2 job 8927 finished in 2493 ms
+2026-12-19 14:11:33.772 worker-4 job 8923 finished in 8629 ms
+2026-12-19 14:11:37.223 worker-1 job 8928 started
+2026-12-19 14:11:39.111 worker-3 job 8929 started
+2026-12-19 14:11:40.360 worker-3 job 8929 finished in 1248 ms
+2026-12-19 14:11:40.413 worker-3 job 8930 started
+2026-12-19 14:11:41.198 worker-2 job 8931 started
+2026-12-19 14:11:41.904 worker-2 job 8931 finished in 705 ms
+2026-12-19 14:11:42.976 worker-1 job 8928 finished in 5752 ms
+2026-12-19 14:11:49.396 worker-3 job 8930 finished in 8983 ms
+2026-12-19 14:11:50.044 worker-1 job 8932 started
+2026-12-19 14:11:51.390 worker-5 job 8933 started
+2026-12-19 14:11:51.430 api POST /orders 201 61ms
+2026-12-19 14:11:53.338 worker-2 job 8934 started
+2026-12-19 14:11:53.782 worker-5 job 8935 started
+2026-12-19 14:11:54.110 worker-5 job 8933 finished in 2720 ms
+2026-12-19 14:11:54.134 worker-1 job 8932 finished in 4090 ms
+2026-12-19 14:11:54.226 worker-2 job 8936 started
+2026-12-19 14:11:54.391 api POST /orders 201 72ms
+2026-12-19 14:11:54.680 worker-5 job 8935 finished in 897 ms
+2026-12-19 14:11:56.237 worker-2 job 8937 started
+2026-12-19 14:11:56.525 worker-2 job 8937 finished in 288 ms
+2026-12-19 14:11:59.815 worker-2 job 8936 finished in 5589 ms
+2026-12-19 14:12:00.234 queue depth 30
+2026-12-19 14:12:00.467 worker-1 job 8938 started
+2026-12-19 14:12:00.749 api POST /orders 201 72ms
+2026-12-19 14:12:00.960 worker-2 job 8934 finished in 7621 ms
+2026-12-19 14:12:01.679 worker-4 job 8939 started
+2026-12-19 14:12:03.052 worker-4 job 8939 finished in 1372 ms
+2026-12-19 14:12:03.584 worker-3 job 8940 started
+2026-12-19 14:12:04.106 worker-3 job 8940 finished in 522 ms
+2026-12-19 14:12:05.230 worker-1 job 8938 finished in 4762 ms
+2026-12-19 14:12:08.074 worker-3 job 8941 started
+2026-12-19 14:12:08.590 api POST /orders 201 24ms
+2026-12-19 14:12:08.720 worker-3 job 8942 started
+2026-12-19 14:12:12.849 worker-3 job 8941 finished in 4774 ms
+2026-12-19 14:12:13.971 worker-3 job 8943 started
+2026-12-19 14:12:15.627 worker-5 job 8944 started
+2026-12-19 14:12:15.776 worker-3 job 8942 finished in 7056 ms
+2026-12-19 14:12:15.871 api POST /orders 201 20ms
+2026-12-19 14:12:16.091 worker-1 job 8945 started
+2026-12-19 14:12:16.136 worker-6 job 8946 started
+2026-12-19 14:12:16.973 api POST /orders 201 68ms
+2026-12-19 14:12:18.925 worker-1 job 8947 started
+2026-12-19 14:12:19.035 worker-1 job 8945 finished in 2944 ms
+2026-12-19 14:12:19.104 api POST /orders 201 43ms
+2026-12-19 14:12:20.490 worker-5 job 8948 started
+2026-12-19 14:12:20.612 api POST /orders 201 26ms
+2026-12-19 14:12:21.084 worker-2 job 8949 started
+2026-12-19 14:12:21.497 worker-1 job 8950 started
+2026-12-19 14:12:21.852 worker-3 job 8943 finished in 7880 ms
+2026-12-19 14:12:21.917 api POST /orders 201 76ms
+2026-12-19 14:12:22.212 worker-1 job 8947 finished in 3286 ms
+2026-12-19 14:12:22.467 cache evicted 153 entries
+2026-12-19 14:12:22.579 worker-2 job 8949 finished in 1495 ms
+2026-12-19 14:12:22.837 worker-6 job 8946 finished in 6700 ms
+2026-12-19 14:12:22.907 worker-5 job 8944 finished in 7279 ms
+2026-12-19 14:12:24.947 worker-3 job 8951 started
+2026-12-19 14:12:27.392 worker-5 job 8948 finished in 6901 ms
+2026-12-19 14:12:28.673 worker-3 job 8951 finished in 3726 ms
+2026-12-19 14:12:29.206 worker-5 job 8952 started
+2026-12-19 14:12:29.947 worker-1 job 8950 finished in 8450 ms
+2026-12-19 14:12:30.282 queue depth 3
+2026-12-19 14:12:33.533 worker-1 job 8953 started
+2026-12-19 14:12:34.213 api POST /orders 201 54ms
+2026-12-19 14:12:34.795 worker-6 job 8954 started
+2026-12-19 14:12:34.982 api POST /orders 201 50ms
+2026-12-19 14:12:35.096 worker-6 job 8954 finished in 301 ms
+2026-12-19 14:12:36.411 worker-1 job 8955 started
+2026-12-19 14:12:36.484 worker-5 job 8952 finished in 7278 ms
+2026-12-19 14:12:36.592 worker-1 job 8953 finished in 3058 ms
+2026-12-19 14:12:36.808 api POST /orders 201 67ms
+2026-12-19 14:12:38.595 worker-1 job 8955 finished in 2184 ms
+2026-12-19 14:12:40.222 worker-1 job 8956 started
+2026-12-19 14:12:40.724 worker-1 job 8956 finished in 502 ms
+2026-12-19 14:12:42.831 worker-3 job 8957 started
+2026-12-19 14:12:42.932 cache evicted 224 entries
+2026-12-19 14:12:44.521 worker-4 job 8958 started
+2026-12-19 14:12:44.634 api POST /orders 201 53ms
+2026-12-19 14:12:44.816 worker-5 job 8959 started
+2026-12-19 14:12:45.019 worker-5 job 8960 started
+2026-12-19 14:12:45.143 api POST /orders 201 25ms
+2026-12-19 14:12:46.803 worker-4 job 8958 finished in 2282 ms
+2026-12-19 14:12:48.560 worker-3 job 8957 finished in 5728 ms
+2026-12-19 14:12:49.917 worker-5 job 8960 finished in 4897 ms
+2026-12-19 14:12:50.705 worker-5 job 8961 started
+2026-12-19 14:12:50.792 api POST /orders 201 78ms
+2026-12-19 14:12:52.097 worker-6 job 8962 started
+2026-12-19 14:12:53.442 worker-5 job 8961 finished in 2737 ms
+2026-12-19 14:12:53.456 worker-5 job 8959 finished in 8639 ms
+2026-12-19 14:12:54.947 worker-4 job 8963 started
+2026-12-19 14:12:55.281 cache evicted 293 entries
+2026-12-19 14:12:55.425 api POST /orders 201 48ms
+2026-12-19 14:12:56.599 worker-4 job 8964 started
+2026-12-19 14:12:57.226 worker-5 job 8965 started
+2026-12-19 14:12:57.315 worker-6 job 8962 finished in 5217 ms
+2026-12-19 14:12:57.523 api POST /orders 201 29ms
+2026-12-19 14:12:58.104 api POST /orders 201 36ms
+2026-12-19 14:13:00.034 queue depth 11
+2026-12-19 14:13:00.290 worker-5 job 8965 finished in 3064 ms
+2026-12-19 14:13:00.628 worker-2 job 8966 started
+2026-12-19 14:13:02.995 worker-4 job 8963 finished in 8047 ms
+2026-12-19 14:13:03.093 worker-5 job 8967 started
+2026-12-19 14:13:03.829 api POST /orders 201 22ms
+2026-12-19 14:13:05.332 worker-4 job 8964 finished in 8732 ms
+2026-12-19 14:13:05.678 worker-2 job 8966 finished in 5049 ms
+2026-12-19 14:13:06.707 worker-5 job 8967 finished in 3613 ms
+2026-12-19 14:13:13.531 worker-6 job 8968 started
+2026-12-19 14:13:13.868 api POST /orders 201 54ms
+2026-12-19 14:13:14.052 worker-5 job 8969 started
+2026-12-19 14:13:17.139 worker-6 job 8970 started
+2026-12-19 14:13:19.430 worker-6 job 8971 started
+2026-12-19 14:13:20.231 worker-6 job 8968 finished in 6700 ms
+2026-12-19 14:13:20.301 api POST /orders 201 9ms
+2026-12-19 14:13:21.266 worker-1 job 8972 started
+2026-12-19 14:13:21.732 worker-5 job 8969 finished in 7679 ms
+2026-12-19 14:13:22.511 worker-3 job 8973 started
+2026-12-19 14:13:23.895 worker-4 job 8974 started
+2026-12-19 14:13:24.248 api POST /orders 201 76ms
+2026-12-19 14:13:25.012 worker-3 job 8975 started
+2026-12-19 14:13:25.271 worker-3 job 8975 finished in 259 ms
+2026-12-19 14:13:25.453 worker-6 job 8970 finished in 8313 ms
+2026-12-19 14:13:25.848 worker-1 job 8972 finished in 4581 ms
+2026-12-19 14:13:26.114 worker-3 job 8976 started
+2026-12-19 14:13:26.259 api POST /orders 201 57ms
+2026-12-19 14:13:26.325 worker-3 job 8977 started
+2026-12-19 14:13:26.630 worker-4 job 8974 finished in 2734 ms
+2026-12-19 14:13:27.679 worker-6 job 8971 finished in 8249 ms
+2026-12-19 14:13:27.935 worker-3 job 8976 finished in 1821 ms
+2026-12-19 14:13:29.375 worker-3 job 8977 finished in 3050 ms
+2026-12-19 14:13:30.041 queue depth 20
+2026-12-19 14:13:30.391 worker-3 job 8973 finished in 7880 ms
+2026-12-19 14:13:33.659 worker-2 job 8978 started
+2026-12-19 14:13:33.718 worker-3 job 8979 started
+2026-12-19 14:13:34.639 api POST /orders 201 48ms
+2026-12-19 14:13:38.890 worker-3 job 8979 finished in 5171 ms
+2026-12-19 14:13:42.413 worker-2 job 8978 finished in 8754 ms
+2026-12-19 14:13:48.423 worker-5 job 8980 started
+2026-12-19 14:13:49.859 worker-1 job 8981 started
+2026-12-19 14:13:50.098 worker-3 job 8982 started
+2026-12-19 14:13:50.484 worker-2 job 8983 started
+2026-12-19 14:13:50.807 api POST /orders 201 17ms
+2026-12-19 14:13:50.924 api POST /orders 201 52ms
+2026-12-19 14:13:53.640 worker-1 job 8984 started
+2026-12-19 14:13:53.909 worker-3 job 8985 started
+2026-12-19 14:13:54.618 api POST /orders 201 48ms
+2026-12-19 14:13:54.706 worker-3 job 8982 finished in 4607 ms
+2026-12-19 14:13:55.292 worker-1 job 8981 finished in 5433 ms
+2026-12-19 14:13:55.342 worker-1 job 8984 finished in 1702 ms
+2026-12-19 14:13:55.889 worker-5 job 8980 finished in 7465 ms
+2026-12-19 14:13:58.947 worker-4 job 8986 started
+2026-12-19 14:13:59.171 worker-2 job 8983 finished in 8687 ms
+2026-12-19 14:13:59.483 worker-2 job 8987 started
+2026-12-19 14:14:00.048 api POST /orders 201 22ms
+2026-12-19 14:14:00.180 worker-3 job 8985 finished in 6271 ms
+2026-12-19 14:14:00.350 queue depth 30
+2026-12-19 14:14:03.311 worker-2 job 8987 finished in 3827 ms
+2026-12-19 14:14:04.701 worker-4 job 8986 finished in 5753 ms
+2026-12-19 14:14:11.156 worker-6 job 8988 started
+2026-12-19 14:14:11.158 cache evicted 827 entries
+2026-12-19 14:14:13.855 worker-1 job 8989 started
+2026-12-19 14:14:13.953 api POST /orders 201 10ms
+2026-12-19 14:14:14.358 worker-4 job 8990 started
+2026-12-19 14:14:17.717 worker-6 job 8988 finished in 6561 ms
+2026-12-19 14:14:19.554 worker-5 job 8991 started
+2026-12-19 14:14:19.852 worker-2 job 8992 started
+2026-12-19 14:14:19.928 cache evicted 635 entries
+2026-12-19 14:14:21.325 worker-4 job 8990 finished in 6966 ms
+2026-12-19 14:14:21.403 worker-4 job 8993 started
+2026-12-19 14:14:21.432 worker-5 job 8994 started
+2026-12-19 14:14:21.859 worker-3 job 8995 started
+2026-12-19 14:14:22.008 worker-2 job 8996 started
+2026-12-19 14:14:22.063 api POST /orders 201 59ms
+2026-12-19 14:14:22.124 worker-1 job 8989 finished in 8269 ms
+2026-12-19 14:14:24.473 worker-5 job 8994 finished in 3040 ms
+2026-12-19 14:14:24.614 worker-2 job 8992 finished in 4762 ms
+2026-12-19 14:14:26.167 worker-2 job 8996 finished in 4158 ms
+2026-12-19 14:14:26.997 worker-4 job 8993 finished in 5594 ms
+2026-12-19 14:14:27.591 worker-3 job 8995 finished in 5732 ms
+2026-12-19 14:14:28.529 worker-5 job 8991 finished in 8974 ms
+2026-12-19 14:14:29.390 worker-4 job 8997 started
+2026-12-19 14:14:29.613 api POST /orders 201 29ms
+2026-12-19 14:14:30.070 worker-4 job 8997 finished in 680 ms
+2026-12-19 14:14:30.176 queue depth 19
+2026-12-19 14:14:33.827 worker-3 job 8998 started
+2026-12-19 14:14:34.081 worker-3 job 8998 finished in 254 ms
+2026-12-19 14:14:35.073 worker-3 job 8999 started
+2026-12-19 14:14:36.023 api POST /orders 201 40ms
+2026-12-19 14:14:37.657 worker-5 job 9000 started
+2026-12-19 14:14:38.096 worker-3 job 9001 started
+2026-12-19 14:14:38.376 worker-5 job 9002 started
+2026-12-19 14:14:38.526 cache evicted 189 entries
+2026-12-19 14:14:38.533 api POST /orders 201 71ms
+2026-12-19 14:14:38.978 api POST /orders 201 59ms
+2026-12-19 14:14:39.028 api POST /orders 201 24ms
+2026-12-19 14:14:39.806 worker-5 job 9000 finished in 2148 ms
+2026-12-19 14:14:41.631 worker-3 job 9001 finished in 3535 ms
+2026-12-19 14:14:43.721 worker-3 job 8999 finished in 8648 ms
+2026-12-19 14:14:43.992 worker-5 job 9003 started
+2026-12-19 14:14:44.276 api POST /orders 201 39ms
+2026-12-19 14:14:44.745 worker-1 job 9004 started
+2026-12-19 14:14:45.451 api POST /orders 201 20ms
+2026-12-19 14:14:46.245 worker-5 job 9002 finished in 7869 ms
+2026-12-19 14:14:46.348 worker-5 job 9003 finished in 2355 ms
+2026-12-19 14:14:46.556 worker-2 job 9005 started
+2026-12-19 14:14:47.351 api POST /orders 201 39ms
+2026-12-19 14:14:47.557 worker-6 job 9006 started
+2026-12-19 14:14:47.950 worker-1 job 9004 finished in 3204 ms
+2026-12-19 14:14:48.368 worker-4 job 9007 started
+2026-12-19 14:14:48.821 api POST /orders 201 25ms
+2026-12-19 14:14:51.322 worker-6 job 9006 finished in 3765 ms
+2026-12-19 14:14:51.639 worker-2 job 9005 finished in 5083 ms
+2026-12-19 14:14:53.011 worker-4 job 9007 finished in 4642 ms
+2026-12-19 14:15:00.032 queue depth 31
+2026-12-19 14:15:02.571 worker-5 job 9008 started
+2026-12-19 14:15:03.221 worker-5 job 9009 started
+2026-12-19 14:15:03.972 api POST /orders 201 74ms
+2026-12-19 14:15:07.613 worker-6 job 9010 started
+2026-12-19 14:15:07.911 worker-5 job 9009 finished in 4689 ms
+2026-12-19 14:15:08.270 api POST /orders 201 27ms
+2026-12-19 14:15:08.750 worker-1 job 9011 started
+2026-12-19 14:15:09.229 worker-1 job 9012 started
+2026-12-19 14:15:10.029 worker-1 job 9012 finished in 799 ms
+2026-12-19 14:15:10.687 worker-5 job 9008 finished in 8116 ms
+2026-12-19 14:15:12.497 worker-2 job 9013 started
+2026-12-19 14:15:12.724 api POST /orders 201 25ms
+2026-12-19 14:15:13.277 worker-2 job 9013 finished in 780 ms
+2026-12-19 14:15:13.668 worker-3 job 9014 started
+2026-12-19 14:15:14.604 worker-6 job 9010 finished in 6991 ms
+2026-12-19 14:15:15.063 worker-1 job 9011 finished in 6313 ms
+2026-12-19 14:15:17.418 worker-3 job 9014 finished in 3749 ms
+2026-12-19 14:15:18.598 worker-2 job 9015 started
+2026-12-19 14:15:18.657 worker-6 job 9016 started
+2026-12-19 14:15:18.893 worker-3 job 9017 started
+2026-12-19 14:15:18.965 api POST /orders 201 53ms
+2026-12-19 14:15:19.504 api POST /orders 201 54ms
+2026-12-19 14:15:20.107 worker-3 job 9017 finished in 1214 ms
+2026-12-19 14:15:21.761 worker-1 job 9018 started
+2026-12-19 14:15:25.010 worker-6 job 9016 finished in 6353 ms
+2026-12-19 14:15:25.015 worker-2 job 9019 started
+2026-12-19 14:15:25.325 api POST /orders 201 31ms
+2026-12-19 14:15:25.522 worker-1 job 9018 finished in 3761 ms
+2026-12-19 14:15:25.609 worker-4 job 9020 started
+2026-12-19 14:15:25.882 worker-6 job 9021 started
+2026-12-19 14:15:26.044 api POST /orders 201 53ms
+2026-12-19 14:15:26.736 api POST /orders 201 15ms
+2026-12-19 14:15:27.041 worker-2 job 9015 finished in 8443 ms
+2026-12-19 14:15:28.510 worker-1 job 9022 started
+2026-12-19 14:15:28.565 worker-2 job 9019 finished in 3550 ms
+2026-12-19 14:15:28.601 worker-6 job 9021 finished in 2719 ms
+2026-12-19 14:15:29.424 api POST /orders 201 20ms
+2026-12-19 14:15:30.259 queue depth 9
+2026-12-19 14:15:31.643 worker-6 job 9023 started
+2026-12-19 14:15:32.115 worker-4 job 9020 finished in 6506 ms
+2026-12-19 14:15:32.171 api POST /orders 201 53ms
+2026-12-19 14:15:32.912 worker-3 job 9024 started
+2026-12-19 14:15:35.187 worker-4 job 9025 started
+2026-12-19 14:15:35.675 worker-1 job 9022 finished in 7164 ms
+2026-12-19 14:15:37.258 worker-6 job 9023 finished in 5614 ms
+2026-12-19 14:15:37.759 worker-2 job 9026 started
+2026-12-19 14:15:38.711 api POST /orders 201 80ms
+2026-12-19 14:15:39.198 worker-3 job 9024 finished in 6286 ms
+2026-12-19 14:15:39.577 worker-6 job 9027 started
+2026-12-19 14:15:39.863 worker-4 job 9025 finished in 4676 ms
+2026-12-19 14:15:40.541 api POST /orders 201 30ms
+2026-12-19 14:15:40.797 worker-2 job 9028 started
+2026-12-19 14:15:41.422 worker-2 job 9029 started
+2026-12-19 14:15:41.483 api POST /orders 201 71ms
+2026-12-19 14:15:41.673 worker-2 job 9029 finished in 251 ms
+2026-12-19 14:15:41.854 worker-6 job 9027 finished in 2276 ms
+2026-12-19 14:15:42.266 worker-2 job 9026 finished in 4507 ms
+2026-12-19 14:15:43.777 worker-6 job 9030 started
+2026-12-19 14:15:45.683 worker-3 job 9031 started
+2026-12-19 14:15:46.070 worker-4 job 9032 started
+2026-12-19 14:15:46.107 api POST /orders 201 30ms
+2026-12-19 14:15:46.213 worker-3 job 9033 started
+2026-12-19 14:15:46.276 api POST /orders 201 46ms
+2026-12-19 14:15:46.522 api POST /orders 201 23ms
+2026-12-19 14:15:46.556 cache evicted 144 entries
+2026-12-19 14:15:46.598 worker-2 job 9028 finished in 5801 ms
+2026-12-19 14:15:46.612 worker-6 job 9030 finished in 2834 ms
+2026-12-19 14:15:47.567 worker-5 job 9034 started
+2026-12-19 14:15:47.639 api POST /orders 201 10ms
+2026-12-19 14:15:49.087 worker-3 job 9033 finished in 2874 ms
+2026-12-19 14:15:50.961 worker-5 job 9034 finished in 3394 ms
+2026-12-19 14:15:51.421 worker-3 job 9031 finished in 5738 ms
+2026-12-19 14:15:53.657 worker-4 job 9032 finished in 7587 ms
+2026-12-19 14:15:56.545 worker-4 job 9035 started
+2026-12-19 14:15:57.484 worker-4 job 9035 finished in 938 ms
+2026-12-19 14:15:58.452 worker-1 job 9036 started
+2026-12-19 14:16:00.014 queue depth 22
+2026-12-19 14:16:01.976 worker-3 job 9037 started
+2026-12-19 14:16:02.249 worker-3 job 9037 finished in 273 ms
+2026-12-19 14:16:04.248 worker-6 job 9038 started
+2026-12-19 14:16:04.307 worker-4 job 9039 started
+2026-12-19 14:16:04.329 worker-1 job 9036 finished in 5876 ms
+2026-12-19 14:16:04.493 api POST /orders 201 76ms
+2026-12-19 14:16:04.494 api POST /orders 201 26ms
+2026-12-19 14:16:10.191 worker-6 job 9038 finished in 5942 ms
+2026-12-19 14:16:10.318 worker-2 job 9040 started
+2026-12-19 14:16:11.417 worker-2 job 9040 finished in 1099 ms
+2026-12-19 14:16:11.896 worker-4 job 9039 finished in 7588 ms
+2026-12-19 14:16:12.524 worker-4 job 9041 started
+2026-12-19 14:16:13.581 worker-5 job 9042 started
+2026-12-19 14:16:13.718 worker-1 job 9043 started
+2026-12-19 14:16:14.348 worker-4 job 9041 finished in 1823 ms
+2026-12-19 14:16:16.530 worker-1 job 9044 started
+2026-12-19 14:16:17.030 api POST /orders 201 29ms
+2026-12-19 14:16:18.653 worker-6 job 9045 started
+2026-12-19 14:16:18.906 worker-1 job 9043 finished in 5188 ms
+2026-12-19 14:16:19.559 worker-6 job 9045 finished in 906 ms
+2026-12-19 14:16:20.000 worker-4 job 9046 started
+2026-12-19 14:16:20.439 api POST /orders 201 33ms
+2026-12-19 14:16:20.989 worker-4 job 9046 finished in 989 ms
+2026-12-19 14:16:21.071 worker-1 job 9047 started
+2026-12-19 14:16:21.875 worker-5 job 9042 finished in 8293 ms
+2026-12-19 14:16:22.346 worker-3 job 9048 started
+2026-12-19 14:16:22.366 worker-2 job 9049 started
+2026-12-19 14:16:22.662 api POST /orders 201 65ms
+2026-12-19 14:16:23.057 api POST /orders 201 52ms
+2026-12-19 14:16:23.179 worker-3 job 9048 finished in 833 ms
+2026-12-19 14:16:24.953 worker-5 job 9050 started
+2026-12-19 14:16:25.046 worker-1 job 9044 finished in 8515 ms
+2026-12-19 14:16:25.277 api POST /orders 201 67ms
+2026-12-19 14:16:26.713 worker-6 job 9051 started
+2026-12-19 14:16:26.873 worker-5 job 9050 finished in 1919 ms
+2026-12-19 14:16:28.671 worker-1 job 9047 finished in 7599 ms
+2026-12-19 14:16:28.937 worker-1 job 9052 started
+2026-12-19 14:16:29.596 api POST /orders 201 62ms
+2026-12-19 14:16:30.085 queue depth 19
+2026-12-19 14:16:30.445 worker-6 job 9053 started
+2026-12-19 14:16:30.521 worker-2 job 9049 finished in 8155 ms
+2026-12-19 14:16:31.849 worker-6 job 9053 finished in 1404 ms
+2026-12-19 14:16:32.755 worker-2 job 9054 started
+2026-12-19 14:16:33.120 worker-5 job 9055 started
+2026-12-19 14:16:34.528 worker-6 job 9051 finished in 7815 ms
+2026-12-19 14:16:34.857 worker-5 job 9056 started
+2026-12-19 14:16:34.913 worker-2 job 9054 finished in 2157 ms
+2026-12-19 14:16:35.084 api POST /orders 201 34ms
+2026-12-19 14:16:35.131 worker-3 job 9057 started
+2026-12-19 14:16:35.498 worker-1 job 9052 finished in 6560 ms
+2026-12-19 14:16:35.801 api POST /orders 201 71ms
+2026-12-19 14:16:36.540 worker-5 job 9058 started
+2026-12-19 14:16:36.594 worker-5 job 9055 finished in 3473 ms
+2026-12-19 14:16:37.053 api POST /orders 201 19ms
+2026-12-19 14:16:38.941 worker-5 job 9056 finished in 4084 ms
+2026-12-19 14:16:39.157 worker-4 job 9059 started
+2026-12-19 14:16:40.539 worker-4 job 9059 finished in 1381 ms
+2026-12-19 14:16:41.048 worker-3 job 9057 finished in 5917 ms
+2026-12-19 14:16:41.780 worker-5 job 9058 finished in 5239 ms
+2026-12-19 14:16:43.351 worker-1 job 9060 started
+2026-12-19 14:16:44.769 worker-6 job 9061 started
+2026-12-19 14:16:45.107 worker-5 job 9062 started
+2026-12-19 14:16:45.479 api POST /orders 201 10ms
+2026-12-19 14:16:45.729 api POST /orders 201 69ms
+2026-12-19 14:16:45.813 worker-5 job 9062 finished in 706 ms
+2026-12-19 14:16:48.418 worker-6 job 9061 finished in 3649 ms
+2026-12-19 14:16:49.065 worker-1 job 9060 finished in 5714 ms
+2026-12-19 14:16:52.272 worker-4 job 9063 started
+2026-12-19 14:16:55.111 worker-4 job 9063 finished in 2839 ms
+2026-12-19 14:16:57.320 worker-5 job 9064 started
+2026-12-19 14:16:57.435 api POST /orders 201 54ms
+2026-12-19 14:17:00.111 queue depth 26
+2026-12-19 14:17:00.467 worker-3 job 9065 started
+2026-12-19 14:17:00.722 cache evicted 345 entries
+2026-12-19 14:17:01.541 worker-6 job 9066 started
+2026-12-19 14:17:02.030 api POST /orders 201 54ms
+2026-12-19 14:17:03.371 worker-5 job 9067 started
+2026-12-19 14:17:04.047 worker-2 job 9068 started
+2026-12-19 14:17:04.096 worker-1 job 9069 started
+2026-12-19 14:17:04.246 api POST /orders 201 46ms
+2026-12-19 14:17:04.565 worker-5 job 9067 finished in 1194 ms
+2026-12-19 14:17:04.945 worker-1 job 9069 finished in 849 ms
+2026-12-19 14:17:05.036 api POST /orders 201 65ms
+2026-12-19 14:17:06.220 worker-5 job 9064 finished in 8899 ms
+2026-12-19 14:17:06.358 worker-6 job 9066 finished in 4817 ms
+2026-12-19 14:17:06.643 worker-2 job 9070 started
+2026-12-19 14:17:06.675 worker-3 job 9071 started
+2026-12-19 14:17:06.758 worker-2 job 9072 started
+2026-12-19 14:17:07.159 api POST /orders 201 13ms
+2026-12-19 14:17:07.640 api POST /orders 201 43ms
+2026-12-19 14:17:07.743 worker-3 job 9065 finished in 7276 ms
+2026-12-19 14:17:10.354 worker-2 job 9068 finished in 6306 ms
+2026-12-19 14:17:11.015 worker-2 job 9073 started
+2026-12-19 14:17:11.245 api POST /orders 201 75ms
+2026-12-19 14:17:11.934 worker-2 job 9074 started
+2026-12-19 14:17:12.020 worker-2 job 9070 finished in 5377 ms
+2026-12-19 14:17:12.417 worker-2 job 9072 finished in 5659 ms
+2026-12-19 14:17:12.559 api POST /orders 201 36ms
+2026-12-19 14:17:12.964 worker-4 job 9075 started
+2026-12-19 14:17:13.543 cache evicted 441 entries
+2026-12-19 14:17:13.555 worker-2 job 9076 started
+2026-12-19 14:17:13.701 cache evicted 787 entries
+2026-12-19 14:17:13.901 api POST /orders 201 49ms
+2026-12-19 14:17:13.912 worker-4 job 9077 started
+2026-12-19 14:17:14.873 worker-2 job 9074 finished in 2939 ms
+2026-12-19 14:17:15.626 worker-3 job 9071 finished in 8951 ms
+2026-12-19 14:17:15.847 worker-5 job 9078 started
+2026-12-19 14:17:16.078 worker-2 job 9079 started
+2026-12-19 14:17:16.080 worker-4 job 9075 finished in 3116 ms
+2026-12-19 14:17:16.517 worker-4 job 9077 finished in 2605 ms
+2026-12-19 14:17:16.546 api POST /orders 201 80ms
+2026-12-19 14:17:17.115 worker-3 job 9080 started
+2026-12-19 14:17:17.313 worker-2 job 9073 finished in 6297 ms
+2026-12-19 14:17:17.798 worker-2 job 9076 finished in 4242 ms
+2026-12-19 14:17:17.911 api POST /orders 201 27ms
+2026-12-19 14:17:17.948 worker-3 job 9081 started
+2026-12-19 14:17:18.940 worker-5 job 9082 started
+2026-12-19 14:17:19.645 api POST /orders 201 50ms
+2026-12-19 14:17:21.190 worker-5 job 9078 finished in 5342 ms
+2026-12-19 14:17:22.450 worker-5 job 9083 started
+2026-12-19 14:17:22.685 api POST /orders 201 53ms
+2026-12-19 14:17:22.979 worker-6 job 9084 started
+2026-12-19 14:17:23.091 worker-2 job 9079 finished in 7013 ms
+2026-12-19 14:17:23.547 api POST /orders 201 47ms
+2026-12-19 14:17:24.293 worker-3 job 9080 finished in 7178 ms
+2026-12-19 14:17:24.656 worker-3 job 9081 finished in 6707 ms
+2026-12-19 14:17:25.011 worker-2 job 9085 started
+2026-12-19 14:17:25.438 worker-5 job 9082 finished in 6498 ms
+2026-12-19 14:17:25.738 api POST /orders 201 79ms
+2026-12-19 14:17:25.882 worker-5 job 9083 finished in 3432 ms
+2026-12-19 14:17:27.166 worker-6 job 9084 finished in 4187 ms
+2026-12-19 14:17:27.864 worker-2 job 9085 finished in 2853 ms
+2026-12-19 14:17:30.082 queue depth 35
+2026-12-19 14:17:32.776 worker-1 job 9086 started
+2026-12-19 14:17:33.229 worker-5 job 9087 started
+2026-12-19 14:17:34.200 api POST /orders 201 63ms
+2026-12-19 14:17:36.540 worker-5 job 9087 finished in 3310 ms
+2026-12-19 14:17:39.095 worker-4 job 9088 started
+2026-12-19 14:17:39.260 cache evicted 374 entries
+2026-12-19 14:17:39.717 worker-1 job 9089 started
+2026-12-19 14:17:39.917 api POST /orders 201 45ms
+2026-12-19 14:17:39.993 api POST /orders 201 78ms
+2026-12-19 14:17:41.083 worker-1 job 9086 finished in 8306 ms
+2026-12-19 14:17:41.838 worker-1 job 9089 finished in 2121 ms
+2026-12-19 14:17:42.105 worker-4 job 9088 finished in 3009 ms
+2026-12-19 14:17:42.119 worker-2 job 9090 started
+2026-12-19 14:17:42.248 api POST /orders 201 15ms
+2026-12-19 14:17:44.446 worker-2 job 9090 finished in 2327 ms
+2026-12-19 14:17:45.932 worker-5 job 9091 started
+2026-12-19 14:17:45.967 worker-3 job 9092 started
+2026-12-19 14:17:46.121 api POST /orders 201 77ms
+2026-12-19 14:17:46.294 api POST /orders 201 12ms
+2026-12-19 14:17:47.163 worker-6 job 9093 started
+2026-12-19 14:17:48.026 api POST /orders 201 14ms
+2026-12-19 14:17:49.135 worker-5 job 9091 finished in 3202 ms
+2026-12-19 14:17:49.345 worker-4 job 9094 started
+2026-12-19 14:17:49.662 cache evicted 769 entries
+2026-12-19 14:17:50.285 api POST /orders 201 10ms
+2026-12-19 14:17:54.289 worker-3 job 9092 finished in 8321 ms
+2026-12-19 14:17:54.406 worker-6 job 9093 finished in 7243 ms
+2026-12-19 14:17:58.238 worker-4 job 9094 finished in 8892 ms
+2026-12-19 14:17:59.428 worker-1 job 9095 started
+2026-12-19 14:17:59.820 worker-1 job 9096 started
+2026-12-19 14:18:00.377 queue depth 36
+2026-12-19 14:18:00.587 api POST /orders 201 20ms
+2026-12-19 14:18:00.853 worker-3 job 9097 started
+2026-12-19 14:18:01.394 worker-1 job 9096 finished in 1574 ms
+2026-12-19 14:18:03.281 worker-1 job 9095 finished in 3853 ms
+2026-12-19 14:18:03.316 worker-5 job 9098 started
+2026-12-19 14:18:03.935 api POST /orders 201 70ms
+2026-12-19 14:18:05.793 worker-3 job 9097 finished in 4940 ms
+2026-12-19 14:18:06.757 worker-3 job 9099 started
+2026-12-19 14:18:08.576 worker-5 job 9098 finished in 5259 ms
+2026-12-19 14:18:08.642 worker-3 job 9100 started
+2026-12-19 14:18:08.662 worker-4 job 9101 started
+2026-12-19 14:18:09.038 worker-6 job 9102 started
+2026-12-19 14:18:09.103 worker-2 job 9103 started
+2026-12-19 14:18:09.741 worker-4 job 9101 finished in 1078 ms
+2026-12-19 14:18:10.379 worker-2 job 9103 finished in 1275 ms
+2026-12-19 14:18:11.246 worker-6 job 9102 finished in 2207 ms
+2026-12-19 14:18:12.558 worker-3 job 9104 started
+2026-12-19 14:18:12.691 worker-3 job 9099 finished in 5934 ms
+2026-12-19 14:18:12.708 api POST /orders 201 31ms
+2026-12-19 14:18:13.447 worker-3 job 9100 finished in 4805 ms
+2026-12-19 14:18:17.011 worker-2 job 9105 started
+2026-12-19 14:18:17.720 api POST /orders 201 65ms
+2026-12-19 14:18:18.600 worker-6 job 9106 started
+2026-12-19 14:18:19.148 worker-1 job 9107 started
+2026-12-19 14:18:20.297 worker-1 job 9107 finished in 1148 ms
+2026-12-19 14:18:21.028 worker-3 job 9104 finished in 8469 ms
+2026-12-19 14:18:21.533 worker-4 job 9108 started
+2026-12-19 14:18:21.761 api POST /orders 201 57ms
+2026-12-19 14:18:21.861 worker-2 job 9105 finished in 4850 ms
+2026-12-19 14:18:26.829 worker-6 job 9106 finished in 8228 ms
+2026-12-19 14:18:27.317 worker-6 job 9109 started
+2026-12-19 14:18:27.569 api POST /orders 201 42ms
+2026-12-19 14:18:27.666 worker-4 job 9108 finished in 6133 ms
+2026-12-19 14:18:27.954 worker-3 job 9110 started
+2026-12-19 14:18:28.769 worker-4 job 9111 started
+2026-12-19 14:18:29.942 worker-3 job 9110 finished in 1988 ms
+2026-12-19 14:18:30.170 queue depth 39
+2026-12-19 14:18:30.876 worker-4 job 9111 finished in 2106 ms
+2026-12-19 14:18:33.036 worker-6 job 9109 finished in 5718 ms
+2026-12-19 14:18:33.342 worker-3 job 9112 started
+2026-12-19 14:18:33.643 api POST /orders 201 20ms
+2026-12-19 14:18:34.871 worker-2 job 9113 started
+2026-12-19 14:18:36.259 worker-5 job 9114 started
+2026-12-19 14:18:36.493 worker-2 job 9113 finished in 1622 ms
+2026-12-19 14:18:36.918 worker-5 job 9114 finished in 658 ms
+2026-12-19 14:18:39.318 worker-1 job 9115 started
+2026-12-19 14:18:41.940 worker-3 job 9112 finished in 8597 ms
+2026-12-19 14:18:43.906 worker-3 job 9116 started
+2026-12-19 14:18:46.380 worker-1 job 9115 finished in 7062 ms
+2026-12-19 14:18:49.514 worker-2 job 9117 started
+2026-12-19 14:18:50.135 worker-3 job 9116 finished in 6229 ms
+2026-12-19 14:18:50.250 api POST /orders 201 21ms
+2026-12-19 14:18:50.951 worker-4 job 9118 started
+2026-12-19 14:18:51.869 api POST /orders 201 59ms
+2026-12-19 14:18:51.945 worker-4 job 9118 finished in 994 ms
+2026-12-19 14:18:57.736 worker-2 job 9117 finished in 8222 ms
+2026-12-19 14:18:59.908 worker-1 job 9119 started
+2026-12-19 14:19:00.277 queue depth 20
+2026-12-19 14:19:00.413 cache evicted 337 entries
+2026-12-19 14:19:00.536 api POST /orders 201 10ms
+2026-12-19 14:19:01.876 worker-6 job 9120 started
+2026-12-19 14:19:02.145 worker-4 job 9121 started
+2026-12-19 14:19:02.368 cache evicted 653 entries
+2026-12-19 14:19:02.513 worker-6 job 9122 started
+2026-12-19 14:19:02.866 api POST /orders 201 49ms
+2026-12-19 14:19:02.998 worker-6 job 9120 finished in 1122 ms
+2026-12-19 14:19:05.259 worker-1 job 9119 finished in 5350 ms
+2026-12-19 14:19:06.722 worker-1 job 9123 started
+2026-12-19 14:19:07.455 worker-2 job 9124 started
+2026-12-19 14:19:07.513 worker-6 job 9122 finished in 5000 ms
+2026-12-19 14:19:07.689 api POST /orders 201 37ms
+2026-12-19 14:19:07.789 worker-2 job 9124 finished in 333 ms
+2026-12-19 14:19:08.421 api POST /orders 201 34ms
+2026-12-19 14:19:08.661 worker-5 job 9125 started
+2026-12-19 14:19:08.987 api POST /orders 201 14ms
+2026-12-19 14:19:09.997 worker-1 job 9123 finished in 3275 ms
+2026-12-19 14:19:10.467 worker-5 job 9126 started
+2026-12-19 14:19:10.886 worker-4 job 9121 finished in 8741 ms
+2026-12-19 14:19:11.348 worker-4 job 9127 started
+2026-12-19 14:19:11.460 api POST /orders 201 43ms
+2026-12-19 14:19:12.109 api POST /orders 201 61ms
+2026-12-19 14:19:13.578 worker-5 job 9126 finished in 3110 ms
+2026-12-19 14:19:14.918 worker-4 job 9127 finished in 3570 ms
+2026-12-19 14:19:16.601 worker-6 job 9128 started
+2026-12-19 14:19:17.238 worker-5 job 9125 finished in 8576 ms
+2026-12-19 14:19:17.277 worker-5 job 9129 started
+2026-12-19 14:19:19.781 worker-1 job 9130 started
+2026-12-19 14:19:19.898 worker-6 job 9131 started
+2026-12-19 14:19:22.434 worker-4 job 9132 started
+2026-12-19 14:19:23.180 api POST /orders 201 69ms
+2026-12-19 14:19:23.901 worker-5 job 9129 finished in 6623 ms
+2026-12-19 14:19:24.498 worker-4 job 9133 started
+2026-12-19 14:19:25.013 worker-6 job 9131 finished in 5114 ms
+2026-12-19 14:19:25.593 worker-6 job 9134 started
+2026-12-19 14:19:26.357 worker-6 job 9134 finished in 764 ms
+2026-12-19 14:19:26.761 worker-4 job 9133 finished in 2263 ms
+2026-12-19 14:19:27.400 worker-1 job 9130 finished in 7618 ms
+2026-12-19 14:19:28.072 worker-3 job 9135 started
+2026-12-19 14:19:28.905 worker-3 job 9135 finished in 833 ms
+2026-12-19 14:19:30.182 queue depth 23
+2026-12-19 14:19:31.184 worker-4 job 9132 finished in 8750 ms
+2026-12-19 14:19:33.997 worker-3 job 9136 started
+2026-12-19 14:19:34.980 worker-5 job 9137 started
+2026-12-19 14:19:35.122 api POST /orders 201 76ms
+2026-12-19 14:19:35.507 worker-2 job 9138 started
+2026-12-19 14:19:35.680 api POST /orders 201 67ms
+2026-12-19 14:19:36.505 worker-3 job 9136 finished in 2508 ms
+2026-12-19 14:19:39.374 worker-5 job 9137 finished in 4394 ms
+2026-12-19 14:19:42.279 worker-6 job 9139 started
+2026-12-19 14:19:42.660 api POST /orders 201 63ms
+2026-12-19 14:19:42.663 worker-3 job 9140 started
+2026-12-19 14:19:42.865 worker-2 job 9138 finished in 7357 ms
+2026-12-19 14:19:43.326 api POST /orders 201 75ms
+2026-12-19 14:19:44.050 worker-1 job 9141 started
+2026-12-19 14:19:44.496 api POST /orders 201 23ms
+2026-12-19 14:19:45.547 worker-2 job 9142 started
+2026-12-19 14:19:46.165 worker-3 job 9140 finished in 3501 ms
+2026-12-19 14:19:46.227 api POST /orders 201 55ms
+2026-12-19 14:19:46.670 worker-1 job 9141 finished in 2620 ms
+2026-12-19 14:19:48.030 worker-5 job 9143 started
+2026-12-19 14:19:48.032 worker-3 job 9144 started
+2026-12-19 14:19:48.411 api POST /orders 201 11ms
+2026-12-19 14:19:48.711 worker-3 job 9145 started
+2026-12-19 14:19:48.740 worker-3 job 9144 finished in 708 ms
+2026-12-19 14:19:48.750 api POST /orders 201 44ms
+2026-12-19 14:19:49.347 api POST /orders 201 20ms
+2026-12-19 14:19:49.976 worker-3 job 9146 started
+2026-12-19 14:19:50.020 api POST /orders 201 65ms
+2026-12-19 14:19:50.074 worker-3 job 9147 started
+2026-12-19 14:19:50.116 worker-6 job 9139 finished in 7836 ms
+2026-12-19 14:19:50.682 api POST /orders 201 41ms
+2026-12-19 14:19:51.194 worker-5 job 9148 started
+2026-12-19 14:19:51.493 worker-5 job 9143 finished in 3462 ms
+2026-12-19 14:19:52.424 worker-2 job 9142 finished in 6877 ms
+2026-12-19 14:19:52.533 worker-5 job 9148 finished in 1339 ms
+2026-12-19 14:19:55.583 worker-5 job 9149 started
+2026-12-19 14:19:55.613 worker-3 job 9146 finished in 5637 ms
+2026-12-19 14:19:55.752 worker-4 job 9150 started
+2026-12-19 14:19:56.251 worker-3 job 9145 finished in 7540 ms
+2026-12-19 14:19:58.808 worker-3 job 9147 finished in 8734 ms
+2026-12-19 14:19:59.060 worker-5 job 9149 finished in 3476 ms
+2026-12-19 14:19:59.291 worker-4 job 9150 finished in 3538 ms
+2026-12-19 14:20:00.160 queue depth 33
+2026-12-19 14:20:01.079 worker-1 job 9151 started
+2026-12-19 14:20:02.227 worker-1 job 9151 finished in 1148 ms
+2026-12-19 14:20:03.855 worker-4 job 9152 started
+2026-12-19 14:20:04.189 worker-1 job 9153 started
+2026-12-19 14:20:04.285 worker-6 job 9154 started
+2026-12-19 14:20:04.672 api POST /orders 201 67ms
+2026-12-19 14:20:04.745 api POST /orders 201 65ms
+2026-12-19 14:20:04.858 worker-1 job 9155 started
+2026-12-19 14:20:04.988 worker-6 job 9156 started
+2026-12-19 14:20:05.355 api POST /orders 201 36ms
+2026-12-19 14:20:05.851 api POST /orders 201 79ms
+2026-12-19 14:20:06.233 worker-5 job 9157 started
+2026-12-19 14:20:06.283 api POST /orders 201 27ms
+2026-12-19 14:20:06.718 worker-1 job 9158 started
+2026-12-19 14:20:06.927 worker-4 job 9159 started
+2026-12-19 14:20:06.947 worker-6 job 9156 finished in 1958 ms
+2026-12-19 14:20:07.072 worker-6 job 9154 finished in 2787 ms
+2026-12-19 14:20:07.667 worker-5 job 9157 finished in 1433 ms
+2026-12-19 14:20:07.706 worker-4 job 9152 finished in 3851 ms
+2026-12-19 14:20:08.556 worker-1 job 9158 finished in 1838 ms
+2026-12-19 14:20:08.572 worker-4 job 9160 started
+2026-12-19 14:20:08.821 api POST /orders 201 57ms
+2026-12-19 14:20:09.371 worker-4 job 9159 finished in 2444 ms
+2026-12-19 14:20:10.083 worker-1 job 9155 finished in 5225 ms
+2026-12-19 14:20:10.289 worker-1 job 9153 finished in 6099 ms
+2026-12-19 14:20:13.040 worker-3 job 9161 started
+2026-12-19 14:20:13.247 api POST /orders 201 56ms
+2026-12-19 14:20:14.765 worker-4 job 9160 finished in 6193 ms
+2026-12-19 14:20:15.496 worker-6 job 9162 started
+2026-12-19 14:20:15.923 worker-3 job 9161 finished in 2883 ms
+2026-12-19 14:20:16.298 api POST /orders 201 34ms
+2026-12-19 14:20:18.319 worker-6 job 9163 started
+2026-12-19 14:20:18.852 api POST /orders 201 61ms
+2026-12-19 14:20:18.969 worker-6 job 9163 finished in 650 ms
+2026-12-19 14:20:20.833 worker-6 job 9162 finished in 5337 ms
+2026-12-19 14:20:22.307 worker-1 job 9164 started
+2026-12-19 14:20:24.914 worker-1 job 9164 finished in 2607 ms
+2026-12-19 14:20:25.158 worker-5 job 9165 started
+2026-12-19 14:20:25.295 worker-4 job 9166 started
+2026-12-19 14:20:25.432 api POST /orders 201 18ms
+2026-12-19 14:20:25.886 api POST /orders 201 35ms
+2026-12-19 14:20:26.876 worker-1 job 9167 started
+2026-12-19 14:20:28.462 worker-6 job 9168 started
+2026-12-19 14:20:30.220 worker-2 job 9169 started
+2026-12-19 14:20:30.465 worker-1 job 9170 started
+2026-12-19 14:20:30.515 api POST /orders 201 37ms
+2026-12-19 14:20:30.732 worker-5 job 9165 finished in 5574 ms
+2026-12-19 14:20:31.150 worker-4 job 9171 started
+2026-12-19 14:20:31.207 api POST /orders 201 26ms
+2026-12-19 14:20:31.703 worker-2 job 9169 finished in 1482 ms
+2026-12-19 14:20:31.986 cache evicted 400 entries
+2026-12-19 14:20:32.439 worker-1 job 9170 finished in 1974 ms
+2026-12-19 14:20:33.046 worker-4 job 9166 finished in 7751 ms
+2026-12-19 14:20:34.415 worker-5 job 9172 started
+2026-12-19 14:20:35.002 worker-6 job 9168 finished in 6539 ms
+2026-12-19 14:20:35.193 worker-1 job 9167 finished in 8317 ms
+2026-12-19 14:20:35.267 worker-3 job 9173 started
+2026-12-19 14:20:37.386 worker-4 job 9171 finished in 6236 ms
+2026-12-19 14:20:38.322 worker-3 job 9173 finished in 3054 ms
+2026-12-19 14:20:38.961 worker-2 job 9174 started
+2026-12-19 14:20:39.341 api POST /orders 201 46ms
+2026-12-19 14:20:40.776 worker-1 job 9175 started
+2026-12-19 14:20:40.960 api POST /orders 201 51ms
+2026-12-19 14:20:41.056 worker-3 job 9176 started
+2026-12-19 14:20:41.630 worker-5 job 9172 finished in 7215 ms
+2026-12-19 14:20:42.330 worker-3 job 9176 finished in 1274 ms
+2026-12-19 14:20:42.607 worker-2 job 9174 finished in 3645 ms
+2026-12-19 14:20:42.720 worker-1 job 9175 finished in 1943 ms
+2026-12-19 14:20:47.505 worker-5 job 9177 started
+2026-12-19 14:20:47.522 api POST /orders 201 72ms
+2026-12-19 14:20:48.346 worker-5 job 9177 finished in 841 ms
+2026-12-19 14:20:53.120 worker-2 job 9178 started
+2026-12-19 14:20:54.909 worker-1 job 9179 started
+2026-12-19 14:20:55.677 api POST /orders 201 38ms
+2026-12-19 14:20:55.729 worker-5 job 9180 started
+2026-12-19 14:20:56.881 worker-1 job 9179 finished in 1971 ms
+2026-12-19 14:20:57.585 worker-2 job 9178 finished in 4465 ms
+2026-12-19 14:21:01.199 worker-5 job 9180 finished in 5469 ms
+2026-12-19 14:21:02.375 worker-6 job 9181 started
+2026-12-19 14:21:02.726 api POST /orders 201 70ms
+2026-12-19 14:21:05.216 worker-6 job 9181 finished in 2840 ms
+2026-12-19 14:21:05.494 worker-2 job 9182 started
+2026-12-19 14:21:06.659 worker-2 job 9182 finished in 1164 ms
+2026-12-19 14:21:08.453 worker-4 job 9183 started
+2026-12-19 14:21:09.495 worker-4 job 9183 finished in 1041 ms
+2026-12-19 14:21:10.535 worker-4 job 9184 started
+2026-12-19 14:21:10.861 worker-5 job 9185 started
+2026-12-19 14:21:11.051 worker-4 job 9184 finished in 515 ms
+2026-12-19 14:21:11.114 api POST /orders 201 61ms
+2026-12-19 14:21:11.588 api POST /orders 201 29ms
+2026-12-19 14:21:13.360 worker-1 job 9186 started
+2026-12-19 14:21:14.866 worker-2 job 9187 started
+2026-12-19 14:21:15.104 api POST /orders 201 28ms
+2026-12-19 14:21:16.479 worker-1 job 9186 finished in 3118 ms
+2026-12-19 14:21:16.632 worker-1 job 9188 started
+2026-12-19 14:21:17.200 api POST /orders 201 14ms
+2026-12-19 14:21:17.365 worker-2 job 9187 finished in 2499 ms
+2026-12-19 14:21:17.683 worker-2 job 9189 started
+2026-12-19 14:21:18.428 worker-5 job 9185 finished in 7567 ms
+2026-12-19 14:21:19.685 worker-1 job 9188 finished in 3053 ms
+2026-12-19 14:21:20.378 worker-2 job 9189 finished in 2694 ms
+2026-12-19 14:21:23.181 worker-6 job 9190 started
+2026-12-19 14:21:23.216 worker-1 job 9191 started
+2026-12-19 14:21:25.902 worker-2 job 9192 started
+2026-12-19 14:21:26.743 api POST /orders 201 12ms
+2026-12-19 14:21:26.868 worker-2 job 9192 finished in 965 ms
+2026-12-19 14:21:27.714 worker-1 job 9191 finished in 4497 ms
+2026-12-19 14:21:28.153 worker-1 job 9193 started
+2026-12-19 14:21:30.140 worker-2 job 9194 started
+2026-12-19 14:21:30.922 worker-1 job 9193 finished in 2769 ms
+2026-12-19 14:21:31.050 worker-6 job 9190 finished in 7869 ms
+2026-12-19 14:21:32.484 worker-2 job 9194 finished in 2343 ms
+2026-12-19 14:21:34.073 worker-2 job 9195 started
+2026-12-19 14:21:34.171 api POST /orders 201 36ms
+2026-12-19 14:21:34.916 worker-2 job 9195 finished in 842 ms
+2026-12-19 14:21:36.781 worker-3 job 9196 started
+2026-12-19 14:21:39.991 worker-3 job 9196 finished in 3210 ms
+2026-12-19 14:21:42.614 worker-1 job 9197 started
+2026-12-19 14:21:42.690 worker-2 job 9198 started
+2026-12-19 14:21:44.193 worker-2 job 9198 finished in 1502 ms
+2026-12-19 14:21:45.608 worker-1 job 9197 finished in 2993 ms
+2026-12-19 14:21:46.365 worker-2 job 9199 started
+2026-12-19 14:21:48.358 worker-2 job 9199 finished in 1992 ms
+2026-12-19 14:21:49.201 worker-1 job 9200 started
+2026-12-19 14:21:50.783 worker-3 job 9201 started
+2026-12-19 14:21:51.293 worker-6 job 9202 started
+2026-12-19 14:21:51.704 api POST /orders 201 53ms
+2026-12-19 14:21:51.936 worker-6 job 9202 finished in 642 ms
+2026-12-19 14:21:55.034 worker-4 job 9203 started
+2026-12-19 14:21:58.177 worker-1 job 9200 finished in 8976 ms
+2026-12-19 14:21:58.974 worker-3 job 9201 finished in 8191 ms
+2026-12-19 14:21:59.088 worker-3 job 9204 started
+2026-12-19 14:22:01.154 worker-4 job 9203 finished in 6119 ms
+2026-12-19 14:22:02.815 worker-5 job 9205 started
+2026-12-19 14:22:03.455 api POST /orders 201 74ms
+2026-12-19 14:22:04.464 worker-5 job 9205 finished in 1649 ms
+2026-12-19 14:22:07.250 worker-3 job 9204 finished in 8162 ms
+2026-12-19 14:22:10.273 worker-5 job 9206 started
+2026-12-19 14:22:13.788 worker-3 job 9207 started
+2026-12-19 14:22:15.826 worker-5 job 9208 started
+2026-12-19 14:22:16.238 worker-5 job 9206 finished in 5965 ms
+2026-12-19 14:22:16.734 api POST /orders 201 15ms
+2026-12-19 14:22:18.108 worker-5 job 9208 finished in 2282 ms
+2026-12-19 14:22:19.349 worker-6 job 9209 started
+2026-12-19 14:22:20.548 worker-1 job 9210 started
+2026-12-19 14:22:20.595 worker-3 job 9207 finished in 6806 ms
+2026-12-19 14:22:22.757 worker-1 job 9210 finished in 2209 ms
+2026-12-19 14:22:23.051 worker-4 job 9211 started
+2026-12-19 14:22:23.540 api POST /orders 201 11ms
+2026-12-19 14:22:25.558 worker-6 job 9209 finished in 6209 ms
+2026-12-19 14:22:27.894 worker-4 job 9212 started
+2026-12-19 14:22:28.834 worker-2 job 9213 started
+2026-12-19 14:22:29.045 worker-3 job 9214 started
+2026-12-19 14:22:29.299 api POST /orders 201 13ms
+2026-12-19 14:22:29.765 worker-2 job 9213 finished in 931 ms
+2026-12-19 14:22:30.229 worker-4 job 9211 finished in 7177 ms
+2026-12-19 14:22:30.294 queue depth 11
+2026-12-19 14:22:30.822 worker-2 job 9215 started
+2026-12-19 14:22:30.893 worker-3 job 9214 finished in 1848 ms
+2026-12-19 14:22:31.645 cache evicted 288 entries
+2026-12-19 14:22:31.778 worker-4 job 9212 finished in 3884 ms
+2026-12-19 14:22:31.958 worker-3 job 9216 started
+2026-12-19 14:22:32.085 worker-2 job 9215 finished in 1262 ms
+2026-12-19 14:22:32.182 api POST /orders 201 59ms
+2026-12-19 14:22:32.840 worker-5 job 9217 started
+2026-12-19 14:22:39.998 worker-5 job 9217 finished in 7158 ms
+2026-12-19 14:22:40.586 worker-3 job 9216 finished in 8627 ms
+2026-12-19 14:22:40.775 worker-4 job 9218 started
+2026-12-19 14:22:40.950 api POST /orders 201 40ms
+2026-12-19 14:22:44.587 worker-3 job 9219 started
+2026-12-19 14:22:45.614 worker-4 job 9218 finished in 4839 ms
+2026-12-19 14:22:47.638 worker-5 job 9220 started
+2026-12-19 14:22:47.819 worker-5 job 9221 started
+2026-12-19 14:22:48.115 api POST /orders 201 48ms
+2026-12-19 14:22:48.391 api POST /orders 201 41ms
+2026-12-19 14:22:50.118 worker-4 job 9222 started
+2026-12-19 14:22:50.933 worker-5 job 9221 finished in 3113 ms
+2026-12-19 14:22:51.269 worker-3 job 9219 finished in 6681 ms
+2026-12-19 14:22:52.563 worker-4 job 9223 started
+2026-12-19 14:22:53.700 worker-5 job 9220 finished in 6061 ms
+2026-12-19 14:22:55.964 worker-4 job 9223 finished in 3400 ms
+2026-12-19 14:22:56.705 worker-6 job 9224 started
+2026-12-19 14:22:57.016 api POST /orders 201 74ms
+2026-12-19 14:22:57.952 worker-6 job 9224 finished in 1247 ms
+2026-12-19 14:22:58.571 worker-4 job 9222 finished in 8452 ms
+2026-12-19 14:22:59.706 worker-6 job 9225 started
+2026-12-19 14:22:59.723 worker-3 job 9226 started
+2026-12-19 14:22:59.833 worker-4 job 9227 started
+2026-12-19 14:23:00.140 queue depth 27
+2026-12-19 14:23:01.195 worker-3 job 9226 finished in 1471 ms
+2026-12-19 14:23:01.560 worker-4 job 9227 finished in 1727 ms
+2026-12-19 14:23:02.103 worker-2 job 9228 started
+2026-12-19 14:23:03.945 worker-6 job 9225 finished in 4238 ms
+2026-12-19 14:23:04.865 worker-2 job 9228 finished in 2762 ms
+2026-12-19 14:23:10.897 worker-6 job 9229 started
+2026-12-19 14:23:11.839 worker-6 job 9229 finished in 942 ms
+2026-12-19 14:23:12.459 worker-6 job 9230 started
+2026-12-19 14:23:15.829 worker-6 job 9230 finished in 3370 ms
+2026-12-19 14:23:16.583 worker-4 job 9231 started
+2026-12-19 14:23:16.929 worker-5 job 9232 started
+2026-12-19 14:23:17.237 api POST /orders 201 75ms
+2026-12-19 14:23:17.789 worker-1 job 9233 started
+2026-12-19 14:23:18.816 worker-6 job 9234 started
+2026-12-19 14:23:19.760 api POST /orders 201 34ms
+2026-12-19 14:23:20.663 worker-6 job 9234 finished in 1846 ms
+2026-12-19 14:23:23.157 worker-1 job 9233 finished in 5368 ms
+2026-12-19 14:23:24.050 worker-4 job 9231 finished in 7467 ms
+2026-12-19 14:23:24.235 worker-5 job 9232 finished in 7305 ms
+2026-12-19 14:23:24.869 worker-4 job 9235 started
+2026-12-19 14:23:25.263 api POST /orders 201 58ms
+2026-12-19 14:23:26.023 worker-4 job 9235 finished in 1154 ms
+2026-12-19 14:23:26.340 worker-1 job 9236 started
+2026-12-19 14:23:28.335 worker-1 job 9236 finished in 1994 ms
+2026-12-19 14:23:30.343 queue depth 19
+2026-12-19 14:23:30.514 worker-6 job 9237 started
+2026-12-19 14:23:30.793 cache evicted 648 entries
+2026-12-19 14:23:31.975 worker-5 job 9238 started
+2026-12-19 14:23:32.052 api POST /orders 201 59ms
+2026-12-19 14:23:32.121 worker-6 job 9237 finished in 1606 ms
+2026-12-19 14:23:37.713 worker-5 job 9239 started
+2026-12-19 14:23:39.087 worker-1 job 9240 started
+2026-12-19 14:23:39.639 worker-5 job 9238 finished in 7663 ms
+2026-12-19 14:23:39.651 worker-1 job 9240 finished in 563 ms
+2026-12-19 14:23:40.091 worker-3 job 9241 started
+2026-12-19 14:23:40.161 api POST /orders 201 79ms
+2026-12-19 14:23:42.214 worker-4 job 9242 started
+2026-12-19 14:23:42.627 worker-3 job 9241 finished in 2536 ms
+2026-12-19 14:23:42.631 worker-2 job 9243 started
+2026-12-19 14:23:45.050 worker-5 job 9239 finished in 7336 ms
+2026-12-19 14:23:46.058 worker-4 job 9244 started
+2026-12-19 14:23:47.233 worker-4 job 9245 started
+2026-12-19 14:23:47.419 api POST /orders 201 27ms
+2026-12-19 14:23:48.927 worker-6 job 9246 started
+2026-12-19 14:23:49.086 worker-1 job 9247 started
+2026-12-19 14:23:49.140 api POST /orders 201 17ms
+2026-12-19 14:23:49.757 worker-4 job 9242 finished in 7542 ms
+2026-12-19 14:23:50.275 worker-5 job 9248 started
+2026-12-19 14:23:51.344 worker-2 job 9243 finished in 8712 ms
+2026-12-19 14:23:53.665 worker-4 job 9244 finished in 7606 ms
+2026-12-19 14:23:54.524 worker-4 job 9245 finished in 7290 ms
+2026-12-19 14:23:54.685 worker-2 job 9249 started
+2026-12-19 14:23:56.215 worker-2 job 9249 finished in 1530 ms
+2026-12-19 14:23:56.281 worker-3 job 9250 started
+2026-12-19 14:23:56.783 worker-1 job 9247 finished in 7697 ms
+2026-12-19 14:23:56.888 worker-5 job 9248 finished in 6613 ms
+2026-12-19 14:23:57.287 worker-6 job 9246 finished in 8359 ms
+2026-12-19 14:23:58.688 worker-3 job 9251 started
+2026-12-19 14:24:00.044 worker-3 job 9251 finished in 1355 ms
+2026-12-19 14:24:00.325 queue depth 5
+2026-12-19 14:24:00.868 worker-3 job 9252 started
+2026-12-19 14:24:02.504 worker-5 job 9253 started
+2026-12-19 14:24:02.598 api POST /orders 201 19ms
+2026-12-19 14:24:04.391 worker-3 job 9250 finished in 8109 ms
+2026-12-19 14:24:04.579 worker-5 job 9253 finished in 2075 ms
+2026-12-19 14:24:05.269 worker-1 job 9254 started
+2026-12-19 14:24:06.541 worker-1 job 9254 finished in 1272 ms
+2026-12-19 14:24:06.677 worker-2 job 9255 started
+2026-12-19 14:24:07.334 worker-3 job 9252 finished in 6465 ms
+2026-12-19 14:24:08.729 worker-5 job 9256 started
+2026-12-19 14:24:09.530 worker-3 job 9257 started
+2026-12-19 14:24:09.556 api POST /orders 201 23ms
+2026-12-19 14:24:10.809 worker-2 job 9255 finished in 4132 ms
+2026-12-19 14:24:11.401 worker-2 job 9258 started
+2026-12-19 14:24:14.080 worker-2 job 9258 finished in 2679 ms
+2026-12-19 14:24:14.272 worker-2 job 9259 started
+2026-12-19 14:24:14.777 api POST /orders 201 63ms
+2026-12-19 14:24:16.034 worker-5 job 9256 finished in 7304 ms
+2026-12-19 14:24:18.220 worker-3 job 9257 finished in 8689 ms
+2026-12-19 14:24:21.320 worker-2 job 9259 finished in 7047 ms
+2026-12-19 14:24:21.381 worker-3 job 9260 started
+2026-12-19 14:24:23.031 worker-5 job 9261 started
+2026-12-19 14:24:23.161 worker-3 job 9262 started
+2026-12-19 14:24:24.147 api POST /orders 201 18ms
+2026-12-19 14:24:25.132 worker-4 job 9263 started
+2026-12-19 14:24:26.526 worker-3 job 9264 started
+2026-12-19 14:24:26.692 api POST /orders 201 33ms
+2026-12-19 14:24:26.831 worker-5 job 9261 finished in 3799 ms
+2026-12-19 14:24:27.956 worker-3 job 9260 finished in 6575 ms
+2026-12-19 14:24:29.327 worker-4 job 9263 finished in 4194 ms
+2026-12-19 14:24:30.177 queue depth 4
+2026-12-19 14:24:31.764 worker-1 job 9265 started
+2026-12-19 14:24:31.820 worker-3 job 9262 finished in 8659 ms
+2026-12-19 14:24:32.144 worker-3 job 9264 finished in 5618 ms
+2026-12-19 14:24:32.280 worker-6 job 9266 started
+2026-12-19 14:24:32.467 api POST /orders 201 34ms
+2026-12-19 14:24:33.066 api POST /orders 201 11ms
+2026-12-19 14:24:35.229 worker-6 job 9267 started
+2026-12-19 14:24:35.568 worker-6 job 9267 finished in 338 ms
+2026-12-19 14:24:35.647 api POST /orders 201 77ms
+2026-12-19 14:24:35.823 worker-1 job 9265 finished in 4059 ms
+2026-12-19 14:24:36.239 worker-2 job 9268 started
+2026-12-19 14:24:36.414 cache evicted 463 entries
+2026-12-19 14:24:36.593 api POST /orders 201 22ms
+2026-12-19 14:24:37.496 worker-1 job 9269 started
+2026-12-19 14:24:37.598 api POST /orders 201 22ms
+2026-12-19 14:24:38.536 worker-4 job 9270 started
+2026-12-19 14:24:38.874 api POST /orders 201 49ms
+2026-12-19 14:24:39.855 worker-6 job 9266 finished in 7574 ms
+2026-12-19 14:24:41.414 worker-2 job 9268 finished in 5175 ms
+2026-12-19 14:24:42.505 worker-2 job 9271 started
+2026-12-19 14:24:43.013 worker-4 job 9270 finished in 4476 ms
+2026-12-19 14:24:43.638 worker-3 job 9272 started
+2026-12-19 14:24:44.546 api POST /orders 201 44ms
+2026-12-19 14:24:44.775 worker-1 job 9269 finished in 7279 ms
+2026-12-19 14:24:46.055 worker-3 job 9272 finished in 2417 ms
+2026-12-19 14:24:50.184 worker-2 job 9271 finished in 7679 ms
+2026-12-19 14:24:52.700 worker-4 job 9273 started
+2026-12-19 14:24:57.914 worker-4 job 9274 started
+2026-12-19 14:24:57.935 worker-1 job 9275 started
+2026-12-19 14:24:58.128 api POST /orders 201 77ms
+2026-12-19 14:24:58.824 api POST /orders 201 77ms
+2026-12-19 14:24:59.291 worker-4 job 9274 finished in 1377 ms
+2026-12-19 14:24:59.714 worker-4 job 9273 finished in 7014 ms
+2026-12-19 14:25:00.034 queue depth 5
+2026-12-19 14:25:02.215 worker-1 job 9275 finished in 4280 ms
+2026-12-19 14:25:02.432 worker-3 job 9276 started
+2026-12-19 14:25:04.779 worker-2 job 9277 started
+2026-12-19 14:25:05.043 worker-2 job 9277 finished in 264 ms
+2026-12-19 14:25:05.133 api POST /orders 201 22ms
+2026-12-19 14:25:08.129 worker-3 job 9276 finished in 5696 ms
+2026-12-19 14:25:09.610 worker-2 job 9278 started
+2026-12-19 14:25:12.269 worker-4 job 9279 started
+2026-12-19 14:25:13.682 worker-2 job 9278 finished in 4072 ms
+2026-12-19 14:25:16.820 worker-2 job 9280 started
+2026-12-19 14:25:17.450 worker-6 job 9281 started
+2026-12-19 14:25:17.740 worker-4 job 9282 started
+2026-12-19 14:25:17.979 api POST /orders 201 38ms
+2026-12-19 14:25:18.306 cache evicted 863 entries
+2026-12-19 14:25:19.172 worker-4 job 9279 finished in 6902 ms
+2026-12-19 14:25:20.542 worker-2 job 9280 finished in 3721 ms
+2026-12-19 14:25:21.733 worker-6 job 9283 started
+2026-12-19 14:25:21.782 worker-6 job 9281 finished in 4332 ms
+2026-12-19 14:25:23.212 worker-4 job 9282 finished in 5471 ms
+2026-12-19 14:25:27.221 worker-2 job 9284 started
+2026-12-19 14:25:27.270 api POST /orders 201 39ms
+2026-12-19 14:25:28.432 worker-6 job 9283 finished in 6698 ms
+2026-12-19 14:25:30.086 queue depth 33
+2026-12-19 14:25:34.485 worker-2 job 9284 finished in 7263 ms
+2026-12-19 14:25:34.594 worker-6 job 9285 started
+2026-12-19 14:25:35.183 worker-6 job 9285 finished in 589 ms
+2026-12-19 14:25:35.822 worker-1 job 9286 started
+2026-12-19 14:25:36.579 api POST /orders 201 22ms
+2026-12-19 14:25:37.372 worker-1 job 9286 finished in 1550 ms
+2026-12-19 14:25:40.744 worker-1 job 9287 started
+2026-12-19 14:25:42.394 worker-1 job 9288 started
+2026-12-19 14:25:42.589 worker-1 job 9287 finished in 1845 ms
+2026-12-19 14:25:47.081 worker-1 job 9288 finished in 4686 ms
+2026-12-19 14:25:47.250 worker-1 job 9289 started
+2026-12-19 14:25:48.856 worker-5 job 9290 started
+2026-12-19 14:25:51.671 worker-6 job 9291 started
+2026-12-19 14:25:52.068 api POST /orders 201 9ms
+2026-12-19 14:25:52.209 worker-2 job 9292 started
+2026-12-19 14:25:52.509 worker-6 job 9293 started
+2026-12-19 14:25:54.449 worker-5 job 9290 finished in 5592 ms
+2026-12-19 14:25:54.690 worker-1 job 9294 started
+2026-12-19 14:25:54.784 api POST /orders 201 39ms
+2026-12-19 14:25:54.943 worker-1 job 9289 finished in 7692 ms
+2026-12-19 14:25:56.671 worker-6 job 9291 finished in 5000 ms
+2026-12-19 14:25:59.028 worker-1 job 9295 started
+2026-12-19 14:25:59.181 worker-6 job 9293 finished in 6672 ms
+2026-12-19 14:25:59.337 api POST /orders 201 46ms
+2026-12-19 14:25:59.696 worker-1 job 9294 finished in 5005 ms
+2026-12-19 14:25:59.710 worker-2 job 9292 finished in 7501 ms
+2026-12-19 14:26:00.018 worker-1 job 9295 finished in 990 ms
+2026-12-19 14:26:00.350 queue depth 8
+2026-12-19 14:26:01.173 worker-3 job 9296 started
+2026-12-19 14:26:01.248 api POST /orders 201 23ms
+2026-12-19 14:26:04.527 worker-2 job 9297 started
+2026-12-19 14:26:04.934 api POST /orders 201 35ms
+2026-12-19 14:26:07.561 worker-1 job 9298 started
+2026-12-19 14:26:07.633 worker-6 job 9299 started
+2026-12-19 14:26:07.762 worker-5 job 9300 started
+2026-12-19 14:26:08.138 worker-3 job 9296 finished in 6965 ms
+2026-12-19 14:26:08.469 api POST /orders 201 41ms
+2026-12-19 14:26:09.021 worker-6 job 9299 finished in 1388 ms
+2026-12-19 14:26:09.304 worker-2 job 9297 finished in 4777 ms
+2026-12-19 14:26:12.070 worker-1 job 9301 started
+2026-12-19 14:26:12.513 api POST /orders 201 69ms
+2026-12-19 14:26:15.124 worker-1 job 9301 finished in 3054 ms
+2026-12-19 14:26:15.794 worker-1 job 9298 finished in 8233 ms
+2026-12-19 14:26:16.239 worker-3 job 9302 started
+2026-12-19 14:26:16.259 worker-5 job 9300 finished in 8496 ms
+2026-12-19 14:26:16.652 api POST /orders 201 11ms
+2026-12-19 14:26:18.045 worker-3 job 9303 started
+2026-12-19 14:26:18.816 api POST /orders 201 39ms
+2026-12-19 14:26:18.852 worker-3 job 9302 finished in 2612 ms
+2026-12-19 14:26:21.686 worker-5 job 9304 started
+2026-12-19 14:26:22.537 api POST /orders 201 63ms
+2026-12-19 14:26:22.738 worker-5 job 9305 started
+2026-12-19 14:26:22.949 api POST /orders 201 15ms
+2026-12-19 14:26:23.305 worker-5 job 9304 finished in 1619 ms
+2026-12-19 14:26:24.010 worker-5 job 9305 finished in 1272 ms
+2026-12-19 14:26:24.516 worker-4 job 9306 started
+2026-12-19 14:26:26.349 worker-3 job 9303 finished in 8303 ms
+2026-12-19 14:26:26.812 worker-6 job 9307 started
+2026-12-19 14:26:27.719 api POST /orders 201 10ms
+2026-12-19 14:26:28.111 worker-1 job 9308 started
+2026-12-19 14:26:28.549 api POST /orders 201 30ms
+2026-12-19 14:26:28.881 worker-6 job 9307 finished in 2068 ms
+2026-12-19 14:26:30.291 queue depth 24
+2026-12-19 14:26:31.263 worker-4 job 9309 started
+2026-12-19 14:26:31.290 api POST /orders 201 35ms
+2026-12-19 14:26:32.912 worker-4 job 9306 finished in 8396 ms
+2026-12-19 14:26:33.478 worker-6 job 9310 started
+2026-12-19 14:26:33.649 worker-4 job 9309 finished in 2386 ms
+2026-12-19 14:26:35.573 worker-6 job 9311 started
+2026-12-19 14:26:35.935 cache evicted 245 entries
+2026-12-19 14:26:36.303 api POST /orders 201 77ms
+2026-12-19 14:26:37.020 worker-1 job 9308 finished in 8909 ms
+2026-12-19 14:26:37.447 worker-6 job 9312 started
+2026-12-19 14:26:38.182 worker-4 job 9313 started
+2026-12-19 14:26:38.485 api POST /orders 201 61ms
+2026-12-19 14:26:38.619 worker-6 job 9314 started
+2026-12-19 14:26:39.215 worker-6 job 9311 finished in 3641 ms
+2026-12-19 14:26:39.339 worker-6 job 9310 finished in 5860 ms
+2026-12-19 14:26:39.516 worker-2 job 9315 started
+2026-12-19 14:26:39.947 worker-4 job 9313 finished in 1765 ms
+2026-12-19 14:26:39.986 worker-2 job 9315 finished in 470 ms
+2026-12-19 14:26:41.992 worker-6 job 9312 finished in 4544 ms
+2026-12-19 14:26:43.957 worker-3 job 9316 started
+2026-12-19 14:26:43.967 api POST /orders 201 33ms
+2026-12-19 14:26:44.173 worker-6 job 9317 started
+2026-12-19 14:26:44.408 worker-1 job 9318 started
+2026-12-19 14:26:44.436 api POST /orders 201 14ms
+2026-12-19 14:26:44.989 worker-1 job 9319 started
+2026-12-19 14:26:45.920 api POST /orders 201 54ms
+2026-12-19 14:26:46.546 worker-6 job 9314 finished in 7926 ms
+2026-12-19 14:26:47.793 worker-1 job 9319 finished in 2803 ms
+2026-12-19 14:26:47.938 worker-2 job 9320 started
+2026-12-19 14:26:47.978 worker-1 job 9318 finished in 3570 ms
+2026-12-19 14:26:48.357 worker-6 job 9321 started
+2026-12-19 14:26:49.153 api POST /orders 201 45ms
+2026-12-19 14:26:49.538 worker-6 job 9321 finished in 1180 ms
+2026-12-19 14:26:50.059 worker-3 job 9316 finished in 6102 ms
+2026-12-19 14:26:50.195 worker-6 job 9317 finished in 6022 ms
+2026-12-19 14:26:51.389 worker-2 job 9320 finished in 3450 ms
+2026-12-19 14:26:54.548 worker-1 job 9322 started
+2026-12-19 14:26:54.767 api POST /orders 201 58ms
+2026-12-19 14:26:55.182 worker-4 job 9323 started
+2026-12-19 14:26:55.282 api POST /orders 201 57ms
+2026-12-19 14:26:55.798 worker-1 job 9324 started
+2026-12-19 14:26:55.907 api POST /orders 201 80ms
+2026-12-19 14:26:56.024 worker-1 job 9325 started
+2026-12-19 14:26:56.719 worker-1 job 9322 finished in 2171 ms
+2026-12-19 14:26:57.300 worker-1 job 9326 started
+2026-12-19 14:26:57.661 api POST /orders 201 69ms
+2026-12-19 14:26:57.696 worker-4 job 9323 finished in 2513 ms
+2026-12-19 14:26:58.251 worker-1 job 9327 started
+2026-12-19 14:26:58.541 worker-1 job 9326 finished in 1241 ms
+2026-12-19 14:26:58.995 api POST /orders 201 57ms
+2026-12-19 14:26:59.080 worker-1 job 9327 finished in 829 ms
+2026-12-19 14:27:00.156 worker-1 job 9324 finished in 4358 ms
+2026-12-19 14:27:00.335 queue depth 14
+2026-12-19 14:27:00.492 worker-1 job 9325 finished in 4467 ms
+2026-12-19 14:27:04.868 worker-5 job 9328 started
+2026-12-19 14:27:05.560 worker-5 job 9328 finished in 692 ms
+2026-12-19 14:27:05.742 worker-1 job 9329 started
+2026-12-19 14:27:06.067 worker-4 job 9330 started
+2026-12-19 14:27:06.348 api POST /orders 201 55ms
+2026-12-19 14:27:06.666 api POST /orders 201 67ms
+2026-12-19 14:27:06.673 worker-1 job 9329 finished in 931 ms
+2026-12-19 14:27:08.863 worker-4 job 9331 started
+2026-12-19 14:27:08.874 api POST /orders 201 74ms
+2026-12-19 14:27:11.236 worker-6 job 9332 started
+2026-12-19 14:27:11.820 worker-4 job 9330 finished in 5752 ms
+2026-12-19 14:27:12.825 worker-5 job 9333 started
+2026-12-19 14:27:13.213 api POST /orders 201 50ms
+2026-12-19 14:27:13.301 worker-4 job 9331 finished in 4437 ms
+2026-12-19 14:27:14.251 worker-5 job 9333 finished in 1425 ms
+2026-12-19 14:27:17.304 worker-3 job 9334 started
+2026-12-19 14:27:17.340 worker-4 job 9335 started
+2026-12-19 14:27:17.557 api POST /orders 201 13ms
+2026-12-19 14:27:17.952 worker-6 job 9332 finished in 6716 ms
+2026-12-19 14:27:23.280 worker-3 job 9334 finished in 5976 ms
+2026-12-19 14:27:25.474 worker-4 job 9335 finished in 8133 ms
+2026-12-19 14:27:25.867 worker-2 job 9336 started
+2026-12-19 14:27:26.066 api POST /orders 201 17ms
+2026-12-19 14:27:28.481 worker-1 job 9337 started
+2026-12-19 14:27:28.547 api POST /orders 201 56ms
+2026-12-19 14:27:28.746 worker-2 job 9336 finished in 2879 ms
+2026-12-19 14:27:30.382 queue depth 10
+2026-12-19 14:27:31.848 worker-1 job 9337 finished in 3367 ms
+2026-12-19 14:27:35.295 worker-4 job 9338 started
+2026-12-19 14:27:35.813 worker-4 job 9339 started
+2026-12-19 14:27:35.888 worker-2 job 9340 started
+2026-12-19 14:27:36.201 api POST /orders 201 33ms
+2026-12-19 14:27:36.262 cache evicted 265 entries
+2026-12-19 14:27:36.514 worker-1 job 9341 started
+2026-12-19 14:27:37.996 worker-5 job 9342 started
+2026-12-19 14:27:38.077 worker-1 job 9341 finished in 1562 ms
+2026-12-19 14:27:38.237 api POST /orders 201 24ms
+2026-12-19 14:27:38.398 worker-4 job 9339 finished in 2584 ms
+2026-12-19 14:27:39.108 worker-2 job 9340 finished in 3219 ms
+2026-12-19 14:27:39.234 worker-2 job 9343 started
+2026-12-19 14:27:39.555 api POST /orders 201 16ms
+2026-12-19 14:27:40.498 worker-1 job 9344 started
+2026-12-19 14:27:40.907 api POST /orders 201 37ms
+2026-12-19 14:27:41.414 worker-4 job 9338 finished in 6118 ms
+2026-12-19 14:27:44.460 worker-5 job 9342 finished in 6463 ms
+2026-12-19 14:27:45.851 worker-1 job 9344 finished in 5353 ms
+2026-12-19 14:27:47.731 worker-3 job 9345 started
+2026-12-19 14:27:48.220 worker-2 job 9343 finished in 8986 ms
+2026-12-19 14:27:49.047 worker-1 job 9346 started
+2026-12-19 14:27:52.267 worker-2 job 9347 started
+2026-12-19 14:27:52.797 api POST /orders 201 47ms
+2026-12-19 14:27:54.705 worker-5 job 9348 started
+2026-12-19 14:27:55.204 api POST /orders 201 76ms
+2026-12-19 14:27:56.448 worker-3 job 9345 finished in 8716 ms
+2026-12-19 14:27:57.761 worker-1 job 9346 finished in 8713 ms
+2026-12-19 14:27:58.418 worker-5 job 9349 started
+2026-12-19 14:27:58.495 api POST /orders 201 41ms
+2026-12-19 14:27:58.879 worker-6 job 9350 started
+2026-12-19 14:28:00.036 worker-5 job 9348 finished in 5331 ms
+2026-12-19 14:28:00.127 worker-2 job 9347 finished in 7859 ms
+2026-12-19 14:28:00.258 queue depth 35
+2026-12-19 14:28:06.079 worker-3 job 9351 started
+2026-12-19 14:28:06.821 api POST /orders 201 69ms
+2026-12-19 14:28:06.994 worker-1 job 9352 started
+2026-12-19 14:28:07.087 worker-5 job 9349 finished in 8668 ms
+2026-12-19 14:28:07.497 worker-6 job 9350 finished in 8617 ms
+2026-12-19 14:28:07.755 api POST /orders 201 32ms
+2026-12-19 14:28:07.895 worker-2 job 9353 started
+2026-12-19 14:28:08.866 api POST /orders 201 78ms
+2026-12-19 14:28:11.109 worker-1 job 9352 finished in 4115 ms
+2026-12-19 14:28:12.240 worker-3 job 9351 finished in 6161 ms
+2026-12-19 14:28:15.392 worker-6 job 9354 started
+2026-12-19 14:28:16.704 worker-2 job 9353 finished in 8808 ms
+2026-12-19 14:28:17.638 worker-6 job 9354 finished in 2245 ms
+2026-12-19 14:28:17.896 worker-3 job 9355 started
+2026-12-19 14:28:18.111 api POST /orders 201 43ms
+2026-12-19 14:28:19.219 worker-3 job 9355 finished in 1322 ms
+2026-12-19 14:28:19.536 worker-4 job 9356 started
+2026-12-19 14:28:20.929 worker-3 job 9357 started
+2026-12-19 14:28:21.633 api POST /orders 201 64ms
+2026-12-19 14:28:24.765 worker-6 job 9358 started
+2026-12-19 14:28:25.120 worker-6 job 9358 finished in 354 ms
+2026-12-19 14:28:25.157 worker-4 job 9356 finished in 5620 ms
+2026-12-19 14:28:25.826 worker-6 job 9359 started
+2026-12-19 14:28:26.206 worker-3 job 9357 finished in 5277 ms
+2026-12-19 14:28:28.142 worker-6 job 9360 started
+2026-12-19 14:28:30.104 queue depth 13
+2026-12-19 14:28:32.510 worker-6 job 9361 started
+2026-12-19 14:28:32.774 worker-6 job 9359 finished in 6947 ms
+2026-12-19 14:28:33.553 worker-6 job 9360 finished in 5411 ms
+2026-12-19 14:28:34.960 worker-6 job 9361 finished in 2450 ms
+2026-12-19 14:28:36.868 worker-5 job 9362 started
+2026-12-19 14:28:37.469 worker-5 job 9362 finished in 601 ms
+2026-12-19 14:28:38.090 worker-5 job 9363 started
+2026-12-19 14:28:38.095 api POST /orders 201 31ms
+2026-12-19 14:28:38.748 worker-2 job 9364 started
+2026-12-19 14:28:38.863 cache evicted 190 entries
+2026-12-19 14:28:39.460 api POST /orders 201 39ms
+2026-12-19 14:28:40.688 worker-5 job 9363 finished in 2597 ms
+2026-12-19 14:28:40.972 worker-2 job 9364 finished in 2223 ms
+2026-12-19 14:28:46.811 worker-2 job 9365 started
+2026-12-19 14:28:47.159 api POST /orders 201 46ms
+2026-12-19 14:28:48.309 worker-3 job 9366 started
+2026-12-19 14:28:49.019 worker-1 job 9367 started
+2026-12-19 14:28:51.145 worker-2 job 9365 finished in 4334 ms
+2026-12-19 14:28:51.440 worker-3 job 9366 finished in 3130 ms
+2026-12-19 14:28:52.628 worker-6 job 9368 started
+2026-12-19 14:28:54.711 worker-1 job 9367 finished in 5691 ms
+2026-12-19 14:28:54.765 worker-5 job 9369 started
+2026-12-19 14:28:55.720 worker-6 job 9368 finished in 3092 ms
+2026-12-19 14:28:56.029 worker-3 job 9370 started
+2026-12-19 14:28:56.827 api POST /orders 201 69ms
+2026-12-19 14:28:58.059 worker-2 job 9371 started
+2026-12-19 14:28:58.527 api POST /orders 201 38ms
+2026-12-19 14:29:00.065 queue depth 17
+2026-12-19 14:29:02.051 worker-5 job 9369 finished in 7285 ms
+2026-12-19 14:29:02.066 worker-4 job 9372 started
+2026-12-19 14:29:02.259 api POST /orders 201 36ms
+2026-12-19 14:29:02.539 worker-3 job 9370 finished in 6509 ms
+2026-12-19 14:29:04.377 worker-2 job 9373 started
+2026-12-19 14:29:05.245 worker-2 job 9371 finished in 7186 ms
+2026-12-19 14:29:05.305 worker-1 job 9374 started
+2026-12-19 14:29:05.777 worker-1 job 9374 finished in 471 ms
+2026-12-19 14:29:06.095 worker-6 job 9375 started
+2026-12-19 14:29:06.288 api POST /orders 201 32ms
+2026-12-19 14:29:06.952 worker-6 job 9376 started
+2026-12-19 14:29:07.014 api POST /orders 201 68ms
+2026-12-19 14:29:07.238 worker-4 job 9372 finished in 5172 ms
+2026-12-19 14:29:10.988 worker-6 job 9377 started
+2026-12-19 14:29:11.185 worker-2 job 9373 finished in 6807 ms
+2026-12-19 14:29:12.149 worker-5 job 9378 started
+2026-12-19 14:29:12.613 worker-6 job 9375 finished in 6517 ms
+2026-12-19 14:29:12.758 api POST /orders 201 20ms
+2026-12-19 14:29:13.053 worker-2 job 9379 started
+2026-12-19 14:29:14.478 worker-2 job 9380 started
+2026-12-19 14:29:14.584 worker-2 job 9379 finished in 1531 ms
+2026-12-19 14:29:15.060 worker-6 job 9376 finished in 8107 ms
+2026-12-19 14:29:17.182 worker-6 job 9377 finished in 6194 ms
+2026-12-19 14:29:17.499 worker-2 job 9380 finished in 3021 ms
+2026-12-19 14:29:18.696 worker-5 job 9378 finished in 6546 ms
+2026-12-19 14:29:19.169 worker-6 job 9381 started
+2026-12-19 14:29:19.427 worker-1 job 9382 started
+2026-12-19 14:29:19.494 api POST /orders 201 74ms
+2026-12-19 14:29:20.308 worker-4 job 9383 started
+2026-12-19 14:29:21.013 api POST /orders 201 77ms
+2026-12-19 14:29:25.116 worker-1 job 9382 finished in 5688 ms
+2026-12-19 14:29:25.673 worker-6 job 9381 finished in 6503 ms
+2026-12-19 14:29:26.346 worker-3 job 9384 started
+2026-12-19 14:29:26.802 api POST /orders 201 44ms
+2026-12-19 14:29:28.763 worker-4 job 9383 finished in 8454 ms
+2026-12-19 14:29:30.189 queue depth 17
+2026-12-19 14:29:30.839 worker-5 job 9385 started
+2026-12-19 14:29:31.458 api POST /orders 201 47ms
+2026-12-19 14:29:31.991 worker-3 job 9384 finished in 5644 ms
+2026-12-19 14:29:32.174 worker-5 job 9385 finished in 1334 ms
+2026-12-19 14:29:35.240 worker-6 job 9386 started
+2026-12-19 14:29:35.325 api POST /orders 201 59ms
+2026-12-19 14:29:38.134 worker-6 job 9387 started
+2026-12-19 14:29:38.785 worker-6 job 9387 finished in 650 ms
+2026-12-19 14:29:38.902 api POST /orders 201 26ms
+2026-12-19 14:29:40.904 worker-3 job 9388 started
+2026-12-19 14:29:41.330 worker-2 job 9389 started
+2026-12-19 14:29:42.222 worker-6 job 9386 finished in 6982 ms
+2026-12-19 14:29:42.365 worker-2 job 9390 started
+2026-12-19 14:29:42.547 worker-3 job 9388 finished in 1643 ms
+2026-12-19 14:29:44.935 worker-2 job 9389 finished in 3604 ms
+2026-12-19 14:29:46.597 worker-2 job 9390 finished in 4231 ms
+2026-12-19 14:29:48.952 worker-6 job 9391 started
+2026-12-19 14:29:49.909 api POST /orders 201 45ms
+2026-12-19 14:29:50.101 worker-2 job 9392 started
+2026-12-19 14:29:50.295 api POST /orders 201 71ms
+2026-12-19 14:29:53.963 worker-3 job 9393 started
+2026-12-19 14:29:54.476 api POST /orders 201 28ms
+2026-12-19 14:29:56.160 worker-3 job 9394 started
+2026-12-19 14:29:56.638 worker-4 job 9395 started
+2026-12-19 14:29:56.730 worker-1 job 9396 started
+2026-12-19 14:29:56.761 worker-2 job 9392 finished in 6659 ms
+2026-12-19 14:29:56.870 api POST /orders 201 53ms
+2026-12-19 14:29:57.110 worker-6 job 9391 finished in 8157 ms
+2026-12-19 14:29:57.334 worker-4 job 9395 finished in 696 ms
+2026-12-19 14:29:57.401 cache evicted 721 entries
+2026-12-19 14:29:57.556 worker-5 job 9397 started
+2026-12-19 14:29:57.579 api POST /orders 201 43ms
+2026-12-19 14:29:57.666 api POST /orders 201 38ms
+2026-12-19 14:29:57.881 worker-3 job 9394 finished in 1720 ms
+2026-12-19 14:29:58.232 cache evicted 874 entries
+2026-12-19 14:29:59.879 worker-5 job 9398 started
+2026-12-19 14:30:00.100 queue depth 6
+2026-12-19 14:30:00.799 api POST /orders 201 15ms
+2026-12-19 14:30:00.861 worker-5 job 9397 finished in 3305 ms
+2026-12-19 14:30:01.222 worker-3 job 9393 finished in 7259 ms
+2026-12-19 14:30:02.874 worker-2 job 9399 started
+2026-12-19 14:30:03.530 api POST /orders 201 57ms
+2026-12-19 14:30:03.718 worker-2 job 9400 started
+2026-12-19 14:30:04.154 worker-3 job 9401 started
+2026-12-19 14:30:04.267 worker-5 job 9402 started
+2026-12-19 14:30:04.538 api POST /orders 201 53ms
+2026-12-19 14:30:05.092 api POST /orders 201 78ms
+2026-12-19 14:30:05.308 worker-1 job 9396 finished in 8577 ms
+2026-12-19 14:30:05.692 worker-6 job 9403 started
+2026-12-19 14:30:05.981 worker-1 job 9404 started
+2026-12-19 14:30:06.032 api POST /orders 201 40ms
+2026-12-19 14:30:06.106 worker-4 job 9405 started
+2026-12-19 14:30:06.352 api POST /orders 201 17ms
+2026-12-19 14:30:06.582 api POST /orders 201 57ms
+2026-12-19 14:30:06.728 worker-5 job 9398 finished in 6849 ms
+2026-12-19 14:30:08.407 worker-5 job 9406 started
+2026-12-19 14:30:08.662 worker-2 job 9400 finished in 4944 ms
+2026-12-19 14:30:09.265 worker-3 job 9407 started
+2026-12-19 14:30:09.853 api POST /orders 201 75ms
+2026-12-19 14:30:10.229 worker-2 job 9399 finished in 7354 ms
+2026-12-19 14:30:10.624 worker-1 job 9408 started
+2026-12-19 14:30:11.659 worker-3 job 9409 started
+2026-12-19 14:30:11.938 worker-4 job 9405 finished in 5832 ms
+2026-12-19 14:30:12.088 worker-3 job 9401 finished in 7933 ms
+2026-12-19 14:30:12.747 worker-5 job 9406 finished in 4340 ms
+2026-12-19 14:30:13.084 worker-5 job 9402 finished in 8816 ms
+2026-12-19 14:30:13.546 worker-6 job 9403 finished in 7854 ms
+2026-12-19 14:30:14.105 worker-5 job 9410 started
+2026-12-19 14:30:14.128 worker-1 job 9404 finished in 8146 ms
+2026-12-19 14:30:14.510 worker-3 job 9407 finished in 5244 ms
+2026-12-19 14:30:14.612 worker-5 job 9410 finished in 506 ms
+2026-12-19 14:30:17.013 worker-4 job 9411 started
+2026-12-19 14:30:17.304 api POST /orders 201 74ms
+2026-12-19 14:30:18.027 worker-2 job 9412 started
+2026-12-19 14:30:18.572 worker-1 job 9408 finished in 7948 ms
+2026-12-19 14:30:19.078 worker-6 job 9413 started
+2026-12-19 14:30:19.788 api POST /orders 201 62ms
+2026-12-19 14:30:19.904 worker-3 job 9414 started
+2026-12-19 14:30:20.022 worker-3 job 9409 finished in 8362 ms
+2026-12-19 14:30:23.092 worker-6 job 9413 finished in 4014 ms
+2026-12-19 14:30:23.113 worker-1 job 9415 started
+2026-12-19 14:30:23.525 worker-1 job 9416 started
+2026-12-19 14:30:24.069 api POST /orders 201 80ms
+2026-12-19 14:30:24.641 worker-3 job 9414 finished in 4736 ms
+2026-12-19 14:30:25.213 worker-2 job 9412 finished in 7186 ms
+2026-12-19 14:30:26.001 worker-4 job 9411 finished in 8988 ms
+2026-12-19 14:30:28.190 worker-3 job 9417 started
+2026-12-19 14:30:28.695 api POST /orders 201 73ms
+2026-12-19 14:30:28.860 worker-3 job 9417 finished in 670 ms
+2026-12-19 14:30:29.195 worker-1 job 9415 finished in 6082 ms
+2026-12-19 14:30:30.088 queue depth 22
+2026-12-19 14:30:31.072 worker-6 job 9418 started
+2026-12-19 14:30:31.734 worker-1 job 9416 finished in 8209 ms
+2026-12-19 14:30:32.960 worker-2 job 9419 started
+2026-12-19 14:30:32.991 api POST /orders 201 26ms
+2026-12-19 14:30:33.650 worker-3 job 9420 started
+2026-12-19 14:30:33.663 worker-3 job 9421 started
+2026-12-19 14:30:34.279 api POST /orders 201 15ms
+2026-12-19 14:30:34.446 api POST /orders 201 77ms
+2026-12-19 14:30:34.509 worker-2 job 9419 finished in 1548 ms
+2026-12-19 14:30:35.336 worker-2 job 9422 started
+2026-12-19 14:30:35.907 worker-3 job 9420 finished in 2257 ms
+2026-12-19 14:30:36.208 api POST /orders 201 23ms
+2026-12-19 14:30:37.579 worker-2 job 9422 finished in 2242 ms
+2026-12-19 14:30:38.199 worker-6 job 9423 started
+2026-12-19 14:30:39.676 worker-6 job 9418 finished in 8603 ms
+2026-12-19 14:30:39.844 worker-4 job 9424 started
+2026-12-19 14:30:39.930 api POST /orders 201 17ms
+2026-12-19 14:30:40.299 worker-6 job 9423 finished in 2099 ms
+2026-12-19 14:30:41.729 worker-4 job 9425 started
+2026-12-19 14:30:41.812 worker-3 job 9421 finished in 8148 ms
+2026-12-19 14:30:42.368 api POST /orders 201 78ms
+2026-12-19 14:30:43.179 worker-4 job 9425 finished in 1450 ms
+2026-12-19 14:30:45.075 worker-2 job 9426 started
+2026-12-19 14:30:45.906 worker-2 job 9427 started
+2026-12-19 14:30:45.944 api POST /orders 201 54ms
+2026-12-19 14:30:46.049 api POST /orders 201 49ms
+2026-12-19 14:30:46.714 worker-4 job 9428 started
+2026-12-19 14:30:47.460 worker-5 job 9429 started
+2026-12-19 14:30:47.687 api POST /orders 201 71ms
+2026-12-19 14:30:47.886 worker-1 job 9430 started
+2026-12-19 14:30:47.956 api POST /orders 201 21ms
+2026-12-19 14:30:48.352 worker-4 job 9424 finished in 8508 ms
+2026-12-19 14:30:49.160 worker-3 job 9431 started
+2026-12-19 14:30:49.402 worker-5 job 9429 finished in 1942 ms
+2026-12-19 14:30:50.600 worker-5 job 9432 started
+2026-12-19 14:30:51.135 worker-4 job 9428 finished in 4421 ms
+2026-12-19 14:30:51.182 worker-1 job 9430 finished in 3295 ms
+2026-12-19 14:30:51.384 api POST /orders 201 70ms
+2026-12-19 14:30:51.694 worker-2 job 9427 finished in 5787 ms
+2026-12-19 14:30:52.886 worker-6 job 9433 started
+2026-12-19 14:30:53.184 api POST /orders 201 79ms
+2026-12-19 14:30:54.045 worker-2 job 9426 finished in 8969 ms
+2026-12-19 14:30:55.563 worker-3 job 9431 finished in 6403 ms
+2026-12-19 14:30:55.621 worker-5 job 9432 finished in 5021 ms
+2026-12-19 14:30:56.044 worker-1 job 9434 started
+2026-12-19 14:30:56.409 api POST /orders 201 60ms
+2026-12-19 14:30:56.621 worker-6 job 9433 finished in 3734 ms
+2026-12-19 14:30:58.094 worker-6 job 9435 started
+2026-12-19 14:30:59.941 worker-6 job 9436 started
+2026-12-19 14:31:00.228 worker-6 job 9435 finished in 2133 ms
+2026-12-19 14:31:00.388 queue depth 7
+2026-12-19 14:31:00.838 api POST /orders 201 12ms
+2026-12-19 14:31:01.746 worker-6 job 9436 finished in 1805 ms
+2026-12-19 14:31:03.719 worker-4 job 9437 started
+2026-12-19 14:31:04.597 worker-1 job 9434 finished in 8553 ms
+2026-12-19 14:31:04.614 api POST /orders 201 53ms
+2026-12-19 14:31:07.328 worker-3 job 9438 started
+2026-12-19 14:31:07.660 api POST /orders 201 58ms
+2026-12-19 14:31:08.281 worker-4 job 9437 finished in 4562 ms
+2026-12-19 14:31:09.244 worker-3 job 9439 started
+2026-12-19 14:31:09.591 worker-3 job 9439 finished in 347 ms
+2026-12-19 14:31:13.068 worker-6 job 9440 started
+2026-12-19 14:31:13.152 worker-3 job 9438 finished in 5824 ms
+2026-12-19 14:31:13.401 api POST /orders 201 72ms
+2026-12-19 14:31:15.762 worker-1 job 9441 started
+2026-12-19 14:31:16.357 worker-1 job 9442 started
+2026-12-19 14:31:16.499 api POST /orders 201 26ms
+2026-12-19 14:31:16.628 worker-1 job 9441 finished in 866 ms
+2026-12-19 14:31:17.328 api POST /orders 201 22ms
+2026-12-19 14:31:18.011 worker-6 job 9440 finished in 4942 ms
+2026-12-19 14:31:18.198 worker-1 job 9443 started
+2026-12-19 14:31:19.036 api POST /orders 201 14ms
+2026-12-19 14:31:20.399 worker-1 job 9442 finished in 4042 ms
+2026-12-19 14:31:22.697 worker-4 job 9444 started
+2026-12-19 14:31:23.152 worker-2 job 9445 started
+2026-12-19 14:31:23.208 api POST /orders 201 24ms
+2026-12-19 14:31:23.480 cache evicted 811 entries
+2026-12-19 14:31:25.200 worker-1 job 9443 finished in 7001 ms
+2026-12-19 14:31:25.440 worker-1 job 9446 started
+2026-12-19 14:31:25.637 api POST /orders 201 54ms
+2026-12-19 14:31:26.613 worker-4 job 9444 finished in 3915 ms
+2026-12-19 14:31:29.717 worker-1 job 9446 finished in 4277 ms
