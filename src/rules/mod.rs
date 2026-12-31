@@ -395,7 +395,11 @@ fn stretches<'g>(ghosts: impl Iterator<Item = &'g Ghost>) -> Vec<u32> {
 /// Of several rules that name different kinds for one gap, only one can be right. The same if two
 /// groupings see sisters in places that overlap, or kinds that one of the two reports offers both.
 /// The clearest vote stays, then the rule that knows more, then the better odds. Says which ghosts
-/// stay. Only the rules that look at both neighbours are settled among themselves.
+/// stay.
+///
+/// Only the rules that look at both neighbours are settled among themselves. But one that offers
+/// several kinds gives way to any other rule that is sure of one of them: a counter that misses the
+/// number of a job knows better which of its lines is gone.
 pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     let mut keep = vec![true; ghosts.len()];
     if ghosts.len() < 2 {
@@ -414,6 +418,13 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     // The ghosts that stay, by their kind, and by the other kinds that they offer.
     let mut leading: Map<(Kind, u32), Vec<usize>> = seed.map();
     let mut offering: Map<(Kind, u32), Vec<usize>> = seed.map();
+    let mut sure: Map<(Kind, u32), Vec<usize>> = seed.map();
+    for at in (0..ghosts.len()).filter(|at| !is_between(at)) {
+        let ghost = &ghosts[at];
+        if ghost.nth == 1 && ghost.is_clear() {
+            sure.entry((ghost.kind(), stretch[at])).or_default().push(at);
+        }
+    }
     for at in order {
         let (ghost, stretch) = (&ghosts[at], stretch[at]);
         let place = Gap { lo: 0, hi: 0, ..ghost.gap };
@@ -427,7 +438,11 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
         let is_beaten = in_gap.get(&place).is_some_and(|&kind| kind != ghost.kind())
             || sisters.any(|&kind| any(&leading, kind, &|other| !ghost.has_another_key(other)))
             || ghost.others().any(|kind| any(&leading, kind, &is_foreign))
-            || any(&offering, ghost.kind(), &is_foreign);
+            || any(&offering, ghost.kind(), &is_foreign)
+            || ghost.others[0] != NONE
+                && core::iter::once(ghost.kind())
+                    .chain(ghost.others())
+                    .any(|kind| any(&sure, kind, &|other| !ghost.has_another_key(other)));
         keep[at] = !is_beaten;
         if !is_beaten {
             in_gap.insert(place, ghost.kind());

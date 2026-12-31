@@ -165,9 +165,13 @@ pub fn promises(
             if !is_known && !speaking().all(|ghost| reader.names(ghost)) {
                 continue;
             }
-            if is_known && !may_be_whole {
+            // Once one rule would put back every word, the others need no more than be heard.
+            if is_known && (!may_be_whole || promise == Promise::Rebuild) {
                 promise = promise.max(Promise::Notice);
                 kept.push(*ghost);
+                continue;
+            }
+            if promise == Promise::Rebuild {
                 continue;
             }
             // The words come from the gap of one rule, and it is unsure whether all will speak.

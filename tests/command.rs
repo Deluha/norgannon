@@ -187,28 +187,45 @@ fn something_unusual() {
     assert!(out.contains(r#""missing":0,"reports":[{"label":"unusual""#), "{out}");
 }
 
-/// Any of three lines may stand in one gap. That is one missing line, not one for each rule.
-#[test]
-fn several_names_for_one_line() {
-    let dir = folder("several_names_for_one_line");
+/// Ninety jobs with one of three steps in the middle. That of job 30 is missing.
+fn jobs_with_a_choice(number: impl Fn(usize) -> usize) -> String {
     let steps = ["sent mail", "wrote page", "made backup copy"];
     let job = |job: usize| {
-        let number = 4000 + 7 * job;
+        let number = number(job);
         ["started", steps[job % 3], "finished"].map(|step| format!("job {number} {step}"))
     };
     let mut lines: Vec<String> = (0..90).flat_map(job).collect();
     lines.remove(91);
-    dir.put("app.log", lines.join("\n") + "\n");
+    lines.join("\n") + "\n"
+}
+
+/// Any of three lines may stand in one gap. That is one missing line, not one for each rule.
+#[test]
+fn several_names_for_one_line() {
+    let dir = folder("several_names_for_one_line");
+    dir.put("app.log", jobs_with_a_choice(|job| 4000 + 10 * job + 7 * job * job % 10));
     let (code, out, _) = dir.nor(&["app.log"]);
     assert_eq!(code, 1);
     assert!(out.starts_with("app.log  269 lines\n\nMissing: 1 line\n"), "{out}");
-    assert_eq!(out.matches("\n          or job 4210 ").count(), 2, "{out}");
+    assert_eq!(out.matches("\n          or job 4300 ").count(), 2, "{out}");
     assert!(out.contains("89 of 90 times"), "{out}");
     let (_, out, _) = dir.nor(&["app.log", "--json"]);
     assert!(
-        out.contains(r#""missing":1"#) && out.contains(r#"],"or":[{"text":"job 4210 "#),
+        out.contains(r#""missing":1"#) && out.contains(r#"],"or":[{"text":"job 4300 "#),
         "{out}"
     );
+}
+
+/// If the jobs are numbered evenly, every third one sends mail, and nor knows whose turn it was.
+#[test]
+fn a_counter_knows_which_of_several_lines_is_missing() {
+    let dir = folder("a_counter_knows");
+    dir.put("app.log", jobs_with_a_choice(|job| 4000 + 7 * job));
+    let (code, out, _) = dir.nor(&["app.log"]);
+    assert_eq!(code, 1);
+    assert!(out.contains("Missing: 1 line\n"), "{out}");
+    assert!(out.contains("     ?  job 4210 sent mail\n"), "{out}");
+    assert!(!out.contains("  or job"), "{out}");
 }
 
 /// What came instead of the missing line may be named in the report too. It must not count as a

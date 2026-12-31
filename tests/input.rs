@@ -56,7 +56,10 @@ fn the_form_of_a_file_changes_nothing_that_is_learned() {
     let latin: Vec<u8> = text.chars().map(|c| c as u8).collect();
     dir.put("app.log", latin);
     let (_, out, _) = dir.nor(&["app.log", "--json", "--audit"]);
-    let marks = |json: &str| json.split_once(r#""marks""#).map(|x| x.1.to_string());
+    let marks = |json: &str| {
+        let marks = json.split_once(r#""marks":""#).unwrap().1;
+        marks.split_once('"').unwrap().0.to_string()
+    };
     assert_eq!(marks(&out), marks(&expected.1));
 }
 
