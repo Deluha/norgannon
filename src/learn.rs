@@ -11,7 +11,6 @@ use crate::hash::{self, Map, Seed};
 use crate::kinds::{Kind, Kinds, Part};
 use crate::rules::neighbours::{Neighbours, count_guards};
 use crate::rules::{Family, Ghost, Label, Model, hear, merge, rank};
-use crate::settings::SURE_TENTHS;
 use crate::text;
 use crate::time::{self, Times};
 
@@ -234,25 +233,13 @@ impl Writer<'_, '_> {
                 (Part::Fixed(text) | Part::Differs(text), _) => {
                     pieces.push(Piece::Fixed(text.to_vec()));
                 }
-                (Part::Slot(slot), _) => pieces.push(match self.only_value(kind, slot) {
+                (Part::Slot(slot), _) => pieces.push(match kinds.only_value(kind, slot, 0) {
                     Some(value) => Piece::Value(value.to_vec()),
                     None => Piece::Unknown,
                 }),
             }
         }
         Name(pieces)
-    }
-
-    /// The value of a slot if it is the same in every line of the kind, and there are enough of
-    /// them to claim it: with `n` right out of `n`, the confidence is `(n + 1/2) / (n + 1)`.
-    fn only_value(&self, kind: Kind, slot: usize) -> Option<&[u8]> {
-        let kinds = &self.model.kinds;
-        let lines = kinds.lines_of(kind);
-        let n = lines.len() as u64;
-        let value = kinds.slots(lines[0])[slot];
-        let is_sure = 10 * (2 * n + 1) >= SURE_TENTHS * 2 * (n + 1);
-        let is_only = is_sure && lines.iter().all(|&line| kinds.slots(line)[slot] == value);
-        is_only.then(|| kinds.values[value as usize])
     }
 
     fn vanish(&self, noticed: &[bool]) -> Vec<Vanish> {

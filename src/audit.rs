@@ -83,8 +83,7 @@ pub fn promises(
 }
 
 /// Would a reader recognise the line in the report? At least half of its letters must be there. If
-/// `open door` is reported as `open {?}`, nobody can tell which line it was. Values are not counted,
-/// even those that would be printed.
+/// `open door` is reported as `open {?}`, nobody can tell which line it was.
 fn says_enough(ghost: &Ghost, line: u32, kinds: &Kinds) -> bool {
     let kind = kinds.of(line);
     if !ghost.names(kind, kinds) {
@@ -93,17 +92,23 @@ fn says_enough(ghost: &Ghost, line: u32, kinds: &Kinds) -> bool {
     // Among several names, the one that fits is whole. A sister is known but for the words in which
     // the sisters differ.
     let is_vague = !ghost.is_clear() && !ghost.others().any(|other| other == kind);
-    let known = fixed_letters(kinds, if is_vague { ghost.kind() } else { kind }, is_vague);
+    let known = known_letters(kinds, if is_vague { ghost.kind() } else { kind }, is_vague);
     let in_slots = kinds.slots(line).iter().map(|&value| letters(kinds.values[value as usize]));
-    let all = fixed_letters(kinds, kind, false) + in_slots.sum::<usize>();
+    let all = kinds.parts(kind).map(|part| match part {
+        Part::Fixed(text) | Part::Differs(text) => letters(text),
+        Part::Slot(_) => 0,
+    });
+    let all = all.sum::<usize>() + in_slots.sum::<usize>();
     known > 0 && 2 * known >= all
 }
 
-fn fixed_letters(kinds: &Kinds, kind: Kind, is_vague: bool) -> usize {
+/// The letters in a report on this kind, once one of its lines is gone.
+fn known_letters(kinds: &Kinds, kind: Kind, is_vague: bool) -> usize {
     let parts = kinds.parts(kind).map(|part| match part {
         Part::Fixed(text) => letters(text),
         Part::Differs(text) if !is_vague => letters(text),
-        _ => 0,
+        Part::Differs(_) => 0,
+        Part::Slot(slot) => kinds.only_value(kind, slot, 1).map_or(0, letters),
     });
     parts.sum()
 }

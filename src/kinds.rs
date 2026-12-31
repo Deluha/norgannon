@@ -7,7 +7,7 @@ use alloc::boxed::Box;
 use alloc::vec::Vec;
 
 use crate::hash::{Map, Seed, mix};
-use crate::settings::{FILLERS, NUMBER_COUNTS_AS};
+use crate::settings::{FILLERS, NUMBER_COUNTS_AS, SURE_TENTHS};
 use crate::words::{self, Piece, Shape};
 
 /// A kind of line, in the order in which the kinds first appear.
@@ -43,6 +43,8 @@ struct About {
     sisters: Vec<Kind>,
     /// Where in the skeleton they differ, sorted.
     differ: Vec<usize>,
+    /// For each slot, whether every line has the same value in it.
+    constant: Vec<bool>,
 }
 
 /// What stands in one position of a kind.
@@ -96,6 +98,7 @@ impl<'a> Kinds<'a> {
                     lines: Vec::new(),
                     sisters: Vec::new(),
                     differ: Vec::new(),
+                    constant: Vec::new(),
                 });
                 about.len() as Kind - 1
             });
@@ -123,8 +126,18 @@ impl<'a> Kinds<'a> {
         first_slot.push(slots.len() as u32);
         let needed = of_line.iter().map(|&s| skeletons[s as usize].needed).collect();
         of_line.iter_mut().for_each(|id| *id = kind_of[*id as usize]);
+        let slots_of = |line: u32| {
+            let (from, to) = (first_slot[line as usize], first_slot[line as usize + 1]);
+            &slots[from as usize..to as usize]
+        };
         for (line, &kind) in (0..).zip(&of_line) {
-            about[kind as usize].lines.push(line);
+            let kind = &mut about[kind as usize];
+            kind.lines.push(line);
+            let (first, own) = (slots_of(kind.lines[0]), slots_of(line));
+            kind.constant.resize(own.len(), true);
+            for ((constant, first), own) in kind.constant.iter_mut().zip(first).zip(own) {
+                *constant &= first == own;
+            }
         }
         Kinds { of_line, first_slot, slots, values, about, pieces: fixed.pieces, needed }
     }
@@ -150,6 +163,17 @@ impl<'a> Kinds<'a> {
     /// The lines of a kind, in the order of the file.
     pub fn lines_of(&self, kind: Kind) -> &[u32] {
         &self.about[kind as usize].lines
+    }
+
+    /// The value of a slot, if it is the same in every line of the kind, and there would still be
+    /// enough of them to claim it with `fewer` lines: `n` right out of `n` is a confidence of
+    /// `(n + 1/2) / (n + 1)`.
+    pub fn only_value(&self, kind: Kind, slot: usize, fewer: u64) -> Option<&'a [u8]> {
+        let about = &self.about[kind as usize];
+        let n = (about.lines.len() as u64).saturating_sub(fewer);
+        let is_sure = 10 * (2 * n + 1) >= SURE_TENTHS * 2 * (n + 1);
+        let value = self.slots(about.lines[0])[slot];
+        (is_sure && about.constant[slot]).then(|| self.values[value as usize])
     }
 
     pub fn sisters(&self, kind: Kind) -> &[Kind] {
