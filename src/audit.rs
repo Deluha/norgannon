@@ -6,6 +6,7 @@ use alloc::vec::Vec;
 use core::cmp::Ordering;
 
 use crate::groups::ANY;
+use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds, Part};
 use crate::rebuild::{Blank, Sources};
 use crate::rules::neighbours::Guard;
@@ -68,8 +69,7 @@ pub fn promises(
     let &Heard { rhythms, guards, accounts, missing, held_back } = heard;
     let mut out = vec![Promise::Vanish; model.kinds.lines() as usize];
     let mut reasons = Vec::new();
-    let shelf = (0..).zip(missing);
-    let shelf = Shelf::new(shelf.flat_map(|(at, line)| line.ghosts.iter().map(move |x| (*x, at))));
+    let known = Known::new(missing, seed);
     let mut ghosts: Vec<Ghost> = Vec::new();
     for of_line in guards.chunk_by(|a, b| a.line == b.line) {
         let line = of_line[0].line;
@@ -85,9 +85,7 @@ pub fn promises(
             continue;
         }
         // What is reported here already competes with them.
-        let lo = speaking.iter().map(|guard| guard.ghost.gap.lo).min().unwrap_or(0);
-        let hi = speaking.iter().map(|guard| guard.ghost.gap.hi).max().unwrap_or(0);
-        let old: Vec<(Ghost, u32)> = shelf.overlapping(lo, hi).copied().collect();
+        let old = known.beside(speaking.iter().map(|guard| &guard.ghost), &model.kinds);
         ghosts.clear();
         ghosts.extend(speaking.iter().map(|guard| guard.ghost));
         ghosts.extend(old.iter().map(|(ghost, _)| *ghost));
@@ -214,6 +212,53 @@ pub fn best_known(x: &Ghost, y: &Ghost) -> Ordering {
 
 pub fn is_like(x: &Ghost, y: &Ghost) -> bool {
     x.kind() == y.kind() && x.gap.lo < y.gap.hi && y.gap.lo < x.gap.hi
+}
+
+/// What is reported now, by the kinds that it names. Some places are as wide as the file, so what has
+/// nothing to do with a line must be passed over quickly.
+struct Known {
+    all: Shelf,
+    of_kind: Map<Kind, Shelf>,
+}
+
+impl Known {
+    fn new(missing: &[Line], seed: Seed) -> Known {
+        let all = (0..).zip(missing);
+        let all = || all.clone().flat_map(|(at, line)| line.ghosts.iter().map(move |x| (*x, at)));
+        let mut of_kind: Map<Kind, Vec<(Ghost, u32)>> = seed.map();
+        for (ghost, at) in all() {
+            for kind in core::iter::once(ghost.kind()).chain(ghost.others()) {
+                of_kind.entry(kind).or_default().push((ghost, at));
+            }
+        }
+        let mut shelves = seed.map();
+        shelves.extend(of_kind.into_iter().map(|(kind, x)| (kind, Shelf::new(x.into_iter()))));
+        Known { all: Shelf::new(all()), of_kind: shelves }
+    }
+
+    /// The reports that may be about the same lines as these, each with the number of its line.
+    fn beside<'g>(
+        &self,
+        ghosts: impl Iterator<Item = &'g Ghost>,
+        kinds: &Kinds,
+    ) -> Vec<(Ghost, u32)> {
+        let mut out: Vec<(Ghost, u32)> = Vec::new();
+        for ghost in ghosts {
+            let (lo, hi) = (ghost.gap.lo, ghost.gap.hi);
+            if ghost.kind() == ANY {
+                out.extend(self.all.overlapping(lo, hi).copied());
+                continue;
+            }
+            let same = [ghost.kind(), ANY].into_iter().chain(ghost.others());
+            for kind in same.chain(kinds.sisters(ghost.kind()).iter().copied()) {
+                let shelf = self.of_kind.get(&kind);
+                out.extend(shelf.into_iter().flat_map(|shelf| shelf.overlapping(lo, hi)));
+            }
+        }
+        out.sort_by_key(|(ghost, at)| (ghost.place(), ghost.rule, *at));
+        out.dedup_by_key(|(ghost, at)| (ghost.place(), ghost.rule, *at));
+        out
+    }
 }
 
 /// If the reach of a grouping grows by the loss, nor is no longer sure that a group near the end
