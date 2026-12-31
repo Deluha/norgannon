@@ -393,17 +393,29 @@ impl Writer<'_, '_> {
         out: &mut Vec<Report>,
     ) {
         let mut known: Map<Kind, usize> = seed.map();
-        // Which lines lie in a long gap?
+        // Which lines lie in a long gap of their own numbers, and how many more it has room for?
         let long = ghosts.iter().map(|x| &x.0).filter(|ghost| numbers_of(ghost).is_some());
-        let long = Shelf::new(long.map(|ghost| (*ghost, 0)));
+        let mut room: Vec<u32> = Vec::new();
+        let long: Vec<(Ghost, u32)> = long
+            .map(|ghost| {
+                room.push(ghost.numbers.map_or(0, |numbers| numbers.lines));
+                (*ghost, room.len() as u32 - 1)
+            })
+            .collect();
+        let long = Shelf::new(long.into_iter());
         for (ghost, known_best) in ghosts {
             let clue = Clue::new(known_best, self.model, self.rhythms, &[]);
             let absent = self.absent(ghost, &clue, sources);
-            let is_counted = long.overlapping(ghost.gap.lo, ghost.gap.hi).next().is_some();
             let count = match (absent.numbers, ghost.numbers) {
                 _ if is_stopped_clock(ghost) => 0,
                 (Some(_), Some(numbers)) => u64::from(numbers.lines),
-                _ => u64::from(!is_counted),
+                _ => {
+                    let mut around = long.overlapping(ghost.gap.lo, ghost.gap.hi);
+                    let gap = around.find(|(gap, at)| {
+                        [ANY, ghost.kind()].contains(&gap.kind()) && room[*at as usize] > 0
+                    });
+                    gap.inspect(|(_, at)| room[*at as usize] -= 1).map_or(1, |_| 0)
+                }
             };
             let silent = is_stopped_clock(ghost).then(|| self.silence(ghost));
             let new = |out: &mut Vec<Report>| {

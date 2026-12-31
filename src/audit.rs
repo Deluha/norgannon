@@ -12,7 +12,8 @@ use crate::rebuild::{Blank, Sources};
 use crate::rules::neighbours::Guard;
 use crate::rules::rhythm::{Counted, Rhythms};
 use crate::rules::{
-    Accounts, Family, Gap, Ghost, Gone, Line, Model, Rule, Shelf, is_same_line, settle, who_speaks,
+    Accounts, Family, Gap, Ghost, Gone, Line, Model, Numbers, Rule, Shelf, is_same_line, settle,
+    who_speaks,
 };
 use crate::settings::{KIN, WIDEST};
 
@@ -41,6 +42,9 @@ pub struct Because {
     /// How many more reasons there are for that line.
     pub more: u32,
 }
+
+/// For one line, words are filled in from so many different gaps.
+const FILLED: usize = 16;
 
 /// Reasons kept for one line.
 const REASONS: usize = 2;
@@ -157,6 +161,8 @@ pub fn promises(
         };
         let mut promise = Promise::Vanish;
         let mut kept: Vec<Ghost> = Vec::new();
+        // The words that each gap gives, once they are known.
+        let mut filled: Vec<((Kind, Gap, bool, Option<Numbers>), Words)> = Vec::new();
         for guard in said.iter().filter(|guard| is_kept(guard) && is_said(&guard.ghost)) {
             let ghost = &guard.ghost;
             let speaking = || core::iter::once(ghost).chain(spokesmen(*ghost).map(|x| &x.ghost));
@@ -182,7 +188,19 @@ pub fn promises(
             let sure = same.iter().position(|guard| is_kept(guard)).unwrap_or(0);
             let mut words = Words { is_whole: true, letters: usize::MAX };
             for other in &same[..=sure] {
-                words = words.and(reader.fill(&other.ghost, model, rhythms, sources));
+                let ghost = &other.ghost;
+                let gap = (ghost.kind(), ghost.gap, ghost.nth > 1, ghost.numbers);
+                let known = filled.iter().find(|(known, _)| *known == gap).map(|x| x.1);
+                // A line that so many rules see in so many places is left alone.
+                let new = || match filled.len() {
+                    FILLED.. => Words { is_whole: false, letters: 0 },
+                    _ => reader.fill(ghost, model, rhythms, sources),
+                };
+                let one = known.unwrap_or_else(new);
+                if known.is_none() && filled.len() < FILLED {
+                    filled.push((gap, one));
+                }
+                words = words.and(one);
             }
             if may_be_whole && words.is_whole {
                 promise = Promise::Rebuild;

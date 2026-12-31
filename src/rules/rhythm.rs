@@ -15,6 +15,11 @@ use crate::time::Times;
 const NO_NUMBER: i64 = i64::MIN;
 /// A longer number is an identifier, and might not fit.
 const DIGITS: usize = 17;
+/// So many lines with the number that is due are looked at. If none of them settles it, the number is
+/// taken for present: then nothing is reported, and nothing promised.
+const LOOKED_AT: usize = 64;
+/// If times run backwards somewhere, places wider than this are not searched line by line.
+const SEARCHED: u32 = 2048;
 /// In a wider place than this nobody looks for the number that is absent.
 const WIDEST_COUNTED: u32 = 1000;
 
@@ -120,7 +125,12 @@ fn fits(family: Family, distance: i64, due: i64, step: i64) -> bool {
 /// A program that was stopped several times comes back in step now and then. So once its clock has a
 /// habit of stopping, no long silence means lost lines. Nor does it for a clock so fast that nearly
 /// every silence would be a whole number of steps.
-fn recognise_stops(ghosts: &mut [Ghost], step: i64) {
+fn recognise_stops(ghosts: &mut [Ghost], step: i64, lines: u32) {
+    // A file cannot have lost more lines than it has. Then the numbers are no count of lines.
+    let long = ghosts.iter().filter(|ghost| ghost.is_long()).filter_map(|ghost| ghost.numbers);
+    if long.map(|numbers| u64::from(numbers.lines)).sum::<u64>() > u64::from(lines) {
+        ghosts.iter_mut().filter(|x| x.is_long()).for_each(|ghost| ghost.is_stop = true);
+    }
     let stops = ghosts.iter().filter(|ghost| ghost.is_stop).count();
     if stops <= STOPS && 4 * slack(step) < step {
         return;
@@ -346,7 +356,7 @@ impl<'m> Rhythms<'m> {
                     self.silence(model, rule, tempo, (stream, at), &[], &mut ghosts);
                 }
                 self.end(model, rule, tempo, stream, &mut ghosts);
-                recognise_stops(&mut ghosts[known..], tempo.step);
+                recognise_stops(&mut ghosts[known..], tempo.step, model.kinds.lines());
                 let first = |ghost: &&Ghost| !ghost.is_stop && ghost.nth == 1;
                 let excused = ghosts[known..].iter().filter(first).count() as u32;
                 self.guards(model, rule, tempo, stream, excused, &mut guards);
@@ -570,6 +580,9 @@ impl<'m> Rhythms<'m> {
         let (Some(ms), Some(left), Some(right)) = (self.ms, gap.left, gap.right) else {
             return (gap.lo, gap.hi);
         };
+        if !self.is_sorted && right - left > SEARCHED + gone.len() as u32 {
+            return (gap.lo, gap.hi);
+        }
         let (early, late) = (due - step / 2, due + step / 2);
         let at = |line: u32| ms[line as usize];
         let (mut lo, mut hi) = (right, left);
@@ -626,8 +639,15 @@ impl<'m> Rhythms<'m> {
         let index = self.index(model);
         let from = index.partition_point(|&x| x <= (due, left.line));
         let inside = index[from..].iter().take_while(|&&x| x < (due, right.line));
-        let mut inside = inside.map(|x| x.1).filter(|&line| !is_gone(gone, line));
-        inside.any(|line| self.is_loose(model, slot, left.line, line, due))
+        let inside = inside.map(|x| x.1).filter(|&line| !is_gone(gone, line));
+        let mut looked_at = 0;
+        for line in inside {
+            looked_at += 1;
+            if looked_at > LOOKED_AT || self.is_loose(model, slot, left.line, line, due) {
+                return true;
+            }
+        }
+        false
     }
 
     /// Where the number is a key, the other lines of its group only show that the group was there.
@@ -666,7 +686,8 @@ impl<'m> Rhythms<'m> {
         let earlier = stream[..at].iter().rev().take(NEAR_BY).take_while(near);
         let later = stream[at..].iter().take(NEAR_BY).take_while(near);
         let mut found: Vec<i64> = earlier.chain(later).map(|beat| beat.value).collect();
-        for line in (left.line + 1..right.line).filter(|&line| !is_gone(gone, line)) {
+        let last = right.line.min(left.line.saturating_add(SEARCHED));
+        for line in (left.line + 1..last).filter(|&line| !is_gone(gone, line)) {
             for &value in model.kinds.slots(line) {
                 let number = self.numbers[value as usize];
                 if number != NO_NUMBER
