@@ -47,6 +47,10 @@ pub struct Because {
 /// For one line, words are filled in from so many different gaps.
 const FILLED: usize = 16;
 
+/// All that decides what is filled in: the kind, the gap, whether other lines are missing before it in
+/// the same gap, and the number that is absent.
+type Blanks = (Kind, Gap, bool, Option<Numbers>);
+
 /// Reasons kept for one line.
 const REASONS: usize = 2;
 
@@ -178,7 +182,7 @@ pub fn promises(
         let mut promise = Promise::Vanish;
         let mut kept: Vec<Ghost> = Vec::new();
         // The words that each gap gives, once they are known.
-        let mut filled: Vec<((Kind, Gap, bool, Option<Numbers>), Words)> = Vec::new();
+        let mut filled: Vec<(Blanks, Words)> = Vec::new();
         for guard in said.iter().filter(|guard| is_kept(guard) && is_said(&guard.ghost)) {
             let ghost = &guard.ghost;
             let speaking = || core::iter::once(ghost).chain(spokesmen(*ghost).map(|x| &x.ghost));
