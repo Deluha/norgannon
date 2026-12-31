@@ -33,7 +33,23 @@ pub struct Kinds<'a> {
     pieces: Vec<Piece<'a>>,
     /// Without this line some slot would have too few different words, and the kinds would change.
     pub needed: Vec<bool>,
+    /// The slots that few different words have opened, for when many lines go at once.
+    openings: Vec<Opening>,
+    /// Which openings each skeleton takes part in.
+    opened_by: Map<u32, Vec<u32>>,
+    /// The skeleton of each line, and how many lines each skeleton has.
+    skeleton_of: Vec<u32>,
+    lines_like: Vec<u32>,
 }
+
+/// A position that became a slot. For each different word in it, the skeletons that show it.
+struct Opening {
+    words: Vec<Vec<u32>>,
+    numbers: Option<Vec<u32>>,
+}
+
+/// If so many words opened a position, no group is likely to hold enough of them to close it again.
+const MANY_FILLERS: usize = 4 * FILLERS;
 
 struct About {
     skeleton: Box<[Token]>,
@@ -83,7 +99,17 @@ impl<'a> Kinds<'a> {
             of_line.push(id);
         }
         drop(known);
-        while open_words(&mut skeletons, &fixed.pieces, seed) {}
+        let mut openings = Vec::new();
+        while open_words(&mut skeletons, &fixed.pieces, &mut openings, seed) {}
+        let mut opened_by: Map<u32, Vec<u32>> = seed.map();
+        for (at, opening) in (0..).zip(&openings) {
+            let Opening { words, numbers } = opening;
+            for &skeleton in words.iter().chain(numbers).flatten() {
+                opened_by.entry(skeleton).or_default().push(at);
+            }
+        }
+        let skeleton_of = of_line.clone();
+        let lines_like = skeletons.iter().map(|skeleton| skeleton.lines).collect();
 
         // Two skeletons may be cut differently and still have the same text.
         let mut kinds: Map<Vec<u8>, Kind> = seed.map();
@@ -139,7 +165,40 @@ impl<'a> Kinds<'a> {
                 *constant &= first == own;
             }
         }
-        Kinds { of_line, first_slot, slots, values, about, pieces: fixed.pieces, needed }
+        Kinds {
+            of_line,
+            first_slot,
+            slots,
+            values,
+            about,
+            pieces: fixed.pieces,
+            needed,
+            openings,
+            opened_by,
+            skeleton_of,
+            lines_like,
+        }
+    }
+
+    /// Would the kinds be the same if all these lines were gone? If too few different words are left
+    /// in a position, it is no slot any more.
+    pub fn stay_without(&self, gone: &[u32]) -> bool {
+        let mut skeletons: Vec<u32> =
+            gone.iter().map(|&line| self.skeleton_of[line as usize]).collect();
+        skeletons.sort_unstable();
+        let all_gone = skeletons.chunk_by(|x, y| x == y);
+        let all_gone = all_gone.filter(|x| x.len() as u32 == self.lines_like[x[0] as usize]);
+        let all_gone: Vec<u32> = all_gone.map(|x| x[0]).collect();
+        let mut openings: Vec<u32> =
+            all_gone.iter().filter_map(|x| self.opened_by.get(x)).flatten().copied().collect();
+        openings.sort_unstable();
+        openings.dedup();
+        let stays = |word: &&Vec<u32>| word.iter().any(|x| all_gone.binary_search(x).is_err());
+        openings.into_iter().all(|at| {
+            let Opening { words, numbers } = &self.openings[at as usize];
+            let bonus = numbers.iter().filter(stays).count() * NUMBER_COUNTS_AS;
+            words.iter().filter(stays).count() + bonus >= FILLERS
+        })
     }
 
     /// How many lines there are.
@@ -273,7 +332,12 @@ fn cover<'s>(
 /// Turns each position into a slot in which enough different words are seen while all else is
 /// equal. Says whether there was one. A word on a single line that could not be spared makes that
 /// line `needed`.
-fn open_words(skeletons: &mut [Skeleton], pieces: &[Piece], seed: Seed) -> bool {
+fn open_words(
+    skeletons: &mut [Skeleton],
+    pieces: &[Piece],
+    openings: &mut Vec<Opening>,
+    seed: Seed,
+) -> bool {
     // Skeletons that have become equal count once.
     let mut classes: Map<&[Token], u32> = seed.map();
     let mut members: Vec<Vec<u32>> = Vec::new();
@@ -300,6 +364,13 @@ fn open_words(skeletons: &mut [Skeleton], pieces: &[Piece], seed: Seed) -> bool 
             continue;
         }
         open.extend(words.iter().map(|word| (word.owner, word.at)));
+        if words.len() <= MANY_FILLERS {
+            let like = |word: &Covered| members[word.owner as usize].clone();
+            openings.push(Opening {
+                words: words.iter().map(like).collect(),
+                numbers: has_number.then(|| like(&frame[0])),
+            });
+        }
         if words.len() + bonus == FILLERS {
             needed.extend(words.iter().map(|word| word.owner));
         }
@@ -400,6 +471,18 @@ mod tests {
         let six = ["for ann", "for ben", "for cid", "for dan", "for eve", "for fay"];
         assert_eq!(needed(&six), [false; 6]);
         assert_eq!(needed(&["for ann", "for ben", "for 7"]), [true; 3]);
+    }
+
+    #[test]
+    fn a_slot_closes_when_too_many_words_go() {
+        let lines = ["for ann", "for ben", "for cid", "for dan", "for eve", "for fay", "for ann"];
+        let lines: Vec<[&[u8]; 2]> = lines.iter().map(|line| [line.as_bytes(), b""]).collect();
+        let kinds = Kinds::find(&lines, Seed(7));
+        assert!(kinds.stay_without(&[1]));
+        assert!(!kinds.stay_without(&[1, 2]));
+        // `ann` stands on another line too.
+        assert!(kinds.stay_without(&[0, 1]));
+        assert!(!kinds.stay_without(&[0, 1, 6]));
     }
 
     #[test]

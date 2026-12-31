@@ -67,6 +67,9 @@ fn is_noticed(
     is_ignored: &impl Fn(&Ghost) -> bool,
     seed: Seed,
 ) -> bool {
+    if !model.kinds.stay_without(gone) {
+        return false;
+    }
     // The groups that lose lines.
     let mut touched: Vec<(u32, u32)> = Vec::from([(0, 0)]);
     for &line in gone {
