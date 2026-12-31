@@ -273,7 +273,8 @@ impl<'a> Intact<'a> {
     }
 
     /// Which entries did the untouched file not have? Each old one excuses only one, and together
-    /// they excuse as many as they can. One that has not moved at all is excused before the others.
+    /// they excuse as many as they can. One that has not moved at all is excused first, then one that
+    /// has moved at one end only: the open end of a report moves when any line before it goes.
     fn fresh(&self, shown: &[Entry]) -> Vec<bool> {
         if !self.rules.on(Rule::Old) {
             return vec![true; shown.len()];
@@ -299,11 +300,14 @@ impl<'a> Intact<'a> {
                 |&at: &usize| overlap(entry, &self.known[at]) && holds(&self.known[at], entry);
             same.filter(known).collect()
         };
-        let mut order: Vec<(bool, usize, Vec<usize>)> = (shown.iter().enumerate())
+        let mut order: Vec<(usize, usize, Vec<usize>)> = (shown.iter().enumerate())
             .map(|(at, entry)| {
                 let excuses = excuses(entry);
-                let stayed = excuses.iter().any(|&old| self.known[old].place == entry.place);
-                (!stayed, at, excuses)
+                let moved = |&old: &usize| {
+                    let ((from, to), old) = (entry.place, self.known[old].place);
+                    usize::from(from != old.0) + usize::from(to != old.1)
+                };
+                (excuses.iter().map(moved).min().unwrap_or(2), at, excuses)
             })
             .collect();
         order.sort_unstable();
