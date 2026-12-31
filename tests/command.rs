@@ -211,6 +211,29 @@ fn several_names_for_one_line() {
     );
 }
 
+/// What came instead of the missing line may be named in the report too. It must not count as a
+/// time when the line was there.
+#[test]
+fn what_came_instead_is_not_counted_as_the_missing_line() {
+    let dir = folder("what_came_instead");
+    // One letter for each job. `a` and `b` run and stop for ann or for ben, `x` and `y` run for one
+    // and stop for the other, `A` and `B` are resumed and only stop. `G` lacks its third line.
+    let jobs = "bAbbbAxayBabxBybyAxxyBaaxAxybAGxyByyaAbaaAxyxBbyyByayAybaAaa";
+    let mut lines = Vec::new();
+    for (at, job) in jobs.chars().enumerate() {
+        let mut push = |step: String| lines.push(format!("job-{} {step}", 1000 + 7 * at));
+        push(if "AB".contains(job) { "resume" } else { "begin" }.into());
+        push("open".into());
+        if !"ABG".contains(job) {
+            push(format!("run for {}", if "ax".contains(job) { "ann" } else { "ben" }));
+        }
+        push(format!("stop for {}", if "ayA".contains(job) { "ann" } else { "ben" }));
+    }
+    dir.put("app.log", lines.join("\n") + "\n");
+    let out = dir.nor(&["app.log"]).1;
+    assert!(out.contains("this one came 44 times, and one like 115 came once."), "{out}");
+}
+
 /// Times may run backwards, but `time` is always the earliest and the latest.
 #[test]
 fn the_earliest_time_comes_first() {

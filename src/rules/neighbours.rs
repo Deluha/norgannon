@@ -43,6 +43,13 @@ struct Loss {
 
 const NO_LOSS: Loss = Loss { of: NONE, next: NONE, twice: false };
 
+/// Are the ghosts that the rule has now put back?
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum Excuse {
+    Given,
+    Refused,
+}
+
 impl Loss {
     fn new(of: Kind, before: Kind, next: Kind) -> Loss {
         // The rule that looks at two lines does not ask what comes after them.
@@ -78,7 +85,7 @@ pub struct Neighbours<'m> {
     model: &'m Model<'m>,
     suspects: Suspects,
     /// Answers already worked out, because the same neighbours come again and again.
-    known: Map<(Spot, Loss), Option<Best>>,
+    known: Map<(Spot, Loss, Excuse), Option<Best>>,
     votes: Vec<Vote>,
     /// Ghosts that only one line explains away, with that line.
     held_back: Vec<(u32, Ghost)>,
@@ -193,10 +200,10 @@ impl<'m> Neighbours<'m> {
         let before = if is_between { NONE } else { z };
         let spot = Spot { grouping: ghost.gap.grouping, before, a, b };
         let once = Loss::new(kinds.of(line), before, next);
-        let again = self.best(spot, Loss { twice: true, ..once });
+        let again = self.best(spot, Loss { twice: true, ..once }, Excuse::Given);
         let mut firm = again.is_some_and(|best| best.kind == ghost.kind());
         if self.suspects.contains_key(&spot) {
-            let unexcused = self.elect(spot, 1, once);
+            let unexcused = self.best(spot, once, Excuse::Refused);
             firm &= unexcused.is_some_and(|best| best.kind == ghost.kind());
         }
         let mut gaps = 1;
@@ -254,7 +261,7 @@ impl<'m> Neighbours<'m> {
             let spot = Spot { grouping: gap.grouping, before: z, a, b };
             let loss =
                 lost.map_or(NO_LOSS, |(line, next)| Loss::new(self.model.kinds.of(line), z, next));
-            let best = self.best(spot, loss)?;
+            let best = self.best(spot, loss, Excuse::Given)?;
             let t = best.kind;
             let reason = self.model.explain(gap, at, [a, b], t, mine);
             if reason != Reason::Nothing && (mine.is_some() || reason == Reason::Several) {
@@ -269,7 +276,11 @@ impl<'m> Neighbours<'m> {
                 core::iter::once(&t).chain(sisters).chain(others.filter(|&&other| other != NONE));
             let (held, not) = match z {
                 NONE => (named.map(|&t| table.triples(a, t, b)).sum(), table.pairs(a, b)),
-                z => (named.map(|&t| table.triples(z, a, t)).sum::<u32>(), table.triples(z, a, b)),
+                // `b` may be one of the names, but it is what came instead.
+                z => {
+                    let named = named.filter(|&&t| t != b);
+                    (named.map(|&t| table.triples(z, a, t)).sum(), table.triples(z, a, b))
+                }
             };
             let ghost = Ghost {
                 rule: Rule { family, grouping: gap.grouping, beside: a, expects: t },
@@ -291,17 +302,17 @@ impl<'m> Neighbours<'m> {
 
     /// The best kind for a spot, if its odds are good enough, with this very gap and the ghosts
     /// the rule has now left out of what speaks against it.
-    fn best(&mut self, spot: Spot, loss: Loss) -> Option<Best> {
-        if let Some(best) = self.known.get(&(spot, loss)) {
+    fn best(&mut self, spot: Spot, loss: Loss, excuse: Excuse) -> Option<Best> {
+        if let Some(best) = self.known.get(&(spot, loss, excuse)) {
             return *best;
         }
         // This gap itself does not speak against the line.
-        let skip = match loss.of {
-            NONE => 1,
-            _ => 1 + self.suspects.get(&spot).copied().unwrap_or(0),
+        let skip = match excuse {
+            Excuse::Given if loss.of != NONE => 1 + self.suspects.get(&spot).copied().unwrap_or(0),
+            _ => 1,
         };
         let best = self.elect(spot, skip, loss);
-        self.known.insert((spot, loss), best);
+        self.known.insert((spot, loss, excuse), best);
         best
     }
 
@@ -354,16 +365,23 @@ impl<'m> Neighbours<'m> {
             });
         }
         let kinds = &self.model.kinds;
-        self.votes.sort_unstable_by(|x, y| {
+        let order = |x: &Vote, y: &Vote| {
             let weight = y.weight.cmp(&x.weight);
             weight.then_with(|| kinds.text(x.kind).cmp(kinds.text(y.kind)))
-        });
-        let winner = *self.votes.first()?;
+        };
+        let winner = *self.votes.iter().min_by(|x, y| order(x, y))?;
         let odds = Fraction(winner.top, winner.bottom);
         if odds.compare(Fraction(ODDS, 1)).is_lt() {
             return None;
         }
-        let sisters = self.model.kinds.sisters(winner.kind);
+        let sisters = kinds.sisters(winner.kind);
+        // Only the first few are looked at one by one: the winner, its sisters, and those to name.
+        let leading = NAMES + sisters.len();
+        if self.votes.len() > leading {
+            self.votes.select_nth_unstable_by(leading, order);
+        }
+        let first = leading.min(self.votes.len());
+        self.votes[..first].sort_unstable_by(order);
         let is_sister = |vote: &&Vote| sisters.binary_search(&vote.kind).is_ok();
         let sum = |votes: &mut dyn Iterator<Item = &Vote>| {
             votes.fold(0u64, |sum, vote| sum.saturating_add(vote.weight))
@@ -379,7 +397,7 @@ impl<'m> Neighbours<'m> {
         if with_sisters {
             covered = share.1;
         }
-        let rest = self.votes[1..].iter().filter(|vote| !(with_sisters && is_sister(vote)));
+        let rest = self.votes[1..first].iter().filter(|vote| !(with_sisters && is_sister(vote)));
         let mut others = [NONE; NAMES - 1];
         for (other, vote) in others.iter_mut().zip(rest) {
             if Fraction(covered, everything).is_sure() {
