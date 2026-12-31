@@ -1,6 +1,6 @@
 # Decisions
 
-Settled during the planning session of 23 and 24 December 2026. Each has a reason, so that a later session can tell whether the reason still holds.
+Settled during the planning session of 23 and 24 December 2026, with one amendment of 31 December, under "Warnings". Each has a reason, so that a later session can tell whether the reason still holds.
 
 ## The choice
 
@@ -23,7 +23,7 @@ The brief was open: anything original, loosely inspired by Norgannon, the titan 
 |---|---|---|
 | The audit comes before the findings | It says how much silence is worth. "Nothing missing" means little if half the file could vanish unnoticed | Findings first, audit behind a flag |
 | Always print two numbers: any one line deleted, and every line of one group deleted | Lines that share a session vouch for each other. Remove them all and no witness is left: in an SSH log, 32 of 200 whole sessions were noticed, against 94% of single lines | One flattering percentage |
-| The promise is about this file as it stands | Promises made from the first half of a file missed what happened in the second by about 19 points on average | Claiming to protect future lines |
+| The promise is about this file as it stands | Promises made from the first half of a file missed what happened in the second by about 19 points on average | Claiming to protect future lines. Still true of every promise. Warnings follow a rule of their own: see "Warnings" |
 | One command, no subcommands | The first word is a file name | `nor audit`, `nor why` |
 | No settings for sensitivity | People would turn it until the reports they dislike disappear | A threshold flag |
 | Exit codes 0, 1 and 2, with 1 only for "missing" | A CI step must pass when all is well | grep's order |
@@ -62,6 +62,20 @@ The words in this table (rule, guard, ghost, promise) are explained in [CLAUDE.m
 | Whole numbers only | Floating point gave different bits natively and in WebAssembly | Decimal scores |
 | Say `{?}` for any word that is not at least 90% certain | A confident wrong word is worse than a gap | Best guesses |
 
+## Warnings
+
+Added on 31 December 2026, with the owner's agreement, for sessions 11 to 13. Until then nor was to speak only about the file as it stands. That still holds for the audit, the promise, *missing* and *unusual*. [predict.md](predict.md) has the details.
+
+| Decision | Why | Instead of |
+|---|---|---|
+| nor may say what followed the same point in earlier runs, as a count | It helps before a run has failed, and it can be checked | A promise, or a percentage of risk |
+| A warning never changes the exit code or the audit | A CI step must not fail on a guess, and a broken warning must not cost the promise its credit | A fourth label beside *missing* |
+| The test and its marks come before the feature, and what fails is taken out | In the first trial, one mistake in the test hid six of seven wrong warnings | Judging the feature by its examples |
+| Learn from runs that are known to have failed | The only method of three that found most failures: 6,560 of 6,668, with 1,614 wrong warnings. That is not yet good enough to ship | Guessing from one log, where no rule that held half the time spoke again within an hour of an alert |
+| Overdue jobs and slower steps are stated as facts, on trial | As a sign of failure, silence was wrong twice as often as right | Calling them warnings |
+| After 0.1.0 | The engine is frozen and judged in session 9, and this must not delay it | Adding it to 0.1 |
+| Take ideas from the owner's other projects, and change nothing there | None of them holds a predictor | A shared library |
+
 ## The code
 
 | Decision | Why | Instead of |
@@ -89,7 +103,7 @@ That spread is why the audit is the product, and not a footnote.
 
 ## Not in 0.1
 
-The duel, a second forged copy on the page, gzip, a GitHub Action, source code, following live files, several files at once, dates in tables that are not ISO, records over several lines, saved baselines, a configuration file, and any comparison with a language model. [ROADMAP.md](ROADMAP.md) lists what may come later.
+The duel, a second forged copy on the page, gzip, a GitHub Action, source code, following live files, several files at once, dates in tables that are not ISO, records over several lines, saved baselines, a configuration file, warnings about failures, and any comparison with a language model. [ROADMAP.md](ROADMAP.md) lists what may come later.
 
 ## Open, for the owner
 

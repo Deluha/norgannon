@@ -4,9 +4,10 @@
 
 ## Where things are
 
-- `docs/ROADMAP.md`: ten sessions. When asked to do session N, read its "Read first" list, build it, and meet "Done when".
+- `docs/ROADMAP.md`: thirteen sessions, ten to version 0.1.0 and three to 0.2.0. When asked to do session N, read its "Read first" list, build it, and meet "Done when".
 - `docs/DECISIONS.md`: what was decided and why. These are settled. If one turns out to be wrong, show the evidence and ask the owner before changing it.
 - `docs/engine.md`, `compare.md`, `tables.md`, `command.md`, `page.md`, `scoreboard.md`, `code.md`: what to build.
+- `docs/predict.md`: warnings about failures, for sessions 11 to 13 only.
 - `docs/EVIDENCE.md`: what was measured, how to repeat it, and what was never tested.
 - `research/`: experiments from the planning session. Read them for behaviour; do not copy the code. Delete each one when a session replaces it.
 
@@ -30,6 +31,7 @@
 7. File contents are hostile. Escape control characters in the terminal; use only `textContent` on the page.
 8. A number in the README must come from a command that is named beside it.
 9. A new run-time dependency needs the owner's agreement.
+10. A warning about a failure is a count of what happened before, never a promise. It changes neither the audit nor the exit code.
 
 ## Working
 

@@ -81,7 +81,7 @@ This sketch already works, with one made-up record. Download [`research/page/ind
 
 ## The plan
 
-- [`docs/ROADMAP.md`](docs/ROADMAP.md): ten sessions, from an empty project to a first release.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): ten sessions, from an empty project to a first release, and three more about warnings.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): what was decided, why, and what was turned down.
 - [`docs/EVIDENCE.md`](docs/EVIDENCE.md): what was measured, how to repeat it, and what nobody has tested.
 

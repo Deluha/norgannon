@@ -1,6 +1,6 @@
 # Roadmap
 
-Ten sessions from an empty repository to version 0.1.0. Each one ends with something that runs.
+Ten sessions from an empty repository to version 0.1.0, then three more to 0.2.0. Each one ends with something that runs.
 
 If you own this project, read the table, and under each session *You will see* and *Your part*. The rest is for the session that does the work.
 
@@ -24,10 +24,13 @@ If you own this project, read the table, and under each session *You will see* a
 | [ ] | 8. The page: your own file | The same page opens your own log, and nothing leaves your browser | 7 |
 | [ ] | 9. The truth check | One honest table of how good it is on logs it has never seen | 5, 6, 8 |
 | [ ] | 10. Release | `cargo install norgannon` | 9 |
+| [ ] | 11. The warning test | A table on which a fortune-teller fails and a cheat is caught | 10 |
+| [ ] | 12. Failed runs | nor says that this run has reached a point where earlier ones failed | 11 |
+| [ ] | 13. Could it have warned you? | For each kind of error, what came before it, or that nothing did. Then version 0.2.0 | 12 |
 
-Sessions 5, 6 and 7 can be done in any order, one after another. The riskiest work comes first: if nor cannot learn from real logs, sessions 2 and 3 will show it before any time goes into screens and pages.
+Sessions 11 to 13 were added on 31 December 2026 and change nothing in the ten before them. Sessions 5, 6 and 7 can be done in any order, one after another. The riskiest work comes first: if nor cannot learn from real logs, sessions 2 and 3 will show it before any time goes into screens and pages.
 
-**If the engine disappoints.** Suppose session 3 misses its limits, and so does one further attempt. Then stop, and tell the owner. Do not loosen the limits. The way out is a smaller tool without the engine: good runs and tables hardly use it, and both already work in the experiments. In that case drop the engine and sessions 7, 8 and 9. Do session 4 for the screens of those two only, then sessions 5 (without service logs), 6 and 10. Begin each prompt with `The engine was dropped.`
+**If the engine disappoints.** Suppose session 3 misses its limits, and so does one further attempt. Then stop, and tell the owner. Do not loosen the limits. The way out is a smaller tool without the engine: good runs and tables hardly use it, and both already work in the experiments. In that case drop the engine and sessions 7, 8 and 9. Do session 4 for the screens of those two only, then sessions 5 (without service logs), 6 and 10. Ask the owner before starting 11 to 13, which need kinds of line. Begin each prompt with `The engine was dropped.`
 
 ---
 
@@ -261,7 +264,69 @@ Merge both, and paste `Continue session 9 in docs/ROADMAP.md, then open a pull r
 
 ---
 
-## After 0.1.0
+## Session 11: the warning test
+
+> Do session 11 in docs/ROADMAP.md, then open a pull request.
+
+**You will see** a table that says how good a warning has to be, and six fake predictors that get the scores they deserve. Nothing predicts yet.
+
+**Read first:** [predict.md](predict.md). [scoreboard.md](scoreboard.md) sections 1, 4, 5 and 9. [EVIDENCE.md](EVIDENCE.md) section 9.
+
+**Build:** everything in predict.md section 3: the made-up files, the recorded runs, the fakes, the two rivals, and the marks.
+
+**Done when**
+
+- Each fake gets its score, and taking out any one rule of the test makes a fake fail.
+- A third of the real runs is set aside, its hashes are committed, and nothing but the verdict of session 13 opens it.
+- The marks are committed. `cargo score` and every limit of the engine are as before.
+
+**If it goes wrong:** if there are too few failed runs, record more by planting faults in builds of our own. Do not lower the number needed.
+
+---
+
+## Session 12: failed runs
+
+> Do session 12 in docs/ROADMAP.md, then open a pull request.
+
+**You will see** `nor now.log --like good-*.log --failed bad-*.log` say that this run has reached a point where earlier ones failed, or that it cannot tell.
+
+**Read first:** [predict.md](predict.md) sections 1 to 4. [compare.md](compare.md). [command.md](command.md) sections 2 and 5.
+
+**Build:** predict.md section 4, with slowing down as a trial.
+
+**Done when**
+
+- It is scored on the open runs, with both rivals beside it, and the table is in the pull request.
+- Three failed runs of pure noise give no warning, whatever their number of points.
+- The exit code and every screen without `--failed` are the same, byte for byte.
+
+**If it goes wrong:** say so in [EVIDENCE.md](EVIDENCE.md) and take it out again. An honest "this does not work" finishes the session.
+
+---
+
+## Session 13: could it have warned you?
+
+> Do session 13 in docs/ROADMAP.md, then open a pull request.
+
+**You will see** `nor app.log --errors` name what came before each kind of error, or say that nothing did. Then one table with the verdict on every warning.
+
+**Read first:** [predict.md](predict.md), all of it. [code.md](code.md) section 10.
+
+**Build**
+
+1. predict.md section 5, with overdue jobs as a trial.
+2. The verdict: open the runs set aside in session 11, once, and score every feature on them.
+3. Take out what failed. Write down what was measured, whichever way it went. Prepare 0.2.0.
+
+**Done when** each feature has passed its marks or is gone, the README quotes only measured numbers with their commands, and 0.2.0 is ready to tag.
+
+**If it goes wrong:** if every warning fails, `--errors` may stay as a plain history of the file, without the word *warning*, if what it prints is true. Otherwise there is no 0.2.0.
+
+**Your part:** the word to go.
+
+---
+
+## After these
 
 In rough order of value:
 

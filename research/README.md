@@ -10,6 +10,7 @@ The evidence behind the plan. **None of this is product code.** It was written t
 | `compare/` | `--like`: what good runs have and this run lacks, and the test that deletes lines from real build logs | Session 5 |
 | `tables/` | Missing rows in CSV files, and the test against the calendar | Session 6 |
 | `page/` | A working sketch of the web page, with its test in a real browser, and a test of ten ways to get a file out of it | Sessions 7 and 8 |
+| `predict/` | Whether failures can be told in advance, on two public logs | Session 13 |
 
 ## Running them
 
@@ -36,3 +37,5 @@ target/release/reference-engine score lines/OpenSSH.tsv
 **Tables.** `python3 tables/tables.py tables/example/shops.csv`. `fetch_ghcn.sh` downloads the weather records, `check_tables.py` tests against the calendar, and `check_groups.py` deletes whole days and whole stores.
 
 **The page.** Open `page/index.html`. To build and test it again: `page/make.sh`, which needs `engine/`, Rust, Node, and Playwright with Chromium. `node page/leak.mjs` tries to send a file out of a page like this one. Once a session has deleted `engine/`, only the finished `index.html` still works.
+
+**Warnings.** Needs `pyarrow`. `predict/fetch.sh` downloads about 550 MB for research use only. Then, inside `predict/`: `python3 signs.py 3600` and `python3 fate.py`, each in about a minute.
