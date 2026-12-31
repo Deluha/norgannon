@@ -1,1 +1,133 @@
 //! Lines, and making them safe to print.
+
+use alloc::format;
+use alloc::string::String;
+
+use memchr::{memchr, memchr_iter};
+
+use crate::Problem;
+
+/// A zero byte in this many bytes at the start means that the file is not text.
+const HEAD: usize = 8 * 1024;
+
+/// The file without its byte-order mark, if it is text that can be learned from.
+pub fn open(file: &[u8]) -> Result<&[u8], Problem> {
+    let text = file.strip_prefix(b"\xef\xbb\xbf").unwrap_or(file);
+    if text.is_empty() {
+        return Err(Problem::Empty);
+    }
+    match memchr(0, &file[..file.len().min(HEAD)]) {
+        Some(at) => Err(Problem::Binary { at: at as u64 }),
+        None => Ok(text),
+    }
+}
+
+/// How many lines there are. A last line without a newline counts too.
+pub fn count(text: &[u8], limit: u32) -> Result<u32, Problem> {
+    let half = usize::from(text.last().is_some_and(|&last| last != b'\n'));
+    let lines = u32::try_from(memchr_iter(b'\n', text).count() + half).ok();
+    lines.filter(|&lines| lines <= limit).ok_or(Problem::TooLong { limit })
+}
+
+/// The lines without their endings, `\n` or `\r\n`.
+pub fn lines(text: &[u8]) -> impl Iterator<Item = &[u8]> {
+    let mut rest = text;
+    core::iter::from_fn(move || {
+        if rest.is_empty() {
+            return None;
+        }
+        let Some(end) = memchr(b'\n', rest) else {
+            return Some(core::mem::take(&mut rest));
+        };
+        let line = &rest[..end];
+        rest = &rest[end + 1..];
+        Some(line.strip_suffix(b"\r").unwrap_or(line))
+    })
+}
+
+/// Text from a file, or the name of one, made safe to print in a terminal.
+///
+/// `\x9b` stands for a byte: a control character, or a byte that is not UTF-8. `\u{202e}` stands
+/// for a longer character that is invisible or turns the text around. Everything else stays,
+/// tabs too.
+pub fn printable(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len());
+    push_printable(&mut out, bytes);
+    out
+}
+
+pub fn push_printable(out: &mut String, bytes: &[u8]) {
+    for chunk in bytes.utf8_chunks() {
+        for c in chunk.valid().chars() {
+            match c {
+                '\t' => out.push(c),
+                _ if !is_hostile(c) => out.push(c),
+                _ if c.is_ascii() => out.push_str(&format!("\\x{:02x}", u32::from(c))),
+                _ => out.push_str(&format!("\\u{{{:x}}}", u32::from(c))),
+            }
+        }
+        for byte in chunk.invalid() {
+            out.push_str(&format!("\\x{byte:02x}"));
+        }
+    }
+}
+
+/// Characters that steer a terminal, change the direction of the text, or cannot be seen.
+pub fn is_hostile(c: char) -> bool {
+    c.is_control()
+        || matches!(c,
+            '\u{ad}' | '\u{61c}' | '\u{180e}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}'
+            | '\u{2060}'..='\u{206f}' | '\u{feff}' | '\u{fff9}'..='\u{fffb}'
+            | '\u{e0000}'..='\u{e007f}')
+}
+
+#[cfg(test)]
+mod tests {
+    use alloc::vec::Vec;
+
+    use super::*;
+
+    #[test]
+    fn opening() {
+        assert_eq!(open(b"a"), Ok(&b"a"[..]));
+        assert_eq!(open(b"\xef\xbb\xbfa"), Ok(&b"a"[..]));
+        assert_eq!(open(b""), Err(Problem::Empty));
+        assert_eq!(open(b"\xef\xbb\xbf"), Err(Problem::Empty));
+        assert_eq!(open(b"\0"), Err(Problem::Binary { at: 0 }));
+        assert_eq!(open(b"\xef\xbb\xbfa\0"), Err(Problem::Binary { at: 4 }));
+    }
+
+    #[test]
+    fn counting() {
+        let cases: [(&[u8], u32); 6] =
+            [(b"", 0), (b"a", 1), (b"a\n", 1), (b"\n", 1), (b"a\r\n\r\nb", 3), (b"\n\n", 2)];
+        for (text, expected) in cases {
+            assert_eq!(count(text, 3), Ok(expected));
+            assert_eq!(lines(text).count(), expected as usize);
+        }
+        assert_eq!(count(b"a\nb\nc\nd", 3), Err(Problem::TooLong { limit: 3 }));
+    }
+
+    #[test]
+    fn line_endings_are_cut() {
+        let found: Vec<&[u8]> = lines(b"a\r\nb\n\rc\r\r\nd\r").collect();
+        assert_eq!(found, [&b"a"[..], b"b", b"\rc\r", b"d\r"]);
+    }
+
+    #[test]
+    fn printing() {
+        let cases: [(&[u8], &str); 7] = [
+            ("plain\tcaf\u{e9} \u{1f600}".as_bytes(), "plain\tcaf\u{e9} \u{1f600}"),
+            (b"\x1b[31m\x07\r\n\0\x7f", r"\x1b[31m\x07\x0d\x0a\x00\x7f"),
+            (b"caf\xe9 \xff\xfe", r"caf\xe9 \xff\xfe"),
+            (b"cut \xe2\x82", r"cut \xe2\x82"),
+            ("\u{9b}31m\u{85}".as_bytes(), r"\u{9b}31m\u{85}"),
+            ("a\u{202e}b\u{2066}c\u{200f}".as_bytes(), r"a\u{202e}b\u{2066}c\u{200f}"),
+            ("\u{200b}\u{2028}\u{feff}\u{e0041}".as_bytes(), r"\u{200b}\u{2028}\u{feff}\u{e0041}"),
+        ];
+        for (bytes, expected) in cases {
+            assert_eq!(printable(bytes), expected);
+            assert_eq!(printable(expected.as_bytes()), expected);
+        }
+    }
+}

@@ -1,0 +1,55 @@
+//! Running the real command on files made for one test.
+
+use std::ffi::OsStr;
+use std::fs;
+use std::io::Write;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+
+/// An empty folder. Every test names its own, because tests run side by side.
+pub struct Folder(pub PathBuf);
+
+/// The exit code, standard output and standard error.
+pub type Ran = (i32, String, String);
+
+impl Folder {
+    pub fn new(test: &str) -> Folder {
+        let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(test);
+        let _ = fs::remove_dir_all(&path);
+        fs::create_dir_all(&path).unwrap();
+        Folder(path)
+    }
+
+    pub fn put(&self, name: impl AsRef<OsStr>, bytes: impl AsRef<[u8]>) {
+        fs::write(self.0.join(name.as_ref()), bytes).unwrap();
+    }
+
+    /// The command, in this folder, so that names are short and the same on every system.
+    pub fn command<S: AsRef<OsStr>>(&self, args: &[S]) -> Command {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_nor"));
+        command.current_dir(&self.0).args(args);
+        command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+        command
+    }
+
+    pub fn nor<S: AsRef<OsStr>>(&self, args: &[S]) -> Ran {
+        self.pipe(b"", args)
+    }
+
+    pub fn pipe<S: AsRef<OsStr>>(&self, input: &[u8], args: &[S]) -> Ran {
+        let mut child = self.command(args).stdin(Stdio::piped()).spawn().unwrap();
+        // nor may refuse the input before it has read all of it.
+        let _ = child.stdin.take().unwrap().write_all(input);
+        let output = child.wait_with_output().unwrap();
+        let text = |bytes| String::from_utf8(bytes).unwrap();
+        (output.status.code().unwrap(), text(output.stdout), text(output.stderr))
+    }
+}
+
+pub fn good(out: &str) -> Ran {
+    (0, out.into(), String::new())
+}
+
+pub fn refused(message: &str) -> Ran {
+    (2, String::new(), format!("nor: {message}\n"))
+}
