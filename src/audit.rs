@@ -177,7 +177,8 @@ pub fn promises(
                 kept.push(*ghost);
                 continue;
             }
-            if promise == Promise::Rebuild {
+            // Nor is a line looked at forever that very many rules see in very many places.
+            if promise == Promise::Rebuild || filled.len() >= FILLED {
                 continue;
             }
             // The words come from the gap of one rule, and it is unsure whether all will speak.
@@ -191,7 +192,6 @@ pub fn promises(
                 let ghost = &other.ghost;
                 let gap = (ghost.kind(), ghost.gap, ghost.nth > 1, ghost.numbers);
                 let known = filled.iter().find(|(known, _)| *known == gap).map(|x| x.1);
-                // A line that so many rules see in so many places is left alone.
                 let new = || match filled.len() {
                     FILLED.. => Words { is_whole: false, letters: 0 },
                     _ => reader.fill(ghost, model, rhythms, sources),

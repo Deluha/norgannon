@@ -1011,7 +1011,7 @@ mod tests {
     fn model<'a>(lines: &[&'a str]) -> Model<'a> {
         let lines: Vec<[&[u8]; 2]> = lines.iter().map(|line| [line.as_bytes(), b""]).collect();
         let kinds = Kinds::find(&lines, Seed(7));
-        let groups = Groups::find(&kinds, Seed(7));
+        let groups = Groups::find(&kinds, None, Seed(7));
         Model { kinds, groups }
     }
 

@@ -676,9 +676,11 @@ pub fn why(reason: &Reason, silent: Option<i64>) -> String {
             1.. => format!("After lines like {before} and {left}"),
             0 => format!("After a line like {left} that begins a group"),
         };
-        let end = match right {
-            1.. => format!("one like {right} came {}", often(not)),
-            0 => format!("the group ended {}", often(not)),
+        let end = match (right, not) {
+            (1.., 0) => format!("one like {right} never came"),
+            (1.., _) => format!("one like {right} came {}", often(not)),
+            (0, 0) => String::from("the group never ended"),
+            (0, _) => format!("the group ended {}", often(not)),
         };
         return format!("{start}, this one came {}, and {end}.", often(held));
     }

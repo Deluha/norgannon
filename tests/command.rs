@@ -400,3 +400,105 @@ fn output_that_cannot_be_written() {
     assert_eq!(output.status.code(), Some(2));
     assert_eq!(output.stderr, b"nor: the output could not be written\n");
 }
+
+/// The number that runs through all lines stands between words. Then it names no line by itself, and
+/// it must not be taken for a kind of line.
+#[test]
+fn a_running_number_between_words() {
+    let dir = folder("a_running_number_between_words");
+    let lines: Vec<String> = (100..160).map(|n| format!("block {n} written")).collect();
+    dir.put("app.log", lines.join("\n") + "\n");
+    let (code, out, _) = dir.nor(&["app.log", "--json"]);
+    assert_eq!(code, 0);
+    let code = out.split(r#""code":""#).nth(1).unwrap().split('"').next().unwrap();
+    assert_eq!(dir.nor(&["app.log", "--ignore", code]).0, 0);
+}
+
+fn beats(gaps: &[(usize, i64)]) -> String {
+    let mut out = String::new();
+    let mut second = 0;
+    for beat in 0..400 {
+        second += gaps.iter().find(|gap| gap.0 == beat).map_or(60, |gap| gap.1);
+        let (hour, minute) = (second / 3600, second / 60 % 60);
+        out += &format!("2026-12-19 {hour:02}:{minute:02}:{:02} alive\n", second % 60);
+    }
+    out
+}
+
+/// A program that stops often comes back in step now and then. That is no row of lost lines.
+#[test]
+fn a_clock_with_a_habit_of_stopping() {
+    let dir = folder("a_clock_with_a_habit_of_stopping");
+    dir.put("lost.log", beats(&[(200, 600)]));
+    let (code, out, _) = dir.nor(&["lost.log"]);
+    assert_eq!(code, 1);
+    assert!(out.contains("Missing: 9 lines\n"), "{out}");
+    assert!(out.contains("Lines like 200 come every 60 seconds, 398 times out of 399."), "{out}");
+
+    dir.put("stops.log", beats(&[(100, 630), (200, 600), (250, 750), (300, 1530)]));
+    assert_eq!(dir.nor(&["stops.log"]), good("stops.log  400 lines\n"));
+
+    dir.put("once.log", beats(&[(200, 630)]));
+    let (code, out, _) = dir.nor(&["once.log", "--json"]);
+    assert_eq!(code, 0);
+    assert!(out.contains(r#""label":"unusual""#) && out.contains(r#""silent_ms":630000"#), "{out}");
+}
+
+/// A long gap in the numbers of one kind has no room for lines of another.
+#[test]
+fn a_long_gap_counts_its_own_lines_only() {
+    let dir = folder("a_long_gap_counts_its_own_lines_only");
+    let copy = |numbers: std::ops::Range<usize>| numbers.map(|n| format!("copy {n} written"));
+    let mut lines: Vec<String> = copy(0..120).collect();
+    for task in 0..300 {
+        for step in ["opened", "checked", "closed"] {
+            if task % 60 != 30 || step != "checked" {
+                lines.push(format!("task {} {step}", 5000 + 7 * task + task * task % 5));
+            }
+        }
+    }
+    lines.extend(copy(180..300));
+    dir.put("app.log", lines.join("\n") + "\n");
+    let (code, out, _) = dir.nor(&["app.log"]);
+    assert_eq!(code, 1);
+    assert!(out.contains("Missing: 65 lines\n"), "{out}");
+}
+
+/// Numbers that fall back again and again are no count of all lines, whatever the steps between.
+#[test]
+fn no_more_lines_are_missing_than_the_file_has() {
+    let dir = folder("no_more_lines_are_missing");
+    let mut lines = Vec::new();
+    for round in 1..200 {
+        lines.push(format!("tick {}", round + 1000));
+        lines.extend((100..130).map(|worker| format!("worker {worker} up")));
+    }
+    dir.put("app.log", lines.join("\n") + "\n");
+    let (code, out, _) = dir.nor(&["app.log"]);
+    assert_eq!(code, 0, "{out}");
+}
+
+/// Whoever logs in and out many times has a `logout` before each `login`, but not before the first.
+#[test]
+fn the_first_and_the_last_line_of_a_user() {
+    let dir = folder("the_first_and_the_last_line_of_a_user");
+    let mut lines = Vec::new();
+    for noise in 0..40 {
+        lines.push(format!("started part {noise}"));
+    }
+    for round in 0..30 {
+        for user in 0..8 {
+            if (round + user) % 7 != 0 {
+                lines.push(format!("login u{}", 100 + 13 * user));
+                lines.push(format!("load {}", (round * 7919 + user * 104_729) % 1000));
+                lines.push(format!("logout u{}", 100 + 13 * user));
+            }
+        }
+    }
+    for noise in 0..400 {
+        lines.push(format!("stopped part {}", noise * 7919 % 1000));
+    }
+    dir.put("app.log", lines.join("\n") + "\n");
+    let (code, out, _) = dir.nor(&["app.log"]);
+    assert_eq!(code, 0, "{out}");
+}
