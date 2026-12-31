@@ -164,7 +164,7 @@ pub fn promises(
                             .ghosts
                             .iter()
                             .any(|x| (x.gap.lo, x.gap.hi) != (other.gap.lo, other.gap.hi));
-                    known.accepts(ghost) || goes && is_like(other, ghost)
+                    known.may_accept(ghost) || goes && is_like(other, ghost)
                 })
         };
         let mut promise = Promise::Vanish;

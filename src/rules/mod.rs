@@ -494,6 +494,21 @@ impl Line {
     }
 }
 
+impl Line {
+    /// Might it take in this ghost if the others were shared out in another way? The numbers that
+    /// are absent go to the lines with room for one, and one more changes who gets which.
+    pub fn may_accept(&self, ghost: &Ghost) -> bool {
+        if ghost.kind() != ANY {
+            return self.accepts(ghost);
+        }
+        let mut named = self.ghosts.iter().filter(|other| other.kind() != ANY).peekable();
+        match named.peek() {
+            Some(_) => named.all(|other| is_same_line(ghost, other)),
+            None => self.accepts(ghost),
+        }
+    }
+}
+
 /// Ghosts of one kind in places that overlap are one missing line, unless one rule or one grouping
 /// tells them apart. A number that is absent belongs to a line that another rule names there, if
 /// that line has none yet.
