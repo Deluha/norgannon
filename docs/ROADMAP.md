@@ -14,7 +14,7 @@ If you own this project, read the table, and under each session *You will see* a
 
 | | Session | What you can see at the end | Needs |
 |---|---|---|---|
-| [ ] | 1. The measuring stick | A scoreboard on which nor finds nothing and a cheat finds everything | |
+| [x] | 1. The measuring stick | A scoreboard on which nor finds nothing and a cheat finds everything | |
 | [ ] | 2. Learning | nor points at its first missing line by itself | 1 |
 | [ ] | 3. The promise | nor says which lines it would miss, and is right | 2 |
 | [ ] | 4. The screen | The real tool, on your own log | 3 |
@@ -98,6 +98,7 @@ Sessions 5, 6 and 7 can be done in any order, one after another. The riskiest wo
 2. The promise for every line, and for whole groups. Use the made-up `small` logs from the first day: section 6 of engine.md lists seven ways a promise broke there and nowhere else.
 3. Rebuilding the words of a missing line, with unknown words left unknown.
 4. Laws 1 and 5 in `tests/laws.rs`: a promise is kept, and other words get the same verdict.
+5. When the limits pass, make `cargo score --check` fail if one of them no longer does. Until then it only prints them.
 
 **Done when**
 
@@ -167,7 +168,7 @@ Sessions 5, 6 and 7 can be done in any order, one after another. The riskiest wo
 
 **Read first:** [tables.md](tables.md). [command.md](command.md) sections 2 and 6. [code.md](code.md) sections 3 and 7. `research/tables/`, a working script with the same method.
 
-**Build:** everything in tables.md, law 4 in `tests/laws.rs` (our CSV reader agrees with the `csv` crate), and the three public-domain and CC BY tables from [scoreboard.md](scoreboard.md) section 5, with their credits.
+**Build:** everything in tables.md, law 4 in `tests/laws.rs` (our CSV reader agrees with the `csv` crate), and the three public-domain and CC BY tables from [scoreboard.md](scoreboard.md) section 5, with their credits. The scorer judges a CSV as plain lines so far: give it the rule for tables in scoreboard.md section 1.
 
 **Done when**
 

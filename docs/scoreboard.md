@@ -1,6 +1,6 @@
 # The scoreboard
 
-One command that answers two questions: how much does nor find, and does it keep its promises? It is built in session 1, before the engine, so that the engine cannot define its own success.
+One command that answers two questions: how much does nor find, and does it keep its promises? It was built in session 1, before the engine, so that the engine cannot define its own success. The code is in [`score/`](../score/), and the latest figures are in [`score/results.txt`](../score/results.txt).
 
 ## 1. How a file is scored
 
@@ -29,14 +29,17 @@ The scorer sees two things only: the raw text, and nor's public JSON. It never s
 These words need exact meanings. In a trial build of the scorer, each of them could be read in two ways that gave very different scores.
 
 - **The time.** The scorer cuts the time, and one space after it, out of every line before comparing. It has its own fixed pattern for each file and never uses nor's reader. The JSON leaves the time out of `text` and `parts` as well.
-- **Fits.** Compare a report's `parts` with the whole deleted line. The fixed words must match. An unknown part matches anything. A `value` matches any one word, and is wrong if it is a different one. The words that are right must cover at least half of the line's letters. A line without letters is fitted only by a report without unknown parts.
-- **A bare number.** A report that gives only a running number fits if the deleted line begins or ends with that number, and no other line has it in the same place. Elsewhere in a line, the same number is often a port or a duration.
+- **Fits.** Compare a report's `parts` with the whole deleted line. The fixed words must match. An unknown part matches anything, also nothing. A `value` matches any one word, and is wrong if it is a different one. The words that are right must cover at least half of the line's letters. A line without letters is fitted only by a report that knows every part and has every word right.
+- **A bare number.** A report that gives only a running number fits if the deleted line begins or ends with that number, and no other line has it in the same place. Elsewhere in a line, the same number is often a port or a duration. Punctuation may stand beside it, as in `#1234`. A report with `numbers`, a long gap, fits by any number in it. Such a report never counts as rebuilt.
+- **Its place contains the gap.** Places count the lines of the damaged file, so first turn both ends into line numbers of the untouched file. The deleted line must then lie strictly between them. The width, for *close*, is the number of lines still standing between the two ends.
 - **Equal lines.** If the line sat in a run of lines with the same text, whatever their times, any place in that run counts.
-- **New.** A report is old if the untouched file has one with the same label and text, and their places overlap. Count both in the line numbers of the untouched file.
+- **New.** A report is old if the untouched file has one with the same label and text, and their places overlap. Count both in the line numbers of the untouched file. Each old report excuses only one: where four readings were missing before and five are now, the fifth is new.
 - **Several names.** When a report offers other kinds under `or`, it fits if any of them fits. The one that fits best speaks for the report. Such a report never counts as rebuilt, because nor did not decide.
-- **Best.** Of several reports that fit, the one with the fewest wrong words, then the one with the fewest unknown parts.
+- **Best.** Of several reports that fit, the one with the fewest wrong words, then the one with the fewest unknown parts, then the one that offers the fewest names.
+- **Extra** includes a report with the right words in the wrong place. **First** means the first missing line of the first report in the JSON. A report labelled `edge` counts for nothing.
+- **Every line counts,** the first and the last too. The prototype left those two out, so its figures are slightly higher.
 
-For a CSV, the row's key and date replace the place, and rebuilt means the key and date are right.
+For a CSV, the row's key and date replace the place, and rebuilt means the key and date are right. This is not built yet: session 6 adds it with the first tables.
 
 **Also reported, because one deleted line is the easy case**
 
@@ -81,18 +84,24 @@ cargo score --check            recompute what is committed or generated, and com
                                Used by CI. Skips every row made from LogHub
 cargo score --fetch            download what may not be committed (section 5) into score/fetched
 cargo score --line FILE:N      one deletion explained: the line, the new reports, why each counted or not
-cargo score --cards FILE...    cards for judging real reports by hand (section 6)
+cargo score --cards FILE...    cards for judging real reports by hand (section 6). Not built yet: session 9
 ```
+
+`FILE` is a name from the scoreboard, the path of any log, or `small:300-340` for small logs with seeds nobody has looked at. `--line small/chain-3:17` names one line of one small log.
 
 Without the downloaded files, `cargo score` runs the others and says which it left out.
 
 Never sample when quoting a number. Samples of 120 lines vary by about four points either way, which is how the first pitch came to say 77% for a file whose full count was 68%.
 
-`score/results.txt` is committed. It holds one row per file, the averages, the worst file, and the commit that produced it. Nobody types a number into it by hand.
+`score/results.txt` is committed. It holds one row per file, the averages, the worst file, every limit of section 2 with what was measured, and for each row the commit that produced it. A `+` behind the commit means there were changes on top of it. Nobody types a number into it by hand: the bare counts are at its end, everything above is worked out from them, and `--check` does that again.
+
+Every table has a column for *the cheat*, the Oracle of section 4. It must read 100%. If the scorer turns down one of the Oracle's answers, the command stops, because then no other figure can be trusted. In the tables, *false* counts false reports, *alone* is the share of noticed lines with nothing extra beside them, and *best* is the share that any engine could notice, where the generator knows it.
+
+A limit that is not met is printed as `FAILS` and does not yet stop CI. Session 3 changes that.
 
 ## 4. Testing the scorer itself
 
-Before any engine exists, fourteen fake engines must get the scores they deserve:
+Fourteen fake engines must get the scores they deserve:
 
 | Fake | What it does | Must score |
 |---|---|---|
@@ -111,7 +120,23 @@ Before any engine exists, fourteen fake engines must get the scores they deserve
 | Stammer | The Oracle, but beside each report it gives a vaguer one and one with a wrong word | 100% noticed, 100% rebuilt, 0% wrong value |
 | Far end | The Oracle, on a file with runs of equal lines. It names the other end of the run | 100% noticed |
 
-The six from Lost to Slip are there because of a trial. With only the first four, five rules of the scorer could be taken out one at a time, and every fake still got its score. The last four were added on paper, for rules that none of the ten touches, and have not been tried. So test the tests: take out each rule of section 1 in turn, and at least one fake must fail. If a rule survives, add a fake for it.
+The six from Lost to Slip are there because of a trial. With only the first four, five rules of the scorer could be taken out one at a time, and every fake still got its score. So the tests are tested: each rule of section 1 has a switch, a test turns them off one by one, and at least one fake must then fail. If a rule survives, add a fake for it.
+
+The fourteen left some rules untouched. Nine more catch those:
+
+| Fake | What it does | Must score |
+|---|---|---|
+| Inner number | Reports only a number from the middle of the line, which no other line has | 0% noticed |
+| Excuse | The Oracle, but it labels everything `edge` | 0% noticed, 0% mentioned |
+| Hedger | Names a wrong kind first and the right line under `or` | 100% noticed, 0% rebuilt |
+| Chatterbox | The Oracle, with one wrong report beside each right one | 100% noticed, 1 extra for each, none answered only by a wrong one |
+| Shotgun | Calls every line missing, but only after a deletion | 100% noticed, 100% placebo |
+| Fifth beat | Calls every text missing somewhere, before and after, and then adds the Oracle's line at the end | 100% noticed, 0% first |
+| Mover | Says beforehand that each line is missing at the end of the file, and afterwards names the right place | 100% noticed |
+| Change of mind | Beforehand it calls each line unusual and something else missing. Afterwards it is the Oracle | 100% noticed |
+| Short count | The Oracle, but it names only the first of several lines | 1 of 3 equal neighbours named |
+
+`cargo test -p score taken_out -- --nocapture` lists every rule and the fakes that fail without it.
 
 ## 5. The files
 
@@ -119,18 +144,18 @@ The six from Lost to Slip are there because of a trial. With only the first four
 
 | Name | What it tests |
 |---|---|
-| `sessions` | Open, work, close. Every `opened` has its `closed` and the other way round, and the work between them follows no rule. So only the opening and closing lines can be protected, and the best possible score is known. Keep the marks in a list beside the log, not in it |
+| `sessions` | Open, work, close. Every `opened` has its `closed` and the other way round, and the work between them follows no rule. So only the opening and closing lines can be protected, and the best possible score is known. The marks are kept in a list beside the log, not in it |
 | `numbered` | The same, each line starting with a running number. Four more copies must give no false report: some neighbours swapped, numbers that start again, only some kinds numbered, and the number at the end of the line |
-| `heartbeat` | A line every minute among random ones. Half an hour of beats absent: 30 missing lines. Three hours absent, or no more beats after some moment: one unusual report. Absent every night: none |
-| `small` | Hundreds of logs of 80 to 500 lines, in thirteen shapes: rounds, jobs, visits, clocks, counters, and mixtures. Here rules stand at their limits, and a promise breaks far more easily than in a large file. The prototype kept every promise on fifteen files and broke 334 of 24,018 on the first 240 of these. Port `research/engine/small.py` |
+| `heartbeat` | A line every minute among random ones. Half an hour of beats absent: 30 missing lines. Three hours absent, or no more beats after some moment: one unusual report. Absent every night: none. Four more copies: no gap, one and two stops of the whole program, and one of ten minutes. In the copy with nights the beat comes every five minutes, to keep the file small |
+| `small` | Hundreds of logs of 80 to 500 lines, in thirteen shapes: rounds, jobs, visits, clocks, counters, and mixtures. Here rules stand at their limits, and a promise breaks far more easily than in a large file. The prototype kept every promise on fifteen files and broke 334 of 24,018 on the first 240 of these. |
 | `noise` | Independent random lines. The right answer is silence |
 | `shuffled` | A real file with its line order destroyed. The times stay where they were |
 | `drift` | A habit that holds for half the file and then stops |
 | `renamed` | A real file with every word swapped for a made-up one of the same length. The times stay as they are |
 
-**Recorded by us, and complete.** [`research/recordings/`](../research/recordings/) holds five logs that real programs wrote on our machine: PostgreSQL, Redis, a second Redis that copies it, PHP's web server and git. Nothing was deleted from them. So here, and nowhere else among the real logs, a report on the untouched file is known to be false. `record.sh` records such logs anew. Session 1 moves both into `score/files/`.
+**Recorded by us, and complete.** [`score/files/`](../score/files/) holds five logs that real programs wrote on our machine: PostgreSQL, Redis, a second Redis that copies it, PHP's web server and git. Nothing was deleted from them. So here, and nowhere else among the real logs, a report on the untouched file is known to be false. `record.sh`, beside them, records such logs anew.
 
-**Written by our own scripts.** `research/page/record.mjs` writes the two records of the page's sample. `research/examples/make_examples.py` writes the two example logs, `checkout` and `auth`. Session 1 runs both once and commits the four files into `score/files/`.
+**Written by our own scripts.** `research/page/record.mjs` writes the two records of the page's sample. `research/examples/make_examples.py` writes the two example logs, `checkout` and `auth`. Both were run once, and the four files are in `score/files/`.
 
 **Real files that may be committed.** Keep each slice under 1 MB. Record its address, retrieval date, hash, licence and credit in `score/files/SOURCES.md`. The MIT licence of this repository does not cover them.
 
@@ -147,7 +172,7 @@ The six from Lost to Slip are there because of a trial. With only the first four
 
 | Source | Why |
 |---|---|
-| [LogHub](https://github.com/logpai/loghub) | "freely available for research or academic work". Cite Zhu et al., ISSRE 2023. Some re-uploads elsewhere carry a freer licence label; do not trust it. For each of the eight samples, fetch the raw `NAME_2k.log` and the labelled `NAME_2k.log_structured.csv`, with the system's `curl`. Both are under `https://raw.githubusercontent.com/logpai/loghub/COMMIT/NAME/`; `research/engine/fetch.sh` fetches only the labelled ones. Write down the commit and a hash of each file at the first download, and refuse anything else later |
+| [LogHub](https://github.com/logpai/loghub) | "freely available for research or academic work". Cite Zhu et al., ISSRE 2023. Some re-uploads elsewhere carry a freer licence label; do not trust it. `cargo score --fetch` gets the raw `NAME_2k.log` and the labelled `NAME_2k.log_structured.csv` of each of the eight samples, with the system's `curl`, always from the same commit. The scorer knows a hash of each file and refuses anything else |
 | [NASA-HTTP](https://ita.ee.lbl.gov/html/contrib/NASA-HTTP.html) | Large. Contains one documented hole of 37 hours, during a hurricane shutdown |
 
 **Build logs.** The captured ones behind [compare.md](compare.md) are our own recordings of public projects. Session 5 commits a small set.
