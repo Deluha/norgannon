@@ -8,6 +8,8 @@ mod random;
 mod small;
 
 use crate::trial::without_colour;
+#[cfg(test)]
+pub use change::renamed;
 use made::Numbers;
 pub use random::Random;
 use regex::Regex;

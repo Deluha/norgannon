@@ -271,7 +271,7 @@ fn many(real: &Intact, lines: &[usize]) -> Result<(u64, u64, u64), String> {
 
 /// Runs `work` for every number below `n` on all cores. The results keep their order, so nothing
 /// that is printed depends on which thread was faster.
-fn in_parallel<T: Send>(n: usize, work: impl Fn(usize) -> T + Sync) -> Vec<T> {
+pub fn in_parallel<T: Send>(n: usize, work: impl Fn(usize) -> T + Sync) -> Vec<T> {
     let next = AtomicUsize::new(0);
     let cores = std::thread::available_parallelism().map_or(1, usize::from);
     let mut done: Vec<(usize, T)> = std::thread::scope(|scope| {

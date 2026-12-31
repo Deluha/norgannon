@@ -5,6 +5,8 @@ mod board;
 mod corpus;
 mod engine;
 mod fakes;
+#[cfg(test)]
+mod laws;
 mod measure;
 mod trial;
 

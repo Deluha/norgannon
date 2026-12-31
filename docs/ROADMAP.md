@@ -100,7 +100,7 @@ Sessions 11 to 13 were added on 31 December 2026 and change nothing in the ten b
 1. The rules of engine.md section 7: one side only, several lines in one gap, clocks and running numbers.
 2. The promise for every line, and for whole groups. Use the made-up `small` logs from the first day: section 6 of engine.md lists seven ways a promise broke there and nowhere else.
 3. Rebuilding the words of a missing line, with unknown words left unknown.
-4. Laws 1 and 5 in `tests/laws.rs`: a promise is kept, and other words get the same verdict.
+4. Laws 1 and 5 in `score/src/laws.rs`: a promise is kept, and other words get the same verdict.
 5. When the limits pass, make `cargo score --check` fail if one of them no longer does. Until then it only prints them.
 
 **Done when**
