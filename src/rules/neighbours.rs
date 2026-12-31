@@ -15,6 +15,9 @@ use crate::hash::{Map, Seed};
 use crate::kinds::Kind;
 use crate::settings::*;
 
+const FAMILIES: [Family; 4] =
+    [Family::Between, Family::BetweenAfterTwo, Family::After, Family::Before];
+
 /// What a rule looks at: the kind before `a`, then `a` and `b`. NONE where it does not ask.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 struct Spot {
@@ -55,6 +58,8 @@ enum Excuse {
     Given,
     /// This very gap only.
     Refused,
+    /// This gap and one more like it.
+    Eased,
     /// Nothing. One side of the gap is a line that was only just placed there.
     Placed,
 }
@@ -138,6 +143,8 @@ pub struct Neighbours<'m> {
     votes: Vec<Vote>,
     /// Lines placed into a gap after another one.
     placed: Vec<Placed>,
+    /// Ghosts that would appear where another kind took the lead.
+    close: Vec<Ghost>,
     /// The rules that would complain about a group if nor were just sure that it is complete.
     nearly: Vec<Rule>,
     /// Ghosts that only one line explains away, with that line.
@@ -165,6 +172,7 @@ impl<'m> Neighbours<'m> {
             hopeless: seed.map(),
             votes: Vec::new(),
             placed: Vec::new(),
+            close: Vec::new(),
             nearly: Vec::new(),
             held_back: Vec::new(),
         }
@@ -212,6 +220,7 @@ impl<'m> Neighbours<'m> {
                         out.push(*ghost);
                     }
                     self.place_more(&gap, at, [sequence[at], sequence[at + 1]], &out[first..]);
+                    self.find_close(&gap, at, ends);
                 }
                 let [start, end] = table.nearly_known(about, &model.kinds);
                 let last = lines.len();
@@ -226,6 +235,43 @@ impl<'m> Neighbours<'m> {
             }
         }
         out
+    }
+
+    /// Where the votes for a gap are close, the loss of a line somewhere else can change which kind
+    /// leads, and the rule for the other kind may then complain. And where the odds are just too low,
+    /// the loss of one exception can make them good enough.
+    fn find_close(&mut self, gap: &Gap, at: usize, ends: [Kind; 3]) {
+        if ends[1] == NONE || ends[2] == NONE {
+            return;
+        }
+        for family in FAMILIES {
+            let spot = spot_of(family, gap.grouping, ends);
+            if family == Family::BetweenAfterTwo && spot.before == NONE {
+                continue;
+            }
+            let second = match self.best(spot, NO_LOSS, Excuse::Given) {
+                None => self.best(spot, NO_LOSS, Excuse::Eased),
+                Some(best) if best.others[0] == NONE && best.share.is_sure() => None,
+                Some(best) => {
+                    let behind = Loss { behind: best.kind, ..NO_LOSS };
+                    let second = self.best(spot, behind, Excuse::Given);
+                    second.filter(|second| second.kind != best.kind)
+                }
+            };
+            let Some(second) = second else { continue };
+            let ends = [ends[1], ends[2]];
+            if self.is_due(family, gap, second.kind, ends, NO_LOSS, self.gone)
+                && self.explain(gap, at, spot, second.kind, NO_LOSS, self.gone)
+                    == Reasons::default()
+            {
+                self.close.push(self.ghost(family, gap, spot, &second));
+            }
+        }
+    }
+
+    /// Ghosts that appear if some gap changes hands. To be called after `missing_now`.
+    pub fn close(&mut self) -> Vec<Ghost> {
+        core::mem::take(&mut self.close)
     }
 
     fn nearly(&mut self, gap: &Gap, at: usize, ends: [Kind; 3]) {
@@ -398,8 +444,7 @@ impl<'m> Neighbours<'m> {
         ends: [Kind; 3],
         lost: Option<(u32, Kind)>,
     ) -> [Option<(Spot, Ghost)>; 4] {
-        let all = [Family::Between, Family::BetweenAfterTwo, Family::After, Family::Before];
-        all.map(|family| self.judge_by(family, gap, at, before, ends, lost))
+        FAMILIES.map(|family| self.judge_by(family, gap, at, before, ends, lost))
     }
 
     /// The same, by one of the rules.
@@ -497,7 +542,10 @@ impl<'m> Neighbours<'m> {
                 let lost = Some((line, next));
                 let found = self.judge_by(rule.family, &gap, hole.at, hole.before, hole.ends, lost);
                 let holds = gap.lo <= line + 1 && line < gap.hi;
-                holds && found.is_some_and(|(_, ghost)| ghost.rule == rule)
+                let kinds = &model.kinds;
+                let is_right =
+                    |ghost: &Ghost| ghost.rule == rule && ghost.names(kinds.of(line), kinds);
+                holds && found.is_some_and(|(_, ghost)| is_right(&ghost))
             });
             guards += u32::from(is_guarded);
         }
@@ -661,6 +709,7 @@ impl<'m> Neighbours<'m> {
         let skip = match excuse {
             Excuse::Given if loss.of != NONE => 1 + self.suspects.get(&spot).copied().unwrap_or(0),
             Excuse::Given | Excuse::Refused => 1,
+            Excuse::Eased => 2,
             Excuse::Placed => 0,
         };
         let best = match spot {

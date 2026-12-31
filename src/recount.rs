@@ -15,11 +15,11 @@ use crate::settings::{MOST_COUNTED_ANEW, SPARE_GUARDS};
 /// Whether a rule would say that a line is missing, for each rule at its limit and each of its lines.
 pub type Recount = Map<(Rule, u32), bool>;
 
-/// `raw` are the ghosts that the rules have now. The counts in `model` are changed on the way, and
+/// `ghosts` are those that the rules have now, and those that they only just do not have. The counts in `model` are changed on the way, and
 /// are in the end what they were.
 pub fn count_anew(
     model: &mut Model,
-    raw: &[Ghost],
+    ghosts: [&[Ghost]; 2],
     guards: &[Guard],
     accounts: &Accounts,
     seed: Seed,
@@ -39,7 +39,7 @@ pub fn count_anew(
         gaps.insert(place(rule), Vec::new());
         lines.insert(*rule, Vec::new());
     }
-    for ghost in raw {
+    for ghost in ghosts.into_iter().flatten() {
         if let Some(gaps) = gaps.get_mut(&place(&ghost.rule)) {
             gaps.push(*ghost);
         }

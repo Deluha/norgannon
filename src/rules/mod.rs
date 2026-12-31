@@ -201,6 +201,8 @@ pub struct Account {
     pub ghosts: u32,
     /// Gaps at the edge of the file that it may complain about after a loss.
     pub nearly: u32,
+    /// Gaps that another rule sees now, but only just.
+    pub close: u32,
 }
 
 /// The guards that so many ghosts of a rule cost. One side is weaker evidence, so it pays more.
@@ -229,7 +231,8 @@ impl Account {
     /// Would the rule still say missing with so many more ghosts, and after losing so many guards
     /// beside the line that is lost? If unsure, no.
     pub fn affords(&self, family: Family, more_ghosts: u32, fewer_guards: u32) -> bool {
-        let price = price(family, (self.ghosts + self.nearly).saturating_add(more_ghosts));
+        let price =
+            price(family, (self.ghosts + self.nearly + self.close).saturating_add(more_ghosts));
         u64::from(self.firm) > price + u64::from(fewer_guards)
     }
 
@@ -518,23 +521,26 @@ impl Line {
     /// after it may name two different places, because other jobs write in between. Each of them says
     /// the same as a rule that knows the job and rests on the same line.
     pub fn accepts(&self, ghost: &Ghost) -> bool {
-        let is_same = |x: Option<u32>, y: Option<u32>| x.is_some() && x == y;
-        let rests_on = |job: &Ghost| {
-            let (left, right) =
-                (is_same(ghost.gap.left, job.gap.left), is_same(ghost.gap.right, job.gap.right));
-            match ghost.rule.family {
-                Family::After => left,
-                Family::Before => right,
-                Family::Between | Family::BetweenAfterTwo => left || right,
-                _ => false,
-            }
-        };
-        let is_tied = ghost.gap.grouping == 0
-            && self.ghosts.iter().any(|job| {
-                let knows_job = job.gap.grouping > 0 && !job.rule.family.is_rhythm();
-                knows_job && rests_on(job) && is_same_line(ghost, job)
-            });
-        is_tied || self.ghosts.iter().all(|other| is_same_line(ghost, other))
+        self.ghosts.iter().any(|job| is_tied(ghost, job))
+            || self.ghosts.iter().all(|other| is_same_line(ghost, other))
+    }
+}
+
+/// Does a rule of the whole file say the same as one that knows the job, because both rest on the
+/// same line?
+pub fn is_tied(ghost: &Ghost, job: &Ghost) -> bool {
+    let knows_job = job.gap.grouping > 0 && !job.rule.family.is_rhythm();
+    if ghost.gap.grouping != 0 || !knows_job || !is_same_line(ghost, job) {
+        return false;
+    }
+    let is_same = |x: Option<u32>, y: Option<u32>| x.is_some() && x == y;
+    let left = is_same(ghost.gap.left, job.gap.left);
+    let right = is_same(ghost.gap.right, job.gap.right);
+    match ghost.rule.family {
+        Family::After => left,
+        Family::Before => right,
+        Family::Between | Family::BetweenAfterTwo => left || right,
+        _ => false,
     }
 }
 

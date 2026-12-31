@@ -13,8 +13,8 @@ use crate::recount::Recount;
 use crate::rules::neighbours::Guard;
 use crate::rules::rhythm::{Counted, Rhythms};
 use crate::rules::{
-    Accounts, Family, Gap, Ghost, Gone, Line, Model, Numbers, Rule, Shelf, is_same_line, settle,
-    who_speaks,
+    Accounts, Family, Gap, Ghost, Gone, Line, Model, Numbers, Rule, Shelf, is_same_line, is_tied,
+    settle, who_speaks,
 };
 use crate::settings::{KIN, SPARE_GUARDS, WIDEST};
 
@@ -137,10 +137,18 @@ pub fn promises(
                 && !is_ignored(ghost)
                 && model.groups.all[ghost.gap.grouping as usize].survives(ghost.gap.group)
         };
-        // Another rule may see the same line and speak in place of this one.
+        // Another rule may see the same line and speak in place of this one, also if only a third
+        // one brings the two together.
+        let is_joined = |ghost: &Ghost, other: &Ghost| {
+            is_same_line(ghost, other)
+                || ghost.gap.grouping == 0
+                    && said
+                        .iter()
+                        .any(|job| is_tied(ghost, &job.ghost) && is_same_line(&job.ghost, other))
+        };
         let spokesmen = |ghost: Ghost| {
             said.iter().filter(move |other| {
-                is_same_line(&ghost, &other.ghost) && who_speaks(&other.ghost, &ghost).is_lt()
+                who_speaks(&other.ghost, &ghost).is_lt() && is_joined(&ghost, &other.ghost)
             })
         };
         // The loss may be the one ghost too many for a rule that reports something now.

@@ -141,6 +141,7 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
     let mut raw = rules.missing_now();
     let placed = rules.placed();
     let nearly = rules.nearly_seen();
+    let close = rules.close();
     let mut guards = rules.guards();
     let held_back = rules.held_back();
     drop(rules);
@@ -152,9 +153,12 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
     for rule in &nearly {
         accounts.entry(*rule).or_default().nearly += 1;
     }
+    for ghost in &close {
+        accounts.entry(ghost.rule).or_default().close += 1;
+    }
     let verdict = hear(&raw, &placed, &mut accounts, &model.kinds, seed);
     let [missing, unusual] = [verdict.missing, verdict.unusual].map(|ghosts| merge(&ghosts, seed));
-    let recount = recount::count_anew(&mut model, &raw, &guards, &accounts, seed);
+    let recount = recount::count_anew(&mut model, [&raw, &close], &guards, &accounts, seed);
     let heard = Heard {
         recount: &recount,
         rhythms: &rhythms,
