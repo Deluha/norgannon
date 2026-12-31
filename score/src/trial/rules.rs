@@ -7,6 +7,7 @@ macro_rules! rules {
         pub enum Rule { $($rule,)* }
 
         impl Rule {
+            #[cfg(test)]
             pub const ALL: &[Rule] = &[$(Rule::$rule,)*];
 
             pub fn words(self) -> &'static str {
@@ -59,6 +60,7 @@ pub struct Rules {
 }
 
 impl Rules {
+    #[cfg(test)]
     pub fn without(rule: Rule) -> Rules {
         Rules { off: vec![rule] }
     }

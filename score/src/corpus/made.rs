@@ -376,7 +376,7 @@ mod tests {
             let steps = beats.windows(2).map(|two| two[1] - two[0]);
             steps.filter(|gap| (gap - step).abs() > 200).collect()
         };
-        assert_eq!(gaps(&heartbeat_steady(), MINUTE), []);
+        assert!(gaps(&heartbeat_steady(), MINUTE).is_empty());
         assert_eq!(count(&heartbeat_steady(), "beat"), 1440);
 
         let half_hour = gaps(&heartbeat_lost_30min(), MINUTE);
@@ -386,7 +386,7 @@ mod tests {
         assert_eq!(three_hours.len(), 1);
         assert!((three_hours[0] - 181 * MINUTE).abs() < 6000);
 
-        assert_eq!(gaps(&heartbeat_ends(), MINUTE), []);
+        assert!(gaps(&heartbeat_ends(), MINUTE).is_empty());
         assert_eq!(count(&heartbeat_ends(), "beat"), 900);
         assert!(text(&heartbeat_ends()).lines().rev().take(300).all(|line| line.contains("job")));
 

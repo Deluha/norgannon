@@ -274,7 +274,7 @@ fn odd_files_and_wrong_calls() {
     assert!(intact.delete_one(2).is_err());
     // Nothing is left, so nothing can be said.
     let all = intact.delete_many(&[1, 0, 1]).unwrap();
-    assert_eq!((all.lines, all.named, all.any, all.any_mentioned), (2, 0, false, false));
+    assert_eq!((all.named, all.any, all.any_mentioned), (0, false, false));
 }
 
 #[test]

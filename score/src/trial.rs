@@ -76,7 +76,6 @@ pub struct One {
 /// Several lines were deleted together.
 #[derive(Clone, Debug)]
 pub struct Many {
-    pub lines: usize,
     /// How many of them are named, if each report stands for one line only.
     pub named: usize,
     /// At least one is named by a report labelled missing.
@@ -86,8 +85,7 @@ pub struct Many {
 }
 
 /// A group whose loss the engine tried out by itself.
-pub struct Tried<'a> {
-    pub by: &'a str,
+pub struct Tried {
     /// Counted from 0.
     pub lines: Vec<usize>,
     /// The engine says that it would notice.
@@ -155,10 +153,10 @@ impl<'a> Intact<'a> {
         self.answer.reports.iter().filter(|r| r.label == Label::Unusual).count() as u64
     }
 
-    pub fn groups(&self) -> Vec<Tried<'_>> {
+    pub fn groups(&self) -> Vec<Tried> {
         let groups = self.answer.groups.iter();
         let from_0 = |lines: &[usize]| lines.iter().map(|line| line - 1).collect();
-        groups.map(|g| Tried { by: &g.by, lines: from_0(&g.lines), noticed: g.noticed }).collect()
+        groups.map(|g| Tried { lines: from_0(&g.lines), noticed: g.noticed }).collect()
     }
 
     pub fn delete_one(&self, i: usize) -> Result<One, String> {
@@ -229,7 +227,7 @@ impl<'a> Intact<'a> {
         let named = pair_off(&fits, &room).iter().flatten().count();
         let any = named > 0;
         let any_mentioned = any || gone.iter().any(|&i| self.mentions(new(), i));
-        Ok(Many { lines: gone.len(), named, any, any_mentioned })
+        Ok(Many { named, any, any_mentioned })
     }
 
     /// What the engine says when these lines are gone, which must rise. An engine may refuse what

@@ -8,6 +8,7 @@ mod random;
 mod small;
 
 use made::Numbers;
+pub use random::Random;
 use regex::Regex;
 use std::fs;
 
@@ -141,6 +142,11 @@ fn generated() -> Vec<Row> {
 /// Downloads what may not be committed. Files that are already there and right are left alone.
 pub fn fetch() -> Result<(), String> {
     loghub::fetch()
+}
+
+/// Has `cargo score --fetch` been run?
+pub fn is_fetched() -> bool {
+    loghub::is_fetched()
 }
 
 /// The row of that name. `small:300-340` names small logs of other seeds.

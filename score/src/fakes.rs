@@ -3,6 +3,9 @@
 //! Each is made from the untouched file, so it can see what is gone by walking both files side by
 //! side. The scores they deserve are in `DESERVED`, in the test module of trial.rs.
 
+// Outside the tests only the Oracle is needed: it is the cheat on the scoreboard.
+#![cfg_attr(not(test), allow(dead_code))]
+
 use crate::corpus::Time;
 use crate::engine::{Engine, Label, Part};
 use crate::trial::{cut, digits, split};

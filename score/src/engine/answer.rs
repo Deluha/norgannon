@@ -54,8 +54,6 @@ pub enum Part {
 
 /// A group whose loss nor tried out.
 pub struct Group {
-    /// What its lines share, such as `job {?}`.
-    pub by: String,
     /// Line numbers, from 1.
     pub lines: Vec<usize>,
     /// Whether nor would notice if all of them went.
@@ -249,7 +247,7 @@ fn group(value: &Value, lines: usize, marks: bool) -> Result<Vec<Group>, String>
             return Err("the lines of a group must rise, and there must be one".into());
         }
         let noticed = field(of, "noticed")?.as_bool().ok_or("noticed must be true or false")?;
-        Ok(Group { by: by.into(), lines: numbers, noticed })
+        Ok(Group { lines: numbers, noticed })
     })?;
     let counted = groups.iter().filter(|group| group.noticed).count() as u64;
     if (groups.len() as u64, counted) != (tried, noticed) {

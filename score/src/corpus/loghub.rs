@@ -79,6 +79,12 @@ pub fn names() -> impl Iterator<Item = &'static str> {
     SOURCES.iter().map(|source| source.name)
 }
 
+/// Is any of it there? If a part is missing, reading that part says so.
+pub fn is_fetched() -> bool {
+    let there = |source: &Source| Path::new(FOLDER).join(&files(source)[1].0).exists();
+    SOURCES.iter().any(there)
+}
+
 /// The two files of a sample, each with the hash it must have.
 fn files(source: &Source) -> [(String, &'static str); 2] {
     let log = format!("{}_2k.log", source.name);
