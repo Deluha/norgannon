@@ -2,7 +2,13 @@
 
 use super::Sample;
 use super::random::Random;
+use regex::Regex;
 use std::collections::{BTreeMap, BTreeSet};
+
+/// A UUID with whatever is joined to it, or else letters and digits without a break.
+const PIECE: &str = "(?x)
+      [0-9A-Za-z]* [0-9A-Fa-f]{8} (-[0-9A-Fa-f]{4}){3} -[0-9A-Fa-f]{12} [0-9A-Za-z]*
+    | [0-9A-Za-z]+";
 
 /// The parts of a line: before its time, its time, after it, and the end of the line.
 fn parts<'a>(sample: &Sample, line: &'a str) -> (&'a str, &'a str, &'a str, &'a str) {
@@ -40,12 +46,15 @@ pub fn shuffled(sample: &Sample) -> Result<Sample, String> {
 }
 
 /// Every word swapped for a made-up one of the same length, the same word always for the same one.
-/// Two words never become one. Times and digits stay.
+/// Two words never become one. Times and digits stay, and so do small and capital letters.
+///
+/// A UUID, or anything else with a digit in it, is no word but a value. Its letters are swapped one
+/// by one, and those that can be hexadecimal digits stay so. A UUID that turned into something else
+/// would be a change of shape, not of words.
 pub fn renamed(sample: &Sample) -> Result<Sample, String> {
     let name = format!("renamed-{}", sample.name);
     let text = std::str::from_utf8(&sample.bytes).map_err(|e| format!("{name}: {e}"))?;
-    let mut words =
-        Words { random: Random::named(&name), known: BTreeMap::new(), used: BTreeSet::new() };
+    let mut words = Words::new(Random::named(&name));
     let mut bytes = String::new();
     for line in text.split_inclusive('\n') {
         let (before, time, after, end) = parts(sample, line);
@@ -65,21 +74,50 @@ pub fn renamed(sample: &Sample) -> Result<Sample, String> {
 
 struct Words<'a> {
     random: Random,
+    pieces: Regex,
     known: BTreeMap<&'a str, String>,
     used: BTreeSet<String>,
+    /// What each letter becomes inside a value.
+    letters: [u8; 26],
 }
 
 impl<'a> Words<'a> {
-    fn swap(&mut self, text: &'a str, out: &mut String) {
-        let mut rest = text;
-        while let Some(from) = rest.find(|c: char| c.is_ascii_alphabetic()) {
-            let word = &rest[from..];
-            let len = word.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(word.len());
-            out.push_str(&rest[..from]);
-            out.push_str(self.other(&word[..len]));
-            rest = &word[len..];
+    fn new(mut random: Random) -> Self {
+        let mut letters = [0; 26];
+        for part in [b'a'..b'g', b'g'..b'{'] {
+            let mut part: Vec<u8> = part.collect();
+            random.shuffle(&mut part);
+            // Each becomes the next one, so none stays as it is.
+            for (i, &old) in part.iter().enumerate() {
+                letters[usize::from(old - b'a')] = part[(i + 1) % part.len()];
+            }
         }
-        out.push_str(rest);
+        let pieces = Regex::new(PIECE).expect("a pattern of ours");
+        Words { random, pieces, known: BTreeMap::new(), used: BTreeSet::new(), letters }
+    }
+
+    fn swap(&mut self, text: &'a str, out: &mut String) {
+        let mut done = 0;
+        let pieces = self.pieces.clone();
+        for piece in pieces.find_iter(text) {
+            out.push_str(&text[done..piece.start()]);
+            if piece.as_str().bytes().all(|byte| byte.is_ascii_alphabetic()) {
+                out.push_str(self.other(piece.as_str()));
+            } else {
+                out.extend(piece.as_str().bytes().map(|byte| char::from(self.letter(byte))));
+            }
+            done = piece.end();
+        }
+        out.push_str(&text[done..]);
+    }
+
+    /// One letter of a value. Digits and dashes stay.
+    fn letter(&self, byte: u8) -> u8 {
+        match byte {
+            b'a'..=b'z' => self.letters[usize::from(byte - b'a')],
+            b'A'..=b'Z' => self.letters[usize::from(byte - b'A')].to_ascii_uppercase(),
+            _ => byte,
+        }
     }
 
     fn other(&mut self, word: &'a str) -> &str {
@@ -98,18 +136,17 @@ impl<'a> Words<'a> {
         // Of short words there would be too few that can be spoken for each to get its own.
         const ANY: &[u8] = b"abcdefghijklmnopqrstuvwxyz";
         let short = word.len() < 4;
-        let mut letters: Vec<u8> = (0..word.len())
-            .map(|i| self.random.pick(if short { ANY } else { SOUNDS[i % 2] }))
-            .collect();
-        if word.as_bytes()[0].is_ascii_uppercase() {
-            letters[0] = letters[0].to_ascii_uppercase();
-        }
-        letters.into_iter().map(char::from).collect()
+        let letter = |(i, old): (usize, u8)| {
+            let new = self.random.pick(if short { ANY } else { SOUNDS[i % 2] });
+            char::from(if old.is_ascii_uppercase() { new.to_ascii_uppercase() } else { new })
+        };
+        word.bytes().enumerate().map(letter).collect()
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::Time;
     use super::super::tests::{committed, text};
     use super::*;
 
@@ -159,6 +196,7 @@ mod tests {
 
     #[test]
     fn renaming_keeps_lengths_and_what_is_equal() {
+        let pieces = Regex::new(PIECE).unwrap();
         for sample in samples() {
             let other = renamed(&sample).unwrap();
             assert_eq!(sample.bytes.len(), other.bytes.len());
@@ -167,9 +205,8 @@ mod tests {
                 for line in text(s).split_inclusive('\n') {
                     let (before, time, after, _) = parts(s, line);
                     words.push(format!("time {time}"));
-                    let split = |c: char| !c.is_ascii_alphabetic();
-                    words.extend(before.split(split).map(String::from));
-                    words.extend(after.split(split).map(String::from));
+                    let both = pieces.find_iter(before).chain(pieces.find_iter(after));
+                    words.extend(both.map(|piece| piece.as_str().to_string()));
                 }
                 words
             };
@@ -178,12 +215,31 @@ mod tests {
             assert_eq!(old.len(), new.len());
             for (a, b) in old.iter().zip(&new) {
                 assert_eq!(a.len(), b.len());
-                assert_eq!(a.starts_with("time "), a == b && !a.is_empty() && b.contains(' '));
+                assert!(a == b || !a.starts_with("time "), "{a} became {b}");
                 assert_eq!(there.entry(a).or_insert(b), &b, "{a} has two new names");
                 assert_eq!(back.entry(b).or_insert(a), &a, "{b} stands for two words");
             }
             let others = |s: &Sample| text(s).replace(|c: char| c.is_ascii_alphabetic(), "");
             assert_eq!(others(&sample), others(&other), "only letters change");
         }
+    }
+
+    /// Were most UUIDs turned into other things and a few not, one kind of line would become two.
+    #[test]
+    fn identifiers_stay_what_they_are() {
+        let line = "14:00:07 GET Get [req-0a1b2c3d-cafe-4beb-8ade-0123456789ab \
+                    54fadb41] of node-7 at 0x1F, r2d2\n";
+        let shape = r"(?x)^14:00:07\ [A-Z]{3}\ [A-Z][a-z]{2}\ \[ [a-z]{3} -
+                      0[a-f]1[a-f]2[a-f]3[a-f] - [a-f]{4} - 4[a-f]{3} - 8[a-f]{3} - 0123456789[a-f]{2}
+                      \ 54[a-f]{4}41\]\ [a-z]{2}\ [a-z]{4}-7\ [a-z]{2}\ 0[g-z]1[A-F],\ [g-z]2[a-f]2\n$";
+        let sample = Sample {
+            name: "identifiers".into(),
+            bytes: line.into(),
+            time: Time::like("^[0-9:]+"),
+            labels: None,
+            protectable: None,
+        };
+        let other = renamed(&sample).unwrap();
+        assert!(Regex::new(shape).unwrap().is_match(text(&other)), "{}", text(&other));
     }
 }

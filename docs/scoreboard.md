@@ -156,7 +156,7 @@ The fourteen left some rules untouched. More fakes catch those:
 | `noise` | Independent random lines. The right answer is silence |
 | `shuffled` | A real file with its line order destroyed. The times stay where they were |
 | `drift` | A habit that holds for half the file and then stops |
-| `renamed` | A real file with every word swapped for a made-up one of the same length. The times stay as they are |
+| `renamed` | A real file with every word swapped for a made-up one of the same length, in the same small and capital letters. The times stay as they are. A UUID, or anything else with a digit in it, is a value and no word: its letters are swapped one by one, and hexadecimal ones for hexadecimal ones, so that it stays what it is |
 
 **Recorded by us, and complete.** [`score/files/`](../score/files/) holds five logs that real programs wrote on our machine: PostgreSQL, Redis, a second Redis that copies it, PHP's web server and git. Nothing was deleted from them. So here, and nowhere else among the real logs, a report on the untouched file is known to be false. `record.sh`, beside them, records such logs anew.
 
