@@ -112,7 +112,7 @@ fn readable(raw: &[u8]) -> String {
 
 /// The codes with which programs colour their lines are no part of what a line says. Each begins
 /// with an escape character and a bracket, and ends with a letter.
-fn without_colour(text: &str) -> String {
+pub fn without_colour(text: &str) -> String {
     let mut pieces = text.split("\x1b[");
     let mut out = pieces.next().unwrap_or_default().to_string();
     for piece in pieces {

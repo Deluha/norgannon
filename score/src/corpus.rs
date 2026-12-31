@@ -7,6 +7,7 @@ mod made;
 mod random;
 mod small;
 
+use crate::trial::without_colour;
 use made::Numbers;
 pub use random::Random;
 use regex::Regex;
@@ -191,7 +192,7 @@ pub fn from_path(path: &str) -> Row {
         let bytes = fs::read(&name).map_err(|e| format!("{name}: {e}"))?;
         let any = Time::like(&ANY_TIME.replace("CLOCK", CLOCK));
         // A log that only mentions times here and there has none of its own.
-        let text = String::from_utf8_lossy(&bytes);
+        let text = without_colour(&String::from_utf8_lossy(&bytes));
         let lines: Vec<&str> = text.lines().filter(|line| !line.is_empty()).take(1000).collect();
         let near = |line: &&&str| {
             any.0.as_ref().and_then(|time| time.find(line)).is_some_and(|found| found.start() <= 60)
@@ -341,6 +342,17 @@ mod tests {
         }
         assert_eq!(any.cut("I1219 14:19:16.601234 x"), "Ix");
         assert_eq!(any.cut("1.2.3.4 - - [19/Dec/2026:14:19:16 +0100] x"), "1.2.3.4 - - x");
+    }
+
+    /// A program that colours its lines often colours the time as well.
+    #[test]
+    fn a_coloured_time_is_found() {
+        let path = std::env::temp_dir().join(format!("nor-coloured-{}.log", std::process::id()));
+        fs::write(&path, "\x1b[32m14:19:13\x1b[0m step 3 done\n".repeat(5)).unwrap();
+        let sample = (from_path(path.to_str().unwrap()).samples)().unwrap().remove(0);
+        fs::remove_file(&path).unwrap();
+        let first = crate::trial::split(&sample.bytes)[0];
+        assert_eq!(crate::trial::cut(first, &sample.time), "step 3 done");
     }
 
     #[test]

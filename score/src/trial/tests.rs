@@ -285,6 +285,21 @@ fn a_hostile_report_is_judged_quickly() {
     }
     parts.push(serde_json::json!({"fixed": "b"}));
     assert!(!judged(&["other", &line, "other"], 1, parts.into()).noticed);
+
+    // The same with a long gap and a line full of numbers that lie in it.
+    let numbers: Vec<String> = (100..1100).map(|n| n.to_string()).collect();
+    let lines = ["other".to_string(), numbers.join(" ") + " x", "other".to_string()];
+    let mut parts = vec![];
+    for _ in 0..500 {
+        parts.extend([serde_json::json!({"unknown": true}), serde_json::json!({"value": "100"})]);
+    }
+    let mut report = says(parts.into(), [0, 3]);
+    report["count"] = 1000.into();
+    report["absent"][0]["numbers"] = serde_json::json!([100, 1099]);
+    let (log, engine) = (sample("log", &lines), Says(vec![report]));
+    let one = Intact::open(&engine, &log, Rules::default()).unwrap().delete_one(1).unwrap();
+    // The line begins with a number from the gap.
+    assert!(one.noticed && !one.rebuilt);
 }
 
 /// A clock with four known gaps loses a fifth beat right beside them.

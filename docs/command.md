@@ -350,7 +350,7 @@ Positions count from 0. For a pipe, the name is `standard input`. The words are 
 | `from`, `to` | The first and the last time as the file writes them, or `null` if the lines carry no time |
 | `missing` | Lines labelled missing, without those left out by `--ignore`. More than 0 means exit code 1 |
 | `label` | `missing`, `unusual` or `edge` |
-| `count` | How many missing lines the report stands for. 0 for a clock that stopped: it has `silent_ms` instead, the length of the silence. Also 0 if every line of the report lies in a long gap of running numbers, because the gap has counted them already |
+| `count` | How many missing lines the report stands for. 0 for a clock that stopped: it has `silent_ms` instead, the length of the silence. Also 0 if every line of the report lies in a long gap of running numbers with the same label, because the gap has counted them already |
 | `because` | The lines the reasoning rests on |
 | `absent` | One entry for each missing line, also when the screen folds them into one. The scorer compares these with the line it deleted. A gap of more than 50 running numbers has one entry, with `numbers`: the first and the last that are missing |
 | `text`, `parts` | The missing line without its time, first whole and then in pieces: `fixed` words of this kind of line, a `value` nor claims to know, or `unknown` |

@@ -121,11 +121,9 @@ fn fit_name(
 ) -> Result<(usize, usize), Rule> {
     let unknown = name.parts.iter().filter(|part| **part == Part::Unknown).count();
     let range = range.filter(|_| rules.on(Rule::LongGap));
-    let by_words = match range {
-        // The rest of the line is not known, even if the report does not say so.
-        Some(range) => any_in(range, &name.parts, line, rules).map(|w| (w, unknown.max(1))),
-        None => wrong_words(&name.parts, line, rules).map(|wrong| (wrong, unknown)),
-    };
+    // Of a line in a long gap the rest is not known, even if the report does not say so.
+    let unknown = unknown.max(range.is_some() as usize);
+    let by_words = wrong_words(&name.parts, range, line, rules).map(|wrong| (wrong, unknown));
     if by_words.is_ok() || !rules.on(Rule::BareNumber) {
         return by_words;
     }
@@ -142,30 +140,6 @@ fn fit_name(
     Ok((0, unknown.max(1)))
 }
 
-/// The parts of a long gap show its first number, but each number in it is as good.
-fn any_in(
-    (first, last): (u64, u64),
-    parts: &[Part],
-    line: &Line,
-    rules: &Rules,
-) -> Result<usize, Rule> {
-    let is_first = |part: &Part| match part {
-        Part::Value(text) => text.parse() == Ok(first),
-        _ => false,
-    };
-    let numbers = digits(&line.text);
-    let inside = numbers.filter(|x| x.parse().is_ok_and(|n: u64| (first..=last).contains(&n)));
-    let with = |number: &str| -> Vec<Part> {
-        let swap = |part: &Part| match is_first(part) {
-            true => Part::Value(number.into()),
-            false => part.clone(),
-        };
-        parts.iter().map(swap).collect()
-    };
-    let ways = inside.filter_map(|number| wrong_words(&with(number), line, rules).ok());
-    ways.min().map_or_else(|| wrong_words(parts, line, rules), Ok)
-}
-
 /// Wrong words, then right letters, counted downwards. The smallest is the best.
 type Cost = (usize, isize);
 
@@ -173,7 +147,14 @@ const NEVER: Cost = (usize::MAX, 0);
 
 /// Lays the parts along the line so that the fewest words are wrong, then the most letters right.
 /// One step for each part and character, so a hostile report cannot take forever.
-fn wrong_words(parts: &[Part], line: &Line, rules: &Rules) -> Result<usize, Rule> {
+///
+/// The parts of a long gap show its first number, but each number in its range is as right.
+fn wrong_words(
+    parts: &[Part],
+    range: Option<(u64, u64)>,
+    line: &Line,
+    rules: &Rules,
+) -> Result<usize, Rule> {
     let text: Vec<char> = line.text.chars().collect();
     let mut before = vec![0; text.len() + 1];
     for (at, c) in text.iter().enumerate() {
@@ -207,6 +188,9 @@ fn wrong_words(parts: &[Part], line: &Line, rules: &Rules) -> Result<usize, Rule
                 if !word.is_empty() && !word.contains(char::is_whitespace) {
                     lay(word, &text, &best, &mut next);
                 }
+                if let Some(range) = range.filter(|range| word.parse() == Ok(range.0)) {
+                    lay_number(range, &text, &best, &mut next);
+                }
                 let mut open = NEVER;
                 for at in 1..=text.len() {
                     let ends = text[at - 1].is_whitespace();
@@ -234,6 +218,19 @@ fn wrong_words(parts: &[Part], line: &Line, rules: &Rules) -> Result<usize, Rule
         return Err(Rule::HalfTheLetters);
     }
     Ok(wrong)
+}
+
+/// Lays any number of the range wherever one stands in the line.
+fn lay_number((first, last): (u64, u64), text: &[char], best: &[Cost], next: &mut [Cost]) {
+    let mut start = 0;
+    for run in text.chunk_by(|a, b| a.is_ascii_digit() == b.is_ascii_digit()) {
+        let end = start + run.len();
+        let number = run.iter().collect::<String>().parse::<u64>();
+        if best[start].0 != NEVER.0 && number.is_ok_and(|n| (first..=last).contains(&n)) {
+            next[end] = next[end].min(best[start]);
+        }
+        start = end;
+    }
 }
 
 /// Lays exact words wherever they stand in the line.

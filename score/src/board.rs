@@ -215,7 +215,9 @@ impl Board {
 
     /// Reads the counts back.
     pub fn read(text: &str) -> Result<Board, String> {
-        let bad = |what: &str| format!("score/results.txt: {what}. Run cargo score --every");
+        let bad = |what: &str| {
+            format!("score/results.txt: {what}. Run cargo score --fetch, then cargo score --every")
+        };
         let (_, counts) = text.split_once("\nCOUNTS\n").ok_or_else(|| bad("no counts"))?;
         let mut lines = counts.lines();
         if lines.next() != Some(&format!("file commit {}", Counts::NAMES.join(" "))) {

@@ -139,6 +139,12 @@ fn quick(words: &[&str]) -> Result<bool, String> {
 fn every(words: &[&str]) -> Result<bool, String> {
     let rows = chosen(words)?;
     let order = order();
+    // With every row measured again, nothing in the old file is needed. Otherwise find out now
+    // whether it can be read, and not after all the work.
+    let all = order.iter().all(|name| rows.iter().any(|row| row.name == *name));
+    if !all && rows.iter().any(|row| order.contains(&row.name)) {
+        read_results()?;
+    }
     let new = measured(&rows, true, &commit())?;
     print!("{}", Board { rows: new.clone() }.tables());
     // A log of somebody's own is measured, but the committed results are about our files only.
@@ -146,26 +152,33 @@ fn every(words: &[&str]) -> Result<bool, String> {
     if ours.is_empty() {
         return Ok(true);
     }
-    write_down(ours, &order).map_err(|e| format!("score/results.txt: {e}"))?;
+    write_down(ours, &order, all)?;
     println!("Written to score/results.txt");
     Ok(true)
 }
 
 /// Several files may be measured side by side, so each waits until it has the results for itself.
-fn write_down(rows: Vec<(String, Entry)>, order: &[String]) -> std::io::Result<()> {
+/// `all` says that the new rows are all there are.
+fn write_down(rows: Vec<(String, Entry)>, order: &[String], all: bool) -> Result<(), String> {
+    let failed = |e: std::io::Error| format!("score/results.txt: {e}");
     let mut open = std::fs::OpenOptions::new();
-    let mut file = open.read(true).write(true).create(true).truncate(false).open(results_file())?;
-    file.lock()?;
+    let open = open.read(true).write(true).create(true).truncate(false);
+    let mut file = open.open(results_file()).map_err(failed)?;
+    file.lock().map_err(failed)?;
     let mut text = String::new();
-    file.read_to_string(&mut text)?;
-    let mut board = match text.is_empty() {
-        true => Board::default(),
-        false => Board::read(&text).map_err(std::io::Error::other)?,
-    };
+    file.read_to_string(&mut text).map_err(failed)?;
+    let mut board = if all || text.is_empty() { Board::default() } else { Board::read(&text)? };
     board.update(rows, order);
-    file.rewind()?;
-    file.set_len(0)?;
-    file.write_all(board.file(&expected()).as_bytes())
+    file.rewind().and_then(|()| file.set_len(0)).map_err(failed)?;
+    file.write_all(board.file(&expected()).as_bytes()).map_err(failed)
+}
+
+/// The committed results, or an empty board if there are none yet.
+fn read_results() -> Result<Board, String> {
+    match std::fs::read_to_string(results_file()) {
+        Ok(text) if !text.is_empty() => Board::read(&text),
+        _ => Ok(Board::default()),
+    }
 }
 
 /// The commit the engine was built from, with a `+` if the engine has been changed since.

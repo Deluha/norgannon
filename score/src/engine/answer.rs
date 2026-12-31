@@ -132,19 +132,33 @@ fn check_marks(marks: &[u8], promised: [u64; 3], lines: usize, csv: bool) -> Res
 
 /// Each entry is one line. A long gap in the numbers stands for as many as it holds, or for fewer if
 /// the counter takes larger steps. A line inside such a gap that another report names as well is
-/// counted with the gap only.
+/// counted with the gap only, so the gap must have the same label, and count at least as many lines
+/// as are left out for its sake.
 fn check_counts(reports: &[Report]) -> Result<(), String> {
-    let entries = || reports.iter().filter(|r| r.label != Label::Edge).flat_map(|r| &r.absent);
-    let gaps: Vec<&Absent> = entries().filter(|entry| entry.stands_for() > 1).collect();
-    let inside = |entry: &Absent| {
-        let (from, to) = entry.place;
-        gaps.iter().any(|gap| from.max(gap.place.0) < to.min(gap.place.1))
-    };
-    for Report { count, absent, .. } in reports.iter().filter(|r| !r.stopped) {
-        let most = absent.iter().map(Absent::stands_for).fold(0u64, u64::saturating_add);
-        let least = absent.iter().filter(|x| x.numbers.is_some() || !inside(x)).count() as u64;
-        if !(least..=most).contains(count) {
-            return Err(format!("a report counts {count} lines, but its entries stand for {most}"));
+    for label in [Label::Missing, Label::Unusual, Label::Edge] {
+        let reports = || reports.iter().filter(|r| r.label == label && !r.stopped);
+        let is_gap = |entry: &&Absent| entry.stands_for() > 1;
+        let gaps: Vec<&Absent> = reports().flat_map(|r| &r.absent).filter(is_gap).collect();
+        let inside = |entry: &Absent| {
+            let (from, to) = entry.place;
+            gaps.iter().any(|gap| from.max(gap.place.0) < to.min(gap.place.1))
+        };
+        let (mut left_out, mut in_gaps) = (0u64, 0u64);
+        for Report { count, absent, .. } in reports() {
+            let most = absent.iter().map(Absent::stands_for).fold(0u64, u64::saturating_add);
+            let least = absent.iter().filter(|x| x.numbers.is_some() || !inside(x)).count() as u64;
+            if !(least..=most).contains(count) {
+                return Err(format!(
+                    "a report counts {count} lines, but its entries stand for {most}"
+                ));
+            }
+            left_out += (absent.len() as u64).saturating_sub(*count);
+            if absent.iter().any(|entry| is_gap(&entry)) {
+                in_gaps = in_gaps.saturating_add(*count);
+            }
+        }
+        if left_out > in_gaps {
+            return Err(format!("{left_out} lines are not counted, but the gaps hold {in_gaps}"));
         }
     }
     Ok(())
@@ -405,7 +419,19 @@ mod tests {
         inside["reports"].as_array_mut().unwrap().push(gap);
         inside["missing"] = json!(300);
         assert!(Answer::read(&inside.to_string(), true).is_ok());
-        // Not if it lies elsewhere.
+        // Not if the gap has another label, because then nobody counts the line as missing.
+        let mut unusual = inside.clone();
+        unusual["reports"][2]["label"] = json!("unusual");
+        unusual["missing"] = json!(0);
+        assert!(Answer::read(&unusual.to_string(), true).is_err());
+        // Nor if the gap counts fewer lines than hide in it.
+        let mut hiding = inside.clone();
+        let line = hiding["reports"][0]["absent"][0].clone();
+        hiding["reports"][0]["absent"] = json!([line, line, line]);
+        hiding["reports"][2]["count"] = json!(2);
+        hiding["missing"] = json!(2);
+        assert!(Answer::read(&hiding.to_string(), true).is_err());
+        // Nor if it lies elsewhere.
         inside["reports"][2]["absent"][0]["place"] = json!([3, 5]);
         assert!(Answer::read(&inside.to_string(), true).is_err());
         // One number is no long gap that could hide other lines.
