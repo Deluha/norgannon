@@ -322,16 +322,20 @@ For each slot of a missing line, try every source below on the **other** lines o
 
 1. The commonest value in this position.
 2. A value from the line before or after the gap, from any of its positions, unchanged or a constant step away. Zeros in front are kept: after `007` comes `008`.
-3. The same position in the previous or next line of this kind, unchanged or a constant step away. In a long silence, unchanged only.
+3. The same position in the previous or next line of this kind, unchanged or a constant step away. In a long silence, unchanged only. If the two lines differ there, only the other times that two such lines differed count.
 4. If the lines of this kind before and after the gap agree on a value: that value.
 5. Any value in the nearest lines of the same group, one of each kind.
 6. The number that a counting rule expects.
+
+**Counted once.** Each source is counted with all examples when it is first asked for, not anew for each line. For a line under test, the examples it takes part in are taken out, and those that its loss would make are added, so the answer is exactly the one after a real loss. Only what holds in more than half of the examples is kept. A source that is sure enough held that often before the few were taken out as well. Up to 24 examples are kept as they are and counted each time.
+
+Source 5 is asked only for slots that no other source knows, because it takes the longest. It looks at 256 groups at most, and in each at the first and the last line of the kind. They are chosen by the hash of the key, so that a lost line does not change the choice. Of two sources that are equally sure, the first in the list wins, and within one source the word whose text comes first.
 
 The first prototype also had a lookup, where one known slot decides another, as an address decides its host name. The final one works without it and rebuilds more. Add it only if a measurement asks for it.
 
 At 0.9 or more, print the value. Below that, print `{?}`. A line counts as **rebuild** only if every slot reaches 0.9.
 
-Take the gap from one rule: a neighbour rule inside a group if there is one, whether it looks at one side or both, else the one with the best odds, and only if its place is at most 50 lines wide. It must name a single kind. The line is still there, so compare: if any word would be wrong, promise notice. Without that check, 38 *rebuild* promises were wrong on four logs.
+Take the gap from one rule: a neighbour rule inside a group if there is one, whether it looks at one side or both, else the one with the best odds. A line is promised as rebuild only if its place is at most 50 lines wide. It must name a single kind. The line is still there, so compare: if any word would be wrong, promise notice. Without that check, 38 *rebuild* promises were wrong on four logs.
 
 On six logs the final prototype claimed every word of 4,639 deleted lines, and 99.2% of those were right in every word. In the first prototype, values between 0.5 and 0.9 were right anywhere from never to always, depending on the file.
 
@@ -449,7 +453,10 @@ Counting numbers adds little here because these logs carry no running number. Wi
 | 8 | Lines of a rhythm, either side of a gap, where a number may stand out of order |
 | 40 | Places searched on either side for a line that moved, not counting the line under test |
 | 0.9 | Least confidence for claiming a word, and least share of the votes |
-| 300 | Examples examined for each source of a word |
+| 256 | Groups examined for what the lines of one group know about each other |
+| 24 | Examples that are kept and counted anew. Of more, only what most have in common is kept |
+| 32 | Slots of a line that are compared with those of another. Only a hostile file has more |
+| 50 lines | Widest place of a line that is promised as rebuild |
 
 They are in `src/settings.rs`, with these explanations. Change one only with a before and after table from `cargo score --every`.
 
