@@ -62,6 +62,9 @@ pub const CLOCK_SLACK: i64 = 1000;
 pub const LONGEST_SILENCE: i64 = 50;
 /// A clock that comes back out of step after so many steps has stood still.
 pub const STOPPED: i64 = 5;
+/// A usual step is so many times as long as it may be off, or else a stop is taken for lost lines too
+/// often. Then every silence of `STOPPED` steps is a stop.
+pub const CLEAR_STEPS: i64 = 6;
 /// A clock that stood still more often than this has a habit of it.
 pub const STOPS: usize = 2;
 /// So many leading numbers are tried as one sequence through all kinds of line, ...

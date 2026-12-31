@@ -16,12 +16,10 @@ use serde_json::Value;
 const SEEDS: (u32, u32) = (30, 39);
 
 /// The name of a log, and how many promises are broken in it.
-const BROKEN: &[(&str, usize)] =
-    &[("small/jobs-32", 1), ("small/jobs-33", 1), ("small/jobs-35", 1)];
+const BROKEN: &[(&str, usize)] = &[("small/jobs-33", 1)];
 
-/// The name of a log, and how many things nor says otherwise when its words are others. In
-/// `postgres` two kinds have equally many votes, and the engine takes the first in the alphabet.
-const WORDS_MATTER: &[(&str, usize)] = &[("postgres", 1)];
+/// The name of a log, and how many things nor says otherwise when its words are others.
+const WORDS_MATTER: &[(&str, usize)] = &[];
 
 /// Law 1: a line marked rebuild or notice is reported when it is deleted.
 #[test]

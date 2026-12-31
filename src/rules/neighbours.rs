@@ -146,6 +146,8 @@ pub struct Neighbours<'m> {
 struct Vote {
     kind: Kind,
     weight: u64,
+    /// How often the kind stands in the grouping at all.
+    count: i64,
     top: u64,
     bottom: u64,
 }
@@ -713,8 +715,8 @@ impl<'m> Neighbours<'m> {
         Some(Best { kind: winner, odds, share, others: [NONE; NAMES - 1] })
     }
 
-    /// Every kind that fits votes. The heaviest vote wins, and of equal ones the kind whose text
-    /// comes first: the order in the file could change with the lost line.
+    /// Every kind that fits votes. The heaviest vote wins, and of equal ones the commoner kind, and
+    /// then the one whose text comes first: the order in the file could change with the lost line.
     ///
     /// If a loss is imagined, all is counted as it will be when the line is gone and its neighbours
     /// stand side by side. Then each count of a kind is one more, because it is judged as if it
@@ -756,13 +758,14 @@ impl<'m> Neighbours<'m> {
             self.votes.push(Vote {
                 kind: t,
                 weight: small((product << 32) / u128::from(all)),
+                count: counted.count_of(t),
                 top: small(2 * product),
                 bottom: small(u128::from(all) * u128::from(against)),
             });
         }
         let kinds = &self.model.kinds;
         let order = |x: &Vote, y: &Vote| {
-            let weight = y.weight.cmp(&x.weight);
+            let weight = y.weight.cmp(&x.weight).then(y.count.cmp(&x.count));
             weight.then_with(|| kinds.text(x.kind).cmp(kinds.text(y.kind)))
         };
         let winner = *self.votes.iter().min_by(|x, y| order(x, y))?;

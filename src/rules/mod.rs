@@ -407,6 +407,7 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     }
     let knows = |x: &Ghost| (x.gap.grouping > 0, x.rule.family == Family::BetweenAfterTwo);
     let is_between = |&at: &usize| ghosts[at].rule.family.is_between() && ghosts[at].nth == 1;
+    drop_neighbours(ghosts, &mut keep, seed);
     let mut order: Vec<usize> = (0..ghosts.len()).filter(is_between).collect();
     order.sort_by(|&x, &y| {
         let (x, y) = (&ghosts[x], &ghosts[y]);
@@ -455,6 +456,38 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     keep
 }
 
+/// In a group, `T` may be expected directly after `a`, and also after the line that follows `a`. That
+/// is one missing line. A rule that looks at one side gives way to a better one in the gap beside it.
+fn drop_neighbours(ghosts: &[Ghost], keep: &mut [bool], seed: Seed) {
+    let is_near =
+        |ghost: &Ghost| ghost.gap.grouping > 0 && ghost.nth == 1 && !ghost.rule.family.is_rhythm();
+    let mut beside: Map<(u32, u32, Kind, u32, bool), Vec<usize>> = seed.map();
+    let ends = |ghost: &Ghost| [(ghost.gap.left, false), (ghost.gap.right, true)];
+    let key = |ghost: &Ghost, line: u32, is_right: bool| {
+        (ghost.gap.grouping, ghost.gap.group, ghost.kind(), line, is_right)
+    };
+    for (at, ghost) in ghosts.iter().enumerate().filter(|(_, ghost)| is_near(ghost)) {
+        for (line, is_right) in ends(ghost) {
+            if let Some(line) = line {
+                beside.entry(key(ghost, line, is_right)).or_default().push(at);
+            }
+        }
+    }
+    for (at, ghost) in ghosts.iter().enumerate() {
+        if !is_near(ghost) || !ghost.rule.family.is_one_sided() {
+            continue;
+        }
+        // The gap that ends where this one begins, and the other way round.
+        let others = ends(ghost)
+            .into_iter()
+            .filter_map(|(line, is_right)| beside.get(&key(ghost, line?, !is_right)));
+        keep[at] = !others.flatten().map(|&other| &ghosts[other]).any(|other| {
+            other.rule.family.is_between()
+                || other.rule.family != ghost.rule.family && other.odds.compare(ghost.odds).is_gt()
+        });
+    }
+}
+
 /// Which of two ghosts of the same line is reported. One that stands for many lines comes first, and
 /// last one that knows a number only. Between them one that is sure of its every fixed word, then the
 /// one with the better odds.
@@ -476,14 +509,20 @@ impl Line {
     /// Can this ghost stand for the same line? It must agree with every other one: a report on a
     /// whole day at one address must not swallow the lines that two sessions of that day lack.
     ///
-    /// One exception. In the whole file, the rule about the line before the gap and the rule about
-    /// the line after it may name two different places, because other jobs write in between. Each of
-    /// them says the same as a rule that knows the job and rests on the same line.
+    /// One exception. In the whole file, a rule about the line before the gap and a rule about the line
+    /// after it may name two different places, because other jobs write in between. Each of them says
+    /// the same as a rule that knows the job and rests on the same line.
     pub fn accepts(&self, ghost: &Ghost) -> bool {
-        let rests_on = |job: &Ghost| match ghost.rule.family {
-            Family::After => ghost.gap.left == job.gap.left,
-            Family::Before => ghost.gap.right == job.gap.right,
-            _ => false,
+        let is_same = |x: Option<u32>, y: Option<u32>| x.is_some() && x == y;
+        let rests_on = |job: &Ghost| {
+            let (left, right) =
+                (is_same(ghost.gap.left, job.gap.left), is_same(ghost.gap.right, job.gap.right));
+            match ghost.rule.family {
+                Family::After => left,
+                Family::Before => right,
+                Family::Between | Family::BetweenAfterTwo => left || right,
+                _ => false,
+            }
         };
         let is_tied = ghost.gap.grouping == 0
             && self.ghosts.iter().any(|job| {

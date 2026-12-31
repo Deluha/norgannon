@@ -18,6 +18,7 @@ const DIGITS: usize = 17;
 /// So many lines with the number that is due are looked at. If none of them settles it, the number is
 /// taken for present: then nothing is reported, and nothing promised.
 const LOOKED_AT: usize = 64;
+const PASSED_OVER: usize = 1024;
 /// If times run backwards somewhere, places wider than this are not searched line by line.
 const SEARCHED: u32 = 2048;
 /// In a wider place than this nobody looks for the number that is absent.
@@ -125,22 +126,34 @@ fn fits(family: Family, distance: i64, due: i64, step: i64) -> bool {
 /// A program that was stopped several times comes back in step now and then. So once its clock has a
 /// habit of stopping, no long silence means lost lines. Nor does it for a clock so fast that nearly
 /// every silence would be a whole number of steps.
-fn recognise_stops(ghosts: &mut [Ghost], step: i64, lines: u32) {
+fn recognise_stops(ghosts: &mut Vec<Ghost>, known: usize, step: i64, lines: u32) {
+    let new = &mut ghosts[known..];
     // A file cannot have lost more lines than it has. Then the numbers are no count of lines.
-    let long = ghosts.iter().filter(|ghost| ghost.is_long()).filter_map(|ghost| ghost.numbers);
+    let is_long = |ghost: &&mut Ghost| ghost.is_long() && !ghost.is_stop;
+    let long = new.iter_mut().filter(is_long).filter_map(|ghost| ghost.numbers);
     if long.map(|numbers| u64::from(numbers.lines)).sum::<u64>() > u64::from(lines) {
-        ghosts.iter_mut().filter(|x| x.is_long()).for_each(|ghost| ghost.is_stop = true);
+        new.iter_mut().filter(is_long).for_each(|ghost| ghost.is_stop = true);
     }
-    let stops = ghosts.iter().filter(|ghost| ghost.is_stop).count();
-    if stops <= STOPS && 4 * slack(step) < step {
+    let stops = new.iter().filter(|ghost| ghost.is_stop).count();
+    if stops <= STOPS && CLEAR_STEPS * slack(step) <= step {
         return;
     }
-    // Ghosts of one gap stand together, the first one first.
-    for gap in ghosts.chunk_by_mut(|x, y| x.is_same_gap(y)) {
-        if gap[0].rule.family == Family::Clock && gap.len() as i64 >= STOPPED - 1 {
-            gap.iter_mut().for_each(|ghost| ghost.is_stop = true);
+    // Ghosts of one gap stand together, the first one first. A long one becomes a single stop.
+    let mut out = Vec::with_capacity(new.len());
+    for gap in new.chunk_by(|x, y| x.is_same_gap(y)) {
+        let is_clock = gap[0].rule.family == Family::Clock;
+        match gap[0].gap {
+            Gap { left: Some(left), right: Some(right), .. }
+                if is_clock && gap.len() as i64 >= STOPPED - 1 =>
+            {
+                let whole = Gap { lo: left + 1, hi: right + 1, ..gap[0].gap };
+                out.push(Ghost { gap: whole, is_stop: true, nth: 1, ..gap[0] });
+            }
+            _ => out.extend_from_slice(gap),
         }
     }
+    ghosts.truncate(known);
+    ghosts.append(&mut out);
 }
 
 /// How many steps a distance is, rounded. A number may also count down.
@@ -288,8 +301,23 @@ impl<'m> Rhythms<'m> {
                 return None;
             }
             let Tempo { step, regular, total, .. } = Tempo::find(Family::Number(0), &stream)?;
+            // Numbers that come again and again count something else. A count may begin anew a few
+            // times.
+            let mut different: Vec<i64> = stream.iter().map(|beat| beat.value).collect();
+            different.sort_unstable();
+            different.dedup();
+            let different = different.len() as u64;
+            let is_back = |&one: &i64| one.signum() != step.signum();
+            let back = steps(&stream).filter(is_back).count() as u64;
+            let runs_on = |different: u64, back: u64, has: u64| {
+                is_common(different, has) || 100 * back <= has
+            };
+            if !runs_on(different, back, has) {
+                return None;
+            }
             let is_steady = odds(regular, total - regular).reaches(ODDS);
             let is_firm = is_common(has.saturating_sub(1), lines.saturating_sub(1))
+                && runs_on(different.saturating_sub(1), back + 1, has.saturating_sub(1))
                 && odds(regular.saturating_sub(2), total - regular + 1).reaches(ODDS);
             is_steady.then_some(Counter { slot, step, is_firm })
         })
@@ -356,7 +384,7 @@ impl<'m> Rhythms<'m> {
                     self.silence(model, rule, tempo, (stream, at), &[], &mut ghosts);
                 }
                 self.end(model, rule, tempo, stream, &mut ghosts);
-                recognise_stops(&mut ghosts[known..], tempo.step, model.kinds.lines());
+                recognise_stops(&mut ghosts, known, tempo.step, model.kinds.lines());
                 let first = |ghost: &&Ghost| !ghost.is_stop && ghost.nth == 1;
                 let excused = ghosts[known..].iter().filter(first).count() as u32;
                 self.guards(model, rule, tempo, stream, excused, &mut guards);
@@ -518,7 +546,8 @@ impl<'m> Rhythms<'m> {
         if rule.family == Family::Clock {
             if is_whole && steps <= LONGEST_SILENCE {
                 for nth in 1..steps {
-                    let (lo, hi) = self.place_due(gap, before.value + nth * step, step, gone);
+                    let place = self.place_due(gap, before.value + nth * step, step, gone);
+                    let (lo, hi) = place.unwrap_or((gap.lo, gap.hi));
                     out.push(Ghost { gap: Gap { lo, hi, ..gap }, nth: nth as u32, ..ghost });
                 }
             } else if steps >= STOPPED {
@@ -575,13 +604,14 @@ impl<'m> Rhythms<'m> {
         }
     }
 
-    /// Where a line that was due at some moment belongs: half a step either side of it.
-    fn place_due(&self, gap: Gap, due: i64, step: i64, gone: Gone) -> (u32, u32) {
+    /// Where a line that was due at some moment belongs: half a step either side of it. `None` if the
+    /// place is hard to find.
+    fn place_due(&self, gap: Gap, due: i64, step: i64, gone: Gone) -> Option<(u32, u32)> {
         let (Some(ms), Some(left), Some(right)) = (self.ms, gap.left, gap.right) else {
-            return (gap.lo, gap.hi);
+            return None;
         };
         if !self.is_sorted && right - left > SEARCHED + gone.len() as u32 {
-            return (gap.lo, gap.hi);
+            return None;
         }
         let (early, late) = (due - step / 2, due + step / 2);
         let at = |line: u32| ms[line as usize];
@@ -597,7 +627,7 @@ impl<'m> Rhythms<'m> {
         let is_other = |line: &u32| !is_gone(gone, *line);
         let lo = (left..lo).rev().filter(is_other).find(|&line| at(line) <= early);
         let hi = (hi + 1..=right).filter(is_other).find(|&line| at(line) >= late);
-        (lo.unwrap_or(left) + 1, hi.unwrap_or(right) + 1)
+        Some((lo.unwrap_or(left) + 1, hi.unwrap_or(right) + 1))
     }
 
     fn index(&self, model: &Model) -> &[(i64, u32)] {
@@ -639,9 +669,17 @@ impl<'m> Rhythms<'m> {
         let index = self.index(model);
         let from = index.partition_point(|&x| x <= (due, left.line));
         let inside = index[from..].iter().take_while(|&&x| x < (due, right.line));
-        let inside = inside.map(|x| x.1).filter(|&line| !is_gone(gone, line));
-        let mut looked_at = 0;
-        for line in inside {
+        // Of a whole group that is tried, very many lines may have the number. They have a limit of
+        // their own, because after a real loss they are not there.
+        let (mut looked_at, mut passed_over) = (0, 0);
+        for line in inside.map(|x| x.1) {
+            if is_gone(gone, line) {
+                passed_over += 1;
+                if passed_over > PASSED_OVER {
+                    return true;
+                }
+                continue;
+            }
             looked_at += 1;
             if looked_at > LOOKED_AT || self.is_loose(model, slot, left.line, line, due) {
                 return true;
@@ -759,7 +797,10 @@ impl<'m> Rhythms<'m> {
                 }
                 numbers = Some(Numbers { slot, first: beat.value, last: beat.value, lines: 1 });
             } else {
-                (gap.lo, gap.hi) = self.place_due(gap, before.value + step, step, &[line]);
+                let place = self.place_due(gap, before.value + step, step, &[line]);
+                // After the loss the times may be in order, and then the place is found.
+                let Some(place) = place else { continue };
+                (gap.lo, gap.hi) = place;
             }
             let still = |step: i64| {
                 fits(family, twice, 2 * step, step)
