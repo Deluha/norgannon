@@ -34,6 +34,10 @@ pub const PRICE: u32 = 20;
 pub const LOW_PRICE: u32 = 5;
 /// ... and so many in all: unusual.
 pub const LEAST_GUARDS: u32 = 20;
+/// Rules that look at one side only need so many guards for each ghost after the first.
+pub const PRICE_AGAIN: u32 = 60;
+/// Lines placed into one gap, at most.
+pub const PLACED: usize = 5;
 /// Places searched on either side of a gap for a line that only moved.
 pub const MOVED: usize = 40;
 /// Lines in a group, on either side of a lost one, that may lose their guard with it.
@@ -42,3 +46,22 @@ pub const KIN: usize = 2;
 pub const NAMES: usize = 3;
 /// The least confidence for claiming a word, and the least share of the votes, in tenths.
 pub const SURE_TENTHS: u64 = 9;
+
+/// So many regular steps make a rhythm.
+pub const REGULAR_STEPS: u32 = 5;
+/// The usual step of the fastest clock listened to, in milliseconds.
+pub const FASTEST_CLOCK: i64 = 2000;
+/// A step of a clock may be off by a tenth, or by so many milliseconds.
+pub const CLOCK_SLACK: i64 = 1000;
+/// The longest silence, in steps, in which each missing line has its own report.
+pub const LONGEST_SILENCE: i64 = 50;
+/// A clock that comes back out of step after so many steps has stood still.
+pub const STOPPED: i64 = 5;
+/// A clock that stood still more often than this has a habit of it.
+pub const STOPS: usize = 2;
+/// So many leading numbers are tried as one sequence through all kinds of line, ...
+pub const SHARED_NUMBERS: usize = 3;
+/// ... and so many of 100 lines must have it.
+pub const SHARED_BY_PERCENT: u64 = 90;
+/// Lines of a rhythm, on either side of a gap, where a number may stand out of order.
+pub const NEAR_BY: usize = 8;

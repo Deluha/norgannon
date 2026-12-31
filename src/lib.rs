@@ -18,6 +18,7 @@ mod rules;
 mod settings;
 mod text;
 mod time;
+mod whole;
 mod words;
 
 use alloc::string::String;

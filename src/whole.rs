@@ -1,0 +1,192 @@
+//! What would be noticed if every line of one group went. docs/engine.md section 10.
+//!
+//! The lines of a group vouch for each other, so this needs its own sum: take them out of the
+//! counts, look only at the gaps they leave, ask the rules again, and put everything back.
+
+use alloc::vec::Vec;
+
+use crate::audit::{Heard, Reader, is_like};
+use crate::groups::Change;
+use crate::hash::{Map, Seed};
+use crate::rules::neighbours::Neighbours;
+use crate::rules::{Account, Ghost, Label, Model, Placed, Rule, Shelf, settle};
+
+/// Groups tried in each grouping.
+const TRIED: usize = 200;
+
+/// One group whose loss was tried.
+pub struct Tried {
+    /// Counted from 0, sorted.
+    pub lines: Vec<u32>,
+    /// Would nor notice?
+    pub noticed: bool,
+}
+
+/// Tries the groups of every grouping but the whole file. The counts in `model` are changed on the
+/// way, and are in the end what they were.
+pub fn try_groups(
+    model: &mut Model,
+    heard: &Heard,
+    is_ignored: impl Fn(&Ghost) -> bool,
+    seed: Seed,
+) -> Vec<Vec<Tried>> {
+    let missing = heard.missing.iter().flat_map(|line| &line.ghosts);
+    let missing = Shelf::new(missing.map(|ghost| (*ghost, 0)));
+    (1..model.groups.all.len())
+        .map(|grouping| {
+            let to_try = to_try(model, grouping).into_iter();
+            to_try
+                .map(|lines| {
+                    let noticed = is_noticed(model, heard, &missing, &lines, &is_ignored, seed);
+                    Tried { lines, noticed }
+                })
+                .collect()
+        })
+        .collect()
+}
+
+/// The groups of two lines or more that hold neither the first nor the last line of the file. If
+/// they are too many, so many of them, spread evenly.
+fn to_try(model: &Model, grouping: usize) -> Vec<Vec<u32>> {
+    let table = &model.groups.all[grouping];
+    let last = model.kinds.lines() - 1;
+    let all = table.groups.iter().map(|group| table.lines(group));
+    let mut all: Vec<&[u32]> =
+        all.filter(|x| x.len() >= 2 && x[0] != 0 && x[x.len() - 1] != last).collect();
+    all.sort_unstable();
+    let tries = all.len().min(TRIED);
+    (0..tries).map(|at| all[at * all.len() / tries].to_vec()).collect()
+}
+
+fn is_noticed(
+    model: &mut Model,
+    heard: &Heard,
+    old: &Shelf,
+    gone: &[u32],
+    is_ignored: &impl Fn(&Ghost) -> bool,
+    seed: Seed,
+) -> bool {
+    // The groups that lose lines.
+    let mut touched: Vec<(u32, u32)> = Vec::from([(0, 0)]);
+    for &line in gone {
+        touched.extend(model.groups.places(line).iter().map(|x| (x.grouping, x.group)));
+    }
+    touched.sort_unstable();
+    touched.dedup();
+
+    let mut undo: Vec<(u32, Vec<Change>)> = Vec::new();
+    let mut holes = Vec::new();
+    for &(grouping, group) in &touched {
+        let mut changes = Vec::new();
+        let table = &mut model.groups.all[grouping as usize];
+        let found = table.take_out(group, &model.kinds, gone, &mut changes);
+        holes.extend(found.into_iter().map(|hole| (grouping, group, hole)));
+        undo.push((grouping, changes));
+    }
+    let mut rules = Neighbours::new(model, gone, seed);
+    let mut ghosts: Vec<Ghost> = Vec::new();
+    for (grouping, group, hole) in &holes {
+        ghosts.extend(rules.missing_in(*grouping, *group, hole));
+    }
+    let placed = rules.placed();
+    drop(rules);
+    ghosts.extend(heard.rhythms.without(model, gone));
+    for (grouping, changes) in undo.into_iter().rev() {
+        model.groups.all[grouping as usize].put_back(changes);
+    }
+    ghosts.retain(|ghost| !ghost.is_stop);
+    is_heard(model, heard, old, gone, &touched, ghosts, &placed, is_ignored, seed)
+}
+
+/// Do the rules that see these ghosts speak, and does what they say name one of the lost lines?
+#[allow(clippy::too_many_arguments, reason = "the second half of one function")]
+fn is_heard(
+    model: &Model,
+    heard: &Heard,
+    old: &Shelf,
+    gone: &[u32],
+    touched: &[(u32, u32)],
+    mut ghosts: Vec<Ghost>,
+    placed: &[Placed],
+    is_ignored: &impl Fn(&Ghost) -> bool,
+    seed: Seed,
+) -> bool {
+    // What each rule that complains now loses and gains.
+    let mut accounts: Map<Rule, Account> = seed.map();
+    let known = |rule: &Rule| heard.accounts.get(rule).copied().unwrap_or_default();
+    for ghost in ghosts.iter().filter(|ghost| ghost.nth == 1) {
+        accounts.entry(ghost.rule).or_insert_with(|| known(&ghost.rule)).ghosts += 1;
+    }
+    for one in placed {
+        for rule in one.via.iter().chain([&one.ghost.rule]) {
+            accounts.entry(*rule).or_insert_with(|| known(rule));
+        }
+    }
+    for &line in gone {
+        let from = heard.guards.partition_point(|guard| guard.line < line);
+        let guards = heard.guards[from..].iter().take_while(|guard| guard.line == line);
+        let mut rules: Vec<Rule> =
+            guards.filter(|guard| guard.holds).map(|guard| guard.ghost.rule).collect();
+        rules.sort_unstable();
+        rules.dedup();
+        for rule in rules {
+            if let Some(account) = accounts.get_mut(&rule) {
+                account.guards = account.guards.saturating_sub(1);
+            }
+        }
+    }
+    let speaks = |accounts: &Map<Rule, Account>, rule: &Rule| {
+        accounts[rule].label(rule.family) == Some(Label::Missing)
+    };
+    for one in placed {
+        if one.via.iter().chain([&one.ghost.rule]).all(|rule| speaks(&accounts, rule)) {
+            ghosts.push(one.ghost);
+        }
+    }
+    for one in ghosts.iter().filter(|ghost| ghost.nth > 1 && !ghost.rule.family.is_rhythm()) {
+        accounts.entry(one.rule).or_default().ghosts += 1;
+    }
+    ghosts.retain(|ghost| speaks(&accounts, &ghost.rule));
+
+    // What is reported already near them competes, and takes in what is the same.
+    let new = ghosts.len();
+    let (lo, hi) = (
+        ghosts.iter().map(|ghost| ghost.gap.lo).min().unwrap_or(0),
+        ghosts.iter().map(|ghost| ghost.gap.hi).max().unwrap_or(0),
+    );
+    let whole = |ghost: &Ghost| {
+        let ends = [ghost.gap.left, ghost.gap.right];
+        ends.into_iter().flatten().all(|line| gone.binary_search(&line).is_err())
+    };
+    let near = |ghost: &&(Ghost, u32)| {
+        ghosts[..new].iter().any(|x| x.gap.lo < ghost.0.gap.hi && ghost.0.gap.lo < x.gap.hi)
+    };
+    let nearby: Vec<Ghost> = old.overlapping(lo, hi).filter(near).map(|x| x.0).collect();
+    ghosts.extend(nearby.iter().filter(|ghost| whole(ghost)));
+    let keep = settle(&ghosts, &model.kinds, seed);
+    ghosts[..new].iter().zip(keep).any(|(ghost, stays)| {
+        let grouping = ghost.gap.grouping;
+        let groups: Vec<u32> = touched.iter().filter(|x| x.0 == grouping).map(|x| x.1).collect();
+        let table = &model.groups.all[grouping as usize];
+        let is_named = |&line: &u32| {
+            ghost.gap.lo < line + 1
+                && line + 1 < ghost.gap.hi
+                && has_its_number(heard, model, ghost, line)
+                && Reader::new(line, model, heard.rhythms).recognises(ghost)
+        };
+        stays
+            && !is_ignored(ghost)
+            && (grouping == 0 || table.survives_without(&groups, gone, model.kinds.lines()))
+            && !nearby.iter().any(|other| is_like(other, ghost))
+            && gone.iter().any(is_named)
+    })
+}
+
+/// A report that knows a number must have the right one.
+fn has_its_number(heard: &Heard, model: &Model, ghost: &Ghost, line: u32) -> bool {
+    ghost.numbers.is_none_or(|numbers| {
+        let own = heard.rhythms.number_at(model, line, numbers.slot as usize);
+        let (first, last) = (numbers.first.min(numbers.last), numbers.first.max(numbers.last));
+        own.is_some_and(|own| (first..=last).contains(&own))
+    })
+}
