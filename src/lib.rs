@@ -8,11 +8,21 @@
 
 extern crate alloc;
 
+mod audit;
+mod groups;
+mod hash;
+mod kinds;
+mod learn;
 mod report;
+mod rules;
+mod settings;
 mod text;
+mod time;
+mod words;
 
 use alloc::string::String;
 
+use learn::Learned;
 pub use text::printable;
 
 /// A good run to learn from: a complete log of the same program.
@@ -57,19 +67,37 @@ impl Problem {
 pub struct Findings<'a> {
     text: &'a [u8],
     lines: u32,
+    learned: Learned,
 }
 
 pub fn examine<'a>(file: &'a [u8], options: &Options) -> Result<Findings<'a>, Problem> {
-    // Nothing is learned yet, so no option changes the answer.
-    let _ = options;
+    examine_with_seed(file, options, 0)
+}
+
+/// Only for a test. The seed changes the order in which equal things are stored, and must never
+/// change the answer.
+#[doc(hidden)]
+pub fn examine_with_seed<'a>(
+    file: &'a [u8],
+    options: &Options,
+    seed: u64,
+) -> Result<Findings<'a>, Problem> {
     let text = text::open(file)?;
-    Ok(Findings { text, lines: text::count(text, u32::MAX)? })
+    let lines = text::count(text, u32::MAX)?;
+    let learned = learn::learn(text, options.ignore, hash::Seed(seed));
+    Ok(Findings { text, lines, learned })
 }
 
 impl Findings<'_> {
     /// Lines labelled missing. More than 0 means exit code 1.
     pub fn missing(&self) -> u64 {
-        0
+        self.learned.missing()
+    }
+
+    /// Whether some kind of line in this file has this code, which was to be ignored. If not,
+    /// ignoring it did nothing.
+    pub fn ignored(&self, code: &str) -> bool {
+        self.learned.ignored.iter().any(|(known, _)| known == code)
     }
 
     /// The report for a person. Lines are cut at `width`, if there is one.
@@ -81,8 +109,7 @@ impl Findings<'_> {
 
     /// The evidence behind the report with this code, or `None` if no report has it.
     pub fn why(&self, code: &str) -> Option<String> {
-        let _ = code;
-        None
+        report::why(self, code)
     }
 
     /// Every line of the file with its promise and its number.

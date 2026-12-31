@@ -4,7 +4,7 @@ mod common;
 
 use std::fs;
 
-use common::{Folder, good, refused};
+use common::{Folder, good, jobs, refused};
 
 const HELP: &str = "\
 nor: grep for what isn't there
@@ -122,9 +122,152 @@ fn ignoring_a_code_that_matches_nothing() {
     let dir = folder("ignoring_a_code_that_matches_nothing");
     let (code, out, err) = dir.nor(&["app.log", "--ignore", "m3xf", "--ignore", "q7d2"]);
     assert_eq!((code, out.as_str()), (0, "app.log  2 lines\n"));
-    let expected = "nor: --ignore m3xf did nothing: no report has that code\n\
-                    nor: --ignore q7d2 did nothing: no report has that code\n";
+    let expected = "nor: --ignore m3xf did nothing: no line of this file has that code\n\
+                    nor: --ignore q7d2 did nothing: no line of this file has that code\n";
     assert_eq!(err, expected);
+}
+
+/// Job 4210 lacks its second line, and nothing else is missing.
+const FOUND: &str = "app.log  239 lines
+
+Missing: 1 line
+   121  2026-12-19 00:02:00 job 4210 started
+     ?  job {?} read 7 rows
+   122  2026-12-19 00:02:02 job 4210 wrote the caf\u{e9} report
+        Why: 59 of 60 times, this one stands between lines like 121 and 122. [CODE]
+";
+
+fn code_in(screen: &str) -> &str {
+    let (_, code) = screen.rsplit_once('[').unwrap();
+    code.trim_end().trim_end_matches(']')
+}
+
+#[test]
+fn a_missing_line() {
+    let dir = folder("a_missing_line");
+    dir.put("app.log", jobs(60, &[122]).join("\n") + "\n");
+    let (exit, screen, err) = dir.nor(&["app.log"]);
+    let code = code_in(&screen);
+    assert_eq!((exit, err.as_str()), (1, ""));
+    assert_eq!(screen, FOUND.replace("CODE", code));
+
+    let (exit, why, _) = dir.nor(&["app.log", "--why", code]);
+    let expected = FOUND.replace("CODE", code);
+    let expected =
+        expected.replacen("app.log  239 lines", &format!("{code}  job {{?}} read 7 rows"), 1);
+    assert_eq!((exit, why), (0, expected));
+
+    // Nothing is left to report, and no line of that kind is promised any more.
+    let ignored = format!("app.log  239 lines\n\nIgnored: {code} (1 line)\n");
+    assert_eq!(dir.nor(&["app.log", "--ignore", code]), good(&ignored));
+    let (exit, marked, _) = dir.nor(&["app.log", "--audit", "--ignore", code]);
+    assert_eq!(exit, 0);
+    let mut of_kind = marked.lines().filter(|line| line.contains("read 7 rows")).peekable();
+    assert!(of_kind.peek().is_some() && of_kind.all(|line| line.starts_with("vanish ")));
+    assert!(marked.contains("notice "), "{marked}");
+}
+
+#[test]
+fn an_audit_never_fails() {
+    let dir = folder("an_audit_never_fails");
+    dir.put("app.log", jobs(60, &[122]).join("\n") + "\n");
+    assert_eq!(dir.nor(&["app.log"]).0, 1);
+    assert_eq!(dir.nor(&["app.log", "--audit"]).0, 0);
+}
+
+/// A habit that held 58 times and failed 4 times may be a choice.
+#[test]
+fn something_unusual() {
+    let dir = folder("something_unusual");
+    dir.put("app.log", jobs(62, &[42, 90, 138, 186]).join("\n") + "\n");
+    let (code, out, _) = dir.nor(&["app.log"]);
+    assert_eq!(code, 0, "{out}");
+    assert!(out.starts_with("app.log  244 lines\n\nUnusual: 4 lines\n"), "{out}");
+    let (_, out, _) = dir.nor(&["app.log", "--json"]);
+    assert!(out.contains(r#""missing":0,"reports":[{"label":"unusual""#), "{out}");
+}
+
+/// Any of three lines may stand in one gap. That is one missing line, not one for each rule.
+#[test]
+fn several_names_for_one_line() {
+    let dir = folder("several_names_for_one_line");
+    let steps = ["sent mail", "wrote page", "made backup copy"];
+    let job = |job: usize| {
+        let number = 4000 + 7 * job;
+        ["started", steps[job % 3], "finished"].map(|step| format!("job {number} {step}"))
+    };
+    let mut lines: Vec<String> = (0..90).flat_map(job).collect();
+    lines.remove(91);
+    dir.put("app.log", lines.join("\n") + "\n");
+    let (code, out, _) = dir.nor(&["app.log"]);
+    assert_eq!(code, 1);
+    assert!(out.starts_with("app.log  269 lines\n\nMissing: 1 line\n"), "{out}");
+    assert_eq!(out.matches("\n          or job {?} ").count(), 2, "{out}");
+    assert!(out.contains("89 of 90 times"), "{out}");
+    let (_, out, _) = dir.nor(&["app.log", "--json"]);
+    assert!(
+        out.contains(r#""missing":1"#) && out.contains(r#"],"or":[{"text":"job {?} "#),
+        "{out}"
+    );
+}
+
+/// What came instead of the missing line may be named in the report too. It must not count as a
+/// time when the line was there.
+#[test]
+fn what_came_instead_is_not_counted_as_the_missing_line() {
+    let dir = folder("what_came_instead");
+    // One letter for each job. `a` and `b` run and stop for ann or for ben, `x` and `y` run for one
+    // and stop for the other, `A` and `B` are resumed and only stop. `G` lacks its third line.
+    let jobs = "bAbbbAxayBabxBybyAxxyBaaxAxybAGxyByyaAbaaAxyxBbyyByayAybaAaa";
+    let mut lines = Vec::new();
+    for (at, job) in jobs.chars().enumerate() {
+        let mut push = |step: String| lines.push(format!("job-{} {step}", 1000 + 7 * at));
+        push(if "AB".contains(job) { "resume" } else { "begin" }.into());
+        push("open".into());
+        if !"ABG".contains(job) {
+            push(format!("run for {}", if "ax".contains(job) { "ann" } else { "ben" }));
+        }
+        push(format!("stop for {}", if "ayA".contains(job) { "ann" } else { "ben" }));
+    }
+    dir.put("app.log", lines.join("\n") + "\n");
+    let out = dir.nor(&["app.log"]).1;
+    assert!(out.contains("this one came 44 times, and one like 115 came once."), "{out}");
+}
+
+/// Times may run backwards, but `time` is always the earliest and the latest.
+#[test]
+fn the_earliest_time_comes_first() {
+    let dir = folder("the_earliest_time_comes_first");
+    let mut lines = jobs(60, &[122]);
+    lines[121] = lines[121].replace("00:02:02", "00:01:57");
+    dir.put("app.log", lines.join("\n") + "\n");
+    let (_, out, _) = dir.nor(&["app.log", "--json"]);
+    let expected = r#""time":["2026-12-19 00:01:57","2026-12-19 00:02:00"]"#;
+    assert!(out.contains(expected), "{out}");
+}
+
+/// The code of a kind is made from its words, so it is the same in another file.
+#[test]
+fn a_code_stays_the_same() {
+    let dir = folder("a_code_stays_the_same");
+    let code = |count: usize| {
+        dir.put("app.log", jobs(count, &[122]).join("\n") + "\n");
+        code_in(&dir.nor(&["app.log"]).1).to_string()
+    };
+    assert_eq!(code(60), code(90));
+}
+
+/// A code that no report has, but that some line of the file has, is not worth a complaint: teams
+/// keep the flag in their CI file.
+#[test]
+fn ignoring_what_is_not_missing_today() {
+    let dir = folder("ignoring_what_is_not_missing_today");
+    dir.put("app.log", jobs(60, &[122]).join("\n") + "\n");
+    let screen = dir.nor(&["app.log"]).1;
+    dir.put("app.log", jobs(60, &[]).join("\n") + "\n");
+    let code = code_in(&screen);
+    let ignored = format!("app.log  240 lines\n\nIgnored: {code} (0 lines)\n");
+    assert_eq!(dir.nor(&["app.log", "--ignore", code]), good(&ignored));
 }
 
 #[test]
@@ -148,7 +291,8 @@ fn json() {
     let dir = folder("json");
     let start = concat!(
         r#"{"schema":1,"file":"app.log","format":"log","lines":2,"from":null,"to":null,"#,
-        r#""audit":{"one_line":{"rebuild":0,"notice":0,"vanish":2},"vanish_kinds":[],"groups":[]},"#,
+        r#""audit":{"one_line":{"rebuild":0,"notice":0,"vanish":2},"vanish_kinds":["#,
+        r#"{"code":"mxp8","text":"one","lines":1},{"code":"whmc","text":"two","lines":1}],"groups":[]},"#,
         r#""missing":0,"reports":[],"ignored":[]"#,
     );
     assert_eq!(dir.nor(&["app.log", "--json"]), good(&format!("{start}}}\n")));

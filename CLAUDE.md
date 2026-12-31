@@ -49,6 +49,7 @@ cargo test --workspace         all tests. For one part: -p norgannon, or -p scor
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all
 cargo run -- FILE              the nor command
+NOR_BLESS=1 cargo test --test screens    write the expected output anew. Then read the difference
 cargo score                    200 deletions in each file, and the limits
 cargo score --every [FILE...]  every line deleted. Rewrites score/results.txt
 cargo score --check            what CI runs: does score/results.txt still hold?
@@ -60,4 +61,4 @@ After a change to `src/` or `score/`: `cargo score --fetch` if it was never run 
 
 ## Now
 
-Session 1 is done: the command reads any file, counts its lines and prints complete JSON, but learns nothing yet, so every line is marked vanish. The scoreboard, its fake engines and its files work. `--like` answers that it is not built yet. Session 2, learning, is next.
+Sessions 1 and 2 are done: nor reads times, finds kinds of line, keys and groups, and calls a line missing or unusual by the two rules that look at both neighbours. It marks lines `notice`, never `rebuild`. The screen is a plain list. `--like` answers that it is not built yet, and a CSV is read as plain lines. Session 3, the promise, is next: the other rules, filling in words, whole groups. Until then the limits in `score/results.txt` that need those are marked `FAILS`.

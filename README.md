@@ -6,7 +6,7 @@ A log shows you what happened. It does not show you the job that started and nev
 
 It also tells you how far to trust it. Before it reports anything, it says which lines of your file could disappear without it noticing.
 
-> **You cannot use nor yet.** What is built is the measuring stick: a [scoreboard](docs/scoreboard.md) that deletes every line of its test logs, one at a time, and counts what nor notices. The command itself only counts lines so far, so it notices 0%, while a cheat that knows the answers gets 100% (`cargo score`). Learning comes next. The screen below is a design. The numbers on it are real: a prototype found them in `checkout.log`, an invented file from which five lines were left out on purpose.
+> **nor is half built.** The command already learns the habits of a log and points at lines that are missing, with a plain list for a screen. On five public logs that we developed against, it notices 52.5% of the lines when each is deleted in turn (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). It does not fill in the missing words yet, and it does not know clocks or running numbers. The screen below is still a design. The numbers on it are real: a prototype found them in `checkout.log`, an invented file from which five lines were left out on purpose.
 
 ```
 $ nor checkout.log

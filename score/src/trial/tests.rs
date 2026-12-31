@@ -246,6 +246,40 @@ fn the_right_words_must_cover_half_of_the_letters() {
     assert!(!judged(&["other", "abc defg", "other"], 1, parts()).noticed);
 }
 
+/// Speaks before and after a line is gone.
+struct SaysTwice {
+    before: [usize; 2],
+    after: Vec<[usize; 2]>,
+}
+
+impl Engine for SaysTwice {
+    fn json(&self, file: &[u8], marks: bool) -> Result<String, String> {
+        let fake = Fake::new(Act::Silent, file, &Time(None));
+        let mut answer: serde_json::Value = serde_json::from_str(&fake.json(file, marks)?).unwrap();
+        let places = if marks { vec![self.before] } else { self.after.clone() };
+        let parts = || serde_json::json!([{"fixed": "abc "}, {"unknown": true}]);
+        answer["missing"] = places.len().into();
+        answer["reports"] = places.into_iter().map(|place| says(parts(), place)).collect();
+        Ok(answer.to_string())
+    }
+}
+
+/// An old report that is open at one end may reach a line less far once a line is gone. The new one
+/// beside it must not be taken for the old one because of that.
+#[test]
+fn an_old_report_may_move_at_one_end() {
+    let lines: Vec<String> = (0..12).map(|i| format!("abc {i}")).collect();
+    let log = sample("log", &lines);
+    // Line 5 goes. In numbers of the untouched file, the places afterwards are 4 to 7 and 6 to 9.
+    let engine = SaysTwice { before: [6, 10], after: vec![[4, 6], [5, 8]] };
+    let one = Intact::open(&engine, &log, Rules::default()).unwrap().delete_one(4).unwrap();
+    assert!(one.noticed && one.extra == 0);
+    // Without a new report, the one that moved is still an old one.
+    let engine = SaysTwice { before: [6, 10], after: vec![[5, 8]] };
+    let one = Intact::open(&engine, &log, Rules::default()).unwrap().delete_one(4).unwrap();
+    assert!(!one.noticed && one.extra == 0);
+}
+
 /// The number of a long gap may stand in the middle of a line, among words that are known.
 #[test]
 fn every_number_of_a_long_gap_is_right() {

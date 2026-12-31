@@ -113,10 +113,11 @@ fn run() -> Result<ExitCode, String> {
         }
     })?;
 
-    // There are no reports yet, so no code matches one.
-    for code in &ignore {
+    for code in ignore.iter().filter(|code| !findings.ignored(code)) {
         let code = printable(code.as_bytes());
-        complain(&format!("nor: --ignore {code} did nothing: no report has that code\n"));
+        complain(&format!(
+            "nor: --ignore {code} did nothing: no line of this file has that code\n"
+        ));
     }
     if let Some(code) = &args.why {
         let Some(evidence) = findings.why(code) else {

@@ -32,34 +32,41 @@ bytes ─ lines ─ times and words ─ kinds of line ─ keys and groups ─ ru
 - A word without a digit starts out as fixed. Section 4 may turn it into a slot.
 - `rdd_2_1` is cut into `rdd`, `2` and `1`. Cut a word at `_` and `-`, never at a dot, if every part is either all digits or has no digit at all. In `req-<uuid>`, the prefix is fixed.
 
-Worth trying in session 2: the block numbers in HDFS logs can be negative (`blk_-1234`), and the prototype cuts those differently from positive ones, so one kind becomes many.
+A minus sign directly after `_` belongs to the number: `blk_-1234` is `blk` and `-1234`, just as `blk_1234` is `blk` and `1234`. The prototype left the first one whole. With this rule the HDFS sample has 17 kinds instead of 31. In the other fourteen logs the kinds are the prototype's.
 
 ## 3. Times
 
-**This part is new work.** The prototype was given each line's time by a script, with the text of the timestamp already removed and the rest of the line left alone. Do the same, but read the raw file.
+The prototype was given each line's time by a script. nor reads the raw file. In each of the 17 logs of the scoreboard it cuts out exactly what the scorer's own pattern does, in every line, and the milliseconds are those that Python reads.
 
 | Form | Example |
 |---|---|
 | ISO, with `T` or a space, `.` or `,` before the fraction, and an optional zone | `2026-12-19 14:19:16.601`, `2026-12-19T14:19:16Z`, `2026-12-19 14:19:16,601` |
 | Slashes | `2026/12/19 14:19:16`, `26/12/19 14:19:16` |
+| Apache error logs, with or without the year | `Sat Dec 19 14:19:16 2026` |
 | Syslog, no year | `Dec 19 14:19:16` |
-| Apache access and error logs | `19/Dec/2026:14:19:16 +0100`, `Sat Dec 19 14:19:16 2026` |
+| Apache access logs | `19/Dec/2026:14:19:16 +0100` |
+| Redis | `19 Dec 2026 14:19:16.601` |
 | Android | `12-19 14:19:16.601` |
 | klog | `I1219 14:19:16.601234` |
 | HDFS | `261219 141916` |
 | Seconds or milliseconds since 1970 | `1797689956`, `1797689956.601`, `1797689956601` |
 | Time of day only | `14:19:16`, `14:19:16.601`, `14:19` |
 
-Rules, none of them tested yet:
+Rules:
 
 - Try the forms in this order. Take the first one that is found at the same position in at least 80% of the first 1,000 lines that are not empty. "Position" means the number of words before it, or the number of tabs: `gh run view --log` writes job, tab, step, tab, time.
+- Cut out more than the time: a `[` or `]` that touches it, the zone (`Z`, ` UTC`, `+01:00`) and one space after it. The scorer does the same.
+- No digit may touch a time. A form without the name of a month or a year of four digits may not touch a letter either, nor be joined to another digit by `.`, `:`, `-`, `/` or `_`. This keeps out network addresses and dates in file names.
+- The weakest forms count only at the start of a line: HDFS, seconds and milliseconds since 1970, and `14:19`. Elsewhere such numbers are mostly something else, as in `file.c:14:19`.
+- Look at the first 512 bytes of a line only.
 - Some lines carry two times. OpenStack's begin with a file name that contains a date. Take the first one that matches a form.
 - A line without a time, such as a line of a stack trace, takes the time of the line above it. It is still a line of its own.
 - Count in whole milliseconds. Cut extra digits off, do not round.
 - Read a zone only if every line has one. Never guess one. Only order and distance matter.
-- Without a year, start at 2000, which is a leap year. Add a year when the time falls back by more than 300 days. Without a date, add a day when it falls back by more than 12 hours.
+- Without a year, start at 2000, which is a leap year. Add a year when the time falls back by more than 300 days. Without a date, add a day when it falls back by more than 12 hours. A jump forward of more than 350 days, or 23 hours, takes it back: it is a late line from before midnight.
 - Times may run backwards. The order of the lines is the order of the file, always. Only the clock rule looks at times.
 - With no times at all, everything works except the clock rule.
+- Not read yet: `[19-Dec-2026 14:19:16 UTC]` of PHP's error log, `12/19/2026`, and times with AM or PM. If more than a fifth of the lines have no time, as in a log full of stack traces, the file counts as one without times.
 - Test with the page's sample record too. Its lines begin with `16:30`. If that is not read as a time, every minute becomes a value, and hundreds of promises change.
 
 ## 4. Kinds of line
@@ -68,7 +75,7 @@ Work on the **set of different lines**, never in reading order. Then deleting on
 
 1. Replace every slot with a mark. Lines that now look the same share a **skeleton**. The sample logs have between 6 and 184 skeletons in 2,000 lines, so the rest is cheap.
 2. **Open single words.** Cover up one word of a skeleton. If five or more different words appear under the cover in otherwise equal skeletons, that position is a slot. A number seen there counts as three words. Repeat until nothing changes.
-3. What is left is a **kind**. Its name is its text, with `{?}` for each slot. If a slot has the same value in every line of its kind, show that value instead, as in `api POST /orders 201 {?}`. It is still a slot, and it stays out of the kind's code.
+3. What is left is a **kind**. Its name is its text, with `{?}` for each slot. If a slot has the same value in every line of its kind, show that value instead, as in `api POST /orders 201 {?}`. It is still a slot, and it stays out of the kind's code. A kind needs four lines for that, so that the value is as sure as section 11 asks.
 
 This splits too finely and never merges two true kinds, in any of the eight samples. That is the right way round: a kind split in two weakens a rule, while two kinds merged into one hide it. With a limit of three different words instead of five, kinds began to merge.
 
@@ -150,7 +157,7 @@ The second row is there for real accidents. Take away a tenth of the lines of on
 
 From one file nobody can tell a habit that broke from a choice made one time in ten, so the word is *unusual*. A good run settles it: see [compare.md](compare.md). The promise and the exit code count *missing* only.
 
-**Held and failed, on the screen.** `845 of 846` counts what its sentence says, not guards. *Held* is how often `T` really stood there, and the second number adds the times something else did. For "`a` is followed by `T`", that is `c(a,T)`, and every time `a` was followed by anything. For "`a` and `b`, with `T` between them", it is the times `a`, `T`, `b` stood in a row, and those plus `c(a,b)`. For a clock or a counter, it is the regular steps, and all of them. The guards are fewer, 838 in this example, because 7 of those 845 lines could vanish unnoticed. The limit of 20 looks at guards and ghosts only.
+**Held and failed, on the screen.** `845 of 846` counts what its sentence says, not guards. *Held* is how often `T` really stood there, and the second number adds the times something else did. For "`a` is followed by `T`", that is `c(a,T)`, and every time `a` was followed by anything. For "`a` and `b`, with `T` between them", it is the times `a`, `T`, `b` stood in a row, and those plus `c(a,b)`. If a report names several kinds, or a word is left open, all lines that fit it count as `T`. With one more line of history, nor compares only two outcomes, so the sentence says no more than that: `this one came 66 times, and the group ended once`. For a clock or a counter, it is the regular steps, and all of them. The guards are fewer, 838 in this example, because 7 of those 845 lines could vanish unnoticed. The limit of 20 looks at guards and ghosts only.
 
 Both rows also need odds of 8. So when more than about a ninth of a kind is lost, nor says nothing at all. In the example log with 845 closing lines, losing 30 is missing, losing 80 is unusual, and losing 100 is silence.
 
@@ -174,7 +181,21 @@ Leaving this out is the easiest mistake to make here, and it looks wonderful. In
 
 With these and the two points on clocks in section 7, the same 240 logs break none, for 0.6% fewer promises. On 520 new random logs of thirteen shapes, 38 of 41,719 broke, all in 7 of the logs.
 
-**Still open.** What is left happens where a rule stands exactly at a limit: the lost line tips the odds or a check of section 8 for several other lines, and the rule falls silent. Demanding two spare guards hid most of it, but costs OpenStack 550 of its 850 promises, because its rules guard 21 or 22 lines each. A better remedy to try in session 3: only for a rule with fewer than three guards to spare, take the line out of the counts, count that rule's guards again, and put it back.
+Session 2 found more, by deleting every promised line of some 2,000 small logs and 17 others:
+
+- **A report that says too little.** `open {?}` for `open door` tells nobody which line went. Promise nothing unless at least half of the line's letters would stand in the report. Words that never vary count as known. Filling in more words (section 11) wins such lines back.
+- **The neighbours meet.** Without the line, `a` and `b` stand side by side. That adds one to `c(a,b)`, and `a` or `b` may themselves be candidates for the gap. So count for a promise as it will be after the loss, not only for the line's own kind.
+- **The excuse is for counting only.** The ghosts that a rule has now are put back when its guards are counted. After a real loss they still speak against it. So a promise must also hold without the excuse.
+- **A line that explains a gap beside it.** Section 8 may excuse a gap because of a single line. Without that line the gap speaks too, and its report may take the place of the right one. So note for each excused gap whether one line alone excuses it, and which.
+- **An old report in the way.** A wide report that is there already may take in the new ghost as the same line (section 9). Then nothing new is said. Or an old report with the same words goes with the line, and the new one merely replaces it.
+- **Another rule speaks for this one.** Of the ghosts for one line only one is reported (section 9). It must have the right place and enough words too, even if its own rule guards nothing here.
+- **Another reach.** The steps of the lost line go with it, and the reach of the grouping can shrink or grow. Where a group is open, work with the least reach that may be left. With the most, an old report near the end of the file may fall silent.
+- **The whole grouping goes.** Five groups of two lines or more are needed, and a group may hold half the file at most. A line can stand at either limit.
+- **The first line of its kind.** If equal votes went to the kind that appears first, a loss could change which that is. So they go by the text of the kind.
+
+On the 1,313 small logs that showed most of these (`small:100-160` and `small:200-239`), 22 of 61,228 promises still break, 20 of them in one log. On 520 logs with seeds nobody had looked at (`small:300-339`) it was 61 of 24,574, or 2.5 in 1,000, 50 of them in one log.
+
+**Still open.** What is left happens where a rule stands exactly at a limit, as in `small/jobs-307`: the lost line tips the odds or a check of section 8 for several other lines, and the rule falls silent. Demanding two spare guards hid most of it, but costs OpenStack 550 of its 850 promises, because its rules guard 21 or 22 lines each. A better remedy to try in session 3: only for a rule with fewer than three guards to spare, take the line out of the counts, count that rule's guards again, and put it back.
 
 **The excuse.** A second, quieter version of the same mistake. Suppose a rule already has one true ghost. That gap is in `c(a,b)`, so every other line the rule watches looks a little less certain, and those close to the limit lose their guard. So, when counting what a rule guards, put its own current ghosts back first: subtract from `c(a,b)` the ghosts it now has between `a` and `b`. In the first prototype this cut broken promises from 20 to 4 in 5,757.
 
@@ -257,8 +278,9 @@ On the recordings every report is false, because nothing was deleted from them. 
 
 ## 9. One missing line, one report
 
-- Several rules often point at the same line. Merge ghosts of the same kind whose places overlap. Keep the one with the best odds whole, with its place. Narrowing the place to the overlap broke 7 of 468 promises.
-- **One gap of one group lacks one line.** The rules with and without the extra line of history may name different kinds for the same gap, and only one can be right. Keep the clearer vote. After that, a group knows more than the whole file, and two lines of history know more than one. After that, the better odds. Do the same when two groupings see sisters in overlapping places. Decide only between rules that have passed the limit, and leave the rules of section 7 out of it.
+- Several rules often point at the same line. Merge ghosts of the same kind whose places overlap. Keep one of them whole, with its place: one that is sure of every fixed word, then the one with the best odds. Narrowing the place to the overlap broke 7 of 468 promises.
+- A ghost joins others only if it can be the same line as **every one** of them. Otherwise a wide ghost, such as one for a whole day at one address, takes in the lines that two sessions of that day lack, and two missing lines give one report. In OpenSSH this broke 14 of 1,805 promises.
+- **One gap of one group lacks one line.** The rules with and without the extra line of history may name different kinds for the same gap, and only one can be right. Keep the clearer vote. After that, a group knows more than the whole file, and two lines of history know more than one. After that, the better odds. Do the same when two groupings see sisters in overlapping places, or when one of them names the other's kind among several. Otherwise one lost line was reported twice, each time under another first name. Decide only between rules that have passed the limit, and leave the rules of section 7 out of it.
 - Never merge two different keys of the same grouping. Two jobs that both lack their last line are two missing lines.
 - Never merge ghosts that one rule placed side by side in one gap.
 - A long gap in the numbers keeps its own report. A line that another rule names inside that gap is one of its lines, so do not count it twice. The prototype still does.
@@ -321,17 +343,18 @@ The same sum in floating point gave different bits in the browser and on the com
 
 - Odds are fractions. Compare `p/q` with `r/s` by comparing `p × s` with `r × q` in `u128`. At 50 million lines the largest product needs 105 bits.
 - The half becomes doubling: `c(a,b) + ½` is `(2c + 1) / 2`.
-- Votes have to be added up, and fractions with many different bottoms do not fit. So give every vote a whole weight, `c(a,T) × c(T,b) × 2³² / c(T)` rounded down, in `u128`. Use that one weight for the order of the votes and for the shares of 0.9, both at gaps and in promises. Equal weights go in the order in which the kinds first appear in the file.
+- Votes have to be added up, and fractions with many different bottoms do not fit. So give every vote a whole weight, `c(a,T) × c(T,b) × 2³² / c(T)` rounded down, in `u128`. Use that one weight for the order of the votes and for the shares of 0.9, both at gaps and in promises. Equal weights go in the order of the kinds' texts.
 - Odds of 8, 20 guards for each ghost and 90% are all comparisons of whole numbers.
 - Never print odds. The screen says "845 of 846".
 
 ## 13. Size and speed
 
-Measured on a made-up log of one million lines and 92 MB, on one thread: 21 seconds and 1.5 GB. The target is 10 seconds and 500 MB. What will get it there:
+The prototype, on a made-up log of one million lines and 92 MB, on one thread: 21 seconds and 1.5 GB. The target is 10 seconds and 500 MB. After session 2, with the neighbour rules only, a made-up log of one million lines and 76 MB takes 4.6 seconds and 536 MB. What will get it there:
 
 - Store values as places in the file, not as strings. Store slots in one flat list, not one list per line.
 - **Keep the best four candidates for each pair `(a, b)`**, the sum of all votes, and the sum for each group of sisters among the four. `c(a,b)` divides every candidate alike, so the winner is the same for every gap between that pair. The others are needed when a report names three kinds, and when a promise weighs the line's own kind again and has to compare it with the rest.
 - To find candidates for `(a, b)`, go through the shorter of two lists: what follows `a`, and what comes before `b`. Otherwise a file with one very common kind and thousands of rare ones takes a time that grows with the square of its length.
+- Two shapes are still slow, and only a hostile file has them. Hundreds of kinds that all follow each other: 480 KB take 11 seconds, because every pair looks at every kind. The four best candidates for each pair, as above, are the remedy. And lines in which each opened position opens the next: 720 KB take 4 seconds, because section 4 starts from the beginning each time. Look again only at what changed.
 - Merge ghosts in one sweep over their sorted places. Comparing each with every other is the same trap.
 - Sort before breaking ties, and never let the order of a hash map decide anything. The prototype broke this twice before anybody noticed, and scores moved by up to 24 points between two equal runs.
 
@@ -407,6 +430,7 @@ Counting numbers adds little here because these logs carry no running number. Wi
 | 3 | Shortest key |
 | 3 and 30% | Shared keys that link two columns |
 | 200 lines or 1/50 | How near a shared key must first appear |
+| 32 | Columns with which each column that shows a key is compared. Only a hostile file has more |
 | 5 | Groups of two lines or more that make a grouping |
 | 95% | Steps that define a grouping's reach, which is at least 3 lines |
 | 8 to 1 | Least odds at which a rule speaks |
@@ -427,7 +451,7 @@ Counting numbers adds little here because these logs carry no running number. Wi
 | 0.9 | Least confidence for claiming a word, and least share of the votes |
 | 300 | Examples examined for each source of a word |
 
-Keep them in one file, with these explanations. Change one only with a before and after table from `cargo score --every`.
+They are in `src/settings.rs`, with these explanations. Change one only with a before and after table from `cargo score --every`.
 
 ## 17. Whose ideas these are
 

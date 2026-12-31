@@ -1,7 +1,9 @@
 //! Lines, and making them safe to print.
 
+use alloc::borrow::Cow;
 use alloc::format;
 use alloc::string::String;
+use alloc::vec::Vec;
 
 use memchr::{memchr, memchr_iter};
 
@@ -45,6 +47,29 @@ pub fn lines(text: &[u8]) -> impl Iterator<Item = &[u8]> {
     })
 }
 
+/// The text without the codes with which programs colour their lines. Each begins with an escape
+/// character and a bracket, and ends with a letter.
+pub fn without_colour(text: &[u8]) -> Cow<'_, [u8]> {
+    let mut out = Vec::new();
+    // Up to here the text is copied, or left out.
+    let mut done = 0;
+    for start in memchr_iter(0x1b, text) {
+        let Some(code) = text[start..].strip_prefix(b"\x1b[") else { continue };
+        let Some(last) = code.iter().position(|byte| !matches!(byte, b' '..=b'?')) else {
+            break;
+        };
+        if matches!(code[last], b'@'..=b'~') {
+            out.extend(&text[done..start]);
+            done = start + 2 + last + 1;
+        }
+    }
+    if done == 0 {
+        return Cow::Borrowed(text);
+    }
+    out.extend(&text[done..]);
+    Cow::Owned(out)
+}
+
 /// Text from a file, or the name of one, made safe to print in a terminal.
 ///
 /// `\x9b` stands for a byte: a control character, or a byte that is not UTF-8. `\u{202e}` stands
@@ -86,9 +111,22 @@ pub fn is_hostile(c: char) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use alloc::vec::Vec;
-
     use super::*;
+
+    #[test]
+    fn colours() {
+        let cases: [(&[u8], &[u8]); 6] = [
+            (b"plain", b"plain"),
+            (b"\x1b[32m12:00\x1b[0m ok\n\x1b[1;31mx", b"12:00 ok\nx"),
+            (b"\x1b[\x1b[32mx", b"\x1b[x"),
+            (b"\x1b[3\n2m", b"\x1b[3\n2m"),
+            (b"\x1b]0;x\x07 \x1b[3", b"\x1b]0;x\x07 \x1b[3"),
+            (b"\x1b[K", b""),
+        ];
+        for (text, expected) in cases {
+            assert_eq!(&*without_colour(text), expected);
+        }
+    }
 
     #[test]
     fn opening() {

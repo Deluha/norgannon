@@ -1,0 +1,6 @@
+corrow-plain.log  339 lines
+
+Missing: 1 line
+   328  06:00 plate: disc 001 heard, 11 minutes
+     ?  shelf: disc {?} put back
+        Why: 44 of 45 times, this one comes after a line like 328 and ends its group. [w7ht]

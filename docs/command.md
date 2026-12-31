@@ -347,7 +347,7 @@ Positions count from 0. For a pipe, the name is `standard input`. The words are 
 | `file` | The name without its folder, or `standard input` |
 | `format` | `log` or `csv` |
 | `lines` | Lines in the file. In a CSV these include the header |
-| `from`, `to` | The first and the last time as the file writes them, or `null` if the lines carry no time |
+| `from`, `to` | The first and the last time as the file writes them, or `null` if the lines carry no time. A last line without a line end may be half written, so it is left out here and in `vanish_kinds` |
 | `missing` | Lines labelled missing, without those left out by `--ignore`. More than 0 means exit code 1 |
 | `label` | `missing`, `unusual` or `edge` |
 | `count` | How many missing lines the report stands for. 0 for a clock that stopped: it has `silent_ms` instead, the length of the silence. Also 0 if every line of the report lies in a long gap of running numbers with the same label, because the gap has counted them already |
@@ -358,6 +358,7 @@ Positions count from 0. For a pipe, the name is `standard input`. The words are 
 | `time` | The earliest and the latest moment, or `null` |
 | `place` | The line belongs after the first number and before the second. 0 is the start of the file; `lines` + 1 is its end |
 | `likely` | The line it most likely followed, judging by the usual distance from its nearest witness. The page draws it there |
+| `ignored` | One entry for each code given with `--ignore` that names a kind of line in the file: `{"code": "m3xf", "lines": 4}`, with the missing lines left out for it |
 | `like` | Only with `--like`: `{"runs": 2, "shared_percent": 100, "required": 25, "stopped_early": 9, "changed": [{"from": "added 812 packages in 12s", "to": "added 815 packages in 15s"}]}` |
 | `table` | Only for a CSV: `columns`, whether the first row is a `header`, and the grid if there is one: its key columns, step column, step, and the keys that were not judged |
 
@@ -381,7 +382,7 @@ A code names a kind of missing line, not a report number, so it stays the same w
 | `--like` | The name of the block's title line, as defined in [compare.md](compare.md) section 1. `Stopped early` has no code |
 | A table | The names of the grid's key and step columns. All holes of one grid share a code |
 
-`nor app.log --ignore m3xf` removes that kind from the reports and also from the audit, because nor no longer watches it. The screen ends with `Ignored: m3xf (4 lines)`. If a code matches nothing, say so on standard error and leave the exit code alone. Teams keep the flag in their CI file, beside a comment that says why.
+`nor app.log --ignore m3xf` removes that kind from the reports and also from the audit, because nor no longer watches it. The screen ends with `Ignored: m3xf (4 lines)`. If no kind of line in the file has the code, say so on standard error and leave the exit code alone. Teams keep the flag in their CI file, beside a comment that says why.
 
 ## 11. Colour and width
 
