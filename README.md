@@ -6,7 +6,7 @@ A log shows you what happened. It does not show you the job that started and nev
 
 It also tells you how far to trust it. Before it reports anything, it says which lines of your file could disappear without it noticing.
 
-> **nor is half built.** The command already learns the habits of a log and points at lines that are missing, with a plain list for a screen. On five public logs that we developed against, it notices 52.5% of the lines when each is deleted in turn (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). It does not fill in the missing words yet, and it does not know clocks or running numbers. The screen below is still a design. The numbers on it are real: a prototype found them in `checkout.log`, an invented file from which five lines were left out on purpose.
+> **nor is half built.** The engine works: it learns the habits of a log, points at lines that are missing, fills in the words it can be sure of, and says for every line whether it would notice its loss. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). For now it prints a plain list. The screen below is the design for the next step, and the numbers on it come from the prototype. `checkout.log` is an invented file from which five lines were left out on purpose, and nor names all five.
 
 ```
 $ nor checkout.log
@@ -39,11 +39,11 @@ How to read it: `1392` is a line of the file, with its number. The line marked `
 
 ## Does it work?
 
-The prototype was tested on the files we developed against: public sample logs, 2,000 lines each, with their timestamps read by a script. Expect less on yours. Every line was deleted in turn, everything was learned again from the damaged file, and the result was compared with what had been promised beforehand.
+nor was tested on the files we developed against: public sample logs, 2,000 lines each. Expect less on yours. Every line was deleted in turn, everything was learned again from the damaged file, and the result was compared with what had been promised beforehand.
 
 | Of 100 deleted lines in | nor puts back | nor notices | nor never knows |
 |---|---|---|---|
-| OpenSSH | 66 | 28 | 6 |
+| OpenSSH | 65 | 28 | 6 |
 | Hadoop | 67 | 13 | 20 |
 | Spark | 36 | 15 | 49 |
 | OpenStack | 31 | 12 | 57 |
@@ -54,18 +54,18 @@ The prototype was tested on the files we developed against: public sample logs, 
 They show two things.
 
 - **It depends on the log.** Some have strong habits and some have none. That is why nor starts by telling you which kind yours is.
-- **The promises hold.** nor promised to notice a line's absence about 6,000 times in these logs, and kept every promise. Small made-up logs are harder on it: there, 38 of 41,719 promises broke (`reference-engine laws`).
+- **The promises hold.** nor promised to notice a line's absence 5,858 times in these logs, and broke one of these promises. Small made-up logs are harder on it: there, 2 of 21,389 promises broke.
 
-**How often is it wrong?** With nothing deleted, the prototype calls 17 lines missing in these 16,000. Nobody has checked whether they really are. So we also recorded five complete logs of our own, about 5,900 lines from PostgreSQL, Redis, PHP and git. Every report there is false, and there were 3.
+**How often is it wrong?** With nothing deleted, nor calls 18 lines missing in these 16,000. Nobody has checked whether they really are. So we also recorded five complete logs of our own, about 5,900 lines from PostgreSQL, Redis, PHP and git. Every report there is false, and there were 3.
 
-**On logs it had never seen,** the first two of those recordings, it did worse at first: 2 broken promises and 9 false reports. Both causes were found and fixed. The other three, and one more, were recorded after that, and gave no broken promise and no line falsely called missing. [`docs/EVIDENCE.md`](docs/EVIDENCE.md) has the details.
+All of these figures come from `cargo score --every`, which writes them into [`score/results.txt`](score/results.txt).
 
-The table and the promises come from `reference-engine score`, the number of reports from `reference-engine counts`, and the screen above from `reference-engine audit`, all in [`research/engine`](research/engine).
+**On logs it had never seen,** the prototype before this engine did worse at first: 2 broken promises and 9 false reports in the first two of those recordings. Both causes were found and fixed. [`docs/EVIDENCE.md`](docs/EVIDENCE.md) has the details. This engine has not had that test yet.
 
 ## What it cannot see
 
-- **Whole stories.** Lines of one session vouch for each other. Delete all of them, and no witness is left. In the SSH log, nor noticed 32 of 200 whole sessions (`reference-engine audit`). The jobs in the screen above are an exception, because they are numbered in order.
-- **Large losses.** When a tenth of all lines of one kind go at once, it looks like a choice, not an accident. nor called it missing in 4 of 38 trials, and "unusual" in 20 more (`reference-engine accidents`). Comparing with a good run is the better test there.
+- **Whole stories.** Lines of one session vouch for each other. Delete all of them, and no witness is left. In the SSH log, nor notices 94 of 100 single lines but only 37 of 100 whole sessions and addresses (`cargo score --every`). The jobs in the screen above are an exception, because they are numbered in order.
+- **Large losses.** When a tenth of all lines of one kind go at once, it looks like a choice, not an accident. nor called it missing in 7 of 37 trials, and "unusual" in 20 more (`cargo score --every`, the first six logs above). Comparing with a good run is the better test there.
 - **A careful forger.** Somebody who knows the habits can delete around them, and somebody who can edit the file can renumber it. nor finds accidents and careless edits. It proves nothing about tampering.
 - **Things that happen once.** A line without a habit leaves no gap.
 

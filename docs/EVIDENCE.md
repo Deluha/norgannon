@@ -68,6 +68,17 @@ cargo build --release
 
 `counts` prints one row per file in seconds. `score` really deletes every line and takes up to two minutes for each file. The other commands are `audit`, `marks`, `broken`, `extra`, `groups`, `accidents`, `chunks`, `adds`, `visits`, `kinds` and `bench`. The comment at the top of `src/main.rs` says what each one does. `prep.py` also makes the numbered, renamed, random and heartbeat files.
 
+### 1.1 The real engine, session 3
+
+All the figures of the scoreboard are in [`score/results.txt`](../score/results.txt). Beside them, on 31 December 2026:
+
+| Question | Result |
+|---|---|
+| Were promises kept on small logs with seeds nobody had looked at? | All but 3 of about 41,900, on 520 logs of 111,934 lines (`cargo score --every small:500-539`). Whole groups there: none broken |
+| And on real logs that already lack lines? The logs of `score/files` and LogHub, cut to halves or thirds, with 1, 2, 5 or 10% of the lines taken out, or numbered and then thinned out | At first not: up to 78 of 456 promises broke in one file. After the corrections at the end of "The promise" in [engine.md](engine.md) section 6, none broke in the 13 worst of these files, with 200 to 450 deletions in each, and in 4 of them with every line deleted. Those files served to find the faults, so this flatters |
+| Does nor crash or contradict itself on hostile input? | One crash and four wrong counts in about 14,000 made-up files, now fixed. The same bytes with four different orders of storing. A larger test is due in session 4 |
+| One million made-up lines, 94 MB, one thread | 17 seconds and 1.3 GB, with or without `--audit --json`. Session 9 has to bring that to 10 seconds |
+
 ## 2. Comparing with good runs
 
 Eight public projects were built from scratch, four to six clean runs each, with their real tools. Two of the fixes that matter most, padded percentages and optional durations, were found on the first five projects. The last three were run afterwards without further changes.
