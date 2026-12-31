@@ -1,0 +1,326 @@
+//! From the text of a file to all that nor has to say about it.
+
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec;
+use alloc::vec::Vec;
+
+use crate::audit;
+use crate::groups::Groups;
+use crate::hash::{self, Map, Seed};
+use crate::kinds::{Kind, Kinds, Part};
+use crate::rules::neighbours::{Neighbours, count_guards};
+use crate::rules::{Family, Ghost, Label, Model, hear, merge, rank};
+use crate::settings::SURE_TENTHS;
+use crate::text;
+use crate::time::{self, Times};
+
+/// Everything is ready to be printed.
+pub struct Learned {
+    pub reports: Vec<Report>,
+    /// For each line, whether nor would notice if it were gone.
+    pub noticed: Vec<bool>,
+    /// The kinds that have lines which could vanish, commonest first.
+    pub vanish: Vec<Vanish>,
+    /// The first and the last time, as the file writes them.
+    pub span: Option<(String, String)>,
+    /// The codes to be left out that some kind of line in the file has, each with the lines that
+    /// were left out for it.
+    pub ignored: Vec<(String, u64)>,
+}
+
+pub struct Vanish {
+    pub code: String,
+    pub text: String,
+    pub lines: u32,
+}
+
+/// All missing lines of one kind.
+pub struct Report {
+    pub label: Label,
+    pub code: String,
+    /// One sentence, about the first of them.
+    pub why: String,
+    pub because: Vec<u32>,
+    pub held: u32,
+    pub of: u32,
+    pub absent: Vec<Absent>,
+}
+
+/// One missing line. All line numbers count from 1.
+pub struct Absent {
+    pub name: Name,
+    /// Other lines that may be missing instead.
+    pub or: Vec<Name>,
+    /// It belongs after the first and before the second.
+    pub place: (u32, u32),
+    pub time: Option<(String, String)>,
+    pub likely: u32,
+    /// The lines around the gap that the rule looked at.
+    pub before: Vec<u32>,
+    pub after: Option<u32>,
+}
+
+pub struct Name(pub Vec<Piece>);
+
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum Piece {
+    Fixed(Vec<u8>),
+    Value(Vec<u8>),
+    Unknown,
+}
+
+pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
+    let plain = text::without_colour(file);
+    let mut lines: Vec<&[u8]> = text::lines(&plain).collect();
+    let all = lines.len();
+    if !plain.ends_with(b"\n") {
+        // The last line may be half written. So the file is treated as if it ended before it.
+        lines.pop();
+    }
+    let times = time::read(&lines);
+    let parts: Vec<[&[u8]; 2]> = (lines.iter().enumerate())
+        .map(|(at, line)| match times.as_ref().and_then(|times| times.stamps[at]) {
+            Some(stamp) => [&line[..stamp.start as usize], &line[stamp.end as usize..]],
+            None => [*line, &[][..]],
+        })
+        .collect();
+    let kinds = Kinds::find(&parts, seed);
+    drop(parts);
+    let groups = Groups::find(&kinds, seed);
+    let model = Model { kinds, groups };
+    let codes = codes(&model.kinds);
+    let is_ignored = |ghost: &Ghost| ignore.contains(&codes[ghost.kind() as usize].as_str());
+
+    let mut rules = Neighbours::new(&model, seed);
+    let raw = rules.missing_now();
+    let guards = rules.guards();
+    drop(rules);
+    let mut accounts = count_guards(&guards, &model, seed);
+    let verdict = hear(&raw, &mut accounts, &model.kinds, seed);
+    let mut noticed =
+        audit::promises(&model, &guards, &accounts, &verdict.missing, is_ignored, seed);
+    noticed.resize(all, false);
+
+    let mut ignored: Vec<(String, u64)> = Vec::new();
+    for code in codes.iter().filter(|code| ignore.contains(&code.as_str())) {
+        ignored.push((code.clone(), 0));
+    }
+    ignored.sort_unstable();
+    let writer = Writer { model: &model, lines: &lines, times: times.as_ref(), codes: &codes };
+    let mut reports = Vec::new();
+    for (label, ghosts) in [(Label::Missing, verdict.missing), (Label::Unusual, verdict.unusual)] {
+        let mut ghosts = merge(ghosts, seed);
+        rank(&mut ghosts, &accounts);
+        for ghost in ghosts.iter().filter(|ghost| is_ignored(ghost)) {
+            let code = &codes[ghost.kind() as usize];
+            if let Ok(at) = ignored.binary_search_by(|x| x.0.cmp(code)) {
+                ignored[at].1 += 1;
+            }
+        }
+        ghosts.retain(|ghost| !is_ignored(ghost));
+        writer.reports(label, &ghosts, seed, &mut reports);
+    }
+    let vanish = writer.vanish(&noticed);
+    let span = writer.span();
+    Learned { reports, noticed, vanish, span, ignored }
+}
+
+/// A short name for each kind, made from its fixed words only, so it stays the same while the file
+/// grows. If two kinds have the same one, both get a longer one.
+fn codes(kinds: &Kinds) -> Vec<String> {
+    const LETTERS: &[u8; 27] = b"23456789bcdfghjkmnpqrstvwxz";
+    let long: Vec<String> = (0..kinds.count() as Kind)
+        .map(|kind| {
+            let mut hash = hash::of_bytes(kinds.text(kind));
+            let letter = |_| {
+                let letter = LETTERS[(hash % 27) as usize];
+                hash /= 27;
+                char::from(letter)
+            };
+            (0..13).map(letter).collect()
+        })
+        .collect();
+    let mut order: Vec<usize> = (0..long.len()).collect();
+    order.sort_unstable_by(|&x, &y| long[x].cmp(&long[y]));
+    let shared = |x: usize, y: usize| {
+        long[x].bytes().zip(long[y].bytes()).take_while(|(a, b)| a == b).count()
+    };
+    let mut length = vec![4; long.len()];
+    for pair in order.windows(2) {
+        let needed = shared(pair[0], pair[1]) + 1;
+        length[pair[0]] = needed.max(length[pair[0]]);
+        length[pair[1]] = needed.max(length[pair[1]]);
+    }
+    long.into_iter().zip(length).map(|(code, length)| code[..length.min(13)].into()).collect()
+}
+
+impl Learned {
+    /// Lines labelled missing.
+    pub fn missing(&self) -> u64 {
+        self.count(Label::Missing)
+    }
+
+    pub fn count(&self, label: Label) -> u64 {
+        let reports = self.reports.iter().filter(|report| report.label == label);
+        reports.map(|report| report.absent.len() as u64).sum()
+    }
+}
+
+struct Writer<'w, 'a> {
+    model: &'w Model<'a>,
+    lines: &'w [&'a [u8]],
+    times: Option<&'w Times>,
+    codes: &'w [String],
+}
+
+impl Writer<'_, '_> {
+    /// One report for each kind, in the order of the best ghost of each.
+    fn reports(&self, label: Label, ghosts: &[Ghost], seed: Seed, out: &mut Vec<Report>) {
+        let mut known: Map<Kind, usize> = seed.map();
+        for ghost in ghosts {
+            let absent = self.absent(ghost);
+            let at = *known.entry(ghost.kind()).or_insert_with(|| {
+                let numbers = [ghost.before, ghost.gap.left, ghost.gap.right];
+                out.push(Report {
+                    label,
+                    code: self.codes[ghost.kind() as usize].clone(),
+                    why: why(ghost),
+                    because: numbers.into_iter().flatten().map(|line| line + 1).collect(),
+                    held: ghost.held,
+                    of: ghost.of,
+                    absent: Vec::new(),
+                });
+                out.len() - 1
+            });
+            out[at].absent.push(absent);
+        }
+    }
+
+    fn absent(&self, ghost: &Ghost) -> Absent {
+        let gap = ghost.gap;
+        let time = |line: Option<u32>| {
+            let times = self.times?;
+            let stamp = |at: usize| Some((at, times.stamps[at]?));
+            // A line without a time has the time of the line above it.
+            let (at, stamp) = (0..=line? as usize).rev().find_map(stamp)?;
+            Some(string(&self.lines[at][stamp.from as usize..stamp.to as usize]))
+        };
+        let last = self.lines.len() as u32;
+        let (from, to) = (gap.lo.checked_sub(1), Some(gap.hi - 1).filter(|&line| line < last));
+        Absent {
+            name: self.name(ghost.kind(), !ghost.is_clear()),
+            or: ghost.others().map(|kind| self.name(kind, false)).collect(),
+            place: (gap.lo, gap.hi),
+            time: time(from).zip(time(to)),
+            likely: gap.left.map_or_else(|| gap.hi - 1, |line| line + 1),
+            before: [ghost.before, gap.left].into_iter().flatten().map(|line| line + 1).collect(),
+            after: gap.right.map(|line| line + 1),
+        }
+    }
+
+    /// `vague` leaves open the words in which the sisters of the kind differ.
+    fn name(&self, kind: Kind, vague: bool) -> Name {
+        let kinds = &self.model.kinds;
+        let mut pieces: Vec<Piece> = Vec::new();
+        for part in kinds.parts(kind) {
+            match (part, pieces.last_mut()) {
+                (Part::Differs(_), _) if vague => pieces.push(Piece::Unknown),
+                (Part::Fixed(text) | Part::Differs(text), Some(Piece::Fixed(last))) => {
+                    last.extend(text);
+                }
+                (Part::Fixed(text) | Part::Differs(text), _) => {
+                    pieces.push(Piece::Fixed(text.to_vec()));
+                }
+                (Part::Slot(slot), _) => pieces.push(match self.only_value(kind, slot) {
+                    Some(value) => Piece::Value(value.to_vec()),
+                    None => Piece::Unknown,
+                }),
+            }
+        }
+        Name(pieces)
+    }
+
+    /// The value of a slot if it is the same in every line of the kind, and there are enough of
+    /// them to claim it: with `n` right out of `n`, the confidence is `(n + 1/2) / (n + 1)`.
+    fn only_value(&self, kind: Kind, slot: usize) -> Option<&[u8]> {
+        let kinds = &self.model.kinds;
+        let lines = kinds.lines_of(kind);
+        let n = lines.len() as u64;
+        let value = kinds.slots(lines[0])[slot];
+        let is_sure = 10 * (2 * n + 1) >= SURE_TENTHS * 2 * (n + 1);
+        let is_only = is_sure && lines.iter().all(|&line| kinds.slots(line)[slot] == value);
+        is_only.then(|| kinds.values[value as usize])
+    }
+
+    fn vanish(&self, noticed: &[bool]) -> Vec<Vanish> {
+        let kinds = &self.model.kinds;
+        let lost = |kind: Kind| {
+            let lines = kinds.lines_of(kind).iter();
+            lines.filter(|&&line| !noticed[line as usize]).count() as u32
+        };
+        let mut found: Vec<(u32, Kind)> =
+            (0..kinds.count() as Kind).map(|kind| (lost(kind), kind)).collect();
+        found.retain(|(lines, _)| *lines > 0);
+        found.sort_unstable_by_key(|&(lines, kind)| (u32::MAX - lines, kind));
+        let about = |(lines, kind)| Vanish {
+            code: self.codes[kind as usize].clone(),
+            text: self.name(kind, false).text(),
+            lines,
+        };
+        found.into_iter().map(about).collect()
+    }
+
+    fn span(&self) -> Option<(String, String)> {
+        let stamps = &self.times?.stamps;
+        let mut timed = self.lines.iter().zip(stamps).filter_map(|(line, stamp)| {
+            stamp.map(|stamp| string(&line[stamp.from as usize..stamp.to as usize]))
+        });
+        let first = timed.next()?;
+        let last = timed.next_back().unwrap_or_else(|| first.clone());
+        Some((first, last))
+    }
+}
+
+/// Bytes that are not UTF-8 become U+FFFD here. The JSON cannot hold them.
+fn string(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
+}
+
+impl Name {
+    pub fn text(&self) -> String {
+        let piece = |piece: &Piece| match piece {
+            Piece::Fixed(text) | Piece::Value(text) => string(text),
+            Piece::Unknown => "{?}".to_string(),
+        };
+        self.0.iter().map(piece).collect()
+    }
+}
+
+fn why(ghost: &Ghost) -> String {
+    let (held, of) = (ghost.held, ghost.of);
+    let line = |line: Option<u32>| line.map(|line| line + 1);
+    let (before, left, right) = (line(ghost.before), line(ghost.gap.left), line(ghost.gap.right));
+    let times = format!("{held} of {of} times");
+    if ghost.rule.family == Family::BetweenAfterTwo {
+        let start = match (before, left) {
+            (Some(before), Some(left)) => format!("After lines like {before} and {left}"),
+            (_, left) => format!("After a line like {} that begins a group", left.unwrap_or(0)),
+        };
+        let end = match right {
+            Some(right) => format!("one like {right}"),
+            None => "the end of the group".into(),
+        };
+        return format!("{start}, this one comes next {times}, and not {end}.");
+    }
+    match (left, right) {
+        (Some(left), Some(right)) => {
+            format!("{times}, this one stands between lines like {left} and {right}.")
+        }
+        (Some(left), None) => format!("{times}, a group that comes to {left} ends with this one."),
+        (_, right) => {
+            let right = right.unwrap_or(0);
+            format!("{times}, a group that comes to {right} begins with this one.")
+        }
+    }
+}

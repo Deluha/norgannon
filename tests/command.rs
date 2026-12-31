@@ -122,8 +122,8 @@ fn ignoring_a_code_that_matches_nothing() {
     let dir = folder("ignoring_a_code_that_matches_nothing");
     let (code, out, err) = dir.nor(&["app.log", "--ignore", "m3xf", "--ignore", "q7d2"]);
     assert_eq!((code, out.as_str()), (0, "app.log  2 lines\n"));
-    let expected = "nor: --ignore m3xf did nothing: no report has that code\n\
-                    nor: --ignore q7d2 did nothing: no report has that code\n";
+    let expected = "nor: --ignore m3xf did nothing: no line of this file has that code\n\
+                    nor: --ignore q7d2 did nothing: no line of this file has that code\n";
     assert_eq!(err, expected);
 }
 

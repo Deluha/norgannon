@@ -2,23 +2,116 @@
 
 use alloc::format;
 use alloc::string::{String, ToString};
+use alloc::vec::Vec;
 
+use crate::learn::{Absent, Learned, Name, Piece, Report};
+use crate::rules::Label;
 use crate::text::{self, printable, push_printable};
 use crate::{Findings, Problem};
 
 /// Line numbers are at least this wide, so that they stand in one column in most files.
 const NUMBER: usize = 6;
 
+/// A plain list of what is missing. The proper screen comes in session 4.
 pub fn screen(found: &Findings, name: &str) -> String {
-    let unit = if found.lines == 1 { "line" } else { "lines" };
-    format!("{}  {} {unit}\n", printable(name.as_bytes()), thousands(found.lines))
+    let lines = u64::from(found.lines);
+    let mut out = format!("{}  {}\n", printable(name.as_bytes()), lines_of(lines));
+    let file = Numbered::new(found);
+    for (label, title) in [(Label::Missing, "Missing"), (Label::Unusual, "Unusual")] {
+        let count = found.learned.count(label);
+        if count > 0 {
+            out.push_str(&format!("\n{title}: {}\n", lines_of(count)));
+        }
+        for report in found.learned.reports.iter().filter(|report| report.label == label) {
+            report.absent.iter().for_each(|absent| file.push(&mut out, absent));
+            file.push_why(&mut out, report);
+        }
+    }
+    for (code, lines) in &found.learned.ignored {
+        out.push_str(&format!("\nIgnored: {code} ({})\n", lines_of(*lines)));
+    }
+    out
+}
+
+pub fn why(found: &Findings, code: &str) -> Option<String> {
+    let file = Numbered::new(found);
+    let mut reports = found.learned.reports.iter().filter(|report| report.code == code).peekable();
+    let first = reports.peek()?;
+    let mut out = format!("{code}  ");
+    push_name(&mut out, &first.absent[0].name);
+    out.push('\n');
+    for report in reports {
+        let title = if report.label == Label::Missing { "Missing" } else { "Unusual" };
+        out.push_str(&format!("\n{title}: {}\n", lines_of(report.absent.len() as u64)));
+        report.absent.iter().for_each(|absent| file.push(&mut out, absent));
+        file.push_why(&mut out, report);
+    }
+    Some(out)
+}
+
+fn lines_of(count: u64) -> String {
+    format!("{} {}", thousands(count), if count == 1 { "line" } else { "lines" })
+}
+
+/// The lines of the file, to be shown by their numbers.
+struct Numbered<'a> {
+    lines: Vec<&'a [u8]>,
+    width: usize,
+}
+
+impl<'a> Numbered<'a> {
+    fn new(found: &Findings<'a>) -> Self {
+        let is_needed = !found.learned.reports.is_empty();
+        let lines = if is_needed { text::lines(found.text).collect() } else { Vec::new() };
+        Numbered { lines, width: found.lines.to_string().len().max(NUMBER) }
+    }
+
+    /// The missing line between those that it was judged by.
+    fn push(&self, out: &mut String, absent: &Absent) {
+        let width = self.width;
+        let show = |out: &mut String, number: u32| {
+            out.push_str(&format!("{number:>width$}  "));
+            push_printable(out, self.lines[number as usize - 1]);
+            out.push('\n');
+        };
+        absent.before.iter().for_each(|&number| show(out, number));
+        out.push_str(&format!("{:>width$}  ", "?"));
+        push_name(out, &absent.name);
+        for name in &absent.or {
+            out.push_str(&format!("\n{:width$}    or ", ""));
+            push_name(out, name);
+        }
+        out.push('\n');
+        absent.after.iter().for_each(|&number| show(out, number));
+    }
+
+    fn push_why(&self, out: &mut String, report: &Report) {
+        out.push_str(&format!(
+            "{:1$}Why: {2} [{3}]\n",
+            "",
+            self.width + 2,
+            report.why,
+            report.code
+        ));
+    }
+}
+
+fn push_name(out: &mut String, name: &Name) {
+    for piece in &name.0 {
+        match piece {
+            Piece::Fixed(text) | Piece::Value(text) => push_printable(out, text),
+            Piece::Unknown => out.push_str("{?}"),
+        }
+    }
 }
 
 pub fn marks(found: &Findings) -> String {
     let width = found.lines.to_string().len().max(NUMBER);
     let mut out = String::new();
-    for (line, number) in text::lines(found.text).zip(1u32..) {
-        out.push_str(&format!("{:<7} {number:>width$}  ", "vanish"));
+    let lines = text::lines(found.text).zip(&found.learned.noticed);
+    for ((line, noticed), number) in lines.zip(1u32..) {
+        let mark = if *noticed { "notice" } else { "vanish" };
+        out.push_str(&format!("{mark:<7} {number:>width$}  "));
         push_printable(&mut out, line);
         out.push('\n');
     }
@@ -26,31 +119,99 @@ pub fn marks(found: &Findings) -> String {
 }
 
 pub fn json(found: &Findings, name: &str, marks: bool) -> String {
-    let lines = found.lines;
+    let Learned { reports, noticed, vanish, span, ignored } = &found.learned;
     let mut out = String::from(r#"{"schema":1,"file":"#);
     push_json(&mut out, name);
+    out.push_str(&format!(r#","format":"log","lines":{}"#, found.lines));
+    for (key, time) in [("from", span.as_ref().map(|x| &x.0)), ("to", span.as_ref().map(|x| &x.1))]
+    {
+        out.push_str(&format!(",\"{key}\":"));
+        match time {
+            Some(time) => push_json(&mut out, time),
+            None => out.push_str("null"),
+        }
+    }
+    let kept = noticed.iter().filter(|noticed| **noticed).count();
     out.push_str(&format!(
-        concat!(
-            r#","format":"log","lines":{},"from":null,"to":null,"#,
-            r#""audit":{{"one_line":{{"rebuild":0,"notice":0,"vanish":{}}},"#,
-            r#""vanish_kinds":[],"groups":[]}},"missing":{},"reports":[],"ignored":[]"#,
-        ),
-        lines,
-        lines,
-        found.missing(),
+        r#","audit":{{"one_line":{{"rebuild":0,"notice":{kept},"vanish":{}}},"vanish_kinds":"#,
+        noticed.len() - kept,
     ));
+    push_list(&mut out, vanish, |out, kind| {
+        out.push_str(&format!(r#"{{"code":"{}","text":"#, kind.code));
+        push_json(out, &kind.text);
+        out.push_str(&format!(r#","lines":{}}}"#, kind.lines));
+    });
+    out.push_str(&format!(r#","groups":[]}},"missing":{},"reports":"#, found.missing()));
+    push_list(&mut out, reports, push_report);
+    out.push_str(r#","ignored":"#);
+    push_list(&mut out, ignored, |out, (code, lines)| {
+        out.push_str(&format!(r#"{{"code":"{code}","lines":{lines}}}"#));
+    });
     if marks {
         out.push_str(r#","marks":""#);
-        out.extend((0..lines).map(|_| 'v'));
-        out.push_str(r#"","held_by":["#);
-        for line in 0..lines {
-            out.push_str(if line == 0 { "" } else { "," });
-            out.push_str(r#"{"reasons":[],"more":0}"#);
-        }
-        out.push(']');
+        out.extend(noticed.iter().map(|&noticed| if noticed { 'n' } else { 'v' }));
+        out.push_str(r#"","held_by":"#);
+        push_list(&mut out, noticed, |out, _| out.push_str(r#"{"reasons":[],"more":0}"#));
     }
     out.push('}');
     out
+}
+
+fn push_list<T>(out: &mut String, all: &[T], mut push: impl FnMut(&mut String, &T)) {
+    out.push('[');
+    for (at, one) in all.iter().enumerate() {
+        out.push_str(if at == 0 { "" } else { "," });
+        push(out, one);
+    }
+    out.push(']');
+}
+
+fn push_report(out: &mut String, report: &Report) {
+    let label = if report.label == Label::Missing { "missing" } else { "unusual" };
+    let Report { code, held, of, absent, .. } = report;
+    out.push_str(&format!(r#"{{"label":"{label}","code":"{code}","count":{},"#, absent.len()));
+    out.push_str(r#""why":"#);
+    push_json(out, &report.why);
+    out.push_str(r#","because":"#);
+    push_list(out, &report.because, |out, line| out.push_str(&line.to_string()));
+    out.push_str(&format!(r#","held":{held},"of":{of},"absent":"#));
+    push_list(out, absent, push_absent);
+    out.push('}');
+}
+
+fn push_absent(out: &mut String, absent: &Absent) {
+    out.push('{');
+    push_json_name(out, &absent.name);
+    if !absent.or.is_empty() {
+        out.push_str(r#","or":"#);
+        push_list(out, &absent.or, |out, name| {
+            out.push('{');
+            push_json_name(out, name);
+            out.push('}');
+        });
+    }
+    out.push_str(&format!(r#","place":[{},{}],"time":"#, absent.place.0, absent.place.1));
+    match &absent.time {
+        Some((from, to)) => push_list(out, &[from, to], |out, time| push_json(out, time)),
+        None => out.push_str("null"),
+    }
+    out.push_str(&format!(r#","likely":{}}}"#, absent.likely));
+}
+
+fn push_json_name(out: &mut String, name: &Name) {
+    out.push_str(r#""text":"#);
+    push_json(out, &name.text());
+    out.push_str(r#","parts":"#);
+    push_list(out, &name.0, |out, piece| {
+        let (key, text) = match piece {
+            Piece::Fixed(text) => ("fixed", text),
+            Piece::Value(text) => ("value", text),
+            Piece::Unknown => return out.push_str(r#"{"unknown":true}"#),
+        };
+        out.push_str(&format!(r#"{{"{key}":"#));
+        push_json(out, &String::from_utf8_lossy(text));
+        out.push('}');
+    });
 }
 
 pub fn problem(problem: &Problem, name: &str) -> String {
@@ -61,14 +222,14 @@ pub fn problem(problem: &Problem, name: &str) -> String {
             format!("{name} looks binary (zero byte at position {at}). Nothing was read.")
         }
         Problem::TooLong { limit } => {
-            let limit = thousands(limit);
+            let limit = thousands(u64::from(limit));
             format!("{name} has more than {limit} lines. Split it by time and check each part.")
         }
     }
 }
 
 /// `2229` as `2,229`.
-fn thousands(number: u32) -> String {
+fn thousands(number: u64) -> String {
     let digits = number.to_string();
     let mut out = String::new();
     for (at, digit) in digits.chars().enumerate() {
@@ -105,7 +266,7 @@ mod tests {
 
     #[test]
     fn numbers_have_commas() {
-        let shown = [0, 999, 1000, 2229, 100_000, u32::MAX].map(thousands);
+        let shown = [0, 999, 1000, 2229, 100_000, u64::from(u32::MAX)].map(thousands);
         assert_eq!(shown, ["0", "999", "1,000", "2,229", "100,000", "4,294,967,295"]);
     }
 
