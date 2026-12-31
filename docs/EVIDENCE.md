@@ -2,7 +2,7 @@
 
 What was measured during planning, how to repeat it, and what nobody has tested. All of it comes from throwaway experiments, now in [`research/`](../research/), run in a four-core Linux container on 24 December 2026. None of it is product code.
 
-A number belongs here only if a script produced it. Later sessions replace these figures with their own.
+A number belongs here only if a script produced it. The figures of section 1 are the prototype's. Those of the real engine are in [`score/results.txt`](../score/results.txt), and section 1.1 has what session 3 measured beside them.
 
 Where a document says "first prototype", the figure comes from an earlier version that is not in the repository. It could not be measured again with the final one, or was not worth it.
 
@@ -55,7 +55,7 @@ Nine logs from one container are few, and all nine programs did made-up work. pi
 
 ### To repeat it
 
-In `research/engine`:
+The prototype was deleted in session 3, when the real engine had replaced it. `git checkout 0c7e78b -- research/engine` brings it back. Then, in that folder:
 
 ```
 ./fetch.sh                             downloads the LogHub samples. Research use only: never commit them

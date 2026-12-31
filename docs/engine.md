@@ -2,7 +2,7 @@
 
 How nor learns the habits of a log, finds the lines that are missing, and knows in advance which ones it would miss. Tables use a different and simpler method: see [tables.md](tables.md).
 
-A working prototype is in [`research/engine/`](../research/engine/). Where this page and the prototype disagree about a detail, the prototype is what produced the numbers. Read it for behaviour, then write your own.
+The engine is in [`src/`](../src/). Where this page says *the prototype*, it means an experiment from the planning session, which the engine replaced in session 3: [EVIDENCE.md](EVIDENCE.md) section 1 says how to see it.
 
 ## 1. The whole thing on one page
 
@@ -202,7 +202,15 @@ Session 3 found four more, on 1,300 small logs that nobody had looked at:
 - **The edge of the file.** A group near the end of the file is not judged, because more lines may follow it. When the reach shrinks by a line, it is. Count what the rules would say about such groups as ghosts already. And a guard that needs to know where its group starts or ends holds only if that is still known with the greatest reach.
 - **A clock whose usual step moves.** Then other lines lose their regular steps too. A line is a firm guard only if both its own steps still fit at both ends of the range of section 7.
 
-With these, the remedy planned here before, to count the guards of a rule anew without the line, was not needed.
+Then the engine was tried on logs that already lack lines: real ones cut into pieces, with 1, 2, 5 or 10% of the lines taken out, or numbered first. There many rules have ghosts and stand near their limits, and up to 1 promise in 6 broke. What helped:
+
+- **Count again without the line.** For a rule that would have 8 guards or fewer to spare, take the line out of the counts, ask the rule about all its gaps and all its guards again, and put the line back. It says exactly whether the rule still speaks. A rule with more than 500 guards promises nothing when it stands at its limit: counting again would take too long.
+- **A gap that changes hands.** Where the votes are close, the loss of one line can change the winner at other gaps too. And a habit gets clearer when one of its exceptions goes, so odds that were just too low can become good enough. Such gaps count as ghosts beforehand.
+- **A name that drops out.** Of three names in a report, the last may be missing after the loss. A guard is firm only if its line would still be named.
+- **What decides between two rules** is the odds that the report will have. Those leave out no ghosts. The excuse serves only to count guards.
+- **Two reports become one through a third.** If a rule joins two others that do not overlap, the first of the three speaks for all, and its place must be right.
+- **A number that another report takes.** One more absent number changes which report gets which. Promise nothing if an old report could take the new number.
+- **One reason leans on another.** Section 8 may find two lines that excuse a gap, and the second is a reason only because of the first. So note such a gap for each of them.
 
 **The excuse.** A second, quieter version of the same mistake. Suppose a rule already has one true ghost. That gap is in `c(a,b)`, so every other line the rule watches looks a little less certain, and those close to the limit lose their guard. So, when counting what a rule guards, put its own current ghosts back first: subtract from `c(a,b)` the ghosts it now has between `a` and `b`. In the first prototype this cut broken promises from 20 to 4 in 5,757.
 
@@ -237,13 +245,13 @@ Two neighbours that lie `k` steps apart, with `k` from 2 to 50, miss `k − 1` l
 
 A silence of more than 50 steps, or one of 5 steps and more that is not a whole number of them, looks more like a program that stopped than like lost lines. Report it once, as *unusual*, and leave it out of the count of ghosts. If the same rule finds three or more of these, the program has a habit of stopping: report none. On a made-up service, one stop of three hours gives one report, and a machine switched off every night gives none.
 
-Now and then a program comes back in step by chance. So once a clock has stopped three times out of step, its silences of 5 steps and more count as stops as well, whole or not. The same goes for a clock so fast that a tolerance of one second lets nearly every silence look whole: a usual step of 4 seconds or less.
+Now and then a program comes back in step by chance. So once a clock has stopped three times out of step, its silences of 5 steps and more count as stops as well, whole or not. The same goes for a clock so fast that a tolerance of one second lets nearly every silence look whole: a usual step under 6 seconds.
 
 A clock that is not heard any more for more than 50 steps before the file ends has stopped too. Only in the whole file, because a job may end.
 
 **What counts upwards.** The same for every whole-number slot, with the number in place of the time. The usual step is the commonest one that is not zero, and regular means exactly that.
 
-Numbers do not move while a program is down, so here a long gap does mean lost lines. Above 50 steps, make one report for the whole gap, with the first number, the last and the count. It counts as one ghost and is *missing*. If more lines would be missing than the file has, the counter was probably set anew: make it *unusual*.
+Numbers do not move while a program is down, so here a long gap does mean lost lines. Above 50 steps, make one report for the whole gap, with the first number, the last and the count. It counts as one ghost and is *missing*. If more lines would be missing than the file has, the counter was probably set anew: make it *unusual*. The same if all long gaps of one rule together would hold more lines than the file has.
 
 A number that is due may be standing somewhere else. It is not missing if it is found:
 
@@ -254,6 +262,7 @@ A number that is due may be standing somewhere else. It is not missing if it is 
 
 - It knows the number of a missing line and never guesses the kind. A report that gives only the number still counts as noticing, because no other line has it.
 - It is no key. Another counter that passes the same numbers would seem to belong to the same groups.
+- It is no such number if the same ones come again and again: at least 90% must differ, or the count falls back at most once in 100 lines.
 - No single kind may then use that number as a sequence of its own. A kind that comes in bursts would miss every number that other kinds used in between.
 - Every other rule may ask it. If exactly one number is absent where a line is missing, that is its number.
 - Each absent number is one line. A report that names a line takes one of them, and those left over are printed alone.
@@ -287,6 +296,8 @@ What the checks are worth, with nothing deleted. This was measured one version e
 
 On the recordings every report is false, because nothing was deleted from them. So the first check costs promises there and is worth it.
 
+**Known false reports**, found by the review of session 3 on made-up logs that lack nothing. In a job with an optional step, `sent` may be called *unusual* before that step. An identifier of hexadecimal digits that happens to have only letters, such as `dbdefb`, is taken for a word: its line becomes a kind of its own and is missed where it stands. In both cases the cure would touch a settled rule.
+
 **What still slips through.** The three false reports on the recordings have two causes. One PostgreSQL session of 284 closed without sending a statement, which looks exactly like a statement that got lost. And twice two Redis clients overlapped: open, open, close, close. Their lines share no key, so nor sees an "open" without its "close".
 
 ## 9. One missing line, one report
@@ -294,6 +305,7 @@ On the recordings every report is false, because nothing was deleted from them. 
 - Several rules often point at the same line. Merge ghosts of the same kind whose places overlap. Keep one of them whole, with its place: one that is sure of every fixed word, then the one with the best odds. Narrowing the place to the overlap broke 7 of 468 promises.
 - A ghost joins others only if it can be the same line as **every one** of them. Otherwise a wide ghost, such as one for a whole day at one address, takes in the lines that two sessions of that day lack, and two missing lines give one report. In OpenSSH this broke 14 of 1,805 promises.
 - **One gap of one group lacks one line.** The rules with and without the extra line of history may name different kinds for the same gap, and only one can be right. Keep the clearer vote. After that, a group knows more than the whole file, and two lines of history know more than one. After that, the better odds. Do the same when two groupings see sisters in overlapping places, or when one of them names the other's kind among several. Otherwise one lost line was reported twice, each time under another first name. Decide only between rules that have passed the limit, and leave the rules of section 7 out of it.
+- In a group, `T` may be expected directly after `a`, and also after the line that follows `a`. That is one missing line in two gaps side by side. The rule that looks at one side gives way.
 - Never merge two different keys of the same grouping. Two jobs that both lack their last line are two missing lines.
 - Never merge ghosts that one rule placed side by side in one gap.
 - In the whole file, the rule about the line before a gap and the rule about the line after it can name two places, because other jobs write in between. If a rule that knows the job rests on the same line as one of them, that one says the same.
@@ -327,7 +339,7 @@ Try only groups of two lines or more that hold neither the first nor the last li
 3. For each rule that raises one, subtract the guards that went with the group and add its new ghosts. It must still pass the limit of 20. A new ghost counts only if it names one of the group's lines, in its place.
 4. Put everything back.
 
-Kinds and keys stay as they were. Tested against really deleting the group and learning everything again: the same verdict for 675 of 677 groups on six LogHub files, for all 295 in the two example logs, and for 109 of 110 in our recordings. Of the other three, two were noticed without having been promised. One, in PostgreSQL, was promised and not noticed.
+Count only firm guards, as for a single line. Kinds and keys stay as they were. The prototype was tested against really deleting the group and learning everything again: the same verdict for 675 of 677 groups on six LogHub files, for all 295 in the two example logs, and for 109 of 110 in our recordings. Of the other three, two were noticed without having been promised. One, in PostgreSQL, was promised and not noticed.
 
 Only the neighbourhood of each removed line is touched, so the cost follows the size of the group, not of the file. On screen, try every group of a grouping up to 200, otherwise 200 spread evenly by position, and say how many were tried.
 
@@ -362,13 +374,13 @@ The same sum in floating point gave different bits in the browser and on the com
 
 - Odds are fractions. Compare `p/q` with `r/s` by comparing `p × s` with `r × q` in `u128`. At 50 million lines the largest product needs 105 bits.
 - The half becomes doubling: `c(a,b) + ½` is `(2c + 1) / 2`.
-- Votes have to be added up, and fractions with many different bottoms do not fit. So give every vote a whole weight, `c(a,T) × c(T,b) × 2³² / c(T)` rounded down, in `u128`. Use that one weight for the order of the votes and for the shares of 0.9, both at gaps and in promises. Equal weights go in the order of the kinds' texts.
+- Votes have to be added up, and fractions with many different bottoms do not fit. So give every vote a whole weight, `c(a,T) × c(T,b) × 2³² / c(T)` rounded down, in `u128`. Use that one weight for the order of the votes and for the shares of 0.9, both at gaps and in promises. Of equal weights the commoner kind comes first, and only then the order of the texts: other words must not change the answer.
 - Odds of 8, 20 guards for each ghost and 90% are all comparisons of whole numbers.
 - Never print odds. The screen says "845 of 846".
 
 ## 13. Size and speed
 
-The prototype, on a made-up log of one million lines and 92 MB, on one thread: 21 seconds and 1.5 GB. The target is 10 seconds and 500 MB. After session 2, with the neighbour rules only, a made-up log of one million lines and 76 MB takes 4.6 seconds and 536 MB. What will get it there:
+The prototype, on a made-up log of one million lines and 92 MB, on one thread: 21 seconds and 1.5 GB. The target is 10 seconds and 500 MB. After session 2, with the neighbour rules only, a made-up log of one million lines and 76 MB takes 4.6 seconds and 536 MB. With all rules, the promise and the words, another one of 94 MB takes 16 seconds and 1.3 GB. What will get it there:
 
 - Store values as places in the file, not as strings. Store slots in one flat list, not one list per line.
 - **Keep the best four candidates for each pair `(a, b)`**, the sum of all votes, and the sum for each group of sisters among the four. `c(a,b)` divides every candidate alike, so the winner is the same for every gap between that pair. The others are needed when a report names three kinds, and when a promise weighs the line's own kind again and has to compare it with the rest.
@@ -466,6 +478,10 @@ Counting numbers adds little here because these logs carry no running number. Wi
 | 3 | Different kinds that one report may name |
 | 3, and 90% | Leading numbers tried as one sequence through all kinds, and the lines that must have it |
 | 8 | Lines of a rhythm, either side of a gap, where a number may stand out of order |
+| 6 | How many times longer than its tolerance the step of a clock must be before long silences count as lost lines |
+| 64 | Lines with the number that is due that are looked at, before it is taken for present |
+| 8 | Guards to spare below which a rule is counted again without the line |
+| 500 | Guards above which that takes too long |
 | 40 | Places searched on either side for a line that moved, not counting the line under test |
 | 0.9 | Least confidence for claiming a word, and least share of the votes |
 | 256 | Groups examined for what the lines of one group know about each other |

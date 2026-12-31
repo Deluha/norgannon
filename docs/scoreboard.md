@@ -73,7 +73,7 @@ For a CSV, the row's key and date replace the place, and rebuilt means the key a
 
 The five LogHub files are OpenSSH, Spark, Hadoop, OpenStack and Linux, 2,000 lines each. Apache, HDFS and Zookeeper are also run and always shown. nor finds little or nothing in them, and hiding that would be dishonest.
 
-The limits sit a few points below the prototype in `research/engine`, to leave room for real timestamp reading and a clean rewrite. Raise them when the real engine passes them.
+The limits sit a few points below the prototype, to leave room for real timestamp reading and a clean rewrite. Raise them when the real engine passes them.
 
 ## 3. Commands
 

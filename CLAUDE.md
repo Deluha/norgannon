@@ -52,7 +52,8 @@ cargo run -- FILE              the nor command
 NOR_BLESS=1 cargo test --test screens    write the expected output anew. Then read the difference
 cargo score                    200 deletions in each file, and the limits
 cargo score --every [FILE...]  every line deleted. Rewrites score/results.txt
-cargo score --check            what CI runs: does score/results.txt still hold?
+cargo score --check            what CI runs: is score/results.txt still true, and does every limit hold?
+cargo test -p score laws       law 1 and law 5. Prints the lists of known exceptions anew if they changed
 cargo score --fetch            download LogHub into score/fetched, once for each new machine
 cargo score --line FILE:N      one deletion explained
 ```
@@ -61,4 +62,4 @@ After a change to `src/` or `score/`: `cargo score --fetch` if it was never run 
 
 ## Now
 
-Sessions 1 and 2 are done: nor reads times, finds kinds of line, keys and groups, and calls a line missing or unusual by the two rules that look at both neighbours. It marks lines `notice`, never `rebuild`. The screen is a plain list. `--like` answers that it is not built yet, and a CSV is read as plain lines. Session 3, the promise, is next: the other rules, filling in words, whole groups. Until then the limits in `score/results.txt` that need those are marked `FAILS`.
+Sessions 1 to 3 are done. nor learns all the rules of `docs/engine.md`: both neighbours, one side, several lines in one gap, clocks and running numbers. It fills in the words of a missing line. It marks every line `rebuild`, `notice` or `vanish`, says why (`held_by`), and tries whole groups. Every limit in `score/results.txt` holds, and `cargo score --check` fails if one no longer does. Session 4, the screen, is next: the screen is still a plain list. `--like` answers that it is not built yet, and a CSV is read as plain lines.
