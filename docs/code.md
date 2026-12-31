@@ -16,8 +16,10 @@ src/time.rs             finding and reading timestamps
 src/kinds.rs            kinds of line
 src/groups.rs           keys and groups
 src/rules/mod.rs        what every rule shares: who may speak, "is it really missing?", one report per line
-src/rules/{neighbours,clock,number}.rs
-src/audit.rs            the promise for each line, and for whole groups
+src/rules/neighbours.rs what belongs between two lines, or beside one
+src/rules/rhythm.rs     clocks, and numbers that count
+src/audit.rs            the promise for each line
+src/whole.rs            the promise for whole groups
 src/rebuild.rs          filling in the words of a missing line
 src/like.rs             comparing with good runs
 src/table.rs            CSV: reading, grids, totals, numbering gaps

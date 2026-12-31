@@ -163,11 +163,13 @@ pub struct Groups {
 }
 
 impl Groups {
-    pub fn find(kinds: &Kinds, seed: Seed) -> Groups {
+    /// `counted` is the slot with the number that runs through all lines, if there is one. It ties
+    /// nothing together: another counter may only happen to pass the same numbers.
+    pub fn find(kinds: &Kinds, counted: Option<usize>, seed: Seed) -> Groups {
         let n = kinds.lines();
         let is_key: Vec<bool> = kinds.values.iter().map(|value| may_be_key(value)).collect();
         let mut all = Vec::from([Grouping::whole(kinds, seed)]);
-        for (groups, lines) in linked_columns(kinds, &is_key, seed) {
+        for (groups, lines) in linked_columns(kinds, &is_key, counted, seed) {
             all.push(Grouping::new(groups, lines, kinds, seed));
         }
 
@@ -222,7 +224,12 @@ fn may_be_key(value: &[u8]) -> bool {
 
 /// Links the columns that hold the same keys, and gathers the lines of each key. A column is one
 /// slot of one kind.
-fn linked_columns(kinds: &Kinds, is_key: &[bool], seed: Seed) -> Vec<(Vec<Group>, Vec<u32>)> {
+fn linked_columns(
+    kinds: &Kinds,
+    is_key: &[bool],
+    counted: Option<usize>,
+    seed: Seed,
+) -> Vec<(Vec<Group>, Vec<u32>)> {
     // The slots of a kind have numbers that follow each other, beginning here.
     let mut first_column = Vec::with_capacity(kinds.count());
     let mut columns = 0;
@@ -232,7 +239,8 @@ fn linked_columns(kinds: &Kinds, is_key: &[bool], seed: Seed) -> Vec<(Vec<Group>
     }
     let keys_of = |line: u32| {
         let column = first_column[kinds.of(line) as usize];
-        let slots = (column..).zip(kinds.slots(line));
+        let slots = (column..).zip(kinds.slots(line)).enumerate();
+        let slots = slots.filter(|(slot, _)| Some(*slot) != counted).map(|(_, x)| x);
         slots.map(|(column, &value)| (value, column)).filter(|x| is_key[x.0 as usize])
     };
 

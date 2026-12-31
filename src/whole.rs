@@ -185,7 +185,7 @@ fn is_heard(
 /// A report that knows a number must have the right one.
 fn has_its_number(heard: &Heard, model: &Model, ghost: &Ghost, line: u32) -> bool {
     ghost.numbers.is_none_or(|numbers| {
-        let own = heard.rhythms.number_at(model, line, numbers.slot as usize);
+        let own = heard.rhythms.number_at(&model.kinds, line, numbers.slot as usize);
         let (first, last) = (numbers.first.min(numbers.last), numbers.first.max(numbers.last));
         own.is_some_and(|own| (first..=last).contains(&own))
     })

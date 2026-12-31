@@ -7,7 +7,7 @@ use core::cell::OnceCell;
 use super::neighbours::Guard;
 use super::{Family, Fraction, Gap, Ghost, Gone, Model, Numbers, Rule, is_gone};
 use crate::groups::{ANY, NONE};
-use crate::kinds::{Kind, Part};
+use crate::kinds::{Kind, Kinds, Part};
 use crate::settings::*;
 use crate::time::Times;
 
@@ -117,6 +117,22 @@ fn fits(family: Family, distance: i64, due: i64, step: i64) -> bool {
     }
 }
 
+/// A program that was stopped several times comes back in step now and then. So once its clock has a
+/// habit of stopping, no long silence means lost lines. Nor does it for a clock so fast that nearly
+/// every silence would be a whole number of steps.
+fn recognise_stops(ghosts: &mut [Ghost], step: i64) {
+    let stops = ghosts.iter().filter(|ghost| ghost.is_stop).count();
+    if stops <= STOPS && 4 * slack(step) < step {
+        return;
+    }
+    // Ghosts of one gap stand together, the first one first.
+    for gap in ghosts.chunk_by_mut(|x, y| x.is_same_gap(y)) {
+        if gap[0].rule.family == Family::Clock && gap.len() as i64 >= STOPPED - 1 {
+            gap.iter_mut().for_each(|ghost| ghost.is_stop = true);
+        }
+    }
+}
+
 /// How many steps a distance is, rounded. A number may also count down.
 fn steps_in(distance: i64, step: i64) -> i64 {
     (distance + step.abs() / 2).div_euclid(step)
@@ -199,9 +215,9 @@ impl Tempo {
 }
 
 impl<'m> Rhythms<'m> {
-    pub fn new(model: &Model, times: Option<&'m Times>) -> Self {
+    pub fn new(kinds: &Kinds, times: Option<&'m Times>) -> Self {
         let ms = times.map(|times| &times.ms[..]);
-        let numbers = model.kinds.values.iter().map(|value| number(value).unwrap_or(NO_NUMBER));
+        let numbers = kinds.values.iter().map(|value| number(value).unwrap_or(NO_NUMBER));
         let mut rhythms = Rhythms {
             ms,
             is_sorted: ms.is_none_or(|ms| ms.is_sorted()),
@@ -211,10 +227,10 @@ impl<'m> Rhythms<'m> {
             tempos: Vec::new(),
             repeated: Vec::new(),
         };
-        rhythms.counter = rhythms.find_counter(model);
+        rhythms.counter = rhythms.find_counter(kinds);
         if let Some(Counter { slot, .. }) = rhythms.counter {
             let mut all: Vec<i64> =
-                rhythms.shared(model, slot).iter().map(|beat| beat.value).collect();
+                rhythms.shared(kinds, slot).iter().map(|beat| beat.value).collect();
             all.sort_unstable();
             let twice = all.chunk_by(|a, b| a == b).filter(|same| same.len() > 1);
             rhythms.repeated = twice.map(|same| same[0]).collect();
@@ -222,24 +238,23 @@ impl<'m> Rhythms<'m> {
         rhythms
     }
 
-    pub fn number_at(&self, model: &Model, line: u32, slot: usize) -> Option<i64> {
-        let value = *model.kinds.slots(line).get(slot)?;
+    pub fn number_at(&self, kinds: &Kinds, line: u32, slot: usize) -> Option<i64> {
+        let value = *kinds.slots(line).get(slot)?;
         Some(self.numbers[value as usize]).filter(|&number| number != NO_NUMBER)
     }
 
     /// The first numbers of all lines, whatever their kind.
-    fn shared(&self, model: &Model, slot: usize) -> Vec<Beat> {
-        let lines = 0..model.kinds.lines();
-        let beat = |line| Some(Beat { group: 0, line, value: self.number_at(model, line, slot)? });
+    fn shared(&self, kinds: &Kinds, slot: usize) -> Vec<Beat> {
+        let lines = 0..kinds.lines();
+        let beat = |line| Some(Beat { group: 0, line, value: self.number_at(kinds, line, slot)? });
         lines.filter_map(beat).collect()
     }
 
     /// Does the number that runs through all lines tell this one from every other? It must also
     /// stand at the start or the end of the line. Elsewhere it may be a port or a duration.
-    pub fn is_known_by_number(&self, model: &Model, line: u32) -> bool {
+    pub fn is_known_by_number(&self, kinds: &Kinds, line: u32) -> bool {
         let Some(Counter { slot, .. }) = self.counter else { return false };
-        let Some(number) = self.number_at(model, line, slot) else { return false };
-        let kinds = &model.kinds;
+        let Some(number) = self.number_at(kinds, line, slot) else { return false };
         let says_nothing = |part: Part| match part {
             Part::Fixed(text) | Part::Differs(text) => {
                 !text.iter().any(|&byte| byte.is_ascii_alphanumeric() || byte > 127)
@@ -253,10 +268,10 @@ impl<'m> Rhythms<'m> {
             && (before.all(says_nothing) || after.all(says_nothing))
     }
 
-    fn find_counter(&self, model: &Model) -> Option<Counter> {
-        let lines = u64::from(model.kinds.lines());
+    fn find_counter(&self, kinds: &Kinds) -> Option<Counter> {
+        let lines = u64::from(kinds.lines());
         (0..SHARED_NUMBERS).find_map(|slot| {
-            let stream = self.shared(model, slot);
+            let stream = self.shared(kinds, slot);
             let is_common = |has: u64, lines: u64| 100 * has >= SHARED_BY_PERCENT * lines;
             let has = stream.len() as u64;
             if !is_common(has, lines) {
@@ -282,7 +297,7 @@ impl<'m> Rhythms<'m> {
         if grouping == 0
             && let Some(Counter { slot, .. }) = self.counter
         {
-            heard(ANY, Family::Number(slot as u32), &self.shared(model, slot));
+            heard(ANY, Family::Number(slot as u32), &self.shared(&model.kinds, slot));
         }
         let table = &groups.all[grouping as usize];
         let mut lines: Vec<(Kind, u32, u32)> = Vec::new();
@@ -309,7 +324,7 @@ impl<'m> Rhythms<'m> {
                 }
                 stream.clear();
                 let beat = |&(_, group, line): &(Kind, u32, u32)| {
-                    Some(Beat { group, line, value: self.number_at(model, line, slot)? })
+                    Some(Beat { group, line, value: self.number_at(&model.kinds, line, slot)? })
                 };
                 stream.extend(of_kind.iter().filter_map(beat));
                 heard(kind, Family::Number(slot as u32), &stream);
@@ -331,6 +346,7 @@ impl<'m> Rhythms<'m> {
                     self.silence(model, rule, tempo, (stream, at), &[], &mut ghosts);
                 }
                 self.end(model, rule, tempo, stream, &mut ghosts);
+                recognise_stops(&mut ghosts[known..], tempo.step);
                 let first = |ghost: &&Ghost| !ghost.is_stop && ghost.nth == 1;
                 let excused = ghosts[known..].iter().filter(first).count() as u32;
                 self.guards(model, rule, tempo, stream, excused, &mut guards);
@@ -383,7 +399,7 @@ impl<'m> Rhythms<'m> {
         let beat = |group: u32, line: u32| {
             let is_one = rule.expects == ANY || kinds.of(line) == rule.expects;
             let value = match rule.family {
-                Family::Number(slot) => self.number_at(model, line, slot as usize)?,
+                Family::Number(slot) => self.number_at(&model.kinds, line, slot as usize)?,
                 _ => self.ms?[line as usize],
             };
             is_one.then_some(Beat { group, line, value })
@@ -758,7 +774,7 @@ impl<'m> Rhythms<'m> {
         let numbers = |from: u32, to: u32| {
             let lines =
                 (from..=to.min(last)).filter(move |&line| line > 0 && !is_gone(gone, line - 1));
-            lines.filter_map(move |line| self.number_at(model, line - 1, slot))
+            lines.filter_map(move |line| self.number_at(&model.kinds, line - 1, slot))
         };
         let mut before = None;
         let mut absent = Vec::new();

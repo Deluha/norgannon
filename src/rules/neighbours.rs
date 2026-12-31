@@ -9,7 +9,7 @@ use alloc::vec::Vec;
 use super::{
     Accounts, Family, Fraction, Gap, Ghost, Gone, Model, Placed, Reason, Rule, are_sisters, is_gone,
 };
-use crate::groups::{Grouping, Hole, NONE, START};
+use crate::groups::{END, Grouping, Hole, NONE, START};
 use crate::hash::{Map, Seed};
 use crate::kinds::Kind;
 use crate::settings::*;
@@ -384,7 +384,7 @@ impl<'m> Neighbours<'m> {
                 Loss::new(self.model.kinds.of(line), spot.before, [a, b], next)
             });
             let best = self.best(spot, loss, Excuse::Given)?;
-            if !self.is_due(family, gap, best.kind, [a, b], gone) {
+            if !self.is_due(family, gap, best.kind, [a, b], loss, gone) {
                 return None;
             }
             let reason = self.explain(gap, at, spot, best.kind, loss, gone);
@@ -409,14 +409,29 @@ impl<'m> Neighbours<'m> {
 
     /// May a rule that looks at one side expect a `t` here? Not if one, or a line that differs from
     /// it in one word only, stands on the other side already. And in the whole file nothing is due
-    /// after the last line of a kind, nor before the first: what has ended owes nothing.
-    fn is_due(&self, family: Family, gap: &Gap, t: Kind, [a, b]: [Kind; 2], gone: Gone) -> bool {
+    /// after the last line of a kind, nor before the first: what has ended owes nothing. Where a group
+    /// begins or ends, only what other groups have begun or ended with is due.
+    fn is_due(
+        &self,
+        family: Family,
+        gap: &Gap,
+        t: Kind,
+        [a, b]: [Kind; 2],
+        loss: Loss,
+        gone: Gone,
+    ) -> bool {
         let (other, line, is_after) = match family {
             Family::After => (b, gap.left, true),
             Family::Before => (a, gap.right, false),
             _ => return true,
         };
-        !self.is_alike(t, other) && self.goes_on(gap.grouping, line, is_after, gone)
+        let counted = Counted { table: &self.model.groups.all[gap.grouping as usize], loss };
+        let is_usual = match other {
+            START => counted.pairs(START, t) > 0,
+            END => counted.pairs(t, END) > 0,
+            _ => true,
+        };
+        is_usual && !self.is_alike(t, other) && self.goes_on(gap.grouping, line, is_after, gone)
     }
 
     fn is_alike(&self, t: Kind, other: Kind) -> bool {
@@ -493,9 +508,12 @@ impl<'m> Neighbours<'m> {
                 let spot = spot_of(family, gap.grouping, [NONE, a, b]);
                 let excuse = if is_real { Excuse::Given } else { Excuse::Placed };
                 let best = this.best(spot, NO_LOSS, excuse)?;
+                let table = &this.model.groups.all[gap.grouping as usize];
                 let is_due = !family.is_one_sided()
                     || !this.is_alike(best.kind, other)
-                        && (!is_real || this.goes_on(gap.grouping, line, is_after, this.gone));
+                        && (!is_real || this.goes_on(gap.grouping, line, is_after, this.gone))
+                        && (other != START || table.pairs(START, best.kind) > 0 || nth > 1)
+                        && (other != END || table.pairs(best.kind, END) > 0 || nth > 1);
                 is_due.then_some((family, spot, best))
             };
             let found = ask(self, Family::After)

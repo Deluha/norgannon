@@ -127,10 +127,10 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
         .collect();
     let kinds = Kinds::find(&parts, seed);
     drop(parts);
-    let groups = Groups::find(&kinds, seed);
+    let mut rhythms = Rhythms::new(&kinds, times.as_ref());
+    let groups = Groups::find(&kinds, rhythms.counter.map(|counter| counter.slot), seed);
     let mut model = Model { kinds, groups };
 
-    let mut rhythms = Rhythms::new(&model, times.as_ref());
     let hash = |kind| hash::of_bytes(model.kinds.text(kind));
     let numbered = rhythms.counter.map(|_| hash::of_bytes(NUMBERED));
     let codes = codes((0..model.kinds.count() as Kind).map(hash).chain(numbered));
@@ -194,6 +194,7 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
             }
         }
         ghosts.retain(|(ghost, _)| !is_ignored(ghost));
+        drop_nested(&mut ghosts);
         writer.reports(label, &ghosts, &mut sources, seed, &mut reports);
     }
     let vanish = writer.vanish(&promises);
@@ -229,6 +230,18 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
         span,
         ignored,
     }
+}
+
+/// Where every line has a number, a long gap in the numbers tells of all lines that are missing. A long
+/// gap in the numbers of one kind of line, in the same place, would count some of them again.
+fn drop_nested(ghosts: &mut Vec<(Ghost, Ghost)>) {
+    let long = ghosts.iter().map(|x| &x.0).filter(|ghost| ghost.is_long() && ghost.kind() == ANY);
+    let long = Shelf::new(long.map(|ghost| (*ghost, 0)));
+    let lines = |ghost: &Ghost| ghost.numbers.map_or(0, |numbers| numbers.lines);
+    ghosts.retain(|(ghost, _)| {
+        let mut around = long.overlapping(ghost.gap.lo, ghost.gap.hi);
+        !ghost.is_long() || ghost.kind() == ANY || !around.any(|x| lines(&x.0) >= lines(ghost))
+    });
 }
 
 /// What the code is made from if only the number of a line is known. No kind has this text.

@@ -475,8 +475,22 @@ pub struct Line {
 impl Line {
     /// Can this ghost stand for the same line? It must agree with every other one: a report on a
     /// whole day at one address must not swallow the lines that two sessions of that day lack.
+    ///
+    /// One exception. In the whole file, the rule about the line before the gap and the rule about
+    /// the line after it may name two different places, because other jobs write in between. Each of
+    /// them says the same as a rule that knows the job and rests on the same line.
     pub fn accepts(&self, ghost: &Ghost) -> bool {
-        self.ghosts.iter().all(|other| is_same_line(ghost, other))
+        let rests_on = |job: &Ghost| match ghost.rule.family {
+            Family::After => ghost.gap.left == job.gap.left,
+            Family::Before => ghost.gap.right == job.gap.right,
+            _ => false,
+        };
+        let is_tied = ghost.gap.grouping == 0
+            && self.ghosts.iter().any(|job| {
+                let knows_job = job.gap.grouping > 0 && !job.rule.family.is_rhythm();
+                knows_job && rests_on(job) && is_same_line(ghost, job)
+            });
+        is_tied || self.ghosts.iter().all(|other| is_same_line(ghost, other))
     }
 }
 
@@ -485,7 +499,9 @@ impl Line {
 /// that line has none yet.
 pub fn merge(ghosts: &[Ghost], seed: Seed) -> Vec<Line> {
     let mut ghosts: Vec<&Ghost> = ghosts.iter().collect();
-    ghosts.sort_by(|x, y| who_speaks(x, y));
+    // Those that know a group come before those that only know the whole file.
+    let is_last = |ghost: &Ghost| (ghost.kind() == ANY, !ghost.is_long(), ghost.gap.grouping == 0);
+    ghosts.sort_by(|x, y| is_last(x).cmp(&is_last(y)).then_with(|| who_speaks(x, y)));
     let stretch = stretches(ghosts.iter().copied());
     let mut lines: Vec<Line> = Vec::new();
     let mut of_kind: Map<(Kind, u32), Vec<usize>> = seed.map();
@@ -493,7 +509,13 @@ pub fn merge(ghosts: &[Ghost], seed: Seed) -> Vec<Line> {
         let same = [(ghost.kind(), stretch), (ANY, stretch)].map(|key| of_kind.get(&key));
         // Under ANY stand all lines of the stretch.
         let known = if ghost.kind() == ANY { same[1] } else { same[0] };
-        match known.into_iter().flatten().find(|&&at| lines[at].accepts(ghost)) {
+        let mut known = known.into_iter().flatten().filter(|&&at| lines[at].accepts(ghost));
+        // A number goes to the line that has the least room for another.
+        let found = match ghost.kind() {
+            ANY => known.min_by_key(|&&at| (lines[at].ghosts[0].gap.hi, at)),
+            _ => known.next(),
+        };
+        match found {
             Some(&at) => lines[at].ghosts.push(*ghost),
             None => {
                 of_kind.entry((ANY, stretch)).or_default().push(lines.len());
@@ -504,6 +526,7 @@ pub fn merge(ghosts: &[Ghost], seed: Seed) -> Vec<Line> {
             }
         }
     }
+    lines.iter_mut().for_each(|line| line.ghosts.sort_by(who_speaks));
     lines
 }
 

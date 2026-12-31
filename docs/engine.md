@@ -195,7 +195,14 @@ Session 2 found more, by deleting every promised line of some 2,000 small logs a
 
 On the 1,313 small logs that showed most of these (`small:100-160` and `small:200-239`), 22 of 61,228 promises still break, 20 of them in one log. On 520 logs with seeds nobody had looked at (`small:300-339`) it was 61 of 24,574, or 2.5 in 1,000, 50 of them in one log.
 
-**Still open.** What is left happens where a rule stands exactly at a limit, as in `small/jobs-307`: the lost line tips the odds or a check of section 8 for several other lines, and the rule falls silent. Demanding two spare guards hid most of it, but costs OpenStack 550 of its 850 promises, because its rules guard 21 or 22 lines each. A better remedy to try in session 3: only for a rule with fewer than three guards to spare, take the line out of the counts, count that rule's guards again, and put it back.
+Session 3 found four more, on 1,300 small logs that nobody had looked at:
+
+- **The gap after the next one.** Without the line, the next gap follows another pair of lines, and the rule with one more line of history may expect something there. Its ghost can be of the same kind, close by, and speak in place of the right one. So note for each line what the loss would let that rule say about the next gap.
+- **An old report that falls silent.** The ghost that the loss adds may be the one too many for another rule, one that has a report now. If the two reports read the same and their places overlap, nothing new is said: one goes and one comes. The same if an old report rests on several ghosts with different places, and another of them then speaks. Promise nothing in these cases.
+- **The edge of the file.** A group near the end of the file is not judged, because more lines may follow it. When the reach shrinks by a line, it is. Count what the rules would say about such groups as ghosts already. And a guard that needs to know where its group starts or ends holds only if that is still known with the greatest reach.
+- **A clock whose usual step moves.** Then other lines lose their regular steps too. A line is a firm guard only if both its own steps still fit at both ends of the range of section 7.
+
+With these, the remedy planned here before, to count the guards of a rule anew without the line, was not needed.
 
 **The excuse.** A second, quieter version of the same mistake. Suppose a rule already has one true ghost. That gap is in `c(a,b)`, so every other line the rule watches looks a little less certain, and those close to the limit lose their guard. So, when counting what a rule guards, put its own current ghosts back first: subtract from `c(a,b)` the ghosts it now has between `a` and `b`. In the first prototype this cut broken promises from 20 to 4 in 5,757.
 
@@ -212,10 +219,11 @@ with the suspect put back as before: add 1 above and subtract 1 below when looki
 - Do not ask when `T`, or a sister of `T`, already stands on the other side of the gap.
 - START and END are not lines. Where one of them is the usual neighbour, nothing is missing.
 - In the whole file, expect nothing after the last line of a kind, and nothing before the first. What has ended owes nothing. When a line is tested, leave it out before looking for the last one.
+- Where a group begins or ends, expect only what some other group has begun or ended with. A user who logs in and out many times has a `logout` before each `login`, but not before the first.
 
 One side is weaker evidence, so these rules pay more: 20 guards for the first ghost, and 60 for every further one. *Unusual* costs a quarter of that, and always at least 20 guards in all. Ask both ends at every gap, each on its own.
 
-**Several lines in one gap.** Once `T` is placed after `a`, ask again between `T` and `b`. For these second and later lines, try the left end first, then the right end, then both. Stop after 5 lines. A line found this way is reported, and counted as a ghost, only if every rule that led to it may speak. It is never *unusual*.
+**Several lines in one gap.** Once `T` is placed after `a`, ask again between `T` and `b`. For these second and later lines, try the left end first, then the right end, then both. Stop after 5 lines. A line found this way is reported, and counted as a ghost, only if every rule that led to it may speak. It is never *unusual*. If its own rule has named it in this gap already, it is the same line: counting it twice silenced the rule.
 
 One side and several lines together add 2 points for single lines. They matter when three neighbours go at once: nor then names 41% of the lines instead of 28%. Of ten at once, 28% instead of 18.5%.
 
@@ -229,6 +237,10 @@ Two neighbours that lie `k` steps apart, with `k` from 2 to 50, miss `k − 1` l
 
 A silence of more than 50 steps, or one of 5 steps and more that is not a whole number of them, looks more like a program that stopped than like lost lines. Report it once, as *unusual*, and leave it out of the count of ghosts. If the same rule finds three or more of these, the program has a habit of stopping: report none. On a made-up service, one stop of three hours gives one report, and a machine switched off every night gives none.
 
+Now and then a program comes back in step by chance. So once a clock has stopped three times out of step, its silences of 5 steps and more count as stops as well, whole or not. The same goes for a clock so fast that a tolerance of one second lets nearly every silence look whole: a usual step of 4 seconds or less.
+
+A clock that is not heard any more for more than 50 steps before the file ends has stopped too. Only in the whole file, because a job may end.
+
 **What counts upwards.** The same for every whole-number slot, with the number in place of the time. The usual step is the commonest one that is not zero, and regular means exactly that.
 
 Numbers do not move while a program is down, so here a long gap does mean lost lines. Above 50 steps, make one report for the whole gap, with the first number, the last and the count. It counts as one ghost and is *missing*. If more lines would be missing than the file has, the counter was probably set anew: make it *unusual*.
@@ -241,6 +253,7 @@ A number that is due may be standing somewhere else. It is not missing if it is 
 **A number on every line.** Some logs number all their lines, whatever the kind. So also read the first three numbers of all lines as one sequence, if at least 90% of the lines have it. For a promise, that must still be so after the loss. This is one rule with one price.
 
 - It knows the number of a missing line and never guesses the kind. A report that gives only the number still counts as noticing, because no other line has it.
+- It is no key. Another counter that passes the same numbers would seem to belong to the same groups.
 - No single kind may then use that number as a sequence of its own. A kind that comes in bursts would miss every number that other kinds used in between.
 - Every other rule may ask it. If exactly one number is absent where a line is missing, that is its number.
 - Each absent number is one line. A report that names a line takes one of them, and those left over are printed alone.
@@ -283,7 +296,9 @@ On the recordings every report is false, because nothing was deleted from them. 
 - **One gap of one group lacks one line.** The rules with and without the extra line of history may name different kinds for the same gap, and only one can be right. Keep the clearer vote. After that, a group knows more than the whole file, and two lines of history know more than one. After that, the better odds. Do the same when two groupings see sisters in overlapping places, or when one of them names the other's kind among several. Otherwise one lost line was reported twice, each time under another first name. Decide only between rules that have passed the limit, and leave the rules of section 7 out of it.
 - Never merge two different keys of the same grouping. Two jobs that both lack their last line are two missing lines.
 - Never merge ghosts that one rule placed side by side in one gap.
-- A long gap in the numbers keeps its own report. A line that another rule names inside that gap is one of its lines, so do not count it twice. The prototype still does.
+- In the whole file, the rule about the line before a gap and the rule about the line after it can name two places, because other jobs write in between. If a rule that knows the job rests on the same line as one of them, that one says the same.
+- A report that offers several kinds gives way to a rule of section 7 that is sure of one of them. If the jobs that send mail are numbered 4000, 4021, 4042, the counter knows that it is mail which job 4210 lacks.
+- A long gap in the numbers keeps its own report. A line that another rule names inside that gap is one of its lines, so do not count it twice. Nor does a long gap in the numbers of one kind count beside a long gap in the numbers of all lines.
 - Order reports by guards for each ghost, then odds, then line number.
 - A ghost at an uncertain start or end is not a report. It goes under "not counted".
 
@@ -314,7 +329,7 @@ Try only groups of two lines or more that hold neither the first nor the last li
 
 Kinds and keys stay as they were. Tested against really deleting the group and learning everything again: the same verdict for 675 of 677 groups on six LogHub files, for all 295 in the two example logs, and for 109 of 110 in our recordings. Of the other three, two were noticed without having been promised. One, in PostgreSQL, was promised and not noticed.
 
-The prototype copies whole lists and needs 10 to 100 ms for each group. Touch only the neighbourhood of each removed line, and the cost follows the size of the group. On screen, try every group of a grouping up to 200, otherwise 200 spread evenly by position, and say how many were tried.
+Only the neighbourhood of each removed line is touched, so the cost follows the size of the group, not of the file. On screen, try every group of a grouping up to 200, otherwise 200 spread evenly by position, and say how many were tried.
 
 ## 11. Filling in the words
 

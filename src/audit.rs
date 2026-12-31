@@ -338,7 +338,7 @@ impl<'k, 'a> Reader<'k, 'a> {
         let kind = kinds.of(line);
         let in_slots = kinds.slots(line).iter().map(|&value| letters(kinds.values[value as usize]));
         let letters = fixed_letters(kinds, kind, false) + in_slots.sum::<usize>();
-        Reader { kinds, line, kind, letters, is_numbered: rhythms.is_known_by_number(model, line) }
+        Reader { kinds, line, kind, letters, is_numbered: rhythms.is_known_by_number(kinds, line) }
     }
 
     fn names(&self, ghost: &Ghost) -> bool {
@@ -382,6 +382,10 @@ impl<'k, 'a> Reader<'k, 'a> {
         rhythms: &Rhythms,
         sources: &mut Sources,
     ) -> Words {
+        if ghost.kind() == ANY {
+            // The number says nothing about the other words.
+            return Words { is_whole: false, letters: 0 };
+        }
         let is_other = ghost.others().any(|other| other == self.kind);
         let kind = if is_other { self.kind } else { ghost.kind() };
         let clue = Clue::new(ghost, model, rhythms, &[self.line]);
