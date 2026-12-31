@@ -22,7 +22,9 @@ pub fn screen(found: &Findings, name: &str) -> String {
         if count > 0 {
             out.push_str(&format!("\n{title}: {}\n", lines_of(count)));
         }
-        for report in found.learned.reports.iter().filter(|report| report.label == label) {
+        let reports = found.learned.reports.iter().filter(|report| report.label == label);
+        for (at, report) in reports.enumerate() {
+            out.push_str(if at == 0 { "" } else { "\n" });
             report.absent.iter().for_each(|absent| file.push(&mut out, absent));
             file.push_why(&mut out, report);
         }

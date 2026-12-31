@@ -70,8 +70,7 @@ impl Groups {
     pub fn find(kinds: &Kinds, seed: Seed) -> Groups {
         let n = kinds.lines();
         let is_key: Vec<bool> = kinds.values.iter().map(|value| may_be_key(value)).collect();
-        let whole = Group { key: Value::MAX, from: 0, to: n };
-        let mut all = Vec::from([Grouping::new(Vec::from([whole]), (0..n).collect(), kinds, seed)]);
+        let mut all = Vec::from([Grouping::whole(kinds, seed)]);
         for (groups, lines) in linked_columns(kinds, &is_key, seed) {
             all.push(Grouping::new(groups, lines, kinds, seed));
         }
@@ -214,8 +213,25 @@ fn root(parent: &mut [u32], mut at: u32) -> u32 {
 }
 
 impl Grouping {
+    /// The whole file as one group.
+    fn whole(kinds: &Kinds, seed: Seed) -> Grouping {
+        let n = kinds.lines();
+        let all = Group { key: Value::MAX, from: 0, to: n };
+        // The only line of a file may be half written. Then there is nothing to learn from.
+        let groups = if n > 0 { Vec::from([all]) } else { Vec::new() };
+        let mut table = Grouping::empty(groups, (0..n).collect(), seed);
+        table.count(kinds);
+        table
+    }
+
     fn new(groups: Vec<Group>, lines: Vec<u32>, kinds: &Kinds, seed: Seed) -> Grouping {
-        let is_whole = groups[0].key == Value::MAX;
+        let mut table = Grouping::empty(groups, lines, seed);
+        table.measure_steps(kinds);
+        table.count(kinds);
+        table
+    }
+
+    fn empty(groups: Vec<Group>, lines: Vec<u32>, seed: Seed) -> Grouping {
         let counts = Counts {
             of: seed.map(),
             pairs: seed.map(),
@@ -224,12 +240,7 @@ impl Grouping {
             before: seed.map(),
         };
         let longest = [seed.map(), seed.map()];
-        let mut table = Grouping { groups, lines, reach: 0, least_reach: 0, counts, longest };
-        if !is_whole {
-            table.measure_steps(kinds);
-        }
-        table.count(kinds);
-        table
+        Grouping { groups, lines, reach: 0, least_reach: 0, counts, longest }
     }
 
     pub fn lines(&self, group: &Group) -> &[u32] {

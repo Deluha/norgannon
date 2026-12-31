@@ -1,0 +1,6 @@
+checkout.log  2,229 lines
+
+Missing: 1 line
+  1392  2026-12-19 14:19:16.601 worker-6 job 9128 started
+     ?  worker-{?} job {?} finished in {?} ms
+        Why: 839 of 840 times, this one comes after a line like 1392 and ends its group. [ch2m]

@@ -4,7 +4,7 @@ mod common;
 
 use std::fs;
 
-use common::{Folder, good, refused};
+use common::{Folder, good, jobs, refused};
 
 const HELP: &str = "\
 nor: grep for what isn't there
@@ -127,6 +127,70 @@ fn ignoring_a_code_that_matches_nothing() {
     assert_eq!(err, expected);
 }
 
+/// Job 4210 lacks its second line, and nothing else is missing.
+const FOUND: &str = "app.log  239 lines
+
+Missing: 1 line
+   121  2026-12-19 00:02:00 job 4210 started
+     ?  job {?} read 7 rows
+   122  2026-12-19 00:02:02 job 4210 wrote the caf\u{e9} report
+        Why: 59 of 60 times, this one stands between lines like 121 and 122. [CODE]
+";
+
+fn code_in(screen: &str) -> &str {
+    let (_, code) = screen.rsplit_once('[').unwrap();
+    code.trim_end().trim_end_matches(']')
+}
+
+#[test]
+fn a_missing_line() {
+    let dir = folder("a_missing_line");
+    dir.put("app.log", jobs(60, &[122]).join("\n") + "\n");
+    let (exit, screen, err) = dir.nor(&["app.log"]);
+    let code = code_in(&screen);
+    assert_eq!((exit, err.as_str()), (1, ""));
+    assert_eq!(screen, FOUND.replace("CODE", code));
+
+    let (exit, why, _) = dir.nor(&["app.log", "--why", code]);
+    let expected = FOUND.replace("CODE", code);
+    let expected =
+        expected.replacen("app.log  239 lines", &format!("{code}  job {{?}} read 7 rows"), 1);
+    assert_eq!((exit, why), (0, expected));
+
+    // Nothing is left to report, and no line of that kind is promised any more.
+    let ignored = format!("app.log  239 lines\n\nIgnored: {code} (1 line)\n");
+    assert_eq!(dir.nor(&["app.log", "--ignore", code]), good(&ignored));
+    let (exit, marked, _) = dir.nor(&["app.log", "--audit", "--ignore", code]);
+    assert_eq!(exit, 0);
+    let mut of_kind = marked.lines().filter(|line| line.contains("read 7 rows")).peekable();
+    assert!(of_kind.peek().is_some() && of_kind.all(|line| line.starts_with("vanish ")));
+    assert!(marked.contains("notice "), "{marked}");
+}
+
+/// The code of a kind is made from its words, so it is the same in another file.
+#[test]
+fn a_code_stays_the_same() {
+    let dir = folder("a_code_stays_the_same");
+    let code = |count: usize| {
+        dir.put("app.log", jobs(count, &[122]).join("\n") + "\n");
+        code_in(&dir.nor(&["app.log"]).1).to_string()
+    };
+    assert_eq!(code(60), code(90));
+}
+
+/// A code that no report has, but that some line of the file has, is not worth a complaint: teams
+/// keep the flag in their CI file.
+#[test]
+fn ignoring_what_is_not_missing_today() {
+    let dir = folder("ignoring_what_is_not_missing_today");
+    dir.put("app.log", jobs(60, &[122]).join("\n") + "\n");
+    let screen = dir.nor(&["app.log"]).1;
+    dir.put("app.log", jobs(60, &[]).join("\n") + "\n");
+    let code = code_in(&screen);
+    let ignored = format!("app.log  240 lines\n\nIgnored: {code} (0 lines)\n");
+    assert_eq!(dir.nor(&["app.log", "--ignore", code]), good(&ignored));
+}
+
 #[test]
 fn flags_that_change_nothing_yet() {
     let dir = folder("flags_that_change_nothing_yet");
@@ -148,7 +212,8 @@ fn json() {
     let dir = folder("json");
     let start = concat!(
         r#"{"schema":1,"file":"app.log","format":"log","lines":2,"from":null,"to":null,"#,
-        r#""audit":{"one_line":{"rebuild":0,"notice":0,"vanish":2},"vanish_kinds":[],"groups":[]},"#,
+        r#""audit":{"one_line":{"rebuild":0,"notice":0,"vanish":2},"vanish_kinds":["#,
+        r#"{"code":"mxp8","text":"one","lines":1},{"code":"whmc","text":"two","lines":1}],"groups":[]},"#,
         r#""missing":0,"reports":[],"ignored":[]"#,
     );
     assert_eq!(dir.nor(&["app.log", "--json"]), good(&format!("{start}}}\n")));

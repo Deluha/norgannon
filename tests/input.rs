@@ -4,7 +4,7 @@ mod common;
 
 use std::fs::{self, File};
 
-use common::{Folder, good, refused};
+use common::{Folder, good, jobs, refused};
 
 #[test]
 fn a_path() {
@@ -32,6 +32,32 @@ fn windows_line_endings() {
     assert_eq!(dir.nor(&["app.log"]), good("app.log  2 lines\n"));
     let marked = "vanish       1  one\nvanish       2  two\n";
     assert_eq!(dir.nor(&["app.log", "--audit"]), good(marked));
+}
+
+/// The same answer for the same lines, however they are written down.
+#[test]
+fn the_form_of_a_file_changes_nothing_that_is_learned() {
+    let dir = Folder::new("the_form_of_a_file");
+    let text = jobs(60, &[122]).join("\n") + "\n";
+    dir.put("app.log", &text);
+    let expected = dir.nor(&["app.log", "--json", "--audit"]);
+    assert!(expected.1.contains(r#""missing":1,"reports":[{"label":"missing""#), "{}", expected.1);
+    assert!(expected.1.contains("nnnn"), "{}", expected.1);
+
+    let windows = text.replace('\n', "\r\n");
+    let marked = format!("\u{feff}{text}");
+    let coloured = text.replace("job", "\u{1b}[1;32mjob\u{1b}[0m");
+    let units: Vec<u8> = marked.encode_utf16().flat_map(u16::to_le_bytes).collect();
+    for bytes in [windows.as_bytes(), marked.as_bytes(), coloured.as_bytes(), &units] {
+        dir.put("app.log", bytes);
+        assert_eq!(dir.nor(&["app.log", "--json", "--audit"]), expected);
+    }
+    // Bytes that are not UTF-8 are part of a word like any other.
+    let latin: Vec<u8> = text.chars().map(|c| c as u8).collect();
+    dir.put("app.log", latin);
+    let (_, out, _) = dir.nor(&["app.log", "--json", "--audit"]);
+    let marks = |json: &str| json.split_once(r#""marks""#).map(|x| x.1.to_string());
+    assert_eq!(marks(&out), marks(&expected.1));
 }
 
 #[test]
@@ -100,6 +126,17 @@ fn no_newline_at_the_end() {
     let dir = Folder::new("no_newline_at_the_end");
     dir.put("app.log", "one\ntwo");
     assert_eq!(dir.nor(&["app.log"]), good("app.log  2 lines\n"));
+
+    // Job 4413 lacks its third line. If its last one may be half written, nobody can say so.
+    let mut lines = jobs(60, &[239]);
+    dir.put("app.log", lines.join("\n") + "\n");
+    assert_eq!(dir.nor(&["app.log"]).0, 1);
+    dir.put("app.log", lines.join("\n"));
+    assert_eq!(dir.nor(&["app.log"]), good("app.log  239 lines\n"));
+    // The same with a last line that is cut short.
+    lines.last_mut().unwrap().truncate(26);
+    dir.put("app.log", lines.join("\n"));
+    assert_eq!(dir.nor(&["app.log"]), good("app.log  239 lines\n"));
 }
 
 #[test]

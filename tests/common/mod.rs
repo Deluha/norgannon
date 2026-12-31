@@ -53,3 +53,18 @@ pub fn good(out: &str) -> Ran {
 pub fn refused(message: &str) -> Ran {
     (2, String::new(), format!("nor: {message}\n"))
 }
+
+/// A log of so many jobs, one after the other, each with its own number and four lines. The lines
+/// whose numbers, counted from 1, are in `gone` are left out.
+#[allow(dead_code, reason = "not every test file uses it")]
+pub fn jobs(count: usize, gone: &[usize]) -> Vec<String> {
+    let steps = ["started", "read 7 rows", "wrote the caf\u{e9} report", "finished"];
+    let lines = (0..count).flat_map(|job| {
+        steps.iter().enumerate().map(move |(step, text)| {
+            let second = 4 * job + step;
+            let time = format!("{:02}:{:02}:{:02}", second / 3600, second / 60 % 60, second % 60);
+            format!("2026-12-19 {time} job {} {text}", 4000 + 7 * job)
+        })
+    });
+    (1..).zip(lines).filter(|(number, _)| !gone.contains(number)).map(|(_, line)| line).collect()
+}

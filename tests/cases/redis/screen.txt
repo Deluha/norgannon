@@ -1,0 +1,13 @@
+redis.log  825 lines
+
+Missing: 2 lines
+     9  16374:M 24 Dec 2026 11:13:08.383 - Accepted connection to /srv/shop/rdata/r.sock
+     ?  16374:M - Client closed connection id={?} addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd={?} name= age={?} idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp={?} obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd={?} user=default redir=-1 resp=2
+    10  16374:M 24 Dec 2026 11:13:08.383 - Accepted connection to /srv/shop/rdata/r.sock
+        Why: 143 of 145 times, this one stands between lines like 9 and 10. [mqkq]
+
+   690  16374:M 24 Dec 2026 11:13:48.213 - Client closed connection id=300 addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd=7 name= age=0 idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd=set user=default redir=-1 resp=2
+   691  16374:M 24 Dec 2026 11:13:48.419 - Accepted connection to /srv/shop/rdata/r.sock
+     ?  16374:M - Client closed connection id={?} addr=/srv/shop/rdata/r.sock:0 laddr=/srv/shop/rdata/r.sock:0 fd={?} name= age={?} idle=0 flags=U db=0 sub=0 psub=0 ssub=0 multi=-1 qbuf=0 qbuf-free=20474 argv-mem=0 multi-mem=0 rbs=16384 rbp=16384 obl=0 oll=0 omem=0 tot-mem=37632 events=r cmd={?} user=default redir=-1 resp=2
+   692  16374:M 24 Dec 2026 11:13:48.420 - Accepted connection to /srv/shop/rdata/r.sock
+        Why: After lines like 690 and 691, this one comes next 83 of 84 times, and not one like 692. [53kx]

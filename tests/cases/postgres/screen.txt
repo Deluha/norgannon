@@ -1,0 +1,7 @@
+postgres.log  1,823 lines
+
+Missing: 1 line
+    10  2026-12-24 11:13:08.514 UTC [16415] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
+     ?  [{?}] LOG:  duration: {?} ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+    11  2026-12-24 11:13:08.514 UTC [16415] LOG:  disconnection: session time: 0:00:00.001 user=shop database=postgres host=[local]
+        Why: 30 of 31 times, this one stands between lines like 10 and 11. [vzth]

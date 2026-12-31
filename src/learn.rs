@@ -306,10 +306,12 @@ fn why(ghost: &Ghost) -> String {
         (Some(left), Some(right)) => {
             format!("{times}, this one stands between lines like {left} and {right}.")
         }
-        (Some(left), None) => format!("{times}, a group that comes to {left} ends with this one."),
+        (Some(left), None) => {
+            format!("{times}, this one comes after a line like {left} and ends its group.")
+        }
         (_, right) => {
             let right = right.unwrap_or(0);
-            format!("{times}, a group that comes to {right} begins with this one.")
+            format!("{times}, this one comes before a line like {right} and begins its group.")
         }
     }
 }
