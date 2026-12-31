@@ -9,6 +9,7 @@
 - `docs/engine.md`, `compare.md`, `tables.md`, `command.md`, `page.md`, `scoreboard.md`, `code.md`: what to build.
 - `docs/predict.md`: warnings about failures, for sessions 11 to 13 only.
 - `docs/EVIDENCE.md`: what was measured, how to repeat it, and what was never tested.
+- `score/`: the scoreboard. `score/results.txt` holds the latest figures, `score/files/SOURCES.md` says where each file is from.
 - `research/`: experiments from the planning session. Read them for behaviour; do not copy the code. Delete each one when a session replaces it.
 
 ## Words
@@ -43,8 +44,20 @@
 
 ## Commands
 
-None yet. Session 1 creates them and lists them here.
+```
+cargo test --workspace         all tests. For one part: -p norgannon, or -p score
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all
+cargo run -- FILE              the nor command
+cargo score                    200 deletions in each file, and the limits
+cargo score --every [FILE...]  every line deleted. Rewrites score/results.txt
+cargo score --check            what CI runs: does score/results.txt still hold?
+cargo score --fetch            download LogHub into score/fetched, once for each new machine
+cargo score --line FILE:N      one deletion explained
+```
+
+After a change to `src/` or `score/`: `cargo score --fetch` if it was never run here, commit the change, then run `cargo score --every` and commit `score/results.txt` by itself. That way each row names a commit that exists.
 
 ## Now
 
-Nothing is built. The plan is complete and session 1 is next.
+Session 1 is done: the command reads any file, counts its lines and prints complete JSON, but learns nothing yet, so every line is marked vanish. The scoreboard, its fake engines and its files work. `--like` answers that it is not built yet. Session 2, learning, is next.

@@ -34,7 +34,7 @@ The scorer deletes one line, learns what is left from nothing, and looks for a n
 
 ### Logs it had never seen
 
-LogHub's samples are real, but nobody knows what is missing from them, and the rules were made while looking at them. So real programs were run in the planning container, and their complete logs kept: [`research/recordings/`](../research/recordings/). Every report on those is false, because nothing was deleted.
+LogHub's samples are real, but nobody knows what is missing from them, and the rules were made while looking at them. So real programs were run in the planning container, and their complete logs kept: [`score/files/`](../score/files/). Every report on those is false, because nothing was deleted.
 
 | Recorded | Lines | False "missing" | "Unusual" | Noticed when deleted | Promises broken |
 |---|---|---|---|---|---|

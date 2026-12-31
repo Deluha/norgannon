@@ -1,7 +1,7 @@
 """Turns logs into the files the prototype reads. It cannot read timestamps by itself.
 
     python3 -I prep.py samples OUT               the LogHub samples that fetch.sh put in loghub/
-    python3 -I prep.py recordings OUT            our own recordings in ../recordings
+    python3 -I prep.py recordings OUT            our own recordings in ../../score/files
     python3 -I prep.py log IN.log OUT.tsv        a log whose lines begin 2026-12-19 14:00:00.000
     python3 -I prep.py numbered IN.tsv OUT.tsv   the same log with a running number on every line
     python3 -I prep.py renamed IN.tsv OUT.tsv    the same with every word swapped for a made-up one
@@ -114,7 +114,7 @@ def recordings(folder):
     target.mkdir(exist_ok=True)
     for name, (day, shape, form) in RECORDINGS.items():
         rows = []
-        source = Path(__file__).parent / "../recordings" / f"{name}.log"
+        source = Path(__file__).parent / "../../score/files" / f"{name}.log"
         # Lines that do not begin like the others, such as one from a signal handler, are left out.
         for match in re.finditer(f"^{shape}$", source.read_text(encoding="utf8"), re.MULTILINE):
             line = (match[1] + match[3]).replace("\t", " ")

@@ -5,7 +5,6 @@ The evidence behind the plan. **None of this is product code.** It was written t
 | Folder | What it shows | Replaced by |
 |---|---|---|
 | `engine/` | The prototype of the engine and its strict scorer, in Rust. Behind every figure in [`docs/engine.md`](../docs/engine.md) | Sessions 1 to 3 |
-| `recordings/` | Five complete logs written by real programs: PostgreSQL, Redis twice, PHP and git. Nothing was deleted from them, so every report about them is false | Session 1, which keeps them in `score/files/` |
 | `examples/` | Writes the example files that every screen in [`docs/command.md`](../docs/command.md) uses | Session 4 |
 | `compare/` | `--like`: what good runs have and this run lacks, and the test that deletes lines from real build logs | Session 5 |
 | `tables/` | Missing rows in CSV files, and the test against the calendar | Session 6 |
@@ -28,7 +27,7 @@ target/release/reference-engine score lines/OpenSSH.tsv
 
 `counts` takes seconds, `score` up to two minutes for each file. `python3 -I small.py small 0 40` makes 520 small random logs, and `reference-engine laws small/*.tsv` deletes every line of each, in about two minutes. `marks` prints every line of a file with its promise. Run the program without a command to see the others.
 
-**The recordings.** `recordings/record.sh FOLDER` records such logs anew, in about a minute. It needs the programs it runs. Its logs differ each time, so the figures will differ a little too.
+**The recordings.** Our own logs of real programs, and the script that records such logs anew, are in [`score/files/`](../score/files/SOURCES.md).
 
 **The examples.** `python3 examples/make_examples.py FOLDER` writes nine files and checks them against known sums. To put one through the engine: `python3 -I prep.py log FOLDER/checkout.log checkout.tsv`.
 
