@@ -6,7 +6,7 @@
 
 use alloc::vec::Vec;
 
-use super::{Accounts, Family, Fraction, Gap, Ghost, Mine, Model, Rule};
+use super::{Accounts, Family, Fraction, Gap, Ghost, Mine, Model, Reason, Rule};
 use crate::groups::{NONE, START};
 use crate::hash::{Map, Seed};
 use crate::kinds::Kind;
@@ -65,6 +65,8 @@ pub struct Neighbours<'m> {
     /// Answers already worked out, because the same neighbours come again and again.
     known: Map<(Spot, Loss), Option<Best>>,
     votes: Vec<Vote>,
+    /// Ghosts that only one line explains away, with that line.
+    held_back: Vec<(u32, Ghost)>,
 }
 
 /// `weight` is how many times `a T b` is to be expected, `c(a,T) * c(T,b) / c(T)`, times 2^32.
@@ -78,7 +80,20 @@ struct Vote {
 
 impl<'m> Neighbours<'m> {
     pub fn new(model: &'m Model<'m>, seed: Seed) -> Self {
-        Neighbours { model, suspects: seed.map(), known: seed.map(), votes: Vec::new() }
+        Neighbours {
+            model,
+            suspects: seed.map(),
+            known: seed.map(),
+            votes: Vec::new(),
+            held_back: Vec::new(),
+        }
+    }
+
+    /// The ghosts that would appear beside a line if it were gone, because it is the only simpler
+    /// reason for that gap. Sorted by the line. To be called after `missing_now`.
+    pub fn held_back(&mut self) -> Vec<(u32, Ghost)> {
+        self.held_back.sort_by_key(|(line, _)| *line);
+        core::mem::take(&mut self.held_back)
     }
 
     /// Every ghost in the file as it is. To be called before `guards`.
@@ -147,8 +162,13 @@ impl<'m> Neighbours<'m> {
         if number < lo || number > hi {
             return None;
         }
-        // At the open end of a group the place may be one line shorter after the loss.
-        let inside = (left.is_some() || lo < number) && (right.is_some() || number < hi);
+        // At the open end of a group the place may be shorter after the loss.
+        let (kinds, table) =
+            (&self.model.kinds, &self.model.groups.all[ghost.gap.grouping as usize]);
+        let is_near = |side: usize, end: Option<u32>| {
+            end.is_some_and(|end| end.abs_diff(line) < table.least_step(side, kinds.of(end), end))
+        };
+        let inside = (left.is_some() || is_near(1, right)) && (right.is_some() || is_near(0, left));
         let mut guard = Guard { line, ghost, firm: false, gaps: 1, kin: 0 };
         let [z, a, b] = ends;
         let before = if ghost.rule.family == Family::Between { NONE } else { z };
@@ -209,7 +229,8 @@ impl<'m> Neighbours<'m> {
             let spot = Spot { grouping: gap.grouping, before: z, a, b };
             let best = self.best(spot, Loss { of, twice: false })?;
             let t = best.kind;
-            if self.model.is_explained(gap, at, a, b, t, mine) {
+            let reason = self.model.explain(gap, at, [a, b], t, mine);
+            if reason != Reason::Nothing && (mine.is_some() || reason == Reason::Several) {
                 return None;
             }
             let table = &self.model.groups.all[gap.grouping as usize];
@@ -227,6 +248,10 @@ impl<'m> Neighbours<'m> {
                 held,
                 of: held + not,
             };
+            if let Reason::Only(line) = reason {
+                self.held_back.push((line, ghost));
+                return None;
+            }
             Some((spot, ghost))
         })
     }

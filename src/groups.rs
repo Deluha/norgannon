@@ -29,6 +29,8 @@ pub struct Grouping {
     lines: Vec<u32>,
     /// Nearly all steps inside a group are at most this many lines long. 0 for the whole file.
     reach: u32,
+    /// What may be left of the reach when a line goes and takes its steps with it.
+    least_reach: u32,
     counts: Counts,
     /// The two longest steps after, and before, a line of each kind, each with that line.
     longest: [Map<Kind, [(u32, u32); 2]>; 2],
@@ -222,7 +224,7 @@ impl Grouping {
             before: seed.map(),
         };
         let longest = [seed.map(), seed.map()];
-        let mut table = Grouping { groups, lines, reach: 0, counts, longest };
+        let mut table = Grouping { groups, lines, reach: 0, least_reach: 0, counts, longest };
         if !is_whole {
             table.measure_steps(kinds);
         }
@@ -251,8 +253,11 @@ impl Grouping {
             }
         }
         steps.sort_unstable();
-        let usual = steps.get(steps.len() * REACH_PERCENT / 100).copied().unwrap_or(0);
-        self.reach = usual.max(LEAST_REACH);
+        let usual = steps.len() * REACH_PERCENT / 100;
+        let step = |at: usize| steps.get(at).map_or(0, |&step| step).max(LEAST_REACH);
+        self.reach = step(usual);
+        // Two steps fewer, and the lost line may have lain inside the one that now counts.
+        self.least_reach = step(usual.saturating_sub(2)).saturating_sub(1).max(LEAST_REACH);
     }
 
     /// The kinds of a group in order, between START and END. The first and the last are NONE if the
@@ -319,8 +324,16 @@ impl Grouping {
     /// far as the longest step beside another line of its kind. Its own step does not count,
     /// because it goes together with the line that is looked for.
     pub fn longest_step(&self, side: usize, kind: Kind, line: u32) -> u32 {
+        self.other_step(side, kind, line).max(self.reach)
+    }
+
+    /// The same when it is unsure what the loss of a line changes. Not more than will be left.
+    pub fn least_step(&self, side: usize, kind: Kind, line: u32) -> u32 {
+        self.other_step(side, kind, line).saturating_sub(1).max(self.least_reach)
+    }
+
+    fn other_step(&self, side: usize, kind: Kind, line: u32) -> u32 {
         let two = self.longest[side].get(&kind).copied().unwrap_or_default();
-        let others = two.iter().filter(|x| x.1 != line).map(|x| x.0);
-        others.max().unwrap_or(0).max(self.reach)
+        two.iter().filter(|x| x.1 != line).map(|x| x.0).max().unwrap_or(0)
     }
 }

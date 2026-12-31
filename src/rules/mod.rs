@@ -173,40 +173,64 @@ impl Account {
 
 pub type Accounts = Map<Rule, Account>;
 
+/// The lines that explain why nothing is missing in a gap.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Reason {
+    Nothing,
+    /// This line alone. Without it the gap would be a ghost.
+    Only(u32),
+    Several,
+}
+
+impl Reason {
+    fn and(self, line: u32) -> Reason {
+        match self {
+            Reason::Nothing => Reason::Only(line),
+            Reason::Only(known) if known == line => self,
+            _ => Reason::Several,
+        }
+    }
+}
+
+/// The line under test, which is still in the file but is read as if it were gone.
+type Mine = Option<u32>;
+
 impl Model<'_> {
-    /// Is there a simpler reason why no line of kind `t` stands in this gap? `at` is the place of
-    /// the gap in its group. `mine` is a line to read as if it were gone.
-    fn is_explained(&self, gap: &Gap, at: usize, a: Kind, b: Kind, t: Kind, mine: Mine) -> bool {
-        self.has_moved(gap, at, [a, b], t, mine)
-            || match gap.grouping {
-                0 => self.is_next_in_its_job(gap, t, mine),
-                _ => self.has_a_variant(gap, t, mine),
-            }
+    /// Is there a simpler reason why no line of kind `t` stands in this gap, between an `a` and a
+    /// `b`? `at` is the place of the gap in its group.
+    fn explain(&self, gap: &Gap, at: usize, ends: [Kind; 2], t: Kind, mine: Mine) -> Reason {
+        let reason = self.moved(gap, at, ends, t, mine);
+        match gap.grouping {
+            _ if reason == Reason::Several => reason,
+            0 => self.next_in_its_job(gap, t, mine).fold(reason, Reason::and),
+            _ => self.variants(gap, t, mine).fold(reason, Reason::and),
+        }
     }
 
-    /// Stands a line of kind `t` near the gap, where it does not belong? That is: neither after an
-    /// `a` nor before a `b`, and after something it follows less than half as often as it does `a`.
-    fn has_moved(&self, gap: &Gap, at: usize, [a, b]: [Kind; 2], t: Kind, mine: Mine) -> bool {
+    /// The lines of kind `t` near the gap that stand where they do not belong: neither after an
+    /// `a` nor before a `b`, and after something that they follow less than half as often as `a`.
+    fn moved(&self, gap: &Gap, at: usize, [a, b]: [Kind; 2], t: Kind, mine: Mine) -> Reason {
         let table = &self.groups.all[gap.grouping as usize];
         let group = table.lines(&table.groups[gap.group as usize]);
         // The line under test stands at `at`. It is not one of the places to search.
         let end = (at + usize::from(mine.is_some()) + MOVED).min(group.len());
         let kind_at = |i: usize| Some(group[i]).filter(|&x| Some(x) != mine);
         let kind_at = |i: usize| kind_at(i).map(|line| self.kinds.of(line));
-        (at.saturating_sub(MOVED)..end).filter(|&i| kind_at(i) == Some(t)).any(|i| {
+        let is_astray = |&i: &usize| {
             let previous = (0..i).rev().find_map(kind_at).unwrap_or(START);
             let next = (i + 1..group.len()).find_map(kind_at).unwrap_or(END);
             let is_rarer = 2 * u64::from(table.pairs(previous, t)) < u64::from(table.pairs(a, t));
             previous != a && next != b && is_rarer
-        })
+        };
+        let all = (at.saturating_sub(MOVED)..end).filter(|&i| kind_at(i) == Some(t));
+        all.filter(is_astray).map(|i| group[i]).take(2).fold(Reason::Nothing, Reason::and)
     }
 
-    /// In the whole file the lines of several jobs mix. Is the missing line simply the next one in
-    /// a job of the line before the gap, or the one before in a job of the line after it?
-    fn is_next_in_its_job(&self, gap: &Gap, t: Kind, mine: Mine) -> bool {
-        let beside = |line: Option<u32>, forward: bool| {
-            let Some(line) = line else { return false };
-            self.groups.places(line).iter().any(|place| {
+    /// In the whole file the lines of several jobs mix. The missing line may simply be the next one
+    /// in a job of the line before the gap, or the one before in a job of the line after it.
+    fn next_in_its_job(&self, gap: &Gap, t: Kind, mine: Mine) -> impl Iterator<Item = u32> {
+        let beside = move |line: u32, forward: bool| {
+            self.groups.places(line).iter().filter_map(move |place| {
                 let table = &self.groups.all[place.grouping as usize];
                 let group = table.lines(&table.groups[place.group as usize]);
                 let (earlier, later) = group.split_at(place.at as usize);
@@ -215,31 +239,30 @@ impl Model<'_> {
                     true => later[1..].iter().find(is_other),
                     false => earlier.iter().rev().find(is_other),
                 };
-                next.is_some_and(|&next| self.kinds.of(next) == t)
+                next.copied().filter(|&next| self.kinds.of(next) == t)
             })
         };
-        beside(gap.left, true) || beside(gap.right, false)
+        let after = gap.left.into_iter().flat_map(move |line| beside(line, true));
+        after.chain(gap.right.into_iter().flat_map(move |line| beside(line, false)))
     }
 
-    /// Stands a line in the gap that has the same key and differs from `t` in one word? Its kind
-    /// may be too rare to belong to any group.
-    fn has_a_variant(&self, gap: &Gap, t: Kind, mine: Mine) -> bool {
-        if self.kinds.sisters(t).is_empty() {
-            return false;
-        }
+    /// Lines in the gap that have the same key and differ from `t` in one word. Their kind may be
+    /// too rare to belong to any group.
+    fn variants(&self, gap: &Gap, t: Kind, mine: Mine) -> impl Iterator<Item = u32> {
         let key = self.groups.all[gap.grouping as usize].groups[gap.group as usize].key;
-        let holders = self.groups.holders(key);
+        let holders = match self.kinds.sisters(t) {
+            [] => &[],
+            _ => self.groups.holders(key),
+        };
+        let (lo, hi) = (gap.lo, gap.hi);
         // Places count from 1 and lines from 0, so line `lo` itself is not one of them.
-        let from = holders.partition_point(|&line| line < gap.lo);
-        let inside = holders[from..].iter().take_while(|&&line| line + 1 < gap.hi);
-        inside
-            .filter(|&&line| Some(line) != mine)
-            .any(|&line| are_sisters(&self.kinds, t, self.kinds.of(line)))
+        let from = holders.partition_point(|&line| line < lo);
+        let inside = holders[from..].iter().copied().take_while(move |&line| line + 1 < hi);
+        inside.filter(move |&line| {
+            Some(line) != mine && are_sisters(&self.kinds, t, self.kinds.of(line))
+        })
     }
 }
-
-/// The line under test, which is still in the file.
-type Mine = Option<u32>;
 
 /// Of several rules that name different kinds for one gap, only one can be right. The same if two
 /// groupings see sisters in places that overlap. The clearest vote stays, then the rule that knows
@@ -277,24 +300,52 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     keep
 }
 
-/// Ghosts of one kind in places that overlap are one missing line. The one with the best odds stays
-/// whole: narrowing its place to the overlap broke promises.
-pub fn merge(mut ghosts: Vec<Ghost>, seed: Seed) -> Vec<Ghost> {
-    ghosts.sort_by(|x, y| y.odds.compare(x.odds).then_with(|| x.place().cmp(&y.place())));
-    let mut kept: Map<Kind, Vec<Ghost>> = seed.map();
-    ghosts.retain(|ghost| {
-        let list = kept.entry(ghost.kind()).or_default();
-        let is_known = list.iter().any(|other| is_same_line(ghost, other));
-        if !is_known {
-            list.push(*ghost);
+/// Which of two ghosts of the same line is reported: one that is sure of its every fixed word, then
+/// the one with the better odds. It comes first.
+pub fn who_speaks(x: &Ghost, y: &Ghost) -> Ordering {
+    let clear = y.is_clear().cmp(&x.is_clear());
+    clear.then_with(|| y.odds.compare(x.odds)).then_with(|| x.place().cmp(&y.place()))
+}
+
+/// Ghosts that stand for one missing line. The first is reported whole: narrowing its place to the
+/// overlap broke promises.
+pub struct Line {
+    pub ghosts: Vec<Ghost>,
+}
+
+impl Line {
+    /// Can this ghost stand for the same line? It must agree with every other one: a report on a
+    /// whole day at one address must not swallow the lines that two sessions of that day lack.
+    pub fn accepts(&self, ghost: &Ghost) -> bool {
+        self.ghosts.iter().all(|other| is_same_line(ghost, other))
+    }
+}
+
+/// Ghosts of one kind in places that overlap are one missing line, unless one rule or one grouping
+/// tells them apart.
+pub fn merge(ghosts: &[Ghost], seed: Seed) -> Vec<Line> {
+    let mut ghosts: Vec<&Ghost> = ghosts.iter().collect();
+    ghosts.sort_by(|x, y| who_speaks(x, y));
+    let mut lines: Vec<Line> = Vec::new();
+    let mut of_kind: Map<Kind, Vec<usize>> = seed.map();
+    for ghost in ghosts {
+        let known = of_kind.entry(ghost.kind()).or_default();
+        match known.iter().find(|&&at| lines[at].accepts(ghost)) {
+            Some(&at) => lines[at].ghosts.push(*ghost),
+            None => {
+                known.push(lines.len());
+                lines.push(Line { ghosts: Vec::from([*ghost]) });
+            }
         }
-        !is_known
-    });
-    ghosts
+    }
+    lines
 }
 
 pub fn is_same_line(x: &Ghost, y: &Ghost) -> bool {
-    x.kind() == y.kind() && x.overlaps(y) && !x.has_another_key(y)
+    let place = |ghost: &Ghost| (ghost.gap.left, ghost.gap.right);
+    let is_apart =
+        x.gap.grouping == y.gap.grouping && (x.gap.group != y.gap.group || place(x) != place(y));
+    x.kind() == y.kind() && x.overlaps(y) && !is_apart
 }
 
 /// What nor has to say about the file as it is.
@@ -318,46 +369,48 @@ pub fn hear(raw: &[Ghost], accounts: &mut Accounts, kinds: &Kinds, seed: Seed) -
     };
     let missing = settled(with(Label::Missing));
     let mut unusual = with(Label::Unusual);
-    let shelf = Shelf::new(missing.iter().copied());
+    let shelf = Shelf::new(missing.iter().map(|ghost| (*ghost, 0)));
     unusual.retain(|ghost| {
-        !shelf.overlapping(ghost).any(|x| is_same_line(x, ghost) || x.is_same_gap(ghost))
+        !shelf.overlapping(ghost).any(|(x, _)| is_same_line(x, ghost) || x.is_same_gap(ghost))
     });
     Verdict { missing, unusual: settled(unusual) }
 }
 
-/// Ghosts sorted by their place, to find quickly those that overlap another.
+/// Ghosts sorted by their place, to find quickly those that overlap another. Each comes with the
+/// number of the missing line that it stands for.
 pub struct Shelf {
-    /// Each with the furthest end of all up to it.
     sorted: Vec<(Ghost, u32)>,
+    /// The furthest end of all ghosts up to this one.
+    ends: Vec<u32>,
 }
 
 impl Shelf {
-    pub fn new(ghosts: impl Iterator<Item = Ghost>) -> Shelf {
-        let mut sorted: Vec<(Ghost, u32)> = ghosts.map(|ghost| (ghost, 0)).collect();
+    pub fn new(ghosts: impl Iterator<Item = (Ghost, u32)>) -> Shelf {
+        let mut sorted: Vec<(Ghost, u32)> = ghosts.collect();
         sorted.sort_by_key(|(ghost, _)| ghost.place());
-        let mut furthest = 0;
-        for (ghost, end) in &mut sorted {
-            furthest = furthest.max(ghost.gap.hi);
-            *end = furthest;
-        }
-        Shelf { sorted }
+        let ends = sorted.iter().scan(0, |furthest: &mut u32, (ghost, _)| {
+            *furthest = ghost.gap.hi.max(*furthest);
+            Some(*furthest)
+        });
+        Shelf { ends: ends.collect(), sorted }
     }
 
-    pub fn overlapping(&self, ghost: &Ghost) -> impl Iterator<Item = &Ghost> {
+    pub fn overlapping(&self, ghost: &Ghost) -> impl Iterator<Item = &(Ghost, u32)> {
         let gap = ghost.gap;
         let end = self.sorted.partition_point(|(other, _)| other.gap.lo < gap.hi);
-        let near = self.sorted[..end].iter().rev().take_while(move |(_, end)| *end > gap.lo);
-        near.map(|(other, _)| other).filter(move |other| other.gap.hi > gap.lo)
+        let start = self.ends[..end].partition_point(|&furthest| furthest <= gap.lo);
+        self.sorted[start..end].iter().filter(move |(other, _)| other.gap.hi > gap.lo)
     }
 }
 
 /// The order of the reports: guards for each ghost, then odds, then place.
-pub fn rank(ghosts: &mut [Ghost], accounts: &Accounts) {
+pub fn rank(lines: &mut [Line], accounts: &Accounts) {
     let worth = |ghost: &Ghost| {
         let account = accounts[&ghost.rule];
         Fraction(u64::from(account.guards), u64::from(account.ghosts.max(1)))
     };
-    ghosts.sort_by(|x, y| {
+    lines.sort_by(|x, y| {
+        let (x, y) = (&x.ghosts[0], &y.ghosts[0]);
         let order = worth(y).compare(worth(x));
         order.then_with(|| y.odds.compare(x.odds)).then_with(|| x.place().cmp(&y.place()))
     });

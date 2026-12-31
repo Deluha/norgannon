@@ -94,12 +94,14 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
 
     let mut rules = Neighbours::new(&model, seed);
     let raw = rules.missing_now();
+    let held_back = rules.held_back();
     let guards = rules.guards();
     drop(rules);
     let mut accounts = count_guards(&guards, &model, seed);
     let verdict = hear(&raw, &mut accounts, &model.kinds, seed);
+    let [missing, unusual] = [verdict.missing, verdict.unusual].map(|ghosts| merge(&ghosts, seed));
     let mut noticed =
-        audit::promises(&model, &guards, &accounts, &verdict.missing, is_ignored, seed);
+        audit::promises(&model, &guards, &accounts, &missing, &held_back, is_ignored, seed);
     noticed.resize(all, false);
 
     let mut ignored: Vec<(String, u64)> = Vec::new();
@@ -109,9 +111,9 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
     ignored.sort_unstable();
     let writer = Writer { model: &model, lines: &lines, times: times.as_ref(), codes: &codes };
     let mut reports = Vec::new();
-    for (label, ghosts) in [(Label::Missing, verdict.missing), (Label::Unusual, verdict.unusual)] {
-        let mut ghosts = merge(ghosts, seed);
-        rank(&mut ghosts, &accounts);
+    for (label, mut lines) in [(Label::Missing, missing), (Label::Unusual, unusual)] {
+        rank(&mut lines, &accounts);
+        let mut ghosts: Vec<Ghost> = lines.iter().map(|line| line.ghosts[0]).collect();
         for ghost in ghosts.iter().filter(|ghost| is_ignored(ghost)) {
             let code = &codes[ghost.kind() as usize];
             if let Ok(at) = ignored.binary_search_by(|x| x.0.cmp(code)) {
