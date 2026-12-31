@@ -8,11 +8,14 @@ The rules here protect two promises: the same file always gives the same answer,
 Cargo.toml              workspace: the norgannon package, score/ and web/
 src/lib.rs              the library's public functions, nothing else
 src/hash.rs             our own 64-bit hash
-src/text.rs             lines, words and slots
+src/settings.rs         every number that was chosen
+src/learn.rs            all steps in order, from the text to the reports
+src/text.rs             lines, and making them safe to print
+src/words.rs            words and slots
 src/time.rs             finding and reading timestamps
 src/kinds.rs            kinds of line
 src/groups.rs           keys and groups
-src/rules/mod.rs        what every rule shares: who may speak, the excuse, "is it really missing?", one report per line
+src/rules/mod.rs        what every rule shares: who may speak, "is it really missing?", one report per line
 src/rules/{neighbours,clock,number}.rs
 src/audit.rs            the promise for each line, and for whole groups
 src/rebuild.rs          filling in the words of a missing line
@@ -64,7 +67,7 @@ lexopt    = { version = "0.3", optional = true }
 
 [dev-dependencies]
 proptest = { version = "1.12", default-features = false, features = ["std"] }
-csv = "1.4"
+csv = "1.4"                      # from session 6
 
 [profile.dev]
 opt-level = 1
@@ -107,6 +110,7 @@ pub fn examine(file: &[u8], options: &Options) -> Result<Findings, Problem>;
 
 impl Findings {
     pub fn missing(&self) -> u64;                   // lines labelled missing: decides between exit 0 and 1
+    pub fn ignored(&self, code: &str) -> bool;      // did this code, to be left out, name a kind of line here?
     pub fn screen(&self, name: &str, width: Option<usize>, colour: bool) -> String;
     pub fn why(&self, code: &str) -> Option<String>;
     pub fn marks(&self) -> String;                  // one line per input line, for --audit
@@ -173,7 +177,7 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 | Test | What it protects | When it runs |
 |---|---|---|
 | Unit tests beside the code | Words, timestamps, CSV splitting | always |
-| `tests/screens.rs` | Exact screen and JSON for each folder in `tests/cases/` | always |
+| `tests/screens.rs` | Exact screen and JSON for each folder in `tests/cases/`, on all three systems | always |
 | `tests/laws.rs` | The laws below, on generated input | always |
 | `cargo score` | How much nor finds, and whether its promises hold: [scoreboard.md](scoreboard.md) | after every engine change |
 | `web/same.mjs` | The page's engine gives byte-identical JSON to the command | CI, and before merging page work |
@@ -185,7 +189,7 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 
 1. **A promise is kept.** For any file and any line marked rebuild or notice, nor reports that line when it is deleted and everything is learned again. The other way round is allowed: a line marked vanish may still be noticed. Test it on the made-up `small` logs of [scoreboard.md](scoreboard.md) section 5, every line of a few dozen in CI. The prototype still breaks about one promise in 1,000 there. So keep a list of the known seeds that fail, let the test accept only those, and shorten the list.
 2. No input makes nor crash, hang or print a raw control character.
-3. The order in which equal things are stored never changes the output.
+3. The order in which equal things are stored never changes the output. `examine_with_seed` is there for this test only: the seed changes the order of every hash map.
 4. Our CSV reader agrees with the `csv` crate on where records start and end.
 5. A file and the same file with different fixed words (a consistent made-up vocabulary) get the same verdict on every line.
 

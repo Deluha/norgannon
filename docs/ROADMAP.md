@@ -15,7 +15,7 @@ If you own this project, read the table, and under each session *You will see* a
 | | Session | What you can see at the end | Needs |
 |---|---|---|---|
 | [x] | 1. The measuring stick | A scoreboard on which nor finds nothing and a cheat finds everything | |
-| [ ] | 2. Learning | nor points at its first missing line by itself | 1 |
+| [x] | 2. Learning | nor points at its first missing line by itself | 1 |
 | [ ] | 3. The promise | nor says which lines it would miss, and is right | 2 |
 | [ ] | 4. The screen | The real tool, on your own log | 3 |
 | [ ] | 5. Good runs | Which step of a failed build never ran | 4 |
