@@ -172,7 +172,7 @@ fn is_heard(
             ghost.gap.lo < line + 1
                 && line + 1 < ghost.gap.hi
                 && has_its_number(heard, model, ghost, line)
-                && Reader::new(line, model, heard.rhythms).recognises(ghost)
+                && Reader::new(line, model, heard.rhythms).recognises(ghost, 0)
         };
         stays
             && !is_ignored(ghost)

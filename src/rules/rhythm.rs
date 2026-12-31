@@ -16,7 +16,7 @@ const NO_NUMBER: i64 = i64::MIN;
 /// A longer number is an identifier, and might not fit.
 const DIGITS: usize = 17;
 /// In a wider place than this nobody looks for the number that is absent.
-const WIDEST: u32 = 1000;
+const WIDEST_COUNTED: u32 = 1000;
 
 /// One line that takes part in a rhythm, with its time or its number.
 #[derive(Clone, Copy, Debug)]
@@ -751,7 +751,7 @@ impl<'m> Rhythms<'m> {
         gone: Gone,
     ) -> Option<(usize, Counted)> {
         let Counter { slot, step, .. } = self.counter?;
-        if hi - lo > WIDEST {
+        if hi - lo > WIDEST_COUNTED {
             return Some((slot, Counted::Several));
         }
         let last = model.kinds.lines();

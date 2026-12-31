@@ -65,3 +65,13 @@ pub const SHARED_NUMBERS: usize = 3;
 pub const SHARED_BY_PERCENT: u64 = 90;
 /// Lines of a rhythm, on either side of a gap, where a number may stand out of order.
 pub const NEAR_BY: usize = 8;
+
+/// So many groups at most are examined for what the lines of a group know about each other.
+pub const SAMPLED_GROUPS: u32 = 256;
+/// Up to so many examples are kept and counted anew each time. Of more, only what most of them have
+/// in common is kept.
+pub const FEW_EXAMPLES: usize = 24;
+/// So many slots of a line are compared with those of another line.
+pub const TRIED_SLOTS: usize = 32;
+/// The widest place, in lines, for a line that nor promises to rebuild.
+pub const WIDEST: u32 = 50;

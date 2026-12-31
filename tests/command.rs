@@ -132,7 +132,7 @@ const FOUND: &str = "app.log  239 lines
 
 Missing: 1 line
    121  2026-12-19 00:02:00 job 4210 started
-     ?  job {?} read 7 rows
+     ?  job 4210 read 7 rows
    122  2026-12-19 00:02:02 job 4210 wrote the caf\u{e9} report
         Why: 59 of 60 times, this one stands between lines like 121 and 122. [CODE]
 ";
@@ -154,7 +154,7 @@ fn a_missing_line() {
     let (exit, why, _) = dir.nor(&["app.log", "--why", code]);
     let expected = FOUND.replace("CODE", code);
     let expected =
-        expected.replacen("app.log  239 lines", &format!("{code}  job {{?}} read 7 rows"), 1);
+        expected.replacen("app.log  239 lines", &format!("{code}  job 4210 read 7 rows"), 1);
     assert_eq!((exit, why), (0, expected));
 
     // Nothing is left to report, and no line of that kind is promised any more.
@@ -164,7 +164,7 @@ fn a_missing_line() {
     assert_eq!(exit, 0);
     let mut of_kind = marked.lines().filter(|line| line.contains("read 7 rows")).peekable();
     assert!(of_kind.peek().is_some() && of_kind.all(|line| line.starts_with("vanish ")));
-    assert!(marked.contains("notice "), "{marked}");
+    assert!(marked.contains("rebuild "), "{marked}");
 }
 
 #[test]
@@ -202,11 +202,11 @@ fn several_names_for_one_line() {
     let (code, out, _) = dir.nor(&["app.log"]);
     assert_eq!(code, 1);
     assert!(out.starts_with("app.log  269 lines\n\nMissing: 1 line\n"), "{out}");
-    assert_eq!(out.matches("\n          or job {?} ").count(), 2, "{out}");
+    assert_eq!(out.matches("\n          or job 4210 ").count(), 2, "{out}");
     assert!(out.contains("89 of 90 times"), "{out}");
     let (_, out, _) = dir.nor(&["app.log", "--json"]);
     assert!(
-        out.contains(r#""missing":1"#) && out.contains(r#"],"or":[{"text":"job {?} "#),
+        out.contains(r#""missing":1"#) && out.contains(r#"],"or":[{"text":"job 4210 "#),
         "{out}"
     );
 }

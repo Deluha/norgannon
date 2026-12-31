@@ -42,7 +42,7 @@ fn the_form_of_a_file_changes_nothing_that_is_learned() {
     dir.put("app.log", &text);
     let expected = dir.nor(&["app.log", "--json", "--audit"]);
     assert!(expected.1.contains(r#""missing":1,"reports":[{"label":"missing""#), "{}", expected.1);
-    assert!(expected.1.contains("nnnn"), "{}", expected.1);
+    assert!(expected.1.contains("rrrr"), "{}", expected.1);
 
     let windows = text.replace('\n', "\r\n");
     let marked = format!("\u{feff}{text}");

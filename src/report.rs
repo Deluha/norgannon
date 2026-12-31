@@ -4,6 +4,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
+use crate::audit::Promise;
 use crate::learn::{self, Absent, Learned, Name, Piece, Reason, Report};
 use crate::rules::Label;
 use crate::text::{self, printable, push_printable};
@@ -110,9 +111,13 @@ fn push_name(out: &mut String, name: &Name) {
 pub fn marks(found: &Findings) -> String {
     let width = found.lines.to_string().len().max(NUMBER);
     let mut out = String::new();
-    let lines = text::lines(found.text).zip(&found.learned.noticed);
-    for ((line, noticed), number) in lines.zip(1u32..) {
-        let mark = if *noticed { "notice" } else { "vanish" };
+    let lines = text::lines(found.text).zip(&found.learned.promises);
+    for ((line, promise), number) in lines.zip(1u32..) {
+        let mark = match promise {
+            Promise::Rebuild => "rebuild",
+            Promise::Notice => "notice",
+            Promise::Vanish => "vanish",
+        };
         out.push_str(&format!("{mark:<7} {number:>width$}  "));
         push_printable(&mut out, line);
         out.push('\n');
@@ -121,7 +126,7 @@ pub fn marks(found: &Findings) -> String {
 }
 
 pub fn json(found: &Findings, name: &str, marks: bool) -> String {
-    let Learned { reports, noticed, vanish, span, ignored, .. } = &found.learned;
+    let Learned { reports, promises, vanish, span, ignored, .. } = &found.learned;
     let mut out = String::from(r#"{"schema":1,"file":"#);
     push_json(&mut out, name);
     out.push_str(&format!(r#","format":"log","lines":{}"#, found.lines));
@@ -133,10 +138,12 @@ pub fn json(found: &Findings, name: &str, marks: bool) -> String {
             None => out.push_str("null"),
         }
     }
-    let kept = noticed.iter().filter(|noticed| **noticed).count();
+    let count = |of: Promise| promises.iter().filter(|promise| **promise == of).count();
     out.push_str(&format!(
-        r#","audit":{{"one_line":{{"rebuild":0,"notice":{kept},"vanish":{}}},"vanish_kinds":"#,
-        noticed.len() - kept,
+        r#","audit":{{"one_line":{{"rebuild":{},"notice":{},"vanish":{}}},"vanish_kinds":"#,
+        count(Promise::Rebuild),
+        count(Promise::Notice),
+        count(Promise::Vanish),
     ));
     push_list(&mut out, vanish, |out, kind| {
         out.push_str(&format!(r#"{{"code":"{}","text":"#, kind.code));
@@ -170,7 +177,11 @@ pub fn json(found: &Findings, name: &str, marks: bool) -> String {
     });
     if marks {
         out.push_str(r#","marks":""#);
-        out.extend(noticed.iter().map(|&noticed| if noticed { 'n' } else { 'v' }));
+        out.extend(promises.iter().map(|promise| match promise {
+            Promise::Rebuild => 'r',
+            Promise::Notice => 'n',
+            Promise::Vanish => 'v',
+        }));
         out.push_str(r#"","held_by":"#);
         out.push('[');
         for (line, more) in found.learned.more.iter().enumerate() {

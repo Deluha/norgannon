@@ -7,13 +7,14 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Reverse;
 
-use crate::audit::{self, Heard, Promises};
+use crate::audit::{self, Clue, Heard, Promise, Promises, best_known};
 use crate::groups::{ANY, Groups, NONE};
 use crate::hash::{self, Map, Seed};
 use crate::kinds::{Kind, Kinds, Part};
+use crate::rebuild::Sources;
 use crate::rules::neighbours::{Neighbours, count_guards};
-use crate::rules::rhythm::Rhythms;
-use crate::rules::{Family, Ghost, Label, Model, Numbers, Shelf, hear, merge, rank};
+use crate::rules::rhythm::{Counted, Rhythms};
+use crate::rules::{Family, Gap, Ghost, Label, Line, Model, Numbers, Shelf, hear, merge, rank};
 use crate::text;
 use crate::time::{self, Times};
 use crate::whole::{self, Tried};
@@ -21,8 +22,8 @@ use crate::whole::{self, Tried};
 /// Everything is ready to be printed.
 pub struct Learned {
     pub reports: Vec<Report>,
-    /// For each line, whether nor would notice if it were gone.
-    pub noticed: Vec<bool>,
+    /// For each line, what nor would say if it were gone.
+    pub promises: Vec<Promise>,
     /// For each line at most two reasons why it would be missed, and how many more there are. The
     /// reasons of line `i` are `reasons[first_reason[i]..first_reason[i + 1]]`.
     pub reasons: Vec<Reason>,
@@ -159,30 +160,43 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
         missing: &missing,
         held_back: &held_back,
     };
-    let Promises { mut noticed, reasons } = audit::promises(&model, &heard, is_ignored, seed);
+    let mut sources = Sources::new(&model, seed);
+    let Promises { all: mut promises, reasons } =
+        audit::promises(&model, &heard, is_ignored, &mut sources);
     let tried = whole::try_groups(&mut model, &heard, is_ignored, seed);
-    noticed.resize(all, false);
+    promises.resize(all, Promise::Vanish);
 
     let mut ignored: Vec<(String, u64)> = Vec::new();
     for code in codes.iter().filter(|code| ignore.contains(&code.as_str())) {
         ignored.push((code.clone(), 0));
     }
     ignored.sort_unstable();
-    let writer = Writer { model: &model, lines: &lines, times: times.as_ref(), codes: &codes };
+    let writer = Writer {
+        model: &model,
+        rhythms: &rhythms,
+        lines: &lines,
+        times: times.as_ref(),
+        codes: &codes,
+    };
     let mut reports = Vec::new();
     for (label, mut lines) in [(Label::Missing, missing), (Label::Unusual, unusual)] {
         rank(&mut lines, &accounts);
-        let mut ghosts: Vec<Ghost> = lines.iter().map(|line| line.ghosts[0]).collect();
-        for ghost in ghosts.iter().filter(|ghost| is_ignored(ghost)) {
+        // Each ghost comes with the one whose gap knows most about its words.
+        let first = |line: &Line| {
+            let known = line.ghosts.iter().min_by(|x, y| best_known(x, y));
+            (line.ghosts[0], *known.unwrap_or(&line.ghosts[0]))
+        };
+        let mut ghosts: Vec<(Ghost, Ghost)> = lines.iter().map(first).collect();
+        for (ghost, _) in ghosts.iter().filter(|(ghost, _)| is_ignored(ghost)) {
             let code = code_of(&codes, ghost.kind());
             if let Ok(at) = ignored.binary_search_by(|x| x.0.as_str().cmp(code)) {
                 ignored[at].1 += ghost.numbers.map_or(1, |numbers| u64::from(numbers.lines));
             }
         }
-        ghosts.retain(|ghost| !is_ignored(ghost));
-        writer.reports(label, &ghosts, seed, &mut reports);
+        ghosts.retain(|(ghost, _)| !is_ignored(ghost));
+        writer.reports(label, &ghosts, &mut sources, seed, &mut reports);
     }
-    let vanish = writer.vanish(&noticed);
+    let vanish = writer.vanish(&promises);
     let span = writer.span();
     let mut first_reason = Vec::with_capacity(all + 1);
     let mut more = Vec::with_capacity(all);
@@ -198,13 +212,13 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
         more.push(others);
     }
     first_reason.push(kept.len() as u32);
-    let kinds = (0..model.kinds.count() as Kind).map(|kind| writer.name(kind, false).text());
+    let kinds = (0..model.kinds.count() as Kind).map(|kind| writer.common_name(kind).text());
     let kinds = kinds.collect();
     let groupings =
         (0..model.groups.all.len() as u32).map(|grouping| shared_value(&model, grouping)).collect();
     Learned {
         reports,
-        noticed,
+        promises,
         reasons: kept,
         first_reason,
         more,
@@ -348,6 +362,7 @@ fn shared_value(model: &Model, grouping: u32) -> Option<String> {
 
 struct Writer<'w, 'a> {
     model: &'w Model<'a>,
+    rhythms: &'w Rhythms<'w>,
     lines: &'w [&'a [u8]],
     times: Option<&'w Times>,
     codes: &'w [String],
@@ -356,13 +371,21 @@ struct Writer<'w, 'a> {
 impl Writer<'_, '_> {
     /// One report for each kind, in the order of the best ghost of each. A clock that stopped is a
     /// report of its own.
-    fn reports(&self, label: Label, ghosts: &[Ghost], seed: Seed, out: &mut Vec<Report>) {
+    fn reports(
+        &self,
+        label: Label,
+        ghosts: &[(Ghost, Ghost)],
+        sources: &mut Sources,
+        seed: Seed,
+        out: &mut Vec<Report>,
+    ) {
         let mut known: Map<Kind, usize> = seed.map();
         // Which lines lie in a long gap?
-        let long = ghosts.iter().filter(|ghost| numbers_of(ghost).is_some());
+        let long = ghosts.iter().map(|x| &x.0).filter(|ghost| numbers_of(ghost).is_some());
         let long = Shelf::new(long.map(|ghost| (*ghost, 0)));
-        for ghost in ghosts {
-            let absent = self.absent(ghost);
+        for (ghost, known_best) in ghosts {
+            let clue = Clue::new(known_best, self.model, self.rhythms, &[]);
+            let absent = self.absent(ghost, &clue, sources);
             let is_counted = long.overlapping(ghost.gap.lo, ghost.gap.hi).next().is_some();
             let count = match (absent.numbers, ghost.numbers) {
                 _ if is_stopped_clock(ghost) => 0,
@@ -377,7 +400,7 @@ impl Writer<'_, '_> {
                     code: code_of(self.codes, ghost.kind()).into(),
                     count: 0,
                     silent,
-                    why: why(&reason, silent),
+                    why: why(&reason, silent) + self.remark(ghost),
                     because: reason.because().collect(),
                     held: ghost.held,
                     of: ghost.of,
@@ -394,6 +417,17 @@ impl Writer<'_, '_> {
         }
     }
 
+    /// Where all lines are numbered, a line that was lost leaves a hole in the numbers.
+    fn remark(&self, ghost: &Ghost) -> &'static str {
+        let Gap { lo, hi, .. } = ghost.gap;
+        match self.rhythms.counted_between(self.model, lo, hi, &[]) {
+            Some((_, Counted::Nothing)) if !ghost.rule.family.is_rhythm() => {
+                " The line numbers have no gap here, so it was probably never written."
+            }
+            _ => "",
+        }
+    }
+
     /// How long a clock that stopped was not heard.
     fn silence(&self, ghost: &Ghost) -> i64 {
         let Some(times) = self.times else { return 0 };
@@ -402,7 +436,13 @@ impl Writer<'_, '_> {
         at(ghost.gap.right) - at(ghost.gap.left)
     }
 
-    fn absent(&self, ghost: &Ghost) -> Absent {
+    /// `clue` is what is known about its words.
+    fn absent(&self, ghost: &Ghost, clue: &Clue, sources: &mut Sources) -> Absent {
+        let mut name = |kind: Kind, vague: bool| {
+            let Clue { gap, in_silence, counted } = clue;
+            let words = sources.fill(self.model, kind, gap, *in_silence, *counted, None);
+            self.name(kind, vague, &words)
+        };
         let gap = ghost.gap;
         let time = |line: Option<u32>| {
             let times = self.times?;
@@ -420,9 +460,9 @@ impl Writer<'_, '_> {
         Absent {
             name: match (ghost.kind(), ghost.numbers) {
                 (ANY, Some(numbers)) => self.numbered(ghost, numbers),
-                (kind, _) => self.name(kind, !ghost.is_clear()),
+                (kind, _) => name(kind, !ghost.is_clear()),
             },
-            or: ghost.others().map(|kind| self.name(kind, false)).collect(),
+            or: ghost.others().map(|kind| name(kind, false)).collect(),
             place: (gap.lo, gap.hi),
             numbers: numbers_of(ghost),
             time,
@@ -466,8 +506,9 @@ impl Writer<'_, '_> {
         Name(pieces)
     }
 
-    /// `vague` leaves open the words in which the sisters of the kind differ.
-    fn name(&self, kind: Kind, vague: bool) -> Name {
+    /// `vague` leaves open the words in which the sisters of the kind differ. `words` has one entry
+    /// for each slot, None where it is unknown.
+    fn name(&self, kind: Kind, vague: bool, words: &[Option<Vec<u8>>]) -> Name {
         let kinds = &self.model.kinds;
         let mut pieces: Vec<Piece> = Vec::new();
         for part in kinds.parts(kind) {
@@ -479,8 +520,8 @@ impl Writer<'_, '_> {
                 (Part::Fixed(text) | Part::Differs(text), _) => {
                     pieces.push(Piece::Fixed(text.to_vec()));
                 }
-                (Part::Slot(slot), _) => pieces.push(match kinds.only_value(kind, slot, 0) {
-                    Some(value) => Piece::Value(value.to_vec()),
+                (Part::Slot(slot), _) => pieces.push(match &words[slot] {
+                    Some(word) => Piece::Value(word.clone()),
                     None => Piece::Unknown,
                 }),
             }
@@ -488,11 +529,19 @@ impl Writer<'_, '_> {
         Name(pieces)
     }
 
-    fn vanish(&self, noticed: &[bool]) -> Vec<Vanish> {
+    /// All that lines of this kind have in common.
+    fn common_name(&self, kind: Kind) -> Name {
+        let kinds = &self.model.kinds;
+        let slots = 0..kinds.slots(kinds.lines_of(kind)[0]).len();
+        let word = |slot| kinds.only_value(kind, slot, 0).map(<[u8]>::to_vec);
+        self.name(kind, false, &slots.map(word).collect::<Vec<_>>())
+    }
+
+    fn vanish(&self, promises: &[Promise]) -> Vec<Vanish> {
         let kinds = &self.model.kinds;
         let lost = |kind: Kind| {
             let lines = kinds.lines_of(kind).iter();
-            lines.filter(|&&line| !noticed[line as usize]).count() as u32
+            lines.filter(|&&line| promises[line as usize] == Promise::Vanish).count() as u32
         };
         let mut found: Vec<(u32, Kind)> =
             (0..kinds.count() as Kind).map(|kind| (lost(kind), kind)).collect();
@@ -500,7 +549,7 @@ impl Writer<'_, '_> {
         found.sort_unstable_by_key(|&(lines, kind)| (u32::MAX - lines, kind));
         let about = |(lines, kind)| Vanish {
             code: self.codes[kind as usize].clone(),
-            text: self.name(kind, false).text(),
+            text: self.common_name(kind).text(),
             lines,
         };
         found.into_iter().map(about).collect()

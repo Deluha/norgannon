@@ -140,11 +140,6 @@ impl Ghost {
         self.share.is_sure()
     }
 
-    /// Does it name one kind, and every fixed word of it?
-    pub fn is_single(&self) -> bool {
-        self.kind() != ANY && self.is_clear() && self.others[0] == NONE
-    }
-
     /// Does it stand for many lines at once?
     pub fn is_long(&self) -> bool {
         self.numbers.is_some_and(|numbers| numbers.lines > 1)

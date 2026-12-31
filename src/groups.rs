@@ -356,6 +356,11 @@ impl Grouping {
         &self.lines[group.from as usize..group.to as usize]
     }
 
+    /// The lines of all groups, one group after the other.
+    pub fn every_line(&self) -> &[u32] {
+        &self.lines
+    }
+
     /// Would this grouping still be there if a line of this group were gone?
     pub fn survives(&self, group: u32) -> bool {
         let is_pair = self.lines(&self.groups[group as usize]).len() == 2;

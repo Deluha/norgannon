@@ -13,6 +13,7 @@ mod groups;
 mod hash;
 mod kinds;
 mod learn;
+mod rebuild;
 mod report;
 mod rules;
 mod settings;
