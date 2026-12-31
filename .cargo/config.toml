@@ -1,0 +1,2 @@
+[alias]
+score = "run --release --quiet --package score --"

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+tests/cases/** -text
+score/files/*.log -text
