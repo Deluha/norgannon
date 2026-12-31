@@ -264,9 +264,26 @@ impl Model<'_> {
     }
 }
 
+/// Numbers the stretches of the file that ghosts cover without a break. Ghosts that overlap are
+/// always in the same one, so those of other stretches need not be looked at.
+fn stretches<'g>(ghosts: impl Iterator<Item = &'g Ghost>) -> Vec<u32> {
+    let mut order: Vec<(u32, u32, usize)> =
+        ghosts.enumerate().map(|(at, ghost)| (ghost.gap.lo, ghost.gap.hi, at)).collect();
+    order.sort_unstable();
+    let mut out = vec![0; order.len()];
+    let (mut number, mut end) = (0, 0);
+    for (lo, hi, at) in order {
+        number += u32::from(lo >= end);
+        end = end.max(hi);
+        out[at] = number;
+    }
+    out
+}
+
 /// Of several rules that name different kinds for one gap, only one can be right. The same if two
-/// groupings see sisters in places that overlap. The clearest vote stays, then the rule that knows
-/// more, then the better odds. Says which ghosts stay.
+/// groupings see sisters in places that overlap, or kinds that one of the two reports offers both.
+/// The clearest vote stays, then the rule that knows more, then the better odds. Says which ghosts
+/// stay.
 pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     let mut keep = vec![true; ghosts.len()];
     if ghosts.len() < 2 {
@@ -279,22 +296,32 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
         let vote = y.share.compare(x.share).then_with(|| knows(y).cmp(&knows(x)));
         vote.then_with(|| y.odds.compare(x.odds)).then_with(|| x.place().cmp(&y.place()))
     });
+    let stretch = stretches(ghosts.iter());
     let mut in_gap: Map<Gap, Kind> = seed.map();
-    let mut kept: Map<Kind, Vec<usize>> = seed.map();
+    // The ghosts that stay, by their kind, and by the other kinds that they offer.
+    let mut leading: Map<(Kind, u32), Vec<usize>> = seed.map();
+    let mut offering: Map<(Kind, u32), Vec<usize>> = seed.map();
     for at in order {
-        let ghost = &ghosts[at];
+        let (ghost, stretch) = (&ghosts[at], stretch[at]);
         let place = Gap { lo: 0, hi: 0, ..ghost.gap };
-        let rival = |&other: &usize| {
-            let other = &ghosts[other];
-            ghost.overlaps(other) && !ghost.has_another_key(other)
+        let any = |kept: &Map<_, Vec<usize>>, kind: Kind, is_rival: &dyn Fn(&Ghost) -> bool| {
+            let kept = kept.get(&(kind, stretch)).into_iter().flatten();
+            kept.map(|&at| &ghosts[at]).any(|other| ghost.overlaps(other) && is_rival(other))
         };
+        let is_foreign = |other: &Ghost| ghost.gap.grouping != other.gap.grouping;
+        let is_foreign = |other: &Ghost| is_foreign(other) && other.kind() != ghost.kind();
+        let mut sisters = kinds.sisters(ghost.kind()).iter();
         let is_beaten = in_gap.get(&place).is_some_and(|&kind| kind != ghost.kind())
-            || (kinds.sisters(ghost.kind()).iter())
-                .any(|sister| kept.get(sister).is_some_and(|list| list.iter().any(rival)));
+            || sisters.any(|&kind| any(&leading, kind, &|other| !ghost.has_another_key(other)))
+            || ghost.others().any(|kind| any(&leading, kind, &is_foreign))
+            || any(&offering, ghost.kind(), &is_foreign);
         keep[at] = !is_beaten;
         if !is_beaten {
             in_gap.insert(place, ghost.kind());
-            kept.entry(ghost.kind()).or_default().push(at);
+            leading.entry((ghost.kind(), stretch)).or_default().push(at);
+            for kind in ghost.others() {
+                offering.entry((kind, stretch)).or_default().push(at);
+            }
         }
     }
     keep
@@ -326,10 +353,11 @@ impl Line {
 pub fn merge(ghosts: &[Ghost], seed: Seed) -> Vec<Line> {
     let mut ghosts: Vec<&Ghost> = ghosts.iter().collect();
     ghosts.sort_by(|x, y| who_speaks(x, y));
+    let stretch = stretches(ghosts.iter().copied());
     let mut lines: Vec<Line> = Vec::new();
-    let mut of_kind: Map<Kind, Vec<usize>> = seed.map();
-    for ghost in ghosts {
-        let known = of_kind.entry(ghost.kind()).or_default();
+    let mut of_kind: Map<(Kind, u32), Vec<usize>> = seed.map();
+    for (ghost, stretch) in ghosts.into_iter().zip(stretch) {
+        let known = of_kind.entry((ghost.kind(), stretch)).or_default();
         match known.iter().find(|&&at| lines[at].accepts(ghost)) {
             Some(&at) => lines[at].ghosts.push(*ghost),
             None => {
@@ -371,7 +399,9 @@ pub fn hear(raw: &[Ghost], accounts: &mut Accounts, kinds: &Kinds, seed: Seed) -
     let mut unusual = with(Label::Unusual);
     let shelf = Shelf::new(missing.iter().map(|ghost| (*ghost, 0)));
     unusual.retain(|ghost| {
-        !shelf.overlapping(ghost).any(|(x, _)| is_same_line(x, ghost) || x.is_same_gap(ghost))
+        !shelf
+            .overlapping(ghost.gap.lo, ghost.gap.hi)
+            .any(|(x, _)| is_same_line(x, ghost) || x.is_same_gap(ghost))
     });
     Verdict { missing, unusual: settled(unusual) }
 }
@@ -380,26 +410,25 @@ pub fn hear(raw: &[Ghost], accounts: &mut Accounts, kinds: &Kinds, seed: Seed) -
 /// number of the missing line that it stands for.
 pub struct Shelf {
     sorted: Vec<(Ghost, u32)>,
-    /// The furthest end of all ghosts up to this one.
+    /// The furthest end in each `BLOCK` of them, so that a whole block can be passed over.
     ends: Vec<u32>,
 }
+
+const BLOCK: usize = 128;
 
 impl Shelf {
     pub fn new(ghosts: impl Iterator<Item = (Ghost, u32)>) -> Shelf {
         let mut sorted: Vec<(Ghost, u32)> = ghosts.collect();
         sorted.sort_by_key(|(ghost, _)| ghost.place());
-        let ends = sorted.iter().scan(0, |furthest: &mut u32, (ghost, _)| {
-            *furthest = ghost.gap.hi.max(*furthest);
-            Some(*furthest)
-        });
-        Shelf { ends: ends.collect(), sorted }
+        let end = |block: &[(Ghost, u32)]| block.iter().map(|x| x.0.gap.hi).max().unwrap_or(0);
+        Shelf { ends: sorted.chunks(BLOCK).map(end).collect(), sorted }
     }
 
-    pub fn overlapping(&self, ghost: &Ghost) -> impl Iterator<Item = &(Ghost, u32)> {
-        let gap = ghost.gap;
-        let end = self.sorted.partition_point(|(other, _)| other.gap.lo < gap.hi);
-        let start = self.ends[..end].partition_point(|&furthest| furthest <= gap.lo);
-        self.sorted[start..end].iter().filter(move |(other, _)| other.gap.hi > gap.lo)
+    pub fn overlapping(&self, lo: u32, hi: u32) -> impl Iterator<Item = &(Ghost, u32)> {
+        let end = self.sorted.partition_point(|(other, _)| other.gap.lo < hi);
+        let blocks = self.sorted[..end].chunks(BLOCK).zip(&self.ends);
+        let near = blocks.filter(move |(_, end)| **end > lo).flat_map(|(block, _)| block);
+        near.filter(move |(other, _)| other.gap.hi > lo)
     }
 }
 

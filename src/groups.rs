@@ -31,6 +31,13 @@ pub struct Grouping {
     reach: u32,
     /// What may be left of the reach when a line goes and takes its steps with it.
     least_reach: u32,
+    /// What the reach may grow to if the lost steps were short ones.
+    pub most_reach: u32,
+    /// Groups of two lines or more. With fewer than `GROUPS` there would be no grouping.
+    large: usize,
+    /// The group with exactly half the lines of the file. With one line fewer in the file it would
+    /// be too large.
+    half: Option<u32>,
     counts: Counts,
     /// The two longest steps after, and before, a line of each kind, each with that line.
     longest: [Map<Kind, [(u32, u32); 2]>; 2],
@@ -240,14 +247,34 @@ impl Grouping {
             before: seed.map(),
         };
         let longest = [seed.map(), seed.map()];
-        Grouping { groups, lines, reach: 0, least_reach: 0, counts, longest }
+        Grouping {
+            groups,
+            lines,
+            reach: 0,
+            least_reach: 0,
+            most_reach: 0,
+            large: 0,
+            half: None,
+            counts,
+            longest,
+        }
     }
 
     pub fn lines(&self, group: &Group) -> &[u32] {
         &self.lines[group.from as usize..group.to as usize]
     }
 
+    /// Would this grouping still be there if a line of this group were gone?
+    pub fn survives(&self, group: u32) -> bool {
+        let is_pair = self.lines(&self.groups[group as usize]).len() == 2;
+        (self.large > GROUPS || !is_pair) && self.half.is_none_or(|half| half == group)
+    }
+
     fn measure_steps(&mut self, kinds: &Kinds) {
+        let sizes = || (0..).zip(self.groups.iter().map(|group| group.to - group.from));
+        self.large = sizes().filter(|(_, size)| *size >= 2).count();
+        let half = sizes().find(|(_, size)| 2 * u64::from(*size) == u64::from(kinds.lines()));
+        self.half = half.map(|(group, _)| group);
         let mut steps = Vec::new();
         for group in &self.groups {
             for pair in self.lines[group.from as usize..group.to as usize].windows(2) {
@@ -269,6 +296,7 @@ impl Grouping {
         self.reach = step(usual);
         // Two steps fewer, and the lost line may have lain inside the one that now counts.
         self.least_reach = step(usual.saturating_sub(2)).saturating_sub(1).max(LEAST_REACH);
+        self.most_reach = step((usual + 2).min(steps.len().saturating_sub(1)));
     }
 
     /// The kinds of a group in order, between START and END. The first and the last are NONE if the

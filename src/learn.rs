@@ -88,7 +88,8 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
     drop(parts);
     let groups = Groups::find(&kinds, seed);
     let model = Model { kinds, groups };
-    let codes = codes(&model.kinds);
+    let hash = |kind| hash::of_bytes(model.kinds.text(kind));
+    let codes = codes((0..model.kinds.count() as Kind).map(hash));
     let is_ignored = |ghost: &Ghost| ignore.contains(&codes[ghost.kind() as usize].as_str());
 
     let mut rules = Neighbours::new(&model, seed);
@@ -129,11 +130,10 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
 
 /// A short name for each kind, made from its fixed words only, so it stays the same while the file
 /// grows. If two kinds have the same one, both get a longer one.
-fn codes(kinds: &Kinds) -> Vec<String> {
+fn codes(hashes: impl Iterator<Item = u64>) -> Vec<String> {
     const LETTERS: &[u8; 27] = b"23456789bcdfghjkmnpqrstvwxz";
-    let long: Vec<String> = (0..kinds.count() as Kind)
-        .map(|kind| {
-            let mut hash = hash::of_bytes(kinds.text(kind));
+    let long: Vec<String> = hashes
+        .map(|mut hash| {
             let letter = |_| {
                 let letter = LETTERS[(hash % 27) as usize];
                 hash /= 27;
@@ -205,15 +205,19 @@ impl Writer<'_, '_> {
             let stamp = |at: usize| Some((at, times.stamps[at]?));
             // A line without a time has the time of the line above it.
             let (at, stamp) = (0..=line? as usize).rev().find_map(stamp)?;
-            Some(string(&self.lines[at][stamp.from as usize..stamp.to as usize]))
+            let text = string(&self.lines[at][stamp.from as usize..stamp.to as usize]);
+            Some((times.ms[at], text))
         };
         let last = self.lines.len() as u32;
         let (from, to) = (gap.lo.checked_sub(1), Some(gap.hi - 1).filter(|&line| line < last));
+        // Times may run backwards.
+        let time = time(from).zip(time(to));
+        let time = time.map(|(x, y)| if x.0 > y.0 { (y.1, x.1) } else { (x.1, y.1) });
         Absent {
             name: self.name(ghost.kind(), !ghost.is_clear()),
             or: ghost.others().map(|kind| self.name(kind, false)).collect(),
             place: (gap.lo, gap.hi),
-            time: time(from).zip(time(to)),
+            time,
             likely: gap.left.map_or_else(|| gap.hi - 1, |line| line + 1),
             before: [ghost.before, gap.left].into_iter().flatten().map(|line| line + 1).collect(),
             after: gap.right.map(|line| line + 1),
@@ -286,32 +290,60 @@ impl Name {
     }
 }
 
+/// One sentence that a reader can check. `held` counts lines like any that the report names.
 fn why(ghost: &Ghost) -> String {
-    let (held, of) = (ghost.held, ghost.of);
-    let line = |line: Option<u32>| line.map(|line| line + 1);
+    let (held, not) = (ghost.held, ghost.of - ghost.held);
+    let line = |line: Option<u32>| line.map_or(0, |line| line + 1);
     let (before, left, right) = (line(ghost.before), line(ghost.gap.left), line(ghost.gap.right));
-    let times = format!("{held} of {of} times");
+    let often = |count: u32| match count {
+        1 => String::from("once"),
+        count => format!("{count} times"),
+    };
     if ghost.rule.family == Family::BetweenAfterTwo {
-        let start = match (before, left) {
-            (Some(before), Some(left)) => format!("After lines like {before} and {left}"),
-            (_, left) => format!("After a line like {} that begins a group", left.unwrap_or(0)),
+        let start = match ghost.before {
+            Some(_) => format!("After lines like {before} and {left}"),
+            None => format!("After a line like {left} that begins a group"),
         };
-        let end = match right {
-            Some(right) => format!("one like {right}"),
-            None => "the end of the group".into(),
+        let end = match ghost.gap.right {
+            Some(_) => format!("one like {right} came {}", often(not)),
+            None => format!("the group ended {}", often(not)),
         };
-        return format!("{start}, this one comes next {times}, and not {end}.");
+        return format!("{start}, this one came {}, and {end}.", often(held));
     }
-    match (left, right) {
-        (Some(left), Some(right)) => {
+    if held == 0 {
+        return match (ghost.gap.left, ghost.gap.right) {
+            (Some(_), None) => {
+                format!("This one often follows lines like {left}, and ends groups.")
+            }
+            (None, _) => format!("This one often begins groups, and precedes lines like {right}."),
+            _ => {
+                format!("This one often follows lines like {left} and precedes lines like {right}.")
+            }
+        };
+    }
+    let times = format!("{held} of {} times", ghost.of);
+    match (ghost.gap.left, ghost.gap.right) {
+        (Some(_), Some(_)) => {
             format!("{times}, this one stands between lines like {left} and {right}.")
         }
-        (Some(left), None) => {
+        (Some(_), None) => {
             format!("{times}, this one comes after a line like {left} and ends its group.")
         }
-        (_, right) => {
-            let right = right.unwrap_or(0);
-            format!("{times}, this one comes before a line like {right} and begins its group.")
-        }
+        _ => format!("{times}, this one comes before a line like {right} and begins its group."),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn codes_that_clash_get_longer() {
+        // The fifth letter stands for the fifth digit in base 27.
+        let fifth = 27u64.pow(4);
+        assert_eq!(codes([0, 1].into_iter()), ["2222", "3222"]);
+        assert_eq!(codes([0, fifth, 1].into_iter()), ["22222", "22223", "3222"]);
+        assert_eq!(codes([0, 27 * fifth, fifth].into_iter()), ["222222", "222223", "22223"]);
+        assert_eq!(codes([5, 5].into_iter()).len(), 2);
     }
 }

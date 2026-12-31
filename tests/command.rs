@@ -167,6 +167,62 @@ fn a_missing_line() {
     assert!(marked.contains("notice "), "{marked}");
 }
 
+#[test]
+fn an_audit_never_fails() {
+    let dir = folder("an_audit_never_fails");
+    dir.put("app.log", jobs(60, &[122]).join("\n") + "\n");
+    assert_eq!(dir.nor(&["app.log"]).0, 1);
+    assert_eq!(dir.nor(&["app.log", "--audit"]).0, 0);
+}
+
+/// A habit that held 58 times and failed 4 times may be a choice.
+#[test]
+fn something_unusual() {
+    let dir = folder("something_unusual");
+    dir.put("app.log", jobs(62, &[42, 90, 138, 186]).join("\n") + "\n");
+    let (code, out, _) = dir.nor(&["app.log"]);
+    assert_eq!(code, 0, "{out}");
+    assert!(out.starts_with("app.log  244 lines\n\nUnusual: 4 lines\n"), "{out}");
+    let (_, out, _) = dir.nor(&["app.log", "--json"]);
+    assert!(out.contains(r#""missing":0,"reports":[{"label":"unusual""#), "{out}");
+}
+
+/// Any of three lines may stand in one gap. That is one missing line, not one for each rule.
+#[test]
+fn several_names_for_one_line() {
+    let dir = folder("several_names_for_one_line");
+    let steps = ["sent mail", "wrote page", "made backup copy"];
+    let job = |job: usize| {
+        let number = 4000 + 7 * job;
+        ["started", steps[job % 3], "finished"].map(|step| format!("job {number} {step}"))
+    };
+    let mut lines: Vec<String> = (0..90).flat_map(job).collect();
+    lines.remove(91);
+    dir.put("app.log", lines.join("\n") + "\n");
+    let (code, out, _) = dir.nor(&["app.log"]);
+    assert_eq!(code, 1);
+    assert!(out.starts_with("app.log  269 lines\n\nMissing: 1 line\n"), "{out}");
+    assert_eq!(out.matches("\n          or job {?} ").count(), 2, "{out}");
+    assert!(out.contains("89 of 90 times"), "{out}");
+    let (_, out, _) = dir.nor(&["app.log", "--json"]);
+    assert!(
+        out.contains(r#""missing":1"#) && out.contains(r#"],"or":[{"text":"job {?} "#),
+        "{out}"
+    );
+}
+
+/// Times may run backwards, but `time` is always the earliest and the latest.
+#[test]
+fn the_earliest_time_comes_first() {
+    let dir = folder("the_earliest_time_comes_first");
+    let mut lines = jobs(60, &[122]);
+    lines[121] = lines[121].replace("00:02:02", "00:01:57");
+    dir.put("app.log", lines.join("\n") + "\n");
+    let (_, out, _) = dir.nor(&["app.log", "--json"]);
+    let expected = r#""time":["2026-12-19 00:01:57","2026-12-19 00:02:00"]"#;
+    assert!(out.contains(expected), "{out}");
+}
+
 /// The code of a kind is made from its words, so it is the same in another file.
 #[test]
 fn a_code_stays_the_same() {

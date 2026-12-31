@@ -34,7 +34,6 @@ pub struct Times {
     pub stamps: Vec<Option<Stamp>>,
     /// Whole milliseconds, one for each line. A line without a time has that of the line above;
     /// lines before the first time have that of the first.
-    #[allow(dead_code, reason = "the clock rule of session 3 needs it")]
     pub ms: Vec<i64>,
 }
 

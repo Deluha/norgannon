@@ -36,15 +36,12 @@ pub fn promises(
         if speaking.is_empty() {
             continue;
         }
+        // What is reported here already competes with them.
+        let lo = speaking.iter().map(|guard| guard.ghost.gap.lo).min().unwrap_or(0);
+        let hi = speaking.iter().map(|guard| guard.ghost.gap.hi).max().unwrap_or(0);
+        let old: Vec<(Ghost, u32)> = shelf.overlapping(lo, hi).copied().collect();
         ghosts.clear();
         ghosts.extend(speaking.iter().map(|guard| guard.ghost));
-        // What is reported here already competes with them.
-        let mut old: Vec<(Ghost, u32)> = Vec::new();
-        for guard in &speaking {
-            old.extend(shelf.overlapping(&guard.ghost).copied());
-        }
-        old.sort_by_key(|(ghost, _)| ghost.place());
-        old.dedup_by_key(|(ghost, _)| ghost.place());
         ghosts.extend(old.iter().map(|(ghost, _)| *ghost));
         let keep = settle(&ghosts, &model.kinds, seed);
         let from = held_back.partition_point(|(other, _)| *other < line);
@@ -52,54 +49,93 @@ pub fn promises(
         let released: Vec<&Ghost> = released.map(|(_, ghost)| ghost).collect();
         let said: Vec<&&Guard> =
             speaking.iter().zip(keep).filter(|(_, keep)| *keep).map(|(guard, _)| guard).collect();
-        out[line as usize] = said.iter().any(|guard| {
+        let reader = Reader::new(line, &model.kinds);
+        let is_kept = |guard: &Guard| {
             let ghost = &guard.ghost;
             // Of several names, the loss can change which one leads. Its rule then answers for
             // the ghosts of the others too.
             let ghosts_of = |expects| accounts.get(&Rule { expects, ..ghost.rule });
             let rivals: u32 = ghost.others().filter_map(ghosts_of).map(|a| a.ghosts).sum();
             let more = released.iter().filter(|other| other.rule == ghost.rule).count() as u32;
-            // Another rule may see the same line and speak in place of this one.
-            let mut spokesmen = said
-                .iter()
-                .map(|other| &other.ghost)
-                .filter(|other| is_same_line(ghost, other) && who_speaks(other, ghost).is_lt());
-            says_enough(ghost, line, &model.kinds)
+            guard.holds
+                && guard.inside
                 && guard.firm
                 && accounts[&ghost.rule].affords(rivals + guard.gaps + more, guard.kin)
                 && !is_ignored(ghost)
-                && spokesmen.all(|other| says_enough(other, line, &model.kinds))
+                && model.groups.all[ghost.gap.grouping as usize].survives(ghost.gap.group)
+                && reader.recognises(ghost)
+        };
+        let is_said = |ghost: &Ghost| {
+            // Another rule may see the same line and speak in place of this one.
+            let mut spokesmen = said.iter().filter(|other| {
+                is_same_line(ghost, &other.ghost) && who_speaks(&other.ghost, ghost).is_lt()
+            });
+            spokesmen.all(|other| other.holds && other.inside && reader.recognises(&other.ghost))
                 && !released.iter().any(|other| is_same_line(ghost, other))
                 && !old.iter().any(|(other, at)| {
                     // A line that is missing already must not swallow this one, nor may the new
-                    // report merely take the place of one right beside it.
-                    let is_beside = [other.gap.left, other.gap.right].contains(&Some(line));
-                    missing[*at as usize].accepts(ghost)
-                        || is_beside && other.kind() == ghost.kind()
+                    // report merely take the place of one that goes.
+                    let goes = [other.gap.left, other.gap.right].contains(&Some(line))
+                        || may_fall_silent(other, model);
+                    missing[*at as usize].accepts(ghost) || goes && is_like(other, ghost)
                 })
-        });
+        };
+        out[line as usize] = said.iter().any(|guard| is_kept(guard) && is_said(&guard.ghost));
     }
     out
 }
 
-/// Would a reader recognise the line in the report? At least half of its letters must be there. If
-/// `open door` is reported as `open {?}`, nobody can tell which line it was.
-fn says_enough(ghost: &Ghost, line: u32, kinds: &Kinds) -> bool {
-    let kind = kinds.of(line);
-    if !ghost.names(kind, kinds) {
-        return false;
+fn is_like(x: &Ghost, y: &Ghost) -> bool {
+    x.kind() == y.kind() && x.gap.lo < y.gap.hi && y.gap.lo < x.gap.hi
+}
+
+/// If the reach of a grouping grows by the loss, nor is no longer sure that a group near the end
+/// of the file is complete, and says nothing about it.
+fn may_fall_silent(ghost: &Ghost, model: &Model) -> bool {
+    let reach = model.groups.all[ghost.gap.grouping as usize].most_reach;
+    let is_near = |lines: u32| lines <= reach + 1;
+    match (ghost.gap.left, ghost.gap.right) {
+        (None, Some(right)) => is_near(right),
+        (Some(left), None) => is_near(model.kinds.lines() - left),
+        _ => false,
     }
-    // Among several names, the one that fits is whole. A sister is known but for the words in which
-    // the sisters differ.
-    let is_vague = !ghost.is_clear() && !ghost.others().any(|other| other == kind);
-    let known = known_letters(kinds, if is_vague { ghost.kind() } else { kind }, is_vague);
-    let in_slots = kinds.slots(line).iter().map(|&value| letters(kinds.values[value as usize]));
-    let all = kinds.parts(kind).map(|part| match part {
-        Part::Fixed(text) | Part::Differs(text) => letters(text),
-        Part::Slot(_) => 0,
-    });
-    let all = all.sum::<usize>() + in_slots.sum::<usize>();
-    known > 0 && 2 * known >= all
+}
+
+/// Somebody who looks for one line among the reports.
+struct Reader<'k, 'a> {
+    kinds: &'k Kinds<'a>,
+    kind: Kind,
+    /// How many letters the line has.
+    letters: usize,
+    /// How many of them a report on its kind says.
+    known: usize,
+}
+
+impl<'k, 'a> Reader<'k, 'a> {
+    fn new(line: u32, kinds: &'k Kinds<'a>) -> Self {
+        let kind = kinds.of(line);
+        let fixed = kinds.parts(kind).map(|part| match part {
+            Part::Fixed(text) | Part::Differs(text) => letters(text),
+            Part::Slot(_) => 0,
+        });
+        let in_slots = kinds.slots(line).iter().map(|&value| letters(kinds.values[value as usize]));
+        let letters = fixed.chain(in_slots).sum();
+        Reader { kinds, kind, letters, known: known_letters(kinds, kind, false) }
+    }
+
+    /// Would they recognise it? At least half of its letters must be there. If `open door` is
+    /// reported as `open {?}`, nobody can tell which line it was.
+    fn recognises(&self, ghost: &Ghost) -> bool {
+        if !ghost.names(self.kind, self.kinds) {
+            return false;
+        }
+        // Among several names, the one that fits is whole. A sister is known but for the words in
+        // which the sisters differ.
+        let is_vague = !ghost.is_clear() && !ghost.others().any(|other| other == self.kind);
+        let known =
+            if is_vague { known_letters(self.kinds, ghost.kind(), true) } else { self.known };
+        known > 0 && 2 * known >= self.letters
+    }
 }
 
 /// The letters in a report on this kind, once one of its lines is gone.

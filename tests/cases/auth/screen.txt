@@ -9,4 +9,4 @@ Missing: 2 lines
    460  2026-12-19 16:41:12.807 sshd[20573]: session opened for user deploy
    470  2026-12-19 16:44:11.101 sshd[20573]: Disconnected from 10.4.3.18 port 48747
      ?  sshd[{?}]: session closed for user deploy
-        Why: After lines like 460 and 470, this one comes next 66 of 67 times, and not the end of the group. [d7h2]
+        Why: After lines like 460 and 470, this one came 66 times, and the group ended once. [d7h2]
