@@ -58,7 +58,7 @@ impl Files {
     }
 
     pub fn are_together(&self, a: u32, b: u32) -> bool {
-        self.of(a) == self.of(b)
+        self.starts.len() == 1 || self.of(a) == self.of(b)
     }
 }
 
@@ -90,9 +90,12 @@ pub struct Grouping {
     /// be too large.
     half: Option<u32>,
     counts: Counts,
-    /// The two longest steps after, and before, a line of each kind, each with that line.
-    longest: [Map<Kind, [(u32, u32); 2]>; 2],
+    /// Sorted by kind.
+    longest: Vec<(Kind, Longest)>,
 }
+
+/// The two longest steps after, and before, a line of one kind, each with that line.
+type Longest = [[(u32, u32); 2]; 2];
 
 /// How often things came one after the other.
 struct Counts {
@@ -219,24 +222,53 @@ pub struct Place {
 pub struct Groups {
     /// The first one is the whole file, as a single group.
     pub all: Vec<Grouping>,
-    /// The places of line `i` are `places[first_place[i]..first_place[i + 1]]`.
+    /// The groups of all groupings have numbers that follow each other. These are the first ones.
+    first_group: Vec<u32>,
+    /// The groups in which line `i` stands are `places[first_place[i]..first_place[i + 1]]`.
     first_place: Vec<u32>,
-    places: Vec<Place>,
-    /// For each value that may be a key, every line that has it: `holders[from[v]..from[v + 1]]`.
-    from: Vec<u32>,
+    places: Vec<u32>,
+    /// The keys that stand on other lines too than those of their group, sorted, each with the place
+    /// where these lines begin in `holders`.
+    spread: Vec<(Value, u32)>,
     holders: Vec<u32>,
     pub files: Files,
+}
+
+/// Where a line stands. Only the groups are kept, because there are very many places. The rest is
+/// found when it is asked for.
+#[derive(Clone, Copy)]
+pub struct Places<'g> {
+    groups: &'g Groups,
+    line: u32,
+    of_line: &'g [u32],
+}
+
+impl<'g> Places<'g> {
+    pub fn len(self) -> usize {
+        self.of_line.len()
+    }
+
+    /// Sorted by grouping.
+    pub fn iter(self) -> impl Iterator<Item = Place> + Clone + 'g {
+        let Groups { all, first_group, .. } = self.groups;
+        self.of_line.iter().map(move |&number| {
+            let grouping = first_group.partition_point(|&first| first <= number) - 1;
+            let (table, group) = (&all[grouping], number - first_group[grouping]);
+            let before = |&line: &u32| line < self.line;
+            let at = table.lines(&table.groups[group as usize]).partition_point(before) as u32;
+            Place { grouping: grouping as u32, group, at }
+        })
+    }
 }
 
 impl Groups {
     /// `counted` is the slot with the number that runs through all lines, if there is one. It ties
     /// nothing together: another counter may only happen to pass the same numbers.
     pub fn find(kinds: &Kinds, counted: Option<usize>, files: &Files, seed: Seed) -> Groups {
-        let n = kinds.lines();
-        let is_key: Vec<bool> = kinds.values.iter().map(|value| may_be_key(value)).collect();
+        let shown = Shown::find(kinds, counted);
         let mut all = Vec::from([Grouping::whole(kinds, files, seed)]);
-        let found = linked_columns(kinds, &is_key, counted, seed);
-        for (groups, lines) in found {
+        let mut numbers = vec![NONE; kinds.count()];
+        for (groups, lines) in shown.linked_columns(kinds, seed) {
             // Two programs may both begin with job 1.
             let split = groups.into_iter().flat_map(|Group { key, from, to }| {
                 let of_key = &lines[from as usize..to as usize];
@@ -248,30 +280,25 @@ impl Groups {
                 })
             });
             let groups = split.collect();
-            all.push(Grouping::new(groups, lines, kinds, files, seed));
+            all.push(Grouping::new(groups, lines, kinds, &mut numbers, files, seed));
         }
+        let (spread, holders) = shown.spread(&all[1..]);
+        drop(shown);
 
-        let mut found: Vec<(u32, Place)> = Vec::new();
-        for (grouping, table) in (0..).zip(&all).skip(1) {
-            for (group, about) in (0..).zip(&table.groups) {
-                let lines = (0..).zip(table.lines(about));
-                found.extend(lines.map(|(at, &line)| (line, Place { grouping, group, at })));
+        let mut first_group = Vec::with_capacity(all.len());
+        let mut count = 0;
+        for table in &all {
+            first_group.push(count);
+            count += table.groups.len() as u32;
+        }
+        let (first_place, places) = gather(kinds.lines() as usize, &|add| {
+            for (table, &first) in all.iter().zip(&first_group).skip(1) {
+                for (number, group) in (first..).zip(&table.groups) {
+                    table.lines(group).iter().for_each(|&line| add(line, number));
+                }
             }
-        }
-        found.order_stably_by_key(|(line, place)| (*line, place.grouping, place.group));
-        let first_place = starts(found.iter().map(|x| x.0), n as usize);
-        let places = found.into_iter().map(|x| x.1).collect();
-
-        let mut held: Vec<(Value, u32)> = Vec::new();
-        for line in 0..n {
-            let keys = kinds.slots(line).iter().filter(|&&value| is_key[value as usize]);
-            held.extend(keys.map(|&value| (value, line)));
-        }
-        held.order();
-        held.dedup();
-        let from = starts(held.iter().map(|x| x.0), kinds.values.len());
-        let holders = held.into_iter().map(|x| x.1).collect();
-        Groups { all, first_place, places, from, holders, files: files.clone() }
+        });
+        Groups { all, first_group, first_place, places, spread, holders, files: files.clone() }
     }
 
     /// Does this line stand in so many groups, with so many slots, that it would take too long to ask
@@ -282,26 +309,46 @@ impl Groups {
     }
 
     /// Where a line stands in each grouping but the whole file.
-    pub fn places(&self, line: u32) -> &[Place] {
-        let line = line as usize;
-        &self.places[self.first_place[line] as usize..self.first_place[line + 1] as usize]
+    pub fn places(&self, line: u32) -> Places<'_> {
+        let at = line as usize;
+        let of_line = self.first_place[at] as usize..self.first_place[at + 1] as usize;
+        Places { groups: self, line, of_line: &self.places[of_line] }
     }
 
-    /// The lines that have a key anywhere, in any grouping or none.
-    pub fn holders(&self, key: Value) -> &[u32] {
-        let key = key as usize;
-        &self.holders[self.from[key] as usize..self.from[key + 1] as usize]
+    /// The lines that have the key of a group anywhere, in any grouping or none.
+    pub fn holders(&self, grouping: u32, group: u32) -> &[u32] {
+        let table = &self.all[grouping as usize];
+        let group = &table.groups[group as usize];
+        let Ok(at) = self.spread.binary_search_by_key(&group.key, |x| x.0) else {
+            return table.lines(group);
+        };
+        let to = self.spread.get(at + 1).map_or(self.holders.len(), |x| x.1 as usize);
+        &self.holders[self.spread[at].1 as usize..to]
     }
 }
 
-/// Where the entries of each owner begin, if they are sorted by owner. The last one is the end.
-fn starts(owners: impl Iterator<Item = u32>, count: usize) -> Vec<u32> {
-    let mut out = vec![0; count + 1];
-    owners.for_each(|owner| out[owner as usize + 1] += 1);
-    for at in 0..count {
-        out[at + 1] += out[at];
+/// Puts together what belongs to the same owner, without sorting: the things of owner `i` are
+/// `things[from[i]..from[i + 1]]`, in the order in which they come. `each` is asked twice and hands
+/// over every thing with its owner, both times the same.
+pub fn gather<T: Copy + Default>(
+    owners: usize,
+    each: &dyn Fn(&mut dyn FnMut(u32, T)),
+) -> (Vec<u32>, Vec<T>) {
+    // While the things are put into their places, `from[i + 1]` is where the next one of `i` goes. In
+    // the end that is where the things of `i + 1` begin.
+    let mut from = vec![0u32; owners + 2];
+    each(&mut |owner, _| from[owner as usize + 2] += 1);
+    for at in 2..from.len() {
+        from[at] += from[at - 1];
     }
-    out
+    let mut things = vec![T::default(); from[owners + 1] as usize];
+    each(&mut |owner, thing| {
+        let next = &mut from[owner as usize + 1];
+        things[*next as usize] = thing;
+        *next += 1;
+    });
+    from.pop();
+    (from, things)
 }
 
 fn may_be_key(value: &[u8]) -> bool {
@@ -311,89 +358,138 @@ fn may_be_key(value: &[u8]) -> bool {
 /// The groups of one grouping, and their lines one group after the other.
 type Found = (Vec<Group>, Vec<u32>);
 
-/// Links the columns that hold the same keys, and gathers the lines of each key. A column is one
-/// slot of one kind.
-fn linked_columns(
-    kinds: &Kinds,
-    is_key: &[bool],
-    counted: Option<usize>,
-    seed: Seed,
-) -> Vec<Found> {
-    // The slots of a kind have numbers that follow each other, beginning here.
-    let mut first_column = Vec::with_capacity(kinds.count());
-    let mut columns = 0;
-    for kind in 0..kinds.count() as Kind {
-        first_column.push(columns);
-        columns += kinds.slots(kinds.lines_of(kind)[0]).len() as u32;
-    }
-    let keys_of = |line: u32| {
-        let column = first_column[kinds.of(line) as usize];
-        let slots = (column..).zip(kinds.slots(line)).take(KEY_SLOTS).enumerate();
-        let slots = slots.filter(|(slot, _)| Some(*slot) != counted).map(|(_, x)| x);
-        slots.map(|(column, &value)| (value, column)).filter(|x| is_key[x.0 as usize])
-    };
+/// Every line on which a value stands that may be a key, and the column, sorted by value and then by
+/// line. A column is one slot of one kind.
+struct Shown {
+    from: Vec<u32>,
+    /// The column is NONE where the value cannot tie anything together.
+    on: Vec<(u32, u32)>,
+    columns: u32,
+}
 
-    // The first line on which each column shows each key.
-    let mut seen: Vec<(Value, u32, u32)> = Vec::new();
-    let mut known: Map<(Value, u32), ()> = seed.map();
-    let mut keys_in = vec![0u32; columns as usize];
-    for line in 0..kinds.lines() {
-        for (value, column) in keys_of(line) {
-            if known.insert((value, column), ()).is_none() {
-                seen.push((value, line, column));
-                keys_in[column as usize] += 1;
+impl Shown {
+    fn find(kinds: &Kinds, counted: Option<usize>) -> Shown {
+        // The slots of a kind have numbers that follow each other, beginning here.
+        let mut first_column = Vec::with_capacity(kinds.count());
+        let mut columns = 0;
+        for kind in 0..kinds.count() as Kind {
+            first_column.push(columns);
+            columns += kinds.slots(kinds.lines_of(kind)[0]).len() as u32;
+        }
+        let is_key: Vec<bool> = kinds.values.iter().map(|value| may_be_key(value)).collect();
+        let (from, on) = gather(kinds.values.len(), &|add| {
+            for line in 0..kinds.lines() {
+                let column = first_column[kinds.of(line) as usize];
+                for (slot, &value) in kinds.slots(line).iter().enumerate() {
+                    if is_key[value as usize] {
+                        let ties = slot < KEY_SLOTS && Some(slot) != counted;
+                        add(value, (line, if ties { column + slot as u32 } else { NONE }));
+                    }
+                }
             }
-        }
-    }
-    drop(known);
-    seen.order();
-    let near = (kinds.lines() as usize / NEAR_PART).max(NEAR_LINES) as u32;
-    let mut shared: Map<(u32, u32), u32> = seed.map();
-    for one_key in seen.chunk_by(|a, b| a.0 == b.0) {
-        for (at, &(_, line, column)) in one_key.iter().enumerate() {
-            let next = one_key[at + 1..].iter().take(NEXT_COLUMNS);
-            for &(_, _, other) in next.take_while(|x| x.1 - line <= near) {
-                *shared.entry((column.min(other), column.max(other))).or_default() += 1;
-            }
-        }
-    }
-    drop(seen);
-    let mut shared: Vec<((u32, u32), u32)> = shared.into_iter().collect();
-    shared.order();
-    let mut parent: Vec<u32> = (0..columns).collect();
-    for ((a, b), common) in shared {
-        let smaller = keys_in[a as usize].min(keys_in[b as usize]) as usize;
-        let common = common as usize;
-        if common >= SHARED_KEYS && 100 * common >= SHARED_PERCENT * smaller {
-            let (a, b) = (root(&mut parent, a), root(&mut parent, b));
-            parent[a.max(b) as usize] = a.min(b);
-        }
+        });
+        Shown { from, on, columns }
     }
 
-    // Sorted by grouping, then key, then line.
-    let mut members: Vec<(u32, Value, u32)> = Vec::new();
-    for line in 0..kinds.lines() {
-        members.extend(keys_of(line).map(|(value, c)| (root(&mut parent, c), value, line)));
+    fn of(&self, value: Value) -> &[(u32, u32)] {
+        &self.on[self.from[value as usize] as usize..self.from[value as usize + 1] as usize]
     }
-    members.order();
-    members.dedup();
-    let mut out = Vec::new();
-    for grouping in members.chunk_by(|a, b| a.0 == b.0) {
-        let of_one_key = || grouping.chunk_by(|a, b| a.1 == b.1);
-        // A key that is nearly everywhere ties nothing together.
-        let small = |group: &&[_]| group.len() <= kinds.lines() as usize / 2;
-        if of_one_key().filter(small).filter(|group| group.len() >= 2).count() < GROUPS {
-            continue;
+
+    /// For the keys that stand on other lines too than those of one of their groups: all their lines.
+    fn spread(&self, all: &[Grouping]) -> (Vec<(Value, u32)>, Vec<u32>) {
+        let lines = |value| self.of(value).chunk_by(|a, b| a.0 == b.0).map(|same| same[0].0);
+        let mut spread: Vec<(Value, u32)> = Vec::new();
+        // Counted once, because one key may have very many groups.
+        let values = 0..self.from.len() as Value - 1;
+        let count: Vec<u32> = values.map(|value| lines(value).count() as u32).collect();
+        for table in all {
+            let larger = table.groups.iter().filter(|x| count[x.key as usize] > x.to - x.from);
+            spread.extend(larger.map(|group| (group.key, 0)));
         }
-        let (mut groups, mut lines) = (Vec::new(), Vec::new());
-        for group in of_one_key().filter(small) {
-            let from = lines.len() as u32;
-            lines.extend(group.iter().map(|x| x.2));
-            groups.push(Group { key: group[0].1, from, to: lines.len() as u32 });
+        spread.order();
+        spread.dedup();
+        let mut holders = Vec::new();
+        for (value, from) in &mut spread {
+            *from = holders.len() as u32;
+            holders.extend(lines(*value));
         }
-        out.push((groups, lines));
+        (spread, holders)
     }
-    out
+
+    /// Links the columns that hold the same keys, and gathers the lines of each key.
+    fn linked_columns(&self, kinds: &Kinds, seed: Seed) -> Vec<Found> {
+        let values = || 0..kinds.values.len() as Value;
+        let columns = self.columns as usize;
+        let near = (kinds.lines() as usize / NEAR_PART).max(NEAR_LINES) as u32;
+        let mut shared: Map<(u32, u32), u32> = seed.map();
+        let mut keys_in = vec![0u32; columns];
+        // The last key that was seen in each column.
+        let mut latest = vec![Value::MAX; columns];
+        // The first line on which each column shows a key.
+        let mut first: Vec<(u32, u32)> = Vec::new();
+        for value in values() {
+            first.clear();
+            for &(line, column) in self.of(value).iter().filter(|x| x.1 != NONE) {
+                if core::mem::replace(&mut latest[column as usize], value) != value {
+                    first.push((line, column));
+                    keys_in[column as usize] += 1;
+                }
+            }
+            for (at, &(line, column)) in first.iter().enumerate() {
+                let next = first[at + 1..].iter().take(NEXT_COLUMNS);
+                for &(_, other) in next.take_while(|x| x.0 - line <= near) {
+                    *shared.entry((column.min(other), column.max(other))).or_default() += 1;
+                }
+            }
+        }
+        // Linked columns have the smallest of them as their root, in whatever order they are linked.
+        let mut parent: Vec<u32> = (0..self.columns).collect();
+        for ((a, b), common) in shared {
+            let smaller = keys_in[a as usize].min(keys_in[b as usize]) as usize;
+            let common = common as usize;
+            if common >= SHARED_KEYS && 100 * common >= SHARED_PERCENT * smaller {
+                let (a, b) = (root(&mut parent, a), root(&mut parent, b));
+                parent[a.max(b) as usize] = a.min(b);
+            }
+        }
+
+        // The values come in order, and the lines of each value too. So nothing has to be sorted.
+        let mut found: Vec<Found> = Vec::new();
+        found.resize_with(columns, Default::default);
+        for value in values() {
+            for &(line, column) in self.of(value).iter().filter(|x| x.1 != NONE) {
+                let (groups, lines) = &mut found[root(&mut parent, column) as usize];
+                match groups.last_mut().filter(|group| group.key == value) {
+                    // One line may show a key twice.
+                    Some(_) if lines.last() == Some(&line) => {}
+                    Some(group) => {
+                        lines.push(line);
+                        group.to += 1;
+                    }
+                    None => {
+                        drop_large(groups, lines, kinds.lines());
+                        let from = lines.len() as u32;
+                        lines.push(line);
+                        groups.push(Group { key: value, from, to: from + 1 });
+                    }
+                }
+            }
+        }
+        found.retain_mut(|(groups, lines)| {
+            drop_large(groups, lines, kinds.lines());
+            lines.shrink_to_fit();
+            groups.iter().filter(|group| group.to - group.from >= 2).count() >= GROUPS
+        });
+        found
+    }
+}
+
+/// A key that is nearly everywhere ties nothing together. Takes the latest group away if it has more
+/// than half of all lines.
+fn drop_large(groups: &mut Vec<Group>, lines: &mut Vec<u32>, all: u32) {
+    if let Some(last) = groups.pop_if(|group| group.to - group.from > all / 2) {
+        lines.truncate(last.from as usize);
+    }
 }
 
 fn root(parent: &mut [u32], mut at: u32) -> u32 {
@@ -413,20 +509,22 @@ impl Grouping {
         // The only line of a file may be half written. Then there is nothing to learn from.
         let groups = if n > 0 { Vec::from([all]) } else { Vec::new() };
         let mut table = Grouping::empty(groups, (0..n).collect(), files, seed);
-        table.count(kinds);
+        table.count(kinds, seed);
         table
     }
 
+    /// `numbers` has room for a number for each kind, NONE before and after.
     fn new(
         groups: Vec<Group>,
         lines: Vec<u32>,
         kinds: &Kinds,
+        numbers: &mut [u32],
         files: &Files,
         seed: Seed,
     ) -> Grouping {
         let mut table = Grouping::empty(groups, lines, files, seed);
-        table.measure_steps(kinds);
-        table.count(kinds);
+        table.measure_steps(kinds, numbers);
+        table.count(kinds, seed);
         table
     }
 
@@ -441,7 +539,6 @@ impl Grouping {
             followed: seed.map(),
             preceded: seed.map(),
         };
-        let longest = [seed.map(), seed.map()];
         Grouping {
             groups,
             files: files.clone(),
@@ -453,7 +550,7 @@ impl Grouping {
             largest: 0,
             half: None,
             counts,
-            longest,
+            longest: Vec::new(),
         }
     }
 
@@ -499,7 +596,7 @@ impl Grouping {
             && 2 * u64::from(self.largest) <= u64::from(lines) - gone.len() as u64
     }
 
-    fn measure_steps(&mut self, kinds: &Kinds) {
+    fn measure_steps(&mut self, kinds: &Kinds, numbers: &mut [u32]) {
         let sizes = || (0..).zip(self.groups.iter().map(|group| group.to - group.from));
         self.large = sizes().filter(|(_, size)| *size >= 2).count();
         self.largest = sizes().map(|(_, size)| size).max().unwrap_or(0);
@@ -510,8 +607,14 @@ impl Grouping {
             for pair in self.lines[group.from as usize..group.to as usize].windows(2) {
                 let step = pair[1] - pair[0];
                 steps.push(step);
-                for (longest, &line) in self.longest.iter_mut().zip(pair) {
-                    let two = longest.entry(kinds.of(line)).or_default();
+                for (side, &line) in pair.iter().enumerate() {
+                    let kind = kinds.of(line);
+                    let number = &mut numbers[kind as usize];
+                    if *number == NONE {
+                        *number = self.longest.len() as u32;
+                        self.longest.push((kind, Longest::default()));
+                    }
+                    let two = &mut self.longest[*number as usize].1[side];
                     if step > two[0].0 {
                         *two = [(step, line), two[0]];
                     } else if step > two[1].0 {
@@ -520,8 +623,11 @@ impl Grouping {
                 }
             }
         }
-        steps.order();
+        self.longest.iter().for_each(|(kind, _)| numbers[*kind as usize] = NONE);
+        self.longest.order();
         let usual = steps.len() * REACH_PERCENT / 100;
+        // Only the few that are looked at have to stand in their right places.
+        steps.order_part_by(usual.saturating_sub(2)..usual + 3, Ord::cmp);
         let step = |at: usize| steps.get(at).map_or(0, |&step| step).max(LEAST_REACH);
         self.reach = step(usual);
         // Two steps fewer, and the lost line may have lain inside the one that now counts.
@@ -709,14 +815,19 @@ impl Grouping {
     /// edge of the file is so near that more lines may lie beyond it.
     pub fn sequence(&self, group: &Group, kinds: &Kinds) -> Vec<Kind> {
         let lines = self.lines(group);
-        let (first, last) = (lines[0], lines[lines.len() - 1]);
-        let starts = self.reach > 0 && first - self.files.around(first).0 > self.reach;
-        let ends = self.reach > 0 && self.files.around(last).1 - last > self.reach;
+        let [start, end] = self.edges(lines);
         let mut out = Vec::with_capacity(lines.len() + 2);
-        out.push(if starts { START } else { NONE });
+        out.push(start);
         out.extend(lines.iter().map(|&line| kinds.of(line)));
-        out.push(if ends { END } else { NONE });
+        out.push(end);
         out
+    }
+
+    fn edges(&self, lines: &[u32]) -> [Kind; 2] {
+        let (first, last) = (lines[0], lines[lines.len() - 1]);
+        let is_start = self.reach > 0 && first - self.files.around(first).0 > self.reach;
+        let is_end = self.reach > 0 && self.files.around(last).1 - last > self.reach;
+        [if is_start { START } else { NONE }, if is_end { END } else { NONE }]
     }
 
     /// START and END of a group for which the first or the last kind of `sequence` is NONE only just:
@@ -732,44 +843,43 @@ impl Grouping {
     /// Counts what follows what. Of a log that is checked against good runs, each pair counts once, and
     /// only if the good runs do not have it: a log that lacks many lines must not turn that into a
     /// habit. A rule leaves out one pair for the gap that it looks at, so it must find one.
-    fn count(&mut self, kinds: &Kinds) {
+    fn count(&mut self, kinds: &Kinds, seed: Seed) {
         let checked = self.files.checked();
-        for is_checked in [false, true] {
-            if is_checked && checked == 0 {
-                break;
+        // Each kind with the two before it, NONE if there are none or if they stand in another log:
+        // how often that came in the good runs, and in the log that is checked. All else follows.
+        let mut met: Map<(Kind, Kind, Kind), [u32; 2]> = seed.map();
+        for group in &self.groups {
+            let lines = self.lines(group);
+            let [start, end] = self.edges(lines);
+            let (mut z, mut a, mut left) = (NONE, start, lines[0]);
+            let ends = [(lines[lines.len() - 1], end)].into_iter().filter(|x| x.1 != NONE);
+            for (line, b) in lines.iter().map(|&line| (line, kinds.of(line))).chain(ends) {
+                if !self.files.are_together(left, line) {
+                    (z, a) = (NONE, NONE);
+                }
+                met.entry((z, a, b)).or_default()[usize::from(line < checked)] += 1;
+                (z, a, left) = (a, b, line);
             }
-            for at in 0..self.groups.len() {
-                let group = &self.groups[at];
-                let sequence = self.sequence(group, kinds);
-                let lines = &self.lines[group.from as usize..group.to as usize];
-                // Is this the turn of so many kinds from this place of the sequence on?
-                let is_due = |at: usize, count: usize| {
-                    let (first, last) = (at.max(1) - 1, (at + count - 2).min(lines.len() - 1));
-                    (lines[first] < checked) == is_checked
-                        && self.files.are_together(lines[first], lines[last])
-                };
-                let counts = &mut self.counts;
-                // What was not seen before counts, or everything in a good run.
+        }
+        let counts = &mut self.counts;
+        for nth in 0..2 {
+            for (&(z, a, b), times) in met.iter().filter(|x| x.1[nth] > 0) {
+                // In the checked log only what was not seen before counts.
                 let add = |count: &mut u32| {
-                    let is_added = !is_checked || *count == 0;
-                    *count += u32::from(is_added);
-                    is_added
+                    let more = if nth == 0 { times[0] } else { u32::from(*count == 0) };
+                    *count += more;
+                    more
                 };
-                for (at, &kind) in sequence.iter().enumerate().take(sequence.len() - 1).skip(1) {
-                    if is_due(at, 1) {
-                        add(counts.of.entry(kind).or_default());
-                    }
+                if b < NONE {
+                    add(counts.of.entry(b).or_default());
                 }
-                let known =
-                    |at: usize, some: &[Kind]| is_due(at, some.len()) && !some.contains(&NONE);
-                for (_, pair) in sequence.windows(2).enumerate().filter(|(at, x)| known(*at, x)) {
-                    if add(counts.pairs.entry((pair[0], pair[1])).or_default()) {
-                        *counts.followed.entry(pair[0]).or_default() += 1;
-                        *counts.preceded.entry(pair[1]).or_default() += 1;
+                if a != NONE {
+                    let more = add(counts.pairs.entry((a, b)).or_default());
+                    *counts.followed.entry(a).or_default() += more;
+                    *counts.preceded.entry(b).or_default() += more;
+                    if z != NONE {
+                        add(counts.triples.entry((z, a, b)).or_default());
                     }
-                }
-                for (_, three) in sequence.windows(3).enumerate().filter(|(at, x)| known(*at, x)) {
-                    add(counts.triples.entry((three[0], three[1], three[2])).or_default());
                 }
             }
         }
@@ -856,7 +966,8 @@ impl Grouping {
     }
 
     fn other_step(&self, side: usize, kind: Kind, line: u32) -> u32 {
-        let two = self.longest[side].get(&kind).copied().unwrap_or_default();
-        two.iter().filter(|x| x.1 != line).map(|x| x.0).max().unwrap_or(0)
+        let Ok(at) = self.longest.binary_search_by_key(&kind, |x| x.0) else { return 0 };
+        let two = self.longest[at].1[side].iter();
+        two.filter(|x| x.1 != line).map(|x| x.0).max().unwrap_or(0)
     }
 }

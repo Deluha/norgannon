@@ -749,7 +749,7 @@ impl<'m> Rhythms<'m> {
     /// They say nothing about the line that is looked for. Does `line` have the number otherwise?
     fn is_loose(&self, model: &Model, slot: u32, witness: u32, line: u32, number: i64) -> bool {
         let Model { kinds, groups } = model;
-        let key_of = |place: &&crate::groups::Place| {
+        let key_of = |place: &crate::groups::Place| {
             groups.all[place.grouping as usize].groups[place.group as usize].key
         };
         let key = kinds.slots(witness)[slot as usize];

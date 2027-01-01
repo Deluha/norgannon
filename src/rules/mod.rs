@@ -380,10 +380,9 @@ impl Model<'_> {
         t: Kind,
         gone: Gone<'g>,
     ) -> impl Iterator<Item = u32> + 'g {
-        let key = self.groups.all[gap.grouping as usize].groups[gap.group as usize].key;
         let holders = match self.kinds.sisters(t) {
             [] => &[],
-            _ => self.groups.holders(key),
+            _ => self.groups.holders(gap.grouping, gap.group),
         };
         let (lo, hi) = (gap.lo, gap.hi);
         // Places count from 1 and lines from 0, so line `lo` itself is not one of them.
