@@ -222,8 +222,8 @@ On the scoreboard the cheat reads a file as a table only if nor does, so both lo
 | `sales` | `examples/sales.csv`. Exactly 4 missing rows |
 | `weather` | 18 weather stations in Vermont in 2023. By the calendar, 63 rows are missing from the 16 stations that are at least 90% full |
 | `rivers` | 18 river gauges in New Jersey in 1977. Six start in the course of the year. No row is missing |
-| `bikes` | Bike hire in Washington by the hour, July to December 2012. By the calendar 40 hours are missing, 36 of them during Hurricane Sandy |
-| `gauges` | 11 river gauges in Alaska, 2021 to 2023. Four measure nothing in winter, which is 1,521 days in all: nor must not list those. By the calendar 96 days are missing from the seven gauges that are at least 90% full |
+| `bikes` | Bike hire in Washington by the hour, October to December 2012. By the calendar 40 hours are missing, 36 of them during Hurricane Sandy |
+| `gauges` | 6 river gauges in Alaska, 2021 to 2023. Two measure nothing in winter, which is 927 days in all: nor must not list those. By the calendar 96 days are missing from the four gauges that are at least 90% full |
 | `shops` | 12 shops by 120 days, about 1% of the rows taken out. Five layouts, four tables of each: plain, one shop opens later, closed on Sundays, one bad day for eight shops, and a day on which nobody has a row. 377 rows are missing from all 20 together, and nothing is unusual. A shop's first and last row cannot be missed |
 | `shop-totals` | Four complete tables of 12 shops and 30 days, with a total after each day and a grand total. Nothing is missing |
 | `small-tables` | 120 tables of about 25 to 200 rows, each from its own seed. Three to nine keys, steps of six forms, one or two key columns, holes, rows that stand there twice, keys that come, go or are irregular, totals, running numbers, quotes and three separators. Here limits are near, and a promise breaks most easily. Nobody says how many rows are missing |
@@ -238,9 +238,9 @@ A real table goes into `score/files/NAME.csv`, with its source in `SOURCES.md` a
 
 | Source | Licence found on the page | Use |
 |---|---|---|
-| [UCI Bike Sharing](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset), `hour.csv` | CC BY 4.0 | 165 hours are really missing from 17,544, most of them during Hurricane Sandy or in the small hours. `bikes.csv` is the second half of 2012 |
+| [UCI Bike Sharing](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset), `hour.csv` | CC BY 4.0 | 165 hours are really missing from 17,544, most of them during Hurricane Sandy or in the small hours. `bikes.csv` is the last quarter of 2012 |
 | [NOAA GHCN-Daily](https://registry.opendata.aws/noaa-ghcn/) | CC0; credit requested | Weather stations with real gaps, checked against the calendar. `weather.csv` is a part of it |
-| [USGS daily streamflow](https://waterservices.usgs.gov/nwis/dv/) | US public domain | 116 gauges in Alaska in 2021 to 2023, 17 of them silent for 60 days or more at a time. nor must not print thousands of rows. `gauges.csv` has eleven of them. `rivers.csv` has gauges without such gaps, from a package of the USGS |
+| [USGS daily streamflow](https://waterservices.usgs.gov/nwis/dv/) | US public domain | 116 gauges in Alaska in 2021 to 2023, 17 of them silent for 60 days or more at a time. nor must not print thousands of rows. `gauges.csv` has six of them. `rivers.csv` has gauges without such gaps, from a package of the USGS |
 | [Web Server Log Dataset](https://zenodo.org/records/20001206) | MIT, by its licence field | A real `auth.log`. **Search it for personal data before committing anything** |
 | [AttackMate Robotdog](https://zenodo.org/records/18482763) | CC BY 4.0 | A trap: 4,586 of its 6,183 serial numbers are absent, most likely filtered out on purpose |
 | [Online Shop Server Logs](https://zenodo.org/records/18895701) | CC BY 4.0 | Mostly independent requests. Near silence is right |
@@ -266,7 +266,7 @@ On a real file nobody knows the truth, so a report has to be judged by reading. 
 - reports of **lines that were just deleted**, as many or a few more,
 - as many again that were **moved to a random wrong place**.
 
-Nothing on a card says which sort it is. All cards of a file speak of the same damaged text, with the same line numbers. The answers to the last two sorts are known, so they test the judge. If fewer than 80% of them are judged right, the round is thrown away.
+Nothing on a card says which sort it is. All cards of a file speak of the same damaged text, with the same line numbers. The answers to the last two sorts are known, so they test the judge. If fewer than 80% of either sort are judged right, the round is thrown away. A few more lines are deleted that have no card, so the length of a text tells nothing.
 
 ### What you may open
 
@@ -282,7 +282,7 @@ Run no other command of nor or of `cargo score` on these files until the round i
 
 ### Step by step
 
-1. `cargo score --fetch`, once for each new machine.
+1. Make sure that the engine is frozen: section 7 says how. Then `cargo score --fetch`, once for each new machine.
 2. `cargo score --cards OpenSSH Spark Hadoop OpenStack Linux`. It takes about half a minute. These are real logs about which nobody knows the truth. Apache, HDFS and Zookeeper are refused: nor would notice too few lines of them for a fair round. Their reports are not judged, and the pull request has to say so. If another file is refused, leave it out and say that too. The logs of section 7 that are known to be complete need no cards.
 3. The command says which cards are about which text, and prints a line such as `round 1a2b3c4d`. That name belongs to exactly these cards.
 4. Judge every card. This is much to read: 80 to 100 cards, each of about a hundred lines. Work through them in parts of ten to fifteen. Helpers may take parts, if each of them gets this section and keeps to it.
@@ -325,6 +325,7 @@ Here the verdict is *lost*. Line 959 lets session 21064 in and line 976 ends it,
 
 - The line after `?` is the one that is said to be absent. `{?}` is a part that is not known. Its time is never given.
 - A line after `or` is another possibility. One of them is enough.
+- If only one mark is given, the place reaches to the start or to the end of the text. The lines at the marks are not in the place themselves.
 - The line belongs below the upper mark and above the lower one. Lines with `|` lie between the two: it may belong anywhere among them. If they are more than 40, the card leaves out the middle. The text has it.
 - Some reports speak of several lines at once. Then the card shows one of them.
 - The numbers count the lines of the text in `target/cards/texts/`. Look there for everything that the card does not show, such as other places where the same thing happens. `grep -n` gives the same numbers.
@@ -345,11 +346,12 @@ The question is always: does this line really lack, **in this place**?
 | Nonsense | Nothing plausible connects the two events | The lines that speak against it |
 | Unknown | None of these can be shown | Nothing |
 
-Lost and stopped are right for a report. Everything else, unknown included, counts against it. Four rules for doubtful cases:
+Lost and stopped are right for a report. Everything else, unknown included, counts against it. Five rules for doubtful cases:
 
 - If the line is absent from another place but not from this one, it is nonsense.
 - If a word that the card claims to know is plainly wrong, it is not lost.
-- If the line stands in the text within the place, it is not absent.
+- If the line stands in the text within the place, the verdict is nonsense. So it is if the line there only has an address where the card has a name, or the other way round. Quote that line.
+- If the place ends at the first or the last line of the text, and the line could lie beyond it, it is edge. If somebody simply goes away for good, and others do so too, it is ordinary.
 - Do not guess which sort a card is. Judge what the text shows.
 
 The file with the verdicts looks like this:
@@ -366,9 +368,9 @@ First the round, then one line for each card: its number, one of the six words, 
 
 ### What comes out
 
-`--judged` prints first how many of the cards with a known answer were judged right: the deleted lines, the moved reports, and both together. Lost or stopped is right for a deleted line. Anything else is right for a moved report. Look at the first two apart. Whoever writes "unknown" on every card gets all the moved ones right and none of the others.
+`--judged` prints first how many of the cards with a known answer were judged right: the deleted lines, the moved reports, and both together. Lost or stopped is right for a deleted line. Anything else is right for a moved report. Each of the two must reach 80% by itself: whoever writes "unknown" on every card gets all the moved ones right and none of the others.
 
-- **If both together reach 80%,** the round counts. Then it prints how many of the real reports are right, for each file, with *missing* and *unusual* apart. Under *no card* it counts the real reports that were left out, because a file has so many that only some of them were drawn. The last line names the real reports that were not right, so that somebody can look into them later.
+- **If each of the two reaches 80%,** the round counts. Then it prints how many of the real reports are right, for each file, with *missing* and *unusual* apart. Under *no card* it counts the real reports that were left out, because a file has so many that only some of them were drawn. The last line names the real reports that were not right, so that somebody can look into them later.
 - **If not,** it prints nothing about the real reports. Throw the round away: commit the verdicts with the word `void` in the name, and do not judge again yourself. Another session that has not seen them may judge the same cards.
 
 Only now may you open the key.
@@ -402,11 +404,11 @@ git fetch --tags origin
 git diff --stat engine-frozen-0.1.0 -- src Cargo.toml Cargo.lock
 ```
 
-The second command must print nothing. If it prints something, or if there is no such tag, stop and tell the owner. Run it again at the very end. From now on nobody changes the engine because of what these logs show. That holds also if a promise breaks. Write it down, and go on.
+The second command must print nothing. If it prints something, or if there is no such tag, stop and tell the owner, or the session that gave you this work. They set the tag on the commit with which the engine was frozen: `git tag engine-frozen-0.1.0 COMMIT`, then `git push origin engine-frozen-0.1.0`. Do not set it yourself. Run it again at the very end. From now on nobody changes the engine because of what these logs show. That holds also if a promise breaks. Write it down, and go on.
 
 ### 1. Choose the programs
 
-At least six, and write their names down before you record the first. They must be programs that no one has tried nor on. So none of PostgreSQL, Redis, PHP, git and pip, none of the eight from LogHub, and none of the programs in `score/runs/SOURCES.md`. Take different sorts of program, such as a server, a queue, a scheduler, a backup tool, a mail or name server, and a build or test tool. Do not take two that write almost the same log.
+At least six, and write their names down before you record the first. They must be programs that no one has tried nor on. So none of PostgreSQL, Redis, PHP, git and pip, not Java's garbage collector, `strace` or the debug log of `cargo`, none of the eight from LogHub, and none of the programs in `score/runs/SOURCES.md`. Take different sorts of program, such as a server, a queue, a scheduler, a backup tool, a mail or name server, and a build or test tool. Do not take two that write almost the same log.
 
 Choose for variety, and not by how well nor might do. **Do not run nor on a log before step 4,** not even to see whether it can be read. If a program cannot be installed or recorded, take another and say so in the pull request.
 
@@ -440,14 +442,21 @@ For each log `NAME.log`, with a short name in small letters:
 3. In `score/src/corpus.rs`, add an entry at the end of `FILES`, and raise the number in `[File; 9]` by one:
 
    ```
-   File { name: "NAME", time: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}", labels: None, complete: true },
+   File {
+       name: "NAME",
+       time: r"^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}",
+       labels: None,
+       complete: true,
+   },
    ```
 
-   `time` is a pattern for the time in each line. The scorer cuts it out, with one space after it, before it compares. It has to cover the whole time, with fractions and zone, and any brackets around it, and must be found in at least 99 of 100 lines. `complete: true` says that nothing was deleted, so that every line called missing is counted as false. For a public log write `false`.
-4. Further down in the same file is the list `PINNED`, with a hash of each log. Add `("NAME", "")` after the last name that comes from `FILES`, raise the number there too, and run `cargo test -p score corpus`. The test `made_logs_never_change` fails and prints the right hash. Put it in. Then all tests of that part must pass. They do not run nor.
+   `time` is a pattern for the time in each line. The scorer cuts it out, with one space after it, before it compares. It has to cover the whole time, with fractions and zone, and any brackets around it, and must be found in at least 99 of 100 lines. Write a bracket as `\[`. Leave out the `^` if the time is not the first thing in the line. Run `cargo fmt --all` afterwards. `complete: true` says that nothing was deleted, so that every line called missing is counted as false. For a public log write `false`.
+4. Further down in the same file is the list `PINNED`, with a hash of each log. Add `("NAME", "")` after the last name that comes from `FILES`, raise the number there too, and run `cargo test -p score corpus`. The test `made_logs_never_change` fails and prints the right hash. Put it in. Then all tests of that part must pass. They do not run nor. One of them compares your pattern with a general one, `ANY_TIME` in the same file. If only that one fails, because the program writes its time in a form that is new there, add the form to `ANY_TIME`, and say so in the commit.
 5. Commit the logs, the script, `SOURCES.md` and `corpus.rs`, and push. **This comes before the first score,** so that everybody can see that no log was chosen or dropped because of its result.
 
 Change nothing else in `score/src/`, and no limit.
+
+If one session does both this and the cards of section 6, the cards come first, and are finished before step 4: that step shows `score/results.txt`.
 
 ### 4. Score them, once
 
@@ -455,7 +464,7 @@ Change nothing else in `score/src/`, and no limit.
 cargo score --every NAME1 NAME2 NAME3 NAME4 NAME5 NAME6
 ```
 
-Every line of each log is really deleted in turn. This takes some minutes. Two or three commands side by side, each with other files, are allowed. They write their rows into `score/results.txt`. Commit that file by itself, and nothing that changed beside it.
+Every line of each log is really deleted in turn. This takes some minutes. Name all of them in one command, or else it cannot print their average. It writes their rows into `score/results.txt`. Commit that file by itself, and nothing that changed beside it. The averages and the limits below the table leave your logs out, all but one: the promises broken in all files together count yours too. Before the last push run `cargo score --check` in the background, as CI will. It takes about 20 minutes on four cores. If it fails because of your logs, that is a finding: write it down, tell the owner, and change no limit.
 
 "Once" means: no log is taken out, recorded anew or changed after this, and no score is run to see whether another choice looks better. If the command stops with an error, that is a result too. Write it down. The same command on the same files always gives the same numbers, so anybody may repeat it.
 
@@ -475,6 +484,8 @@ Section 1 explains the words. These matter most:
 | unusual | Weaker reports on the untouched log. Show them, but they are not counted as false |
 | extra, alone | Wrong reports beside the right one |
 | cheat | A check of the scorer, and not of nor. It must be 100.0 |
+| `-` | There was nothing to try, for instance because the log is too short |
+| 3, 10, 100, 300 | In the second table: so many lines in a row deleted. The pieces are chosen at random, so these figures can move by ten points. Do not compare two logs by them |
 | groups | In the second table: whole groups of lines deleted, such as everything about one job, and how many were noticed |
 
 A low *noticed* is no fault in a log whose lines have little to do with each other. A broken promise or a false report is one.
@@ -483,7 +494,7 @@ If `cargo test -p score laws` fails because of a new log, that is a finding as w
 
 ### 6. Publish it
 
-- In the README, a table with one row for **every** new log: lines, noticed, rebuilt, promised, broken, false, and the groups noticed. Below it the average, the worst log by name, and the command from step 4. Do not mix it with the scores on the files we developed against.
+- In the README, a table with one row for **every** new log: lines, noticed, rebuilt, promised, broken, false, and the groups noticed. Below it the lines `average of these` and `worst of these`, which the command prints if you name all the logs at once, the name of the log with the lowest *noticed*, and the command from step 4. In the average each log counts once. Do not mix it with the scores on the files we developed against.
 - In the pull request the same table, the programs that were given up and why, and the output of the freeze check, which is empty.
 - If the scores are far below those of the open files, say so in the first sentence. Do not look for reasons in the engine: that is for a later session, together with the owner.
 
