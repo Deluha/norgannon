@@ -28,6 +28,13 @@ process.on('exit', () => rmSync(TEMP, { recursive: true, force: true }));
 // ---- What the page must say ----
 
 const figure = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+/// A reason of the command, as the page writes it: a sentence begins with a capital letter.
+const sentence = (why) => why.replace(/^./u, (c) => c.toUpperCase());
+/// `This rests on line 7.`, `lines 7 and 8.`, `lines 7, 8 and 9.`
+const restsOn = (lines) => {
+  const all = lines.map(figure);
+  return all.length === 1 ? `This rests on line ${all[0]}.` : `This rests on lines ${all.slice(0, -1).join(', ')} and ${all.at(-1)}.`;
+};
 const counted = (n, what) => `${figure(n)} ${what}${n === 1 ? '' : 's'}`;
 const SAYS = {
   open: ['Open a log or CSV.', 'Drop a file here, choose one, or paste text.'],
@@ -490,7 +497,7 @@ async function test(name, browser, folder) {
     // What is said of it first, with the reasons of the command.
     if (isKey) await walk(page, line);
     else await point(page, line);
-    const reasons = isTable || mark === 'empty' ? [] : said.found.held_by[line - 1].reasons.map(({ why }) => why);
+    const reasons = isTable || mark === 'empty' ? [] : [...new Set(said.found.held_by[line - 1].reasons.map(({ why }) => sentence(why)))];
     await until(page, ([words, why]) => document.querySelector('#say p')?.innerText === words
       && (!why || [...document.querySelectorAll('#say small')].some((el) => el.innerText === why)), [PREVIEW[fate], reasons[0]]);
     const before = await see(page);
@@ -735,11 +742,12 @@ async function test(name, browser, folder) {
         const wrong = [];
         for (const [n, entry] of seen.found.slice(0, 6).entries()) {
           await page.locator('#mine .found button').nth(n).click();
-          const { why, because } = said.found.reports[n];
+          const { because } = said.found.reports[n];
+          const why = sentence(said.found.reports[n].why);
           await until(page, (start) => document.querySelector('#say small')?.innerText.startsWith(start), why.slice(0, 200));
           const now = await see(page);
           if (now.words !== SAYS.found || now.small[0] !== why) wrong.push(`${entry.text}: says ${now.words} ${now.small.join(' ')}`);
-          if (because.length && now.small[1] !== `This rests on line ${because.map(figure).join(' and ')}.`) wrong.push(`${entry.text}: says ${now.small[1]}`);
+          if (because.length && now.small[1] !== restsOn(because)) wrong.push(`${entry.text}: says ${now.small[1]}`);
           const row = now.rows.find((one) => one.hasFocus);
           if (entry.place !== 'in no one place' && !(row && isGhost(row) && row.isSeen)) wrong.push(`${entry.text}: the focus is on ${row?.text ?? now.focus}`);
           const unseen = because.filter((line) => !now.rows.some((one) => one.line === line));
@@ -997,7 +1005,7 @@ async function test(name, browser, folder) {
       now = await see(page);
       const at = (seen) => seen.rows.findIndex((row) => row.hasFocus);
       check('G goes to the first missing line, and says why', now.rows[at(now)]?.text === ghosts[0].text && now.rows[at(now)].isSeen
-        && now.live.startsWith(`${SAYS.found} ${said.found.reports[0].why}`), now.live);
+        && now.live.startsWith(`${SAYS.found} ${sentence(said.found.reports[0].why)}`), now.live);
       const visited = [];
       for (let n = 0; n < ghosts.length; n++) {
         await page.keyboard.press('g');
@@ -1095,7 +1103,7 @@ async function test(name, browser, folder) {
       await saying(page, 'Remove this');
       await until(page, () => document.querySelectorAll('#say small').length);
       let now = await see(page);
-      check('on a phone: a tap asks first, and gives the reasons', now.words === PREVIEW.full && now.buttons.join() === 'Remove it,Leave it' && now.small[0] === said.found.held_by[line - 1].reasons[0].why,
+      check('on a phone: a tap asks first, and gives the reasons', now.words === PREVIEW.full && now.buttons.join() === 'Remove it,Leave it' && now.small[0] === said.found.held_by[line - 1].reasons[0].why.replace(/^./u, (c) => c.toUpperCase()),
         [now.words, ...now.small, ...now.buttons].join(' / '));
       await press(page, 'Leave it');
       now = await see(page);
@@ -1118,7 +1126,7 @@ async function test(name, browser, folder) {
       await tap(ghost);
       await saying(page, SAYS.found);
       now = await see(page);
-      check('on a phone: a missing line says why', now.rows.find((row) => row.hasFocus)?.isSeen && now.small[0] === said.found.reports[0].why, now.small.join(' '));
+      check('on a phone: a missing line says why', now.rows.find((row) => row.hasFocus)?.isSeen && now.small[0] === sentence(said.found.reports[0].why), now.small.join(' '));
       await page.context().close();
     },
 
