@@ -143,6 +143,13 @@ function within(page) {
   return new Proxy(page, {
     get(_, name) {
       if (name === 'around') return page;
+      if (name === 'mouse') return { move: (...x) => page.mouse.move(...x), wheel: (...x) => page.mouse.wheel(...x), down: async () => { const f = page.frames()[1];
+        await f.evaluate(() => { if (window.EV) return; window.EV = []; const put = (x) => { EV.push(`${Math.round(performance.now())} ${x} hf=${document.hasFocus()} busy=${busy} top=${document.querySelector('#record').scrollTop}`); if (EV.length > 60) EV.shift(); };
+          for (const e of ['pointermove', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'pointercancel', 'click', 'auxclick', 'dragstart', 'selectstart', 'focusin', 'focusout', 'keydown', 'blur', 'focus', 'resize', 'scroll', 'visibilitychange'])
+            addEventListener(e, (v) => put(`${e} ${v.pointerType ?? ''} ${v.clientX ?? ''},${v.clientY ?? ''} d=${v.detail} ${v.target === window ? 'WINDOW' : `${v.target.nodeName}.${v.target.className} #${v.target.closest?.('li')?.dataset.line}`}`), true); }).catch(() => {});
+        await page.mouse.down(); }, up: async () => { await page.mouse.up(); const f = page.frames()[1]; await new Promise((r) => setTimeout(r, 60));
+        const log = await f.evaluate(() => { const at = EV.findLastIndex((x) => x.includes(' mousedown ')); return EV.slice(at).some((x) => x.includes(' click ')) ? null : EV.slice(-22); }).catch(() => null);
+        if (log) console.log('LOST', JSON.stringify(log)); } };
       const of = asked.includes(name) ? page.frames()[1] : page;
       return typeof of[name] === 'function' ? of[name].bind(of) : of[name];
     },
