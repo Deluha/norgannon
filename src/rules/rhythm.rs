@@ -44,6 +44,8 @@ struct Tempo {
     least: u32,
     /// How many more of its steps could then look like missing lines.
     more_gaps: u32,
+    /// How often it stood still.
+    stops: usize,
 }
 
 /// Where several lines are gone from one rhythm.
@@ -156,6 +158,19 @@ fn recognise_stops(ghosts: &mut Vec<Ghost>, known: usize, step: i64, lines: u32)
     ghosts.append(&mut out);
 }
 
+/// The same for what the loss of several lines would leave. If unsure, a silence is a stop.
+fn drop_stops(ghosts: &mut Vec<Ghost>, known: usize, tempo: Tempo) {
+    let new = ghosts.split_off(known);
+    let stops = tempo.stops + new.iter().filter(|ghost| ghost.is_stop).count();
+    let is_habit = stops > STOPS || CLEAR_STEPS * slack(tempo.step) > tempo.step;
+    for gap in new.chunk_by(|x, y| x.is_same_gap(y)) {
+        let is_clock = gap[0].rule.family == Family::Clock;
+        if !(is_clock && is_habit && gap.len() as i64 >= STOPPED - 1) {
+            ghosts.extend_from_slice(gap);
+        }
+    }
+}
+
 /// How many steps a distance is, rounded. A number may also count down.
 fn steps_in(distance: i64, step: i64) -> i64 {
     (distance + step.abs() / 2).div_euclid(step)
@@ -192,7 +207,15 @@ impl Tempo {
         let total = steps(stream).count() as u32;
         let regular = steps(stream).filter(|&one| one == step).count() as u32;
         let range = (step, step);
-        (step != 0).then_some(Tempo { step, regular, total, range, least: regular, more_gaps: 0 })
+        (step != 0).then_some(Tempo {
+            step,
+            regular,
+            total,
+            range,
+            least: regular,
+            more_gaps: 0,
+            stops: 0,
+        })
     }
 
     /// The usual step is the middle one.
@@ -224,6 +247,7 @@ impl Tempo {
             let least = middle.iter().map(|&step| near(step)).min()?;
             let most = middle.iter().map(|&step| gaps(step)).max()?;
             Some(Tempo {
+                stops: 0,
                 step,
                 regular,
                 total: total as u32,
@@ -378,13 +402,14 @@ impl<'m> Rhythms<'m> {
             self.each_stream(model, grouping, |kind, family, stream| {
                 let Some(tempo) = Tempo::find(family, stream) else { return };
                 let rule = Rule { family, grouping, beside: NONE, expects: kind };
-                tempos.push((rule, tempo));
                 let known = ghosts.len();
                 for at in 1..stream.len() {
                     self.silence(model, rule, tempo, (stream, at), &[], &mut ghosts);
                 }
                 self.end(model, rule, tempo, stream, &mut ghosts);
                 recognise_stops(&mut ghosts, known, tempo.step, model.kinds.lines());
+                let stops = ghosts[known..].iter().filter(|ghost| ghost.is_stop).count();
+                tempos.push((rule, Tempo { stops, ..tempo }));
                 let first = |ghost: &&Ghost| !ghost.is_stop && ghost.nth == 1;
                 let excused = ghosts[known..].iter().filter(first).count() as u32;
                 self.guards(model, rule, tempo, stream, excused, &mut guards);
@@ -415,9 +440,11 @@ impl<'m> Rhythms<'m> {
             let Hole { rule, mut tempo, .. } = of_rule[0];
             tempo.total = tempo.total.saturating_sub(sum(|hole| hole.steps));
             tempo.regular = tempo.regular.saturating_sub(sum(|hole| hole.regular));
+            let known = out.len();
             for hole in of_rule {
                 self.silence(model, rule, tempo, (&hole.stream, hole.at), gone, &mut out);
             }
+            drop_stops(&mut out, known, tempo);
         }
         out
     }
@@ -753,7 +780,7 @@ impl<'m> Rhythms<'m> {
         excused: u32,
         out: &mut Vec<Guard>,
     ) {
-        let Tempo { step, regular, total, range, least, more_gaps } = tempo;
+        let Tempo { step, regular, total, range, least, more_gaps, .. } = tempo;
         let family = rule.family;
         // The loss turns two regular steps into one gap. That one is left out, and so are the others
         // that the rule complains about.

@@ -205,7 +205,7 @@ Session 3 found four more, on 1,300 small logs that nobody had looked at:
 Then the engine was tried on logs that already lack lines: real ones cut into pieces, with 1, 2, 5 or 10% of the lines taken out, or numbered first. There many rules have ghosts and stand near their limits, and up to 1 promise in 6 broke. What helped:
 
 - **Count again without the line.** For a rule that would have 8 guards or fewer to spare, take the line out of the counts, ask the rule about all its gaps and all its guards again, and put the line back. It says exactly whether the rule still speaks. A rule with more than 500 guards promises nothing when it stands at its limit: counting again would take too long.
-- **A gap that changes hands.** Where the votes are close, the loss of one line can change the winner at other gaps too. And a habit gets clearer when one of its exceptions goes, so odds that were just too low can become good enough. Such gaps count as ghosts beforehand.
+- **A gap that changes hands.** Where the votes are close, the loss of one line can change the winner at other gaps too. And a habit gets clearer when one of its exceptions goes, so odds that were just too low can become good enough. Or the loss sets two lines side by side and so gives a kind one more vote: in a log where one job left out the same step twice running, that broke 52 of 120 promises. Such gaps count as ghosts beforehand.
 - **A name that drops out.** Of three names in a report, the last may be missing after the loss. A guard is firm only if its line would still be named.
 - **What decides between two rules** is the odds that the report will have. Those leave out no ghosts. The excuse serves only to count guards.
 - **Two reports become one through a third.** If a rule joins two others that do not overlap, the first of the three speaks for all, and its place must be right.
@@ -341,6 +341,12 @@ Try only groups of two lines or more that hold neither the first nor the last li
 
 Count only firm guards, as for a single line. Kinds and keys stay as they were. The prototype was tested against really deleting the group and learning everything again: the same verdict for 675 of 677 groups on six LogHub files, for all 295 in the two example logs, and for 109 of 110 in our recordings. Of the other three, two were noticed without having been promised. One, in PostgreSQL, was promised and not noticed.
 
+Three more things can go wrong, all found on logs that lack lines already:
+
+- **The evidence goes with the group.** If a line for every attempt goes and the lines between them do not, those stand side by side many times over, and the odds can sink below 8 in the whole file. So count what the rule still guards with the group gone, until there are enough. The steps of section 6 for a rule at its limit do this for one line.
+- **A silence that is a stop.** Judge the silences that the loss leaves in a clock as section 7 does: for a clock with a habit of stopping, four missing beats in a row are a stop.
+- **A number with the wrong name.** An absent number goes to the line that another rule names in the same place. If that could be another kind of line than the lost one, promise nothing for the number.
+
 Only the neighbourhood of each removed line is touched, so the cost follows the size of the group, not of the file. On screen, try every group of a grouping up to 200, otherwise 200 spread evenly by position, and say how many were tried.
 
 ## 11. Filling in the words
@@ -385,7 +391,7 @@ The prototype, on a made-up log of one million lines and 92 MB, on one thread: 2
 - Store values as places in the file, not as strings. Store slots in one flat list, not one list per line.
 - **Keep the best four candidates for each pair `(a, b)`**, the sum of all votes, and the sum for each group of sisters among the four. `c(a,b)` divides every candidate alike, so the winner is the same for every gap between that pair. The others are needed when a report names three kinds, and when a promise weighs the line's own kind again and has to compare it with the rest.
 - To find candidates for `(a, b)`, go through the shorter of two lists: what follows `a`, and what comes before `b`. Otherwise a file with one very common kind and thousands of rare ones takes a time that grows with the square of its length.
-- Two shapes are still slow, and only a hostile file has them. Hundreds of kinds that all follow each other: 480 KB take 11 seconds, because every pair looks at every kind. The four best candidates for each pair, as above, are the remedy. And lines in which each opened position opens the next: 720 KB take 4 seconds, because section 4 starts from the beginning each time. Look again only at what changed.
+- Three shapes are still slow, and only a hostile file has them. Hundreds of kinds that all follow each other: 480 KB take 11 seconds, because every pair looks at every kind. The four best candidates for each pair, as above, are the remedy. And lines in which each opened position opens the next: 720 KB take 4 seconds, because section 4 starts from the beginning each time. Look again only at what changed. And dozens of number columns that all run on together: 24 KB with 40 columns take 10 seconds, because every value seems to be a key and every line has hundreds of guards. Limit the guards that are looked at for one line.
 - Merge ghosts in one sweep over their sorted places. Comparing each with every other is the same trap.
 - Sort before breaking ties, and never let the order of a hash map decide anything. The prototype broke this twice before anybody noticed, and scores moved by up to 24 points between two equal runs.
 

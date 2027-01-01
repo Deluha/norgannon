@@ -47,9 +47,13 @@ struct Loss {
     twice: bool,
     /// A kind that loses a vote while all others win one. Otherwise NONE.
     behind: Kind,
+    /// The loss of a line elsewhere gives every kind one more vote: what stood on either side of
+    /// that line then stands side by side.
+    ahead: bool,
 }
 
-const NO_LOSS: Loss = Loss { of: NONE, around: [NONE; 4], twice: false, behind: NONE };
+const NO_LOSS: Loss =
+    Loss { of: NONE, around: [NONE; 4], twice: false, behind: NONE, ahead: false };
 
 /// How much of what speaks against a line is left out.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -68,7 +72,7 @@ impl Loss {
     fn new(of: Kind, before: Kind, [a, b]: [Kind; 2], next: Kind) -> Loss {
         // The rules that look at one or two lines do not ask what stands further away.
         let next = if before == NONE { NONE } else { next };
-        Loss { of, around: [before, a, b, next], twice: false, behind: NONE }
+        Loss { of, around: [before, a, b, next], ..NO_LOSS }
     }
 }
 
@@ -239,7 +243,7 @@ impl<'m> Neighbours<'m> {
 
     /// Where the votes for a gap are close, the loss of a line somewhere else can change which kind
     /// leads, and the rule for the other kind may then complain. And where the odds are just too low,
-    /// the loss of one exception can make them good enough.
+    /// the loss of one exception, or one more vote, can make them good enough.
     fn find_close(&mut self, gap: &Gap, at: usize, ends: [Kind; 3]) {
         if ends[1] == NONE || ends[2] == NONE {
             return;
@@ -250,7 +254,7 @@ impl<'m> Neighbours<'m> {
                 continue;
             }
             let second = match self.best(spot, NO_LOSS, Excuse::Given) {
-                None => self.best(spot, NO_LOSS, Excuse::Eased),
+                None => self.best(spot, Loss { ahead: true, ..NO_LOSS }, Excuse::Eased),
                 Some(best) if best.others[0] == NONE && best.share.is_sure() => None,
                 Some(best) => {
                     let behind = Loss { behind: best.kind, ..NO_LOSS };
@@ -496,12 +500,14 @@ impl<'m> Neighbours<'m> {
 
     /// Counts the ghosts and the guards of one rule anew, now that some lines are gone. `gaps` are
     /// those where it may have a ghost: a group, and the line after the gap, or none at the end of
-    /// the group. `lines` are those that it guarded.
+    /// the group. `lines` are those that it guarded. No more guards are counted than are `enough` for
+    /// so many ghosts.
     pub fn count_anew(
         &mut self,
         rule: Rule,
         gaps: &[(u32, Option<u32>)],
         lines: &[u32],
+        enough: impl Fn(u32) -> u32,
     ) -> (Vec<Ghost>, u32) {
         let model = self.model;
         let table = &model.groups.all[rule.grouping as usize];
@@ -521,7 +527,11 @@ impl<'m> Neighbours<'m> {
         self.known.clear();
         self.hopeless.clear();
         let mut guards = 0;
+        let enough = enough(ghosts.len() as u32);
         for &line in lines.iter().filter(|&&line| !is_gone(self.gone, line)) {
+            if guards >= enough {
+                break;
+            }
             let places = model.groups.places(line).iter().filter(|x| x.grouping == rule.grouping);
             let whole = (rule.grouping == 0).then_some(0);
             let is_guarded = places.map(|x| x.group).chain(whole).any(|group| {
@@ -777,6 +787,7 @@ impl<'m> Neighbours<'m> {
         // Judged as if one more stood in the gap.
         let votes = |t: Kind| {
             let more = i64::from(!(loss.twice && t == loss.of)) - i64::from(loss.behind == t);
+            let more = more + i64::from(loss.ahead);
             u64::try_from(seen(t) + more).unwrap_or(0)
         };
         let all = table.beside(side, is_after).0;
@@ -809,7 +820,7 @@ impl<'m> Neighbours<'m> {
         let Spot { grouping, before: z, a, b } = spot;
         let table = &self.model.groups.all[grouping as usize];
         let counted = Counted { table, loss };
-        let Loss { of, twice, behind, .. } = loss;
+        let Loss { of, twice, behind, ahead, .. } = loss;
         let is_lost = of != NONE;
         let against = if z == NONE { counted.pairs(a, b) } else { counted.triples(z, a, b) };
         let against = 2 * u64::try_from(against - i64::from(skip)).unwrap_or(0) + 1;
@@ -834,7 +845,8 @@ impl<'m> Neighbours<'m> {
             };
             let more = i64::from(!(twice && t == of));
             let more = more - i64::from(behind == t);
-            let first = first + i64::from(behind != NONE && behind != t);
+            let first = first + i64::from(ahead || behind != NONE && behind != t);
+            let second = second + i64::from(ahead);
             let corrected = |count: i64| u64::try_from(count + more).unwrap_or(0);
             let (first, second, all) = (corrected(first), corrected(second), corrected(all));
             if first < 2 || second < 2 {

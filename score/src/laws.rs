@@ -6,7 +6,7 @@
 //! accepts exactly this list. To write a list anew, run `cargo test -p score laws` and copy the one
 //! that is printed. A list may only get shorter, unless the commit says why.
 
-use crate::corpus::{Origin, Sample, renamed, rows, small};
+use crate::corpus::{Origin, Sample, Time, renamed, rows, small};
 use crate::engine::{Engine, Nor};
 use crate::measure::in_parallel;
 use crate::trial::{Intact, Rules};
@@ -44,6 +44,64 @@ fn a_promise_is_kept() {
     };
     println!("{} promises tried", promised.len());
     compare("BROKEN", BROKEN, (0..samples.len()).map(of_log).collect());
+}
+
+/// Each node writes two lines in each round, and one node left the first out twice running. So every
+/// other loss gives the gap there one more vote, and a rule at its limit one more ghost.
+#[test]
+fn a_loss_that_brings_a_ghost_elsewhere() {
+    for other in [(6, 0), (8, 4), (11, 2)] {
+        let lost = [(9, 3), (10, 3), other];
+        let mut log = String::new();
+        for round in 0..17 {
+            for (n, node) in ["ash", "birch", "cedar", "elm", "fir"].iter().enumerate() {
+                if !lost.contains(&(round, n)) {
+                    log += &format!("{node} loaded {}\n", (round * 37 + n * 101) % 211);
+                }
+                log += &format!("{node} copied {}\n", (round * 53 + n * 67) % 197);
+            }
+        }
+        all_is_kept(&log);
+    }
+}
+
+/// Each guest knocks several times, and the line in between names nobody. Without one guest it
+/// stands twice in a row so often that the rule for it says nothing any more.
+#[test]
+fn a_group_whose_loss_silences_a_rule() {
+    for knocks in 4..10 {
+        let mut log = String::new();
+        for guest in 0..90 / knocks {
+            for knock in 0..knocks {
+                log += "bell rang\n";
+                if (guest, knock) != (3, 1) && (guest, knock) != (7, 2) {
+                    log += &format!("guest g{}x turned away\n", 100 + guest * 7);
+                }
+            }
+            log += &format!("porter wrote {}\n", guest * 31 % 17);
+        }
+        all_is_kept(&log);
+    }
+}
+
+/// Deletes each promised line and each promised group.
+fn all_is_kept(log: &str) {
+    let sample = Sample {
+        name: "made-up".into(),
+        bytes: log.into(),
+        time: Time(None),
+        labels: None,
+        protectable: None,
+    };
+    let intact = Intact::open(&Nor, &sample, Rules::default()).unwrap();
+    let promised = (0..intact.len()).filter(|&line| intact.mark(line) != b'v');
+    let broken: Vec<usize> =
+        promised.filter(|&line| intact.delete_one(line).unwrap().broken).collect();
+    assert!(broken.is_empty(), "broken: {broken:?} in\n{log}");
+    for group in intact.groups().iter().filter(|group| group.noticed) {
+        let lines = &group.lines;
+        assert!(intact.delete_many(lines).unwrap().any, "group {lines:?} in\n{log}");
+    }
 }
 
 /// Law 5: with other fixed words, nor says the same about every line.

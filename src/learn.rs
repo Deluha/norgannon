@@ -12,7 +12,7 @@ use crate::groups::{ANY, Groups, NONE};
 use crate::hash::{self, Map, Seed};
 use crate::kinds::{Kind, Kinds, Part};
 use crate::rebuild::Sources;
-use crate::recount;
+use crate::recount::{self, Evidence};
 use crate::rules::neighbours::{Neighbours, count_guards};
 use crate::rules::rhythm::{Counted, Rhythms};
 use crate::rules::{Family, Gap, Ghost, Label, Line, Model, Numbers, Shelf, hear, merge, rank};
@@ -159,6 +159,7 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
     let verdict = hear(&raw, &placed, &mut accounts, &model.kinds, seed);
     let [missing, unusual] = [verdict.missing, verdict.unusual].map(|ghosts| merge(&ghosts, seed));
     let recount = recount::count_anew(&mut model, [&raw, &close], &guards, &accounts, seed);
+    let evidence = Evidence::new(&model, [&raw, &close], &guards, &accounts, seed);
     let heard = Heard {
         recount: &recount,
         rhythms: &rhythms,
@@ -170,7 +171,7 @@ pub fn learn(file: &[u8], ignore: &[&str], seed: Seed) -> Learned {
     let mut sources = Sources::new(&model, seed);
     let Promises { all: mut promises, reasons } =
         audit::promises(&model, &heard, is_ignored, &mut sources);
-    let tried = whole::try_groups(&mut model, &heard, is_ignored, seed);
+    let tried = whole::try_groups(&mut model, &heard, &evidence, is_ignored, seed);
     promises.resize(all, Promise::Vanish);
 
     let mut ignored: Vec<(String, u64)> = Vec::new();

@@ -9,7 +9,7 @@ use alloc::vec::Vec;
 
 use crate::hash::{Map, Seed};
 use crate::rules::neighbours::{Guard, Neighbours};
-use crate::rules::{Account, Accounts, Ghost, Label, Model, Rule};
+use crate::rules::{Account, Accounts, Ghost, Gone, Label, Model, Rule, is_gone, price};
 use crate::settings::{MOST_COUNTED_ANEW, SPARE_GUARDS};
 
 /// Whether a rule would say that a line is missing, for each rule at its limit and each of its lines.
@@ -30,9 +30,6 @@ pub fn count_anew(
             && account.might_afford(rule.family)
             && !account.affords(rule.family, 1, SPARE_GUARDS)
     };
-    // Where the votes are close, the loss may give a gap of one rule to its neighbour. So the gaps
-    // of all rules that look at the same kind are asked about.
-    let place = |rule: &Rule| Rule { expects: 0, ..*rule };
     let mut gaps: Map<Rule, Vec<Ghost>> = seed.map();
     let mut lines: Map<Rule, Vec<u32>> = seed.map();
     for (rule, _) in accounts.iter().filter(|(rule, account)| is_at_limit(rule, account)) {
@@ -87,6 +84,94 @@ pub fn count_anew(
     out
 }
 
+/// Where the votes are close, a loss may give a gap of one rule to its neighbour. So the gaps of all
+/// rules that look at the same kind are asked about.
+fn place(rule: &Rule) -> Rule {
+    Rule { expects: 0, ..*rule }
+}
+
+/// What the loss of a whole group needs, to count the rules that would see it anew.
+pub struct Evidence {
+    gaps: Map<Rule, Vec<Ghost>>,
+    /// Lines that each rule guards. Of very many, some spread evenly.
+    lines: Map<Rule, Vec<u32>>,
+}
+
+impl Evidence {
+    /// `ghosts` as for `count_anew`.
+    pub fn new(
+        model: &Model,
+        ghosts: [&[Ghost]; 2],
+        guards: &[Guard],
+        accounts: &Accounts,
+        seed: Seed,
+    ) -> Evidence {
+        let speaks = |rule: &Rule| {
+            let account = accounts.get(rule).filter(|_| !rule.family.is_rhythm());
+            account.filter(|account| account.label(rule.family) == Some(Label::Missing))
+        };
+        let mut gaps: Map<Rule, Vec<Ghost>> = seed.map();
+        for ghost in ghosts.into_iter().flatten().filter(|ghost| !ghost.rule.family.is_rhythm()) {
+            gaps.entry(place(&ghost.rule)).or_default().push(*ghost);
+        }
+        // For each rule also how many of its lines have been seen.
+        let mut lines: Map<Rule, (u32, Vec<u32>)> = seed.map();
+        for guard in guards.iter().filter(|guard| guard.holds) {
+            let rule = guard.ghost.rule;
+            let Some(account) = speaks(&rule) else { continue };
+            let (seen, kept) = lines.entry(rule).or_default();
+            let is_named = guard.ghost.names(model.kinds.of(guard.line), &model.kinds);
+            if !is_named || kept.last() == Some(&guard.line) {
+                continue;
+            }
+            // Twice what the rule needs, and the rest only to have some to choose from.
+            let most = 2 * price(rule.family, account.ghosts + 1) + u64::from(MOST_COUNTED_ANEW);
+            let one_of = u64::from(account.guards).div_ceil(most);
+            if u64::from(*seen) % one_of == 0 {
+                kept.push(guard.line);
+            }
+            *seen += 1;
+        }
+        let lines = lines.into_iter().map(|(rule, (_, lines))| (rule, lines));
+        let mut by_rule: Map<Rule, Vec<u32>> = seed.map();
+        by_rule.extend(lines);
+        Evidence { gaps, lines: by_rule }
+    }
+
+    /// Would a rule still say that lines are missing, without the lines that are `gone`? They must be
+    /// taken out of the counts already. `holes` are the gaps that they leave: a group, and the line
+    /// after the gap. `account` says what the rule complains about then, as far as is known.
+    pub fn still_speaks(
+        &self,
+        model: &Model,
+        rule: Rule,
+        account: &Account,
+        gone: Gone,
+        holes: impl Iterator<Item = (u32, Option<u32>)>,
+        seed: Seed,
+    ) -> bool {
+        let Some(lines) = self.lines.get(&rule) else { return false };
+        let table = &model.groups.all[rule.grouping as usize];
+        let known = self.gaps.get(&place(&rule)).into_iter().flatten();
+        let known = known.map(|ghost| (ghost.gap.group, ghost.gap.right));
+        let mut gaps: Vec<(u32, Option<u32>)> =
+            known.filter(|(_, right)| right.is_none_or(|right| !is_gone(gone, right))).collect();
+        for (group, right) in holes {
+            gaps.push((group, right));
+            gaps.extend(right.map(|right| (group, table.after(group, right, gone))));
+        }
+        gaps.sort_unstable();
+        gaps.dedup();
+        let needs = |ghosts: u32| {
+            let ghosts = ghosts.max(account.ghosts) + account.nearly;
+            u32::try_from(price(rule.family, ghosts)).unwrap_or(u32::MAX).max(1)
+        };
+        let (ghosts, guards) =
+            Neighbours::new(model, gone, seed).count_anew(rule, &gaps, lines, needs);
+        guards >= needs(ghosts.len() as u32)
+    }
+}
+
 /// Without the line: does the rule see that it is missing, and how many guards and ghosts has it?
 fn would_speak(
     model: &Model,
@@ -114,7 +199,7 @@ fn would_speak(
     gaps.sort_unstable();
     gaps.dedup();
     let mut rules = Neighbours::new(model, &gone, seed);
-    let (ghosts, guards) = rules.count_anew(rule, &gaps, lines);
+    let (ghosts, guards) = rules.count_anew(rule, &gaps, lines, |_| u32::MAX);
     let kind = model.kinds.of(line);
     let raises = ghosts.iter().any(|ghost| {
         left_by_it.contains(&(ghost.gap.group, ghost.gap.right)) && ghost.names(kind, &model.kinds)

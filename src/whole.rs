@@ -7,8 +7,9 @@ use alloc::vec::Vec;
 
 use crate::audit::{Heard, Reader, is_like};
 use crate::groups::ANY;
-use crate::groups::Change;
+use crate::groups::{Change, Hole};
 use crate::hash::{Map, Seed};
+use crate::recount::Evidence;
 use crate::rules::neighbours::Neighbours;
 use crate::rules::{Account, Ghost, Label, Model, Placed, Rule, Shelf, is_same_line, settle};
 
@@ -28,6 +29,7 @@ pub struct Tried {
 pub fn try_groups(
     model: &mut Model,
     heard: &Heard,
+    evidence: &Evidence,
     is_ignored: impl Fn(&Ghost) -> bool,
     seed: Seed,
 ) -> Vec<Vec<Tried>> {
@@ -38,7 +40,8 @@ pub fn try_groups(
             let to_try = to_try(model, grouping).into_iter();
             to_try
                 .map(|lines| {
-                    let noticed = is_noticed(model, heard, &missing, &lines, &is_ignored, seed);
+                    let noticed =
+                        is_noticed(model, heard, evidence, &missing, &lines, &is_ignored, seed);
                     Tried { lines, noticed }
                 })
                 .collect()
@@ -62,6 +65,7 @@ fn to_try(model: &Model, grouping: usize) -> Vec<Vec<u32>> {
 fn is_noticed(
     model: &mut Model,
     heard: &Heard,
+    evidence: &Evidence,
     old: &Shelf,
     gone: &[u32],
     is_ignored: &impl Fn(&Ghost) -> bool,
@@ -78,15 +82,7 @@ fn is_noticed(
     touched.sort_unstable();
     touched.dedup();
 
-    let mut undo: Vec<(u32, Vec<Change>)> = Vec::new();
-    let mut holes = Vec::new();
-    for &(grouping, group) in &touched {
-        let mut changes = Vec::new();
-        let table = &mut model.groups.all[grouping as usize];
-        let found = table.take_out(group, &model.kinds, gone, &mut changes);
-        holes.extend(found.into_iter().map(|hole| (grouping, group, hole)));
-        undo.push((grouping, changes));
-    }
+    let (holes, undo) = take_out(model, &touched, gone);
     let mut rules = Neighbours::new(model, gone, seed);
     let mut ghosts: Vec<Ghost> = Vec::new();
     for (grouping, group, hole) in &holes {
@@ -95,16 +91,72 @@ fn is_noticed(
     let placed = rules.placed();
     drop(rules);
     ghosts.extend(heard.rhythms.without(model, gone));
+    put_back(model, undo);
+    ghosts.retain(|ghost| !ghost.is_stop);
+    let (heard, accounts) =
+        who_is_heard(model, heard, old, gone, &touched, ghosts, &placed, is_ignored, seed);
+    if heard.is_empty() {
+        return false;
+    }
+
+    // So many lines may change what the rules expect elsewhere. Count anew what they still guard.
+    let (holes, undo) = take_out(model, &touched, gone);
+    let mut known: Map<Rule, bool> = seed.map();
+    let mut still_speaks = |rule: &Rule| {
+        *known.entry(*rule).or_insert_with(|| {
+            let of_rule = holes.iter().filter(|hole| hole.0 == rule.grouping);
+            let holes = of_rule.map(|(_, group, hole)| (*group, hole.right));
+            rule.family.is_rhythm()
+                || evidence.still_speaks(model, *rule, &accounts[rule], gone, holes, seed)
+        })
+    };
+    let noticed = heard.iter().any(|ghost| {
+        let is_it = |one: &&Placed| {
+            one.ghost.rule == ghost.rule
+                && one.ghost.nth == ghost.nth
+                && one.ghost.is_same_gap(ghost)
+        };
+        let mut ways = placed.iter().filter(is_it).peekable();
+        still_speaks(&ghost.rule)
+            && (ghost.nth == 1
+                || ways.peek().is_none()
+                || ways.any(|one| one.via.iter().all(&mut still_speaks)))
+    });
+    drop(holes);
+    put_back(model, undo);
+    noticed
+}
+
+type Undo = Vec<(u32, Vec<Change>)>;
+
+/// Takes the lines out of the counts of all these groups. The gaps that they leave come with the
+/// grouping and the group.
+fn take_out(
+    model: &mut Model,
+    touched: &[(u32, u32)],
+    gone: &[u32],
+) -> (Vec<(u32, u32, Hole)>, Undo) {
+    let (mut holes, mut undo) = (Vec::new(), Vec::new());
+    for &(grouping, group) in touched {
+        let mut changes = Vec::new();
+        let table = &mut model.groups.all[grouping as usize];
+        let found = table.take_out(group, &model.kinds, gone, &mut changes);
+        holes.extend(found.into_iter().map(|hole| (grouping, group, hole)));
+        undo.push((grouping, changes));
+    }
+    (holes, undo)
+}
+
+fn put_back(model: &mut Model, undo: Undo) {
     for (grouping, changes) in undo.into_iter().rev() {
         model.groups.all[grouping as usize].put_back(changes);
     }
-    ghosts.retain(|ghost| !ghost.is_stop);
-    is_heard(model, heard, old, gone, &touched, ghosts, &placed, is_ignored, seed)
 }
 
-/// Do the rules that see these ghosts speak, and does what they say name one of the lost lines?
+/// Of these ghosts, those that name one of the lost lines and whose rules can afford to speak. With
+/// what each rule then has.
 #[allow(clippy::too_many_arguments, reason = "the second half of one function")]
-fn is_heard(
+fn who_is_heard(
     model: &Model,
     heard: &Heard,
     old: &Shelf,
@@ -114,7 +166,7 @@ fn is_heard(
     placed: &[Placed],
     is_ignored: &impl Fn(&Ghost) -> bool,
     seed: Seed,
-) -> bool {
+) -> (Vec<Ghost>, Map<Rule, Account>) {
     // What each rule that complains now loses and gains.
     let mut accounts: Map<Rule, Account> = seed.map();
     let known = |rule: &Rule| heard.accounts.get(rule).copied().unwrap_or_default();
@@ -151,6 +203,9 @@ fn is_heard(
     for one in ghosts.iter().filter(|ghost| ghost.nth > 1 && !ghost.rule.family.is_rhythm()) {
         accounts.entry(one.rule).or_default().ghosts += 1;
     }
+    // Of those that are too weak to speak, some may speak after the loss, if it takes a ghost of their
+    // rule away as well.
+    let all = ghosts.clone();
     ghosts.retain(|ghost| speaks(&accounts, &ghost.rule));
 
     // What is reported already near them competes, and takes in what is the same.
@@ -181,7 +236,7 @@ fn is_heard(
     let nearby: Vec<Ghost> = nearby.map(|x| widened(x.0)).filter(near).collect();
     ghosts.extend(nearby.iter().filter(|ghost| whole(ghost)));
     let keep = settle(&ghosts, &model.kinds, seed);
-    ghosts[..new].iter().zip(keep).any(|(ghost, stays)| {
+    let heard = ghosts[..new].iter().zip(keep).filter(|(ghost, stays)| {
         let grouping = ghost.gap.grouping;
         let groups: Vec<u32> = touched.iter().filter(|x| x.0 == grouping).map(|x| x.1).collect();
         let table = &model.groups.all[grouping as usize];
@@ -197,14 +252,20 @@ fn is_heard(
         let is_taken = |other: &Ghost| {
             ghost.kind() == ANY && other.kind() != ANY && is_same_line(ghost, other)
         };
-        stays
+        // An absent number goes to the line that another rule names there, right or wrong.
+        let is_told = |line: u32| {
+            let wrong = |x: &Ghost| is_taken(x) && !x.names(model.kinds.of(line), &model.kinds);
+            is_named(&line) && !all.iter().any(wrong)
+        };
+        *stays
             && account.affords(ghost.rule.family, 0, kin as u32)
             && !nearby.iter().any(is_taken)
             && !is_ignored(ghost)
             && (grouping == 0 || table.survives_without(&groups, gone, model.kinds.lines()))
             && !nearby.iter().any(|other| is_like(other, ghost))
-            && gone.iter().any(is_named)
-    })
+            && gone.iter().any(|&line| is_told(line))
+    });
+    (heard.map(|(ghost, _)| *ghost).collect(), accounts)
 }
 
 /// A report that knows a number must have the right one.

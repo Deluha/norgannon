@@ -167,7 +167,7 @@ impl Ghost {
         self.gap.grouping == other.gap.grouping && self.gap.group != other.gap.group
     }
 
-    fn is_same_gap(&self, other: &Ghost) -> bool {
+    pub fn is_same_gap(&self, other: &Ghost) -> bool {
         let gap =
             |ghost: &Ghost| (ghost.gap.grouping, ghost.gap.group, ghost.gap.left, ghost.gap.right);
         gap(self) == gap(other)
@@ -206,7 +206,7 @@ pub struct Account {
 }
 
 /// The guards that so many ghosts of a rule cost. One side is weaker evidence, so it pays more.
-fn price(family: Family, ghosts: u32) -> u64 {
+pub fn price(family: Family, ghosts: u32) -> u64 {
     let (ghosts, each) = (u64::from(ghosts), u64::from(PRICE));
     match ghosts.checked_sub(1) {
         Some(more) if family.is_one_sided() => each + more * u64::from(PRICE_AGAIN),
@@ -238,7 +238,7 @@ impl Account {
 
     /// If unsure, yes.
     pub fn might_afford(&self, family: Family) -> bool {
-        u64::from(self.guards) > price(family, self.ghosts + 1)
+        u64::from(self.guards) >= price(family, self.ghosts + 1)
     }
 }
 
