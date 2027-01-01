@@ -50,9 +50,8 @@ pub struct Promises {
 /// For one line, words are filled in from so many different gaps.
 const FILLED: usize = 16;
 
-/// All that decides what is filled in: the kind, the gap, whether other lines are missing before it in
-/// the same gap, and the number that is absent.
-type Blanks = (Kind, Gap, bool, Option<Numbers>);
+/// All that decides what is filled in for a guard: the kind, the gap, and the number that is absent.
+type Blanks = (Kind, Gap, Option<Numbers>);
 
 /// Reasons kept for one line.
 const REASONS: usize = 2;
@@ -101,21 +100,23 @@ fn about_all(
     seed: Seed,
 ) -> Vec<Option<About>> {
     let &Heard { guards, accounts, recount, .. } = heard;
-    let mut first: Vec<Option<Guard>> = vec![None; guards.commons()];
+    let mut first: Vec<(usize, Guard)> = Vec::new();
+    let mut out: Vec<Option<About>> = vec![None; guards.commons()];
+    let mut at_limit: Map<Rule, bool> = seed.map();
+    at_limit.extend(recount.keys().map(|(rule, _)| (*rule, true)));
     for packed in guards.iter() {
-        first[guards.common_id(packed)].get_or_insert_with(|| guards.open(packed));
-    }
-    let mut at_limit: Map<Rule, ()> = seed.map();
-    at_limit.extend(recount.keys().map(|(rule, _)| (*rule, ())));
-    let about = |guard: &Option<Guard>| {
-        let Guard { ghost, gaps, .. } = guard.as_ref()?;
+        let at = guards.common_id(packed);
+        if out[at].is_some() {
+            continue;
+        }
+        let guard = guards.open(packed);
+        let Guard { ghost, gaps, .. } = &guard;
         let rule = ghost.rule;
         let account = accounts.get(&rule).copied();
         // Of several names, the loss can change which one leads. Its rule then answers for the ghosts
         // of the others too.
         let ghosts_of = |expects| accounts.get(&Rule { expects, ..rule });
-        habits.push(Reason::anywhere(ghost));
-        Some(About {
+        out[at] = Some(About {
             rule,
             account: account.unwrap_or_default(),
             is_loud: account.is_some_and(|a| a.might_afford(rule.family)),
@@ -124,18 +125,16 @@ fn about_all(
             gaps: *gaps,
             rivals: ghost.others().filter_map(ghosts_of).map(|a| a.ghosts).sum(),
             voice: 0,
-            habit: habits.len() as u32 - 1,
-        })
-    };
-    let mut out: Vec<Option<About>> = first.iter().map(about).collect();
-    let mut order: Vec<(usize, Ghost)> = (first.into_iter().enumerate())
-        .filter_map(|(at, guard)| Some((at, guard?.ghost)))
-        .collect();
-    order.order_by(|x, y| who_is_louder(&x.1, &y.1));
-    let equal = order.chunk_by(|x, y| who_is_louder(&x.1, &y.1).is_eq());
-    for (voice, (at, _)) in
-        (0..).zip(equal).flat_map(|(voice, x)| x.iter().map(move |x| (voice, x)))
-    {
+            habit: habits.len() as u32,
+        });
+        habits.push(Reason::anywhere(ghost));
+        first.push((at, guard));
+    }
+    first.order_by(|x, y| who_is_louder(&x.1.ghost, &y.1.ghost));
+    let mut voice = 0;
+    for (i, (at, guard)) in first.iter().enumerate() {
+        let before = i.checked_sub(1).map(|i| &first[i].1.ghost);
+        voice += u32::from(before.is_some_and(|x| who_is_louder(x, &guard.ghost).is_lt()));
         if let Some(about) = &mut out[*at] {
             about.voice = voice;
         }
@@ -189,6 +188,11 @@ fn compare(said: &mut [Speaker]) {
             }
         }
     }
+}
+
+/// The one in this set that speaks before the others.
+fn leader(said: &[Speaker], set: u64) -> Option<usize> {
+    each(set).find(|&at| said[at].first & set == 0)
 }
 
 /// Another rule may see the same line and speak in place of this one, also if only a third one brings
@@ -315,9 +319,10 @@ pub fn promises(
             !accounts[rule].affords(rule.family, more, KIN as u32)
         };
         let holding = those(&said, |one| one.guard.holds && one.guard.inside);
+        let numbered = those(&said, |one| one.about.rule.expects == ANY);
+        let near =
+            those(&said, |one| one.about.rule.grouping > 0 && !one.about.rule.family.is_rhythm());
         let recognised = those(&said, |one| reader.recognises(&one.guard.ghost, 0));
-        // How many letters are filled in matters only for those that are not recognised without them.
-        let is_all_or_none = recognised.count_ones() as usize == said.len();
         silent.clear();
         filled.clear();
         let mut promise = Promise::Vanish;
@@ -350,27 +355,33 @@ pub fn promises(
             if promise == Promise::Rebuild || filled.len() >= FILLED {
                 continue;
             }
-            // The words come from the gap of one rule, and it is unsure whether all will speak.
-            let mut same: Vec<usize> = each(one.same | 1 << at).collect();
-            same.order_stably_by(|&x, &y| best_known(&said[x].guard.ghost, &said[y].guard.ghost));
-            // One that knows the words may be taken in by another report, and take them along.
-            let stays = |x: &Speaker| x.first & x.same & !one.same == 0;
-            let sure = same.iter().position(|&x| is_kept(&said[x]) && stays(&said[x]));
-            let sure = sure.unwrap_or(same.len() - 1);
+            // The words come from the gap of one rule, and it is unsure whether all will speak. In the
+            // order of `best_known`, for guards: first those that know the neighbours in a group.
+            let mut same = one.same | 1 << at;
             let mut words = Words { is_whole: true, letters: usize::MAX };
-            for &other in &same[..=sure] {
-                let ghost = &said[other].guard.ghost;
-                let gap = (ghost.kind(), ghost.gap, ghost.nth > 1, ghost.numbers);
+            while same != 0 {
+                let some = [near, !numbered, u64::MAX].map(|set| same & set);
+                let first =
+                    some.into_iter().find(|set| *set != 0).and_then(|set| leader(&said, set));
+                let Some(other) = first else { break };
+                same &= !(1 << other);
+                let other = &said[other];
+                let ghost = &other.guard.ghost;
+                let gap = (ghost.kind(), ghost.gap, ghost.numbers);
                 let known = filled.iter().find(|(known, _)| *known == gap).map(|x| x.1);
                 let new = || match filled.len() {
                     FILLED.. => Words { is_whole: false, letters: 0 },
-                    _ => reader.fill(ghost, model, is_all_or_none, sources),
+                    _ => reader.fill(ghost, model, sources),
                 };
-                let one = known.unwrap_or_else(new);
+                let new = known.unwrap_or_else(new);
                 if known.is_none() && filled.len() < FILLED {
-                    filled.push((gap, one));
+                    filled.push((gap, new));
                 }
-                words = words.and(one);
+                words = words.and(new);
+                // One that knows the words may be taken in by another report, and take them along.
+                if other.first & other.same & !one.same == 0 && is_kept(other) {
+                    break;
+                }
             }
             if may_be_whole && words.is_whole {
                 promise = Promise::Rebuild;
@@ -384,8 +395,7 @@ pub fn promises(
         first_reason.resize(line as usize + 1, reasons.len() as u32);
         all_more[line as usize] = kept.count_ones().saturating_sub(REASONS as u32) as u8;
         for _ in 0..REASONS.min(kept.count_ones() as usize) {
-            // The first of them that none of the others speaks before.
-            let Some(at) = each(kept).find(|&at| said[at].first & kept == 0) else { break };
+            let Some(at) = leader(&said, kept) else { break };
             kept &= !(1 << at);
             reasons.push(Brief::new(said[at].about.habit, &said[at].guard.ghost));
         }
@@ -551,14 +561,8 @@ impl<'k, 'a> Reader<'k, 'a> {
             || fixed + words().map(letters).sum::<usize>() <= most
     }
 
-    /// What a report would say in the slots of the line. If `is_all_or_none`, only `is_whole` is true.
-    fn fill(
-        &self,
-        ghost: &Ghost,
-        model: &Model,
-        is_all_or_none: bool,
-        sources: &mut Sources,
-    ) -> Words {
+    /// What a report would say in the slots of the line.
+    fn fill(&self, ghost: &Ghost, model: &Model, sources: &mut Sources) -> Words {
         if ghost.kind() == ANY {
             // The number says nothing about the other words.
             return Words { is_whole: false, letters: 0 };
@@ -568,7 +572,7 @@ impl<'k, 'a> Reader<'k, 'a> {
         let clue = Clue::new(ghost, model, self.rhythms, &[self.line]);
         let Clue { gap, in_silence, counted } = &clue;
         let (in_silence, counted) = (*in_silence, *counted);
-        let blank = Blank { kind, gap, in_silence, counted, mine: Some(self.line), is_all_or_none };
+        let blank = Blank { kind, gap, in_silence, counted, mine: Some(self.line) };
         let mut words = Words { is_whole: true, letters: 0 };
         let slots = self.kinds.slots(self.line);
         for (is_right, &value) in sources.check(model, blank).zip(slots) {
