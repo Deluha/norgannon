@@ -1,13 +1,13 @@
 //! From missing lines to reports: their words, their times, and the sentence that says why.
 
-use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::format;
 use alloc::string::{String, ToString};
+use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Reverse;
 
 use crate::audit::{Clue, Promise};
-use crate::groups::{ANY, NONE};
+use crate::groups::{ANY, Grouping, NONE};
 use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Part};
 use crate::learn::{code_of, is_stopped_clock};
@@ -18,8 +18,7 @@ use crate::settings::CLOCK_SLACK;
 use crate::sort::Sort;
 use crate::time::{Moment, Stamp, Times};
 
-/// Why nor would miss a line that is there, or thinks that one is not. Small, because every line of
-/// the file may have two.
+/// Why nor would miss a line that is there, or thinks that one is not.
 #[derive(Clone, Copy)]
 pub struct Reason {
     pub family: Family,
@@ -41,6 +40,21 @@ pub struct Reason {
     is_example: bool,
     /// The number is one that runs through all lines, whatever their kind.
     is_on_every_line: bool,
+}
+
+/// The same in few bytes, for a line that is there: every line of the file may have two.
+pub struct Brief {
+    /// Where the rest stands in `Learned::habits`.
+    pub habit: u32,
+    /// The line before the left one, the left and the right one, counted from 1. 0 for none.
+    lines: [u32; 3],
+}
+
+impl Brief {
+    pub fn new(habit: u32, ghost: &Ghost) -> Brief {
+        let lines = [ghost.before, ghost.gap.left, ghost.gap.right];
+        Brief { habit, lines: lines.map(|line| line.map_or(0, |line| line + 1)) }
+    }
 }
 
 pub struct Vanish {
@@ -138,29 +152,10 @@ impl Name {
 
 impl Reason {
     pub fn new(ghost: &Ghost, model: &Model) -> Reason {
-        let kind = |line: Option<u32>| line.map_or(NONE, |line| model.kinds.of(line));
         let Ghost { gap, rule, .. } = ghost;
-        let [before, left, right] =
-            [ghost.before, gap.left, gap.right].map(|line| line.map_or(0, |line| line + 1));
-        // A rule that looks at one side rests on that side.
-        let lines = match rule.family {
-            Family::After if left > 0 => [0, left, 0],
-            Family::Before if right > 0 => [0, 0, right],
-            _ => [before, left, right],
-        };
-        let mut reason = Reason {
-            family: rule.family,
-            grouping: rule.grouping,
-            after: kind(gap.left),
-            before: kind(gap.right),
-            held: ghost.held,
-            of: ghost.of,
-            step: ghost.step,
-            lines,
-            is_beside_another: ghost.nth > 1 && rule.family.is_between(),
-            is_example: false,
-            is_on_every_line: ghost.kind() == ANY,
-        };
+        let about = Brief::new(0, ghost);
+        let mut reason = Reason::anywhere(ghost).at(&about, |line| model.kinds.of(line));
+        reason.is_beside_another = ghost.nth > 1 && rule.family.is_between();
         let side = match rule.family {
             Family::After => reason.after,
             Family::Before => reason.before,
@@ -174,6 +169,36 @@ impl Reason {
             reason.lines = if rule.family == Family::After { [0, line, 0] } else { [0, 0, line] };
         }
         reason
+    }
+
+    /// What it says wherever its rule speaks.
+    pub fn anywhere(ghost: &Ghost) -> Reason {
+        Reason {
+            family: ghost.rule.family,
+            grouping: ghost.rule.grouping,
+            after: NONE,
+            before: NONE,
+            held: ghost.held,
+            of: ghost.of,
+            step: ghost.step,
+            lines: [0; 3],
+            is_beside_another: false,
+            is_example: false,
+            is_on_every_line: ghost.kind() == ANY,
+        }
+    }
+
+    /// The same about one gap. `kind` knows the kind of each line.
+    pub fn at(self, brief: &Brief, kind: impl Fn(u32) -> Kind) -> Reason {
+        let [_, left, right] = brief.lines;
+        let kind = |line: u32| line.checked_sub(1).map_or(NONE, &kind);
+        // A rule that looks at one side rests on that side.
+        let lines = match self.family {
+            Family::After if left > 0 => [0, left, 0],
+            Family::Before if right > 0 => [0, 0, right],
+            _ => brief.lines,
+        };
+        Reason { after: kind(left), before: kind(right), lines, ..self }
     }
 
     /// The lines it rests on, counted from 1.
@@ -780,7 +805,6 @@ impl Writer<'_, '_> {
         };
         let witnesses: Vec<_> = absent.reason.because().map(words).collect();
         let pieces = &absent.name.pieces;
-        let mut known = BTreeSet::new();
         let mut out: Vec<String> = Vec::new();
         for (at, piece) in pieces.iter().enumerate() {
             let Piece::Value(word) = piece else { continue };
@@ -788,7 +812,7 @@ impl Writer<'_, '_> {
                 let (before, after) = beside(pieces, at);
                 let name = slot_name(&before, &after, rhythm::number(word).is_some());
                 let name = name.unwrap_or_else(|| string(word));
-                if known.insert(name.clone()) {
+                if !out.contains(&name) {
                     out.push(name);
                 }
             }
@@ -828,24 +852,35 @@ fn around(line: &[u8], stamp: Stamp) -> [String; 2] {
     [text(stamp.start, stamp.from), text(stamp.to, stamp.end)]
 }
 
-/// What the lines of a group share, named by the characters beside it: `job {?}`, `sshd[{?}]`. The
-/// slot that holds the most keys gives the grouping its name.
-pub fn shared_value(model: &Model, grouping: u32) -> Option<String> {
+/// What the lines of a group share in each grouping, named by the characters beside it: `job {?}`,
+/// `sshd[{?}]`. The slot that holds the most keys gives the grouping its name.
+pub fn shared_values(model: &Model, seed: Seed) -> Vec<Option<String>> {
     let Model { kinds, groups } = model;
-    let table = &groups.all[grouping as usize];
-    if grouping == 0 {
-        return None;
-    }
-    let mut often: BTreeMap<(Kind, usize), u32> = BTreeMap::new();
-    for group in &table.groups {
-        for &line in table.lines(group) {
-            for (slot, _) in kinds.slots(line).iter().enumerate().filter(|x| *x.1 == group.key) {
-                *often.entry((kinds.of(line), slot)).or_default() += 1;
+    let mut often: Map<(u32, Kind, u32), u32> = seed.map();
+    for line in 0..kinds.lines() {
+        for place in groups.places(line) {
+            let key = groups.all[place.grouping as usize].groups[place.group as usize].key;
+            for (slot, _) in (0..).zip(kinds.slots(line)).filter(|x| *x.1 == key) {
+                *often.entry((place.grouping, kinds.of(line), slot)).or_default() += 1;
             }
         }
     }
-    let commonest = often.iter().max_by_key(|(column, count)| (**count, Reverse(**column)));
-    let (&(kind, slot), _) = commonest?;
+    let mut commonest = vec![None; groups.all.len()];
+    for (&(grouping, kind, slot), count) in &often {
+        let best = &mut commonest[grouping as usize];
+        *best = (*best).max(Some((*count, Reverse((kind, slot)))));
+    }
+    let all = groups.all.iter().zip(commonest);
+    all.map(|(table, best)| {
+        let (_, Reverse((kind, slot))) = best?;
+        shared_name(model, table, kind, slot as usize)
+    })
+    .collect()
+}
+
+/// What the lines of a grouping share, by the name of this slot of a kind.
+fn shared_name(model: &Model, table: &Grouping, kind: Kind, slot: usize) -> Option<String> {
+    let kinds = &model.kinds;
     let parts: Vec<Part> = kinds.parts(kind).collect();
     let at = parts.iter().position(|part| *part == Part::Slot(slot))?;
     let text = |part: &Part| match part {

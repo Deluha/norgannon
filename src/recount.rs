@@ -16,7 +16,23 @@ use crate::settings::{MOST_ASKED_AGAIN, MOST_COUNTED_ANEW, SPARE_GUARDS};
 use crate::sort::Sort;
 
 /// Whether a rule would say that a line is missing, for each rule at its limit and each of its lines.
-pub type Recount = Map<(Rule, u32), bool>;
+/// Sorted.
+pub struct Recount(Vec<(Rule, u32, bool)>);
+
+impl Recount {
+    pub fn get(&self, rule: Rule, line: u32) -> Option<bool> {
+        let at = self.0.binary_search_by(|x| (x.0, x.1).cmp(&(rule, line))).ok()?;
+        Some(self.0[at].2)
+    }
+}
+
+/// Has it hardly any guards to spare?
+pub fn is_at_limit(rule: &Rule, account: &Account) -> bool {
+    !rule.family.is_rhythm()
+        && account.guards <= MOST_COUNTED_ANEW
+        && account.might_afford(rule.family)
+        && !account.affords(rule.family, 1, SPARE_GUARDS)
+}
 
 /// `ghosts` are those that the rules have now, and those that they only just do not have. The counts in `model` are changed on the way, and
 /// are in the end what they were.
@@ -27,17 +43,11 @@ pub fn count_anew(
     accounts: &Accounts,
     seed: Seed,
 ) -> Recount {
-    let is_at_limit = |rule: &Rule, account: &Account| {
-        !rule.family.is_rhythm()
-            && account.guards <= MOST_COUNTED_ANEW
-            && account.might_afford(rule.family)
-            && !account.affords(rule.family, 1, SPARE_GUARDS)
-    };
     let mut gaps: Map<Rule, Vec<Ghost>> = seed.map();
-    let mut lines: Map<Rule, Vec<u32>> = seed.map();
+    let mut lines: Map<Rule, Sample> = seed.map();
     for (rule, _) in accounts.iter().filter(|(rule, account)| is_at_limit(rule, account)) {
         gaps.insert(place(rule), Vec::new());
-        lines.insert(*rule, Vec::new());
+        lines.insert(*rule, Sample::default());
     }
     for ghost in ghosts.into_iter().flatten() {
         if let Some(gaps) = gaps.get_mut(&place(&ghost.rule)) {
@@ -53,20 +63,21 @@ pub fn count_anew(
         let guard = guards.open(guard);
         let is_named = guard.ghost.names(model.kinds.of(guard.line), &model.kinds);
         if let Some(lines) = lines.get_mut(&rule).filter(|_| is_named) {
-            lines.push(guard.line);
+            lines.kept.push(guard.line);
             todo.push((guard.line, rule));
         }
     }
-    lines.values_mut().for_each(|lines| lines.dedup());
+    lines.values_mut().for_each(|lines| lines.kept.dedup());
     todo.order_by_key(|(line, rule)| (*line, rule.grouping, *rule));
     todo.dedup();
 
-    let mut out: Recount = seed.map();
+    let mut out = Vec::new();
     // Each of its lines costs a rule as much as all its gaps and guards together. The cheapest come
     // first, and those for which there is no time left promise nothing.
     let mut costs: Vec<(usize, Rule)> = Vec::with_capacity(lines.len());
     for (rule, lines) in &lines {
-        costs.push((lines.len() * (lines.len() + gaps[&place(rule)].len()), *rule));
+        let lines = lines.kept.len();
+        costs.push((lines * (lines + gaps[&place(rule)].len()), *rule));
     }
     costs.order();
     let mut asked = 0;
@@ -75,12 +86,15 @@ pub fn count_anew(
         asked > MOST_ASKED_AGAIN
     });
     let late = late.unwrap_or(costs.len());
-    for (_, rule) in &costs[late..] {
-        out.extend(lines[rule].iter().map(|&line| ((*rule, line), false)));
-    }
-    if late < costs.len() {
-        todo.retain(|(line, rule)| !out.contains_key(&(*rule, *line)));
-    }
+    let mut late: Vec<Rule> = costs[late..].iter().map(|x| x.1).collect();
+    late.order();
+    todo.retain(|&(line, rule)| {
+        let is_late = late.binary_search(&rule).is_ok();
+        if is_late {
+            out.push((rule, line, false));
+        }
+        !is_late
+    });
     for same in todo.chunk_by(|x, y| (x.0, x.1.grouping) == (y.0, y.1.grouping)) {
         let (line, grouping) = (same[0].0, same[0].1.grouping);
         let groups: Vec<u32> = match grouping {
@@ -97,17 +111,25 @@ pub fn count_anew(
             table.take_out(group, &model.kinds, &gone, &mut undo);
         }
         for (_, rule) in same {
-            let verdict =
-                would_speak(model, *rule, line, &groups, &gaps[&place(rule)], &lines[rule], seed);
+            let verdict = would_speak(
+                model,
+                *rule,
+                line,
+                &groups,
+                &gaps[&place(rule)],
+                &lines[rule].kept,
+                seed,
+            );
             let (raises, guards, ghosts) = verdict;
             let nearly = accounts[rule].nearly;
             let account = Account { guards, ghosts: ghosts + nearly, ..Account::default() };
             let speaks = raises && account.label(rule.family) == Some(Label::Missing);
-            out.insert((*rule, line), speaks);
+            out.push((*rule, line, speaks));
         }
         model.groups.all[grouping as usize].put_back(undo);
     }
-    out
+    out.order();
+    Recount(out)
 }
 
 /// Where the votes are close, a loss may give a gap of one rule to its neighbour. So the gaps of all
@@ -116,11 +138,20 @@ fn place(rule: &Rule) -> Rule {
     Rule { expects: 0, ..*rule }
 }
 
+/// Some of the lines that a rule guards.
+#[derive(Default)]
+struct Sample {
+    /// One in so many is kept.
+    one_of: u32,
+    seen: u32,
+    kept: Vec<u32>,
+}
+
 /// What the loss of a whole group needs, to count the rules that would see it anew.
 pub struct Evidence {
     gaps: Map<Rule, Vec<Ghost>>,
     /// Lines that each rule guards. Of very many, some spread evenly.
-    lines: Map<Rule, Vec<u32>>,
+    lines: Map<Rule, Sample>,
     /// How many gaps and guards were asked about so far.
     asked: Cell<usize>,
 }
@@ -138,30 +169,28 @@ impl Evidence {
         for ghost in ghosts.into_iter().flatten().filter(|ghost| !ghost.rule.family.is_rhythm()) {
             gaps.entry(place(&ghost.rule)).or_default().push(*ghost);
         }
-        // For each rule also how many of its lines to pass over each time, and how many it has shown.
-        let mut lines: Map<Rule, (u32, u32, Vec<u32>)> = seed.map();
+        let mut lines: Map<Rule, Sample> = seed.map();
         for (rule, account) in accounts.iter().filter(|(rule, _)| !rule.family.is_rhythm()) {
             if account.label(rule.family) == Some(Label::Missing) {
                 // Some of them will not be guarded any more, so keep more than the rule needs.
                 let most = 4 * price(rule.family, account.ghosts + 1);
                 let most = u32::try_from(most).unwrap_or(u32::MAX).max(MOST_COUNTED_ANEW);
-                lines.insert(*rule, (account.guards.div_ceil(most), 0, Vec::new()));
+                let one_of = account.guards.div_ceil(most);
+                lines.insert(*rule, Sample { one_of, ..Sample::default() });
             }
         }
         for guard in guards.iter().filter(|guard| guard.holds()) {
-            let Some((one_of, seen, kept)) = lines.get_mut(&guards.rule(guard)) else { continue };
+            let Some(sample) = lines.get_mut(&guards.rule(guard)) else { continue };
             let guard = guards.open(guard);
             let is_named = guard.ghost.names(model.kinds.of(guard.line), &model.kinds);
-            if is_named && kept.last() != Some(&guard.line) {
-                if *seen % *one_of == 0 {
-                    kept.push(guard.line);
+            if is_named && sample.kept.last() != Some(&guard.line) {
+                if sample.seen % sample.one_of == 0 {
+                    sample.kept.push(guard.line);
                 }
-                *seen += 1;
+                sample.seen += 1;
             }
         }
-        let mut by_rule: Map<Rule, Vec<u32>> = seed.map();
-        by_rule.extend(lines.into_iter().map(|(rule, (_, _, lines))| (rule, lines)));
-        Evidence { gaps, lines: by_rule, asked: Cell::new(0) }
+        Evidence { gaps, lines, asked: Cell::new(0) }
     }
 
     /// Would a rule still say that lines are missing, without the lines that are `gone`? They must be
@@ -176,7 +205,7 @@ impl Evidence {
         holes: impl Iterator<Item = (u32, Option<u32>)>,
         seed: Seed,
     ) -> bool {
-        let Some(lines) = self.lines.get(&rule) else { return false };
+        let Some(Sample { kept: lines, .. }) = self.lines.get(&rule) else { return false };
         if self.asked.get() > MOST_ASKED_AGAIN {
             return false;
         }

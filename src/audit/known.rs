@@ -10,14 +10,14 @@ use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds};
 use crate::rules::places::Ends;
 use crate::rules::{Gap, Ghost, Line, Model, Rule, turn};
-use crate::settings::{MOST_REPORTS, MOST_RIVALS, NAMES};
+use crate::settings::{MOST_REPORTS, MOST_RIVALS};
 use crate::sort::Sort;
 
 pub struct Known<'m> {
     missing: &'m [Line],
     /// What is reported, each ghost with the number of its line.
     ghosts: Vec<(&'m Ghost, u32)>,
-    /// Their rules, each once.
+    /// Their rules, each once, sorted.
     rules: Vec<Rule>,
     all: Marks,
     /// By each kind that they name.
@@ -54,14 +54,16 @@ struct Mark {
 type Alike = (u32, u128, Option<u32>);
 
 /// Sorted by their place.
+#[derive(Default)]
 struct Marks {
     sorted: Vec<Mark>,
     ends: Ends,
 }
 
 impl Marks {
-    fn new(sorted: Vec<Mark>) -> Marks {
-        Marks { ends: Ends::new(sorted.iter().map(|mark| mark.hi).collect()), sorted }
+    /// All of them are there.
+    fn finish(&mut self) {
+        self.ends = Ends::new(self.sorted.iter().map(|mark| mark.hi).collect());
     }
 
     fn overlapping(&self, lo: u32, hi: u32) -> impl Iterator<Item = &Mark> {
@@ -70,10 +72,12 @@ impl Marks {
     }
 }
 
-/// Gives each different thing a number.
-fn number_of<T: Eq + core::hash::Hash>(ids: &mut Map<T, u32>, thing: T) -> u32 {
-    let new = ids.len() as u32;
-    *ids.entry(thing).or_insert(new)
+/// Each of these things once, sorted. Its place there is its number.
+fn once<T: Ord>(things: impl Iterator<Item = T>) -> Vec<T> {
+    let mut all: Vec<T> = things.collect();
+    all.order();
+    all.dedup();
+    all
 }
 
 impl<'m> Known<'m> {
@@ -90,19 +94,15 @@ impl<'m> Known<'m> {
             turns[at as usize] = turn;
         }
 
-        type Class = (Kind, [Kind; NAMES - 1], u32, bool, bool);
-        let mut classes: Map<Class, u32> = seed.map();
-        let mut rule_ids: Map<Rule, u32> = seed.map();
-        let mut rules = Vec::new();
-        let mut marks = Vec::with_capacity(ghosts.len());
-        let mut of_kind: Map<Kind, Vec<Mark>> = seed.map();
-        for (at, &(ghost, line)) in (0..).zip(&ghosts) {
+        let class = |ghost: &Ghost| {
             let (takes_turns, is_sure) = (ghost.takes_turns(), ghost.nth == 1 && ghost.is_clear());
-            let class = (ghost.kind(), ghost.others, ghost.gap.grouping, takes_turns, is_sure);
-            let rule = number_of(&mut rule_ids, ghost.rule);
-            if rule as usize == rules.len() {
-                rules.push(ghost.rule);
-            }
+            (ghost.kind(), ghost.others, ghost.gap.grouping, takes_turns, is_sure)
+        };
+        let classes = once(ghosts.iter().map(|x| class(x.0)));
+        let rules = once(ghosts.iter().map(|x| x.0.rule));
+        let mut all = Marks::default();
+        let mut of_kind: Map<Kind, Marks> = seed.map();
+        for (at, &(ghost, line)) in (0..).zip(&ghosts) {
             let place = (ghost.gap.lo, ghost.gap.hi);
             let same = &missing[line as usize].ghosts;
             let moves = same.iter().any(|other| (other.gap.lo, other.gap.hi) != place);
@@ -114,29 +114,28 @@ impl<'m> Known<'m> {
                 right: number(ghost.gap.right),
                 grouping: ghost.gap.grouping,
                 group: ghost.gap.group,
-                class: number_of(&mut classes, class),
-                rule,
+                class: classes.partition_point(|x| *x < class(ghost)) as u32,
+                rule: rules.partition_point(|x| *x < ghost.rule) as u32,
                 turn: turns[at as usize],
                 is_loose: moves || may_fall_silent(ghost, model),
                 at,
             };
-            marks.push(mark);
+            all.sorted.push(mark);
             for kind in core::iter::once(ghost.kind()).chain(ghost.others()) {
-                of_kind.entry(kind).or_default().push(mark);
+                of_kind.entry(kind).or_default().sorted.push(mark);
             }
         }
-        let mut shelves = seed.map();
-        shelves.extend(of_kind.into_iter().map(|(kind, marks)| (kind, Marks::new(marks))));
+        all.finish();
+        of_kind.values_mut().for_each(Marks::finish);
         let places = vec![(0, 0); classes.len()];
-        Known {
-            missing,
-            ghosts,
-            rules,
-            all: Marks::new(marks),
-            of_kind: shelves,
-            places,
-            search: 0,
-        }
+        Known { missing, ghosts, rules, all, of_kind, places, search: 0 }
+    }
+
+    /// Is nothing reported that overlaps any of these ghosts?
+    pub fn is_empty_around<'g>(&self, ghosts: impl Iterator<Item = &'g Ghost>) -> bool {
+        let ends = ghosts.map(|ghost| (ghost.gap.lo, ghost.gap.hi));
+        let (lo, hi) = ends.fold((u32::MAX, 0), |(lo, hi), x| (lo.min(x.0), hi.max(x.1)));
+        self.all.overlapping(lo, hi).next().is_none()
     }
 
     /// The reports beside the first few of these ghosts that decide which of them all are kept. `None`

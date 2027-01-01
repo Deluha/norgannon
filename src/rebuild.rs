@@ -166,9 +166,11 @@ struct Pairs {
 struct Near {
     /// How many groups have a line of the kind.
     groups: u32,
-    /// The groups that were looked at, with the places of the first and the last line of the kind.
-    sampled: Map<u32, (u32, u32)>,
-    tallies: Map<Kind, Tally>,
+    /// The groups that were looked at, sorted, with the places of the first and the last line of the
+    /// kind.
+    sampled: Vec<(u32, (u32, u32))>,
+    /// Sorted by their kind.
+    tallies: Vec<(Kind, Tally)>,
     /// The slots that this source may know.
     helps: Vec<bool>,
 }
@@ -181,7 +183,8 @@ pub struct Sources {
     pub seed: Seed,
     /// Each value as a number.
     numbers: Vec<i64>,
-    /// The place of each line among the lines of its kind.
+    /// For each kind, the place among its lines of the one that was last under test. They come in the
+    /// order of the file, so the next one is never far.
     rank: Vec<u32>,
     of_kind: Vec<Option<OfKind>>,
     pairs: Vec<Option<Pairs>>,
@@ -213,12 +216,6 @@ pub struct Blank<'g> {
 impl Sources {
     pub fn new(model: &Model, seed: Seed) -> Self {
         let kinds = &model.kinds;
-        let mut rank = vec![0; kinds.lines() as usize];
-        for kind in 0..kinds.count() as Kind {
-            for (at, &line) in (0..).zip(kinds.lines_of(kind)) {
-                rank[line as usize] = at;
-            }
-        }
         let own = (model.groups.files.checked() > 0).then(|| {
             let mut own = vec![false; kinds.values.len()];
             let lines = 0..model.groups.files.checked();
@@ -229,7 +226,7 @@ impl Sources {
             own,
             seed,
             numbers: kinds.values.iter().map(number).collect(),
-            rank,
+            rank: vec![0; kinds.count()],
             of_kind: (0..kinds.count()).map(|_| None).collect(),
             pairs: model.groups.all.iter().map(|_| None).collect(),
             near: seed.map(),
@@ -289,7 +286,11 @@ impl Sources {
         if self.draft.is_empty() || rows.len() == usize::from(own.is_some()) {
             return;
         }
-        let own = own.map(|line| self.rank[line as usize] as usize);
+        let own = own.map(|line| {
+            let rank = &mut self.rank[kind as usize];
+            *rank = place_near(rows, *rank as usize, line) as u32;
+            *rank as usize
+        });
         let files = &model.groups.files;
         let is_near = |line: &u32| {
             gap.left.or(gap.right).is_none_or(|beside| files.are_together(beside, *line))
@@ -344,12 +345,7 @@ impl Sources {
             (None, Some(right)) => right,
             _ => gap.lo,
         };
-        let mut at = match own {
-            // Nearly always it stands right there.
-            Some(own) if is_split(rows, own, from) => own,
-            Some(own) if is_split(rows, own + 1, from) => own + 1,
-            _ => rows.partition_point(|&line| line < from),
-        };
+        let mut at = place_near(rows, own.unwrap_or(0), from);
         let mut before = at.checked_sub(1);
         if before == own && own.is_some() {
             before = at.checked_sub(2);
@@ -403,7 +399,7 @@ impl Sources {
         for (group, mine) in
             core::iter::once((gap.group, None)).chain(mine_in.map(|(group, at)| (group, Some(at))))
         {
-            let Some(&(first, last)) = near.sampled.get(&group) else { continue };
+            let Some(&(first, last)) = find(&near.sampled, group) else { continue };
             for at in ends_of(first, last) {
                 look(group, at, row_at(group, at), None, &mut gone);
             }
@@ -422,11 +418,9 @@ impl Sources {
         let mut here: Vec<(Kind, u32)> = Vec::new();
         *search += 1;
         let lines = table.lines(&table.groups[gap.group as usize]);
-        let at = match (gap.left, gap.right) {
-            (Some(left), _) => lines.partition_point(|&line| line <= left),
-            (_, Some(right)) => lines.partition_point(|&line| line < right),
-            _ => lines.partition_point(|&line| line < gap.lo),
-        };
+        let from = gap.left.map_or(gap.right.unwrap_or(gap.lo), |left| left + 1);
+        let own = places_of(model, mine, gap.grouping).find(|x| x.0 == gap.group);
+        let at = place_near(lines, own.map_or(0, |(_, at)| at as usize), from);
         around(model, lines, at, [mine, None], met, *search, |k, line| here.push((k, line)));
 
         let mut draft = Draft {
@@ -439,7 +433,7 @@ impl Sources {
         let known = draft.guesses.clone();
         let mut change = Change::default();
         for (k, line) in here {
-            let Some(tally) = near.tallies.get(&k) else { continue };
+            let Some(tally) = find(&near.tallies, k) else { continue };
             for (list, all) in [(&mut change.gone, &gone), (&mut change.new, &new)] {
                 list.clear();
                 list.extend(all.iter().filter(|x| x.0 == k).map(|x| x.1));
@@ -463,7 +457,7 @@ impl Sources {
         let of_groups = || places.chunk_by(|a, b| a.0 == b.0);
         let groups = of_groups().count() as u32;
         let mask = (1u64 << level(groups)) - 1;
-        let mut sampled: Map<u32, (u32, u32)> = self.seed.map();
+        let mut sampled = Vec::new();
         let mut found: Vec<Nearest> = Vec::new();
         for of_group in of_groups() {
             let group = of_group[0].0;
@@ -474,7 +468,7 @@ impl Sources {
             }
             let lines = table.lines(about);
             let ends = (of_group[0].1, of_group[of_group.len() - 1].1);
-            sampled.insert(group, ends);
+            sampled.push((group, ends));
             for at in ends_of(ends.0, ends.1) {
                 let row = lines[at as usize];
                 self.search += 1;
@@ -491,7 +485,7 @@ impl Sources {
             }
         }
         found.order();
-        let mut tallies: Map<Kind, Tally> = self.seed.map();
+        let mut tallies = Vec::new();
         let mut helps = vec![false; model.kinds.slots(model.kinds.lines_of(kind)[0]).len()];
         for of_kind in found.chunk_by(|a, b| a.0 == b.0) {
             let examples = of_kind.iter().map(|x| x.1).collect();
@@ -502,15 +496,32 @@ impl Sources {
                     habits.iter().for_each(|habit| helps[habit.y as usize] = true);
                 }
             }
-            tallies.insert(of_kind[0].0, tally);
+            tallies.push((of_kind[0].0, tally));
         }
         Near { groups, sampled, tallies, helps }
     }
 }
 
-/// Do the first `at` rows stand before this line, and the others not?
-fn is_split(rows: &[u32], at: usize, line: u32) -> bool {
-    at.checked_sub(1).is_none_or(|i| rows[i] < line) && rows.get(at).is_none_or(|&row| row >= line)
+/// How many of these lines stand before this one. They are sorted, and it is not far from the place
+/// `near`: so the search begins there, and takes steps that double.
+fn place_near(lines: &[u32], near: usize, line: u32) -> usize {
+    let (mut from, mut to, mut step) = (near, near, 1);
+    while from > 0 && lines[from - 1] >= line {
+        to = from - 1;
+        from = from.saturating_sub(step);
+        step *= 2;
+    }
+    while to < lines.len() && lines[to] < line {
+        from = to + 1;
+        to = lines.len().min(to + step);
+        step *= 2;
+    }
+    from + lines[from..to].partition_point(|&other| other < line)
+}
+
+/// What goes with this number in a sorted list.
+fn find<T>(all: &[(u32, T)], number: u32) -> Option<&T> {
+    all.binary_search_by_key(&number, |x| x.0).ok().map(|at| &all[at].1)
 }
 
 /// One in 2 to the power of this many groups is looked at.
@@ -649,12 +660,14 @@ impl Draft<'_, '_> {
 
     /// The value of another line, or a number so many steps away from it.
     fn offer_from(&mut self, given: Value, step: i64, slot: usize, source: Source, held: [u32; 2]) {
-        let word = match (step, self.numbers[given as usize]) {
-            (0, _) => Word::Seen(given),
-            (_, NO_NUMBER) => return,
-            (step, number) => {
-                Word::Number(number + step, width(self.model, self.numbers, self.beside, slot))
-            }
+        let word = match step {
+            0 => Word::Seen(given),
+            step => match self.numbers[given as usize] {
+                NO_NUMBER => return,
+                number => {
+                    Word::Number(number + step, width(self.model, self.numbers, self.beside, slot))
+                }
+            },
         };
         self.offer(slot, word, source, held[0], held[1]);
     }
@@ -976,11 +989,11 @@ impl OfKind {
             let (gone, new) = count(&|x, y| x == y);
             let same = [self.same[slot] + new - gone, pairs];
             let (step, held) = self.steps[slot];
-            let (gone, new) = count(&|x, y| step_between(numbers, x, y) == step);
-            let moved = if step == 0 { [0, pairs] } else { [held + new - gone, pairs] };
             let sides = [(Source::Previous, previous), (Source::Next, next)];
             let sides = sides.map(|(source, given)| (source, given.map(|given| given[slot])));
             if !in_silence && step != 0 {
+                let (gone, new) = count(&|x, y| step_between(numbers, x, y) == step);
+                let moved = [held + new - gone, pairs];
                 for ((source, given), step) in sides.into_iter().zip([step, -step]) {
                     if let Some(given) = given {
                         draft.offer_from(given, step, slot, source, moved);

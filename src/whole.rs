@@ -3,6 +3,7 @@
 //! The lines of a group vouch for each other, so this needs its own sum: take them out of the
 //! counts, look only at the gaps they leave, ask the rules again, and put everything back.
 
+use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::audit::{Heard, Reader, is_like};
@@ -37,13 +38,33 @@ pub fn try_groups(
 ) -> Vec<Vec<Tried>> {
     let missing = heard.missing.iter().flat_map(|line| &line.ghosts);
     let missing = Shelf::new(missing.map(|ghost| (*ghost, 0)));
+    // The groupings in which some rule that looks at neighbours says now that lines are missing if they
+    // are. In this sum a loss makes no rule stronger, so the others need not be asked. But a rule that
+    // knows only a number listens to what all others say, however weak they are.
+    let mut may_speak = vec![false; model.groups.all.len()];
+    for (rule, account) in heard.accounts {
+        if account.label(rule.family) == Some(Label::Missing) {
+            if rule.expects == ANY {
+                may_speak.fill(true);
+            }
+            may_speak[rule.grouping as usize] |= !rule.family.is_rhythm();
+        }
+    }
     (1..model.groups.all.len())
         .map(|grouping| {
             let to_try = to_try(model, grouping).into_iter();
             to_try
                 .map(|lines| {
-                    let noticed =
-                        is_noticed(model, heard, evidence, &missing, &lines, &is_ignored, seed);
+                    let noticed = is_noticed(
+                        model,
+                        heard,
+                        evidence,
+                        &missing,
+                        &may_speak,
+                        &lines,
+                        &is_ignored,
+                        seed,
+                    );
                     Tried { lines, noticed }
                 })
                 .collect()
@@ -64,11 +85,13 @@ fn to_try(model: &Model, grouping: usize) -> Vec<Vec<u32>> {
     (0..tries).map(|at| all[at * all.len() / tries].to_vec()).collect()
 }
 
+#[allow(clippy::too_many_arguments, reason = "all that was learned, and the group")]
 fn is_noticed(
     model: &mut Model,
     heard: &Heard,
     evidence: &Evidence,
     old: &Shelf,
+    may_speak: &[bool],
     gone: &[u32],
     is_ignored: &impl Fn(&Ghost) -> bool,
     seed: Seed,
@@ -89,7 +112,7 @@ fn is_noticed(
     touched.order();
     touched.dedup();
 
-    let (holes, undo) = take_out(model, &touched, gone);
+    let (holes, undo) = take_out(model, &touched, may_speak, gone);
     let mut rules = Neighbours::new(model, gone, seed);
     let mut ghosts: Vec<Ghost> = Vec::new();
     for (grouping, group, hole) in &holes {
@@ -141,15 +164,16 @@ fn is_noticed(
 
 type Undo = Vec<(u32, Vec<Change>)>;
 
-/// Takes the lines out of the counts of all these groups. The gaps that they leave come with the
-/// grouping and the group.
+/// Takes the lines out of the counts of all these groups, if a rule of their grouping `may_speak`. The
+/// gaps that they leave come with the grouping and the group.
 fn take_out(
     model: &mut Model,
     touched: &[(u32, u32)],
+    may_speak: &[bool],
     gone: &[u32],
 ) -> (Vec<(u32, u32, Hole)>, Undo) {
     let (mut holes, mut undo) = (Vec::new(), Vec::new());
-    for &(grouping, group) in touched {
+    for &(grouping, group) in touched.iter().filter(|x| may_speak[x.0 as usize]) {
         let mut changes = Vec::new();
         let table = &mut model.groups.all[grouping as usize];
         let found = table.take_out(group, &model.kinds, gone, &mut changes);
@@ -191,13 +215,15 @@ fn is_heard(
             accounts.entry(*rule).or_insert_with(|| known(rule));
         }
     }
+    let mut rules: Vec<Rule> = Vec::new();
     for &line in gone {
         let guards = heard.guards.of(line).iter().filter(|guard| guard.holds());
-        let mut rules: Vec<Rule> = guards.map(|guard| heard.guards.rule(guard)).collect();
+        rules.clear();
+        rules.extend(guards.map(|guard| heard.guards.rule(guard)));
         rules.order();
         rules.dedup();
-        for rule in rules {
-            if let Some(account) = accounts.get_mut(&rule) {
+        for rule in &rules {
+            if let Some(account) = accounts.get_mut(rule) {
                 account.guards = account.guards.saturating_sub(1);
                 account.firm = account.firm.saturating_sub(1);
             }
@@ -248,9 +274,9 @@ fn is_heard(
     ghosts.extend(nearby.iter().filter(|ghost| whole(ghost)));
     let keep = settle(&ghosts, &model.kinds, seed);
     // Asked once for each grouping, because it looks at every line that goes.
-    let mut survives: Map<u32, bool> = seed.map();
+    let mut survives: Vec<Option<bool>> = vec![None; model.groups.all.len()];
     let mut survives = |grouping: u32| {
-        *survives.entry(grouping).or_insert_with(|| {
+        *survives[grouping as usize].get_or_insert_with(|| {
             let groups = touched.iter().filter(|x| x.0 == grouping).map(|x| x.1);
             let groups: Vec<u32> = groups.collect();
             let table = &model.groups.all[grouping as usize];
@@ -262,7 +288,7 @@ fn is_heard(
             ghost.gap.lo < line + 1
                 && line + 1 < ghost.gap.hi
                 && has_its_number(heard, model, ghost, line)
-                && Reader::new(line, model, heard.rhythms).recognises(ghost, 0)
+                && Reader::new(line, model, heard.rhythms, heard.letters).recognises(ghost, 0)
         };
         // As for a single line: count only guards that will surely be left.
         let account = &accounts[&ghost.rule];

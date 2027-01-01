@@ -43,6 +43,7 @@ impl Blocks {
 const WIDTH: usize = 64;
 
 /// The ends of places that are sorted by where they begin, to pass over those that end too early.
+#[derive(Default)]
 pub struct Ends {
     /// First the ends themselves, then the furthest in each `WIDTH` of them, and so on.
     levels: Vec<Vec<u32>>,

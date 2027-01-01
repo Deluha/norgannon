@@ -104,8 +104,8 @@ pub fn held_by(found: &Findings, line: u32) -> Option<String> {
 /// What holds one line, which is counted from 0.
 fn push_held_by(out: &mut String, learned: &Learned, line: usize) {
     out.push_str(r#"{"reasons":"#);
-    push_list(out, learned.reasons_of(line), |out, reason| push_reason(out, reason, learned));
-    out.push_str(&format!(r#","more":{}}}"#, learned.more[line]));
+    push_list(out, &learned.reasons_of(line), |out, reason| push_reason(out, reason, learned));
+    out.push_str(&format!(r#","more":{}}}"#, u32::from(learned.more[line])));
 }
 
 /// Every group that was tried.

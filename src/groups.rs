@@ -844,14 +844,8 @@ impl Grouping {
         }
     }
 
-    /// The kinds of a group in order, between START and END. The first and the last are NONE if the
-    /// edge of the file is so near that more lines may lie beyond it.
-    fn sequence(&self, group: &Group) -> Vec<Kind> {
-        let [start, end] = self.edges(group);
-        [&[start], self.kinds_of(group), &[end]].concat()
-    }
-
-    /// The first and the last of them.
+    /// What stands before the first and after the last line of a group: START and END, or NONE if the edge
+    /// of the file is so near that more lines may lie beyond it.
     pub fn edges(&self, group: &Group) -> [Kind; 2] {
         self.edges_at(self.lines(group), self.reach)
     }
