@@ -263,7 +263,7 @@ Missing: 4 rows
   1447  2026-10-01,106,336,8903.71
      ?  2026-10-01,107,{?},{?}
   1448  2026-10-01,108,330,11282.65
-        Why: 48 stores each have a row for nearly all 92 days: 4,412 of 4,416. [c9rk]
+        Why: 48 stores each have a row for nearly all 92 days: 4,412 of 4,416. [jgzn]
         Also: store 131, 2026-11-14 to 2026-11-16   (3 rows)
 ```
 
