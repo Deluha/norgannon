@@ -109,7 +109,7 @@ Eight public projects were built from scratch, four to six clean runs each, with
 
 ## 3. Tables
 
-The main results are in [tables.md](tables.md) section 5. They come from the script in `research/tables`. The calendar gives the exact truth for the weather stations, so that result was checked twice, the second time without using any of the tool's own judgements about what should be there.
+The main results are in [tables.md](tables.md) section 5, measured with the real engine. The script that came before (`git checkout c11c872 -- research/tables`) had found the same holes in all five files. The calendar gives the exact truth for the weather stations, so that result was checked twice, the second time without using any of the tool's own judgements about what should be there.
 
 [tables.md](tables.md) section 5 also names the six collections of ordinary tables. Two results on them come from the version before it, by reading every report:
 
@@ -118,7 +118,7 @@ The main results are in [tables.md](tables.md) section 5. They come from the scr
 | 3,239, used for tuning | 26 | About 2 clearly, 5 arguable |
 | 1,843 others | 5 | None: all 5 are real grids |
 
-In the example `sales.csv`, deleting every row of one day was noticed for 90 of 92 days, and deleting every row of one store for none of 48 (`check_groups.py`).
+In the example `sales.csv`, deleting every row of one day was noticed for 90 of 92 days, and deleting every row of one store for none of 48. The real engine says the same on its screen.
 
 ## 4. The page
 

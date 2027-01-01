@@ -19,7 +19,7 @@ If you own this project, read the table, and under each session *You will see* a
 | [x] | 3. The promise | nor says which lines it would miss, and is right | 2 |
 | [x] | 4. The screen | The real tool, on your own log | 3 |
 | [x] | 5. Good runs | Which step of a failed build never ran | 4 |
-| [ ] | 6. Tables | The rows missing from a spreadsheet export | 4 |
+| [x] | 6. Tables | The rows missing from a spreadsheet export | 4 |
 | [ ] | 7. The page: the dare | A public address where a stranger removes a line, and nor already knew | 4 |
 | [ ] | 8. The page: your own file | The same page opens your own log, and nothing leaves your browser | 7 |
 | [ ] | 9. The truth check | One honest table of how good it is on logs it has never seen | 5, 6, 8 |
@@ -169,7 +169,7 @@ Sessions 11 to 13 were added on 31 December 2026 and change nothing in the ten b
 
 **You will see** `nor sales.csv` say which store has no row for which day, without being told which column is the store.
 
-**Read first:** [tables.md](tables.md). [command.md](command.md) sections 2 and 6. [code.md](code.md) sections 3 and 7. `research/tables/`, a working script with the same method.
+**Read first:** [tables.md](tables.md). [command.md](command.md) sections 2 and 6. [code.md](code.md) sections 3 and 7.
 
 **Build:** everything in tables.md, law 4 in `tests/laws.rs` (our CSV reader agrees with the `csv` crate), and the three public-domain and CC BY tables from [scoreboard.md](scoreboard.md) section 5, with their credits. The scorer judges a CSV as plain lines so far: give it the rule for tables in scoreboard.md section 1.
 

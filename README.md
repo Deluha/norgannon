@@ -6,7 +6,7 @@ A log shows you what happened. It does not show you the job that started and nev
 
 It also tells you how far to trust it. Before it reports anything, it says which lines of your file could disappear without it noticing.
 
-> **nor is not finished.** It reads logs, alone or beside good runs, and everything on the screens below is real: the command printed it from [`examples/checkout.log`](examples/README.md), an invented file from which five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). CSV tables and the web page are still to come.
+> **nor is not finished.** It reads logs, alone or beside good runs, and CSV tables, and everything on the screens below is real: the command printed it from [`examples/checkout.log`](examples/README.md), an invented file from which five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). The web page is still to come.
 
 To try it, install Rust from [rustup.rs](https://rustup.rs), then `cargo install --git https://github.com/deluha/norgannon`, then `nor your.log`.
 
@@ -99,6 +99,20 @@ All of these figures come from `cargo score --every`, which writes them into [`s
 
 **On logs it had never seen,** the prototype before this engine did worse at first: 2 broken promises and 9 false reports in the first two of those recordings. Both causes were found and fixed. [`docs/EVIDENCE.md`](docs/EVIDENCE.md) has the details. This engine has not had that test yet.
 
+## Tables
+
+If every store has a row for nearly every day, then a store without a row on one day is a hole, and no cell of the table will tell you so. nor finds out by itself which column is the store and which the day. In [`examples/sales.csv`](examples/README.md), an invented table, four rows were left out:
+
+```
+$ nor sales.csv
+sales.csv
+```
+
+- **On real tables,** the calendar knows which days are absent. In ten years of 46 weather stations in Vermont, 2,004 rows were missing from the 38 stations that are at least 90% full. nor named exactly those, and nothing else (`score/files/fetch_tables.sh OUT`, then `cargo score --calendar OUT/vermont.csv:station:date:1`).
+- **With totals,** it can say what the missing row held: the total has just so much more than the rows above it.
+- **Its limits are cliffs.** In ten years with one row per day, nor names two absent days. Delete one day in twenty, and it names none, because then it takes days without a row for normal.
+- It needs a header, and dates like `2026-12-31` or `2026-12`. If nor takes your log for a table, add `--lines`.
+
 ## In a script
 
 `nor` ends with exit code 0 if nothing is missing, 1 if something is, and 2 if it could not do the job. A check that stays green because nothing was learned is a trap, so ask for both:
@@ -118,7 +132,6 @@ One log is a weak witness when much goes wrong at once, as the next section says
 
 ## What else is planned
 
-- **CSV files.** If every shop has a row for every day, nor finds the shop and the day without one.
 - **A web page** where you remove a line yourself and see whether nor was right. Files you open there never leave your browser.
 
 ![A sketch of the web page. On the left: "Remove any line. I have already written down whether I will notice." On the right, a record of one night in which a removed line has been written back.](docs/pictures/page-sketch.png)

@@ -26,10 +26,17 @@ src/whole.rs            the promise for whole groups
 src/rebuild.rs          filling in the words of a missing line
 src/like.rs             comparing with good runs, line by line
 src/like/names.rs       what a line is called when runs are compared: what varies is left out
-src/table.rs            CSV: reading, grids, totals, numbering gaps
+src/table.rs            tables: all steps in order, and the promise for whole days and shops
+src/table/read.rs       reading a CSV, and what a column holds
+src/table/grid.rs       finding the grid, and its holes
+src/table/totals.rs     rows that add up the rows above them
+src/table/audit.rs      the promise for each row
+src/table/tell.rs       what is said about a table, and where a missing row belongs
 src/screen.rs           the screen, --why and --audit
 src/screen/like.rs      the same after comparing with good runs
+src/screen/table.rs     the same for a table
 src/report.rs           the JSON
+src/report/table.rs     the JSON for a table
 src/main.rs             the nor command: arguments, reading input, exit codes
 score/                  the scoreboard (never published)
 web/                    the page (never published)
@@ -75,7 +82,7 @@ lexopt    = { version = "0.3", optional = true }
 
 [dev-dependencies]
 proptest = { version = "1.12", default-features = false, features = ["std"] }
-csv = "1.4"                      # from session 6
+csv = "1.4"
 
 [profile.dev]
 opt-level = 1
@@ -198,6 +205,8 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 | Unit tests beside the code | Words, timestamps, CSV splitting | always |
 | `tests/screens.rs` | Every screen in the README and in command.md, run in `examples/`, and the exact screen and JSON for each folder in `tests/cases/`, on all three systems | always |
 | `tests/like.rs` | Comparing with good runs, the traps of [compare.md](compare.md), and laws 1 to 3 for it, on made-up builds | always |
+| `tests/tables.rs` | The rules of [tables.md](tables.md), on invented tables | always |
+| `src/table/tests.rs` | Law 1 for tables: 150 invented ones close to every limit, each promised row and step deleted | always |
 | `tests/laws.rs` | The laws below, on generated input, but for 1 and 5 | always |
 | `score/src/laws.rs` | Laws 1 and 5. They need the scorer's made-up logs, and its judge: a second one could be wrong unnoticed | always |
 | `cargo score` | How much nor finds, and whether its promises hold: [scoreboard.md](scoreboard.md) | after every engine change |

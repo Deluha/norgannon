@@ -4,7 +4,6 @@ The evidence behind the plan. **None of this is product code.** It was written t
 
 | Folder | What it shows | Replaced by |
 |---|---|---|
-| `tables/` | Missing rows in CSV files, and the test against the calendar | Session 6 |
 | `page/` | A working sketch of the web page, with its test in a real browser, and a test of ten ways to get a file out of it | Sessions 7 and 8 |
 | `predict/` | Whether failures can be told in advance, on two public logs | Session 13 |
 
@@ -16,7 +15,7 @@ The evidence behind the plan. **None of this is product code.** It was written t
 
 **Good runs.** Session 5 has replaced the script, and it was deleted. To see it: `git checkout a1ac7cc -- research/compare`. The builds it was tried on, and more, are recorded by [`score/runs/record.sh`](../score/runs/SOURCES.md).
 
-**Tables.** `python3 tables/tables.py tables/example/shops.csv`. `fetch_ghcn.sh` downloads the weather records, `check_tables.py` tests against the calendar, and `check_groups.py` deletes whole days and whole stores.
+**Tables.** Session 6 has replaced the script, and it was deleted. To see it: `git checkout c11c872 -- research/tables`. Its test against the calendar is now `cargo score --calendar`, and [`score/files/fetch_tables.sh`](../score/files/fetch_tables.sh) downloads the weather records.
 
 **The page.** Open `page/index.html`. `page/make.sh` built it with the prototype, which is gone, so only the finished `index.html` still works. `node page/leak.mjs` tries to send a file out of a page like this one.
 
