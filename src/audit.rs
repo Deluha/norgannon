@@ -316,6 +316,8 @@ pub fn promises(
         };
         let holding = those(&said, |one| one.guard.holds && one.guard.inside);
         let recognised = those(&said, |one| reader.recognises(&one.guard.ghost, 0));
+        // How many letters are filled in matters only for those that are not recognised without them.
+        let is_all_or_none = recognised.count_ones() as usize == said.len();
         silent.clear();
         filled.clear();
         let mut promise = Promise::Vanish;
@@ -362,7 +364,7 @@ pub fn promises(
                 let known = filled.iter().find(|(known, _)| *known == gap).map(|x| x.1);
                 let new = || match filled.len() {
                     FILLED.. => Words { is_whole: false, letters: 0 },
-                    _ => reader.fill(ghost, model, rhythms, sources),
+                    _ => reader.fill(ghost, model, is_all_or_none, sources),
                 };
                 let one = known.unwrap_or_else(new);
                 if known.is_none() && filled.len() < FILLED {
@@ -549,12 +551,12 @@ impl<'k, 'a> Reader<'k, 'a> {
             || fixed + words().map(letters).sum::<usize>() <= most
     }
 
-    /// What a report would say in the slots of the line.
+    /// What a report would say in the slots of the line. If `is_all_or_none`, only `is_whole` is true.
     fn fill(
         &self,
         ghost: &Ghost,
         model: &Model,
-        rhythms: &Rhythms,
+        is_all_or_none: bool,
         sources: &mut Sources,
     ) -> Words {
         if ghost.kind() == ANY {
@@ -563,10 +565,10 @@ impl<'k, 'a> Reader<'k, 'a> {
         }
         let is_other = ghost.others().any(|other| other == self.kind);
         let kind = if is_other { self.kind } else { ghost.kind() };
-        let clue = Clue::new(ghost, model, rhythms, &[self.line]);
+        let clue = Clue::new(ghost, model, self.rhythms, &[self.line]);
         let Clue { gap, in_silence, counted } = &clue;
         let (in_silence, counted) = (*in_silence, *counted);
-        let blank = Blank { kind, gap, in_silence, counted, mine: Some(self.line) };
+        let blank = Blank { kind, gap, in_silence, counted, mine: Some(self.line), is_all_or_none };
         let mut words = Words { is_whole: true, letters: 0 };
         let slots = self.kinds.slots(self.line);
         for (is_right, &value) in sources.check(model, blank).zip(slots) {

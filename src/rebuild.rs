@@ -209,6 +209,9 @@ pub struct Blank<'g> {
     pub counted: [Option<(usize, Option<i64>)>; 2],
     /// The line under test, which is still in the file. All is worked out as if it were gone.
     pub mine: Option<u32>,
+    /// Nobody asks for more than whether every word would be right. So think no further once one is
+    /// surely wrong or unknown.
+    pub is_all_or_none: bool,
 }
 
 impl Sources {
@@ -245,7 +248,8 @@ impl Sources {
         counted: [Option<(usize, Option<i64>)>; 2],
         mine: Option<u32>,
     ) -> Vec<Option<Vec<u8>>> {
-        self.think(model, Blank { kind, gap, in_silence, counted, mine });
+        let is_all_or_none = false;
+        self.think(model, Blank { kind, gap, in_silence, counted, mine, is_all_or_none });
         let text = |guess: &Guess| Text::new(guess.word, model).as_bytes().to_vec();
         let is_own = |guess: &&Guess| match (guess.word, &self.own) {
             (Word::Seen(value), Some(own)) => own[value as usize],
@@ -263,19 +267,15 @@ impl Sources {
     ) -> impl ExactSizeIterator<Item = Option<bool>> {
         self.think(model, blank);
         let words = blank.mine.map_or(&[][..], |line| model.kinds.slots(line));
-        self.draft.iter().enumerate().map(move |(slot, guess)| {
-            let guess = guess.as_ref()?;
-            let word = words.get(slot).map(|&value| model.kinds.values[value as usize]);
-            Some(match guess.word {
-                Word::Seen(value) => words.get(slot) == Some(&value),
-                number => word == Some(Text::new(number, model).as_bytes()),
-            })
-        })
+        let right = move |(slot, guess): (usize, &Option<Guess>)| {
+            guess.as_ref().map(|guess| is_right(model, words.get(slot), guess))
+        };
+        self.draft.iter().enumerate().map(right)
     }
 
     /// Leaves the best word for each slot in `draft`.
     fn think(&mut self, model: &Model, blank: Blank) {
-        let Blank { kind, gap, in_silence, counted, mine } = blank;
+        let Blank { kind, gap, in_silence, counted, mine, is_all_or_none } = blank;
         let kinds = &model.kinds;
         let rows = kinds.lines_of(kind);
         let own = mine.filter(|&line| kinds.of(line) == kind);
@@ -319,9 +319,20 @@ impl Sources {
             }
         }
         self.draft = draft.guesses;
+        let is_counted = |slot: usize| counted.iter().flatten().any(|x| x.0 == slot);
+        if let Some(line) = mine.filter(|_| is_all_or_none) {
+            let words = kinds.slots(line);
+            let is_wrong = |(slot, guess): (usize, &Option<Guess>)| {
+                let is_wrong = |guess| !is_right(model, words.get(slot), guess);
+                guess.as_ref().is_some_and(is_wrong) && !is_counted(slot)
+            };
+            if self.draft.iter().enumerate().any(is_wrong) {
+                return;
+            }
+        }
         // The last source takes the longest, so it is asked only for what is still unknown.
         if gap.grouping > 0 && self.draft.iter().any(Option::is_none) {
-            self.ask_same_group(model, kind, gap, mine, [previous, next]);
+            self.ask_same_group(model, blank, is_counted, [previous, next]);
         }
         for (slot, number) in counted.into_iter().flatten() {
             if slot >= self.draft.len() {
@@ -359,18 +370,20 @@ impl Sources {
     fn ask_same_group(
         &mut self,
         model: &Model,
-        kind: Kind,
-        gap: &Gap,
-        mine: Option<u32>,
+        blank: Blank,
+        is_counted: impl Fn(usize) -> bool,
         beside: [Option<u32>; 2],
     ) {
+        let Blank { kind, gap, mine, is_all_or_none, .. } = blank;
         let table = &model.groups.all[gap.grouping as usize];
         if !self.near.contains_key(&(gap.grouping, kind)) {
             let near = self.learn_near(model, gap.grouping, kind);
             self.near.insert((gap.grouping, kind), near);
         }
         let near = &self.near[&(gap.grouping, kind)];
-        if self.draft.iter().zip(&near.helps).all(|(guess, helps)| guess.is_some() || !helps) {
+        let mut open = (0..).zip(self.draft.iter().zip(&near.helps)).filter(|x| x.1.0.is_none());
+        let is_hopeless = |(slot, (_, helps)): (usize, (_, &bool))| !helps && !is_counted(slot);
+        if open.clone().all(|(_, (_, helps))| !helps) || is_all_or_none && open.any(is_hopeless) {
             return;
         }
         // Fewer groups may have the kind after the loss, and then others are looked at.
@@ -498,6 +511,14 @@ impl Sources {
         }
         Near { groups, sampled, tallies, helps }
     }
+}
+
+/// Is this what stands in the slot? `None` if the line has no such slot.
+fn is_right(model: &Model, word: Option<&Value>, guess: &Guess) -> bool {
+    word.is_some_and(|&word| match guess.word {
+        Word::Seen(value) => word == value,
+        number => model.kinds.values[word as usize] == Text::new(number, model).as_bytes(),
+    })
 }
 
 /// How many of these lines stand before this one. They are sorted, and it is not far from the place

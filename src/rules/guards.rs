@@ -2,6 +2,7 @@
 //! guards, and most of what one says it shares with thousands of others.
 
 use alloc::vec::Vec;
+use core::cell::OnceCell;
 
 use super::neighbours::Guard;
 use super::{Family, Fraction, Gap, Ghost, Numbers, Rule};
@@ -51,6 +52,9 @@ pub struct Guards {
     common: Vec<Common>,
     ids: Map<Common, u32>,
     numbers: Vec<i64>,
+    /// Where the guards of every 64th line begin, or of the next line that has any. Made when one line
+    /// is first asked for: millions of guards are too many to search for each of them.
+    blocks: OnceCell<Vec<usize>>,
 }
 
 impl Packed {
@@ -66,7 +70,13 @@ impl Packed {
 
 impl Guards {
     pub fn new(seed: Seed) -> Guards {
-        Guards { all: Vec::new(), common: Vec::new(), ids: seed.map(), numbers: Vec::new() }
+        Guards {
+            all: Vec::new(),
+            common: Vec::new(),
+            ids: seed.map(),
+            numbers: Vec::new(),
+            blocks: OnceCell::new(),
+        }
     }
 
     pub fn push(&mut self, guard: &Guard) {
@@ -165,7 +175,19 @@ impl Guards {
 
     /// Those of this line, once they are sorted.
     pub fn of(&self, line: u32) -> &[Packed] {
-        let from = self.all.partition_point(|guard| guard.line < line);
+        let blocks = self.blocks.get_or_init(|| {
+            let mut blocks = Vec::new();
+            for (at, guard) in self.all.iter().enumerate() {
+                while blocks.len() <= guard.line as usize / 64 {
+                    blocks.push(at);
+                }
+            }
+            blocks
+        });
+        let block = line as usize / 64;
+        let Some(&from) = blocks.get(block) else { return &[] };
+        let to = blocks.get(block + 1).copied().unwrap_or(self.all.len());
+        let from = from + self.all[from..to].partition_point(|guard| guard.line < line);
         let to = self.all[from..].iter().take_while(|guard| guard.line == line).count();
         &self.all[from..from + to]
     }

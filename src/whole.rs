@@ -215,13 +215,15 @@ fn is_heard(
             accounts.entry(*rule).or_insert_with(|| known(rule));
         }
     }
+    let mut rules: Vec<Rule> = Vec::new();
     for &line in gone {
         let guards = heard.guards.of(line).iter().filter(|guard| guard.holds());
-        let mut rules: Vec<Rule> = guards.map(|guard| heard.guards.rule(guard)).collect();
+        rules.clear();
+        rules.extend(guards.map(|guard| heard.guards.rule(guard)));
         rules.order();
         rules.dedup();
-        for rule in rules {
-            if let Some(account) = accounts.get_mut(&rule) {
+        for rule in &rules {
+            if let Some(account) = accounts.get_mut(rule) {
                 account.guards = account.guards.saturating_sub(1);
                 account.firm = account.firm.saturating_sub(1);
             }
