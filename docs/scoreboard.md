@@ -485,8 +485,10 @@ Section 1 explains the words. These matter most:
 | extra, alone | Wrong reports beside the right one |
 | cheat | A check of the scorer, and not of nor. It must be 100.0 |
 | `-` | There was nothing to try, for instance because the log is too short |
-| 3, 10, 100, 300 | In the second table: so many lines in a row deleted. The pieces are chosen at random, so these figures can move by ten points. Do not compare two logs by them |
+| 3, 10, 100, 300 | In the second table: so many lines in a row deleted. `10-300` is filled for the made-up `numbered` logs only. The pieces are chosen at random, so these figures can move by ten points. Do not compare two logs by them |
 | groups | In the second table: whole groups of lines deleted, such as everything about one job, and how many were noticed |
+
+**If *noticed* is near 0 and *broken* is high,** look at one broken line: `cargo score --line NAME:N`. nor does not know every way to write a time. Two are known to be unread: `02-Jan-2027 10:11:12` and `01/02/2027 10:11:12`. nor then takes only the clock for the time and leaves the date in the text. The scorer cuts out both, so no report can fit, although nor may name the right line in the right place. Publish the row as it is. Say beside it that nor does not read this time, and give the form. Do not record the log again with another form, and do not choose programs by it.
 
 A low *noticed* is no fault in a log whose lines have little to do with each other. A broken promise or a false report is one.
 

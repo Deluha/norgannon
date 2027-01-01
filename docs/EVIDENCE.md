@@ -202,6 +202,7 @@ Ideas nor builds on. Items marked * were checked online during planning. The oth
 ## 8. Never tested
 
 - Timestamps read by nor itself. The prototype was given them by a script.
+- Two forms of time that nor is known not to read: `02-Jan-2027 10:11:12` and `01/02/2027 10:11:12`. It takes the clock alone and leaves the date in the text. Found in session 9, with the engine about to be frozen, and left as it is.
 - A log from a real service at work, with nothing known to be missing. LogHub's samples are real but may lack lines, and our recordings are complete but come from made-up work. Whether the 17 reports on 16,000 LogHub lines are true, nobody has checked.
 - Real logs longer than 2,000 lines. The million-line runs used a made-up log.
 - Records that span several lines, such as stack traces.
