@@ -223,7 +223,7 @@ Measured on 1 January 2027, on a quiet machine with four cores. The engine of th
 
 | Input | Command | Page |
 |---|---|---|
-| 2,000 lines, 91 KB | under 0.1 s | 0.1 s for the engine. In the browsers of CI 0.3 to 0.5 s from the choice of the file to the whole audit |
+| 2,000 lines, 91 KB | under 0.1 s | 0.1 s for the engine. In the browsers of CI 0.2 to 0.3 s from the choice of the file to the whole audit |
 | 50 MB, 1,097,000 short lines of made-up jobs | 9.7 s, 1.6 GB | 29.7 s, 2.2 GB |
 | 50 MB, 470,000 lines: the PostgreSQL log of the scoreboard, over and over | 12.5 s, 1.3 GB | 35.0 s, 1.6 GB |
 

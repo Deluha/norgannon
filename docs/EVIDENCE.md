@@ -133,11 +133,11 @@ In the example `sales.csv`, deleting every row of one day was noticed for 90 of 
 |---|---|
 | Does the page say the same as the command? | 741 answers about 107 files, real and hostile: none differs by a byte |
 | How large is it? | 257 KB compressed in all: 56.0 KB for the page and 199.5 KB for the engine |
-| How long for 2,000 lines? | Missing lines and the whole audit together in 0.3 s in Chromium and Firefox, 0.4 s in WebKit |
+| How long for 2,000 lines? | Missing lines and the whole audit together in 0.2 to 0.3 s in all three browsers, on the machines of CI |
 | How do the ten ways out fare? | All fail in Chromium 159, Firefox 155 and WebKit 26.6, and all work once the locks are open |
-| What gets out all the same? | In Chromium, a connection when the page tries to go elsewhere, and a whole request after `prerender`. In WebKit, once, a connection after a link to a new tab. In Firefox nothing was seen, but the hints did nothing there without locks either |
+| What gets out all the same? | In Chromium, a connection when the page tries to go elsewhere, and a whole request after `prerender`. In WebKit, a connection after `preconnect` and after a link to a new tab. In Firefox nothing was seen, but the hints did nothing there without locks either |
 
-**What only other browsers showed.** In WebKit, `WebAssembly.instantiate` in a worker never answered, 3 times in 240. In Firefox, a window that came to the front scrolled the record back to an old row. Neither happened in Chromium.
+**What only other browsers showed.** In WebKit, `WebAssembly.instantiate` in a worker never answered, 3 times in 240. In Firefox, a window that came to the front scrolled the record back to an old row. Neither happened in Chromium. And Firefox loses a click if another window comes to the front between press and release. Test pages side by side did that to each other, so there each has a browser of its own.
 
 **The page as built in session 7.** One night at Corrow House, 353 lines in two copies, with the predictions of the real engine. `node web/build.mjs` removes every line and compares; `node web/check.mjs` does the same by clicking in a browser.
 

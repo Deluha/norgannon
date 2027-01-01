@@ -223,7 +223,7 @@ No code on the page sends anything. The browser must also stop it from trying, s
 2. **A frame** around everything that has a script: `<iframe sandbox="allow-scripts" srcdoc="...">`. It takes on the policy of the page around it. Give it a title for screen readers, and the full height of the window.
 3. **No WebRTC.** The first thing that the script in the frame does: `delete window.RTCPeerConnection; delete window.webkitRTCPeerConnection;`
 
-The policy alone is not enough. [`web/leak.mjs`](../web/leak.mjs) opens a log in the finished page and then tries ten ways to send a line of it to another computer, in Chromium, Firefox and WebKit. To show that each attempt works, it tries the same on copies with one lock open, and with all three open. This is what got out in Chromium 159:
+The policy alone is not enough. [`web/leak.mjs`](../web/leak.mjs) opens a log in the finished page and then tries ten ways to send a line of it to another computer, in Chromium, Firefox and WebKit. To show that each attempt works, it tries the same on copies with one lock open, and with all three open. This is what got out, and it was the same in Chromium 159, Firefox 155 and WebKit 26.6:
 
 | Way out | All three locks | No policy | No frame | WebRTC kept | No lock |
 |---|---|---|---|---|---|
@@ -234,7 +234,7 @@ The policy alone is not enough. [`web/leak.mjs`](../web/leak.mjs) opens a log in
 
 32 further ways are tried as well, from a font to a WebRTC connection borrowed from another frame. None gets out with all three locks, and 31 of them do with none.
 
-**The gap that is left.** No lock known to us closes it. Measured in the full Chromium 159:
+**The gap that is left.** No lock known to us closes it. Measured in the full Chromium 159. In WebKit 26.6, `preconnect` and a link to a new tab also make a connection. In Firefox 155 none of this was seen, but there the hints did nothing without locks either.
 
 | What a page does | What the other computer sees |
 |---|---|
