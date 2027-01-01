@@ -10,6 +10,7 @@
 - `docs/predict.md`: warnings about failures, for sessions 11 to 13 only.
 - `docs/EVIDENCE.md`: what was measured, how to repeat it, and what was never tested.
 - `score/`: the scoreboard. `score/results.txt` holds the latest figures, `score/files/SOURCES.md` says where each file is from.
+- `score/judged/`: verdicts on cards. The cards themselves are never committed.
 - `examples/`: the invented files that the screens in the documents come from, and the script that makes them.
 - `score/runs/`: recorded builds for `--like`, and the script that records them.
 - `web/`: the page, and the small crate that puts nor into it. `record.mjs` writes the sample, `build.mjs` asks nor about every line of it, `story.js` has its words, `own.js` and `plain.js` are for a visitor's own file. `check.mjs`, `file.mjs` and `leak.mjs` are the tests in a browser.
@@ -62,6 +63,8 @@ cargo score --line FILE:N      one deletion explained
 cargo score --like FOLDER      good runs: the trial of docs/compare.md section 5. score/runs/record.sh records a folder
 cargo score --calendar FILE:KEY:STEP:EVERY   a real table checked against the calendar
 cargo score --ordinary LIST    what nor says about many tables, for a person to read
+cargo score --cards FILE...    cards for judging reports by hand, in target/cards: docs/scoreboard.md section 6
+cargo score --judged VERDICTS  what the verdicts on these cards are worth, and how many real reports are right
 cargo build -p page-engine --profile page --target wasm32-unknown-unknown    the engine inside the page
 node web/build.mjs             the page: web/dist/index.html. Needs both: cargo build --release, and the engine above. Needs xz
 node web/same.mjs              is the engine in the finished page the same as the command, byte for byte?
