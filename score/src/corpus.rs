@@ -6,6 +6,7 @@ mod loghub;
 mod made;
 mod random;
 mod small;
+mod tables;
 
 use crate::trial::without_colour;
 #[cfg(test)]
@@ -14,6 +15,7 @@ use made::Numbers;
 pub use random::Random;
 use regex::Regex;
 use std::fs;
+pub use tables::is_table;
 
 /// One log, and what is known about it that nor is not told.
 pub struct Sample {
@@ -112,6 +114,7 @@ pub fn rows() -> Vec<Row> {
     }
     let make = || change::renamed(&load(&FILES[0])?);
     rows.push(Row::one("renamed-postgres", Origin::Committed, make).complete());
+    rows.extend(tables::rows());
     rows
 }
 
@@ -152,12 +155,16 @@ pub fn is_fetched() -> bool {
     loghub::is_fetched()
 }
 
-/// The row of that name. `small:300-340` names small logs of other seeds.
+/// The row of that name. `small:300-340` names small logs of other seeds, and
+/// `small-tables:300-340` small tables.
 pub fn find(name: &str) -> Option<Row> {
-    if let Some((first, last)) = name.strip_prefix("small:").and_then(|seeds| seeds.split_once('-'))
+    for (prefix, make) in
+        [("small:", small as fn(u32, u32) -> Row), ("small-tables:", tables::small)]
     {
-        let (first, last) = (first.parse().ok()?, last.parse().ok()?);
-        return (first <= last).then(|| small(first, last));
+        if let Some((first, last)) = name.strip_prefix(prefix).and_then(|x| x.split_once('-')) {
+            let (first, last) = (first.parse().ok()?, last.parse().ok()?);
+            return (first <= last).then(|| make(first, last));
+        }
     }
     rows().into_iter().find(|row| row.name == name)
 }
@@ -295,11 +302,14 @@ mod tests {
 
     #[test]
     fn every_file_shows_its_time_and_fits_its_lists() {
-        for (_, samples) in samples() {
+        for (row, samples) in samples() {
             for sample in samples {
                 let name = &sample.name;
                 let lines: Vec<&str> = text(&sample).lines().collect();
-                let time = sample.time.0.as_ref().unwrap();
+                let Some(time) = &sample.time.0 else {
+                    assert!(is_table(&row.name), "{name}");
+                    continue;
+                };
                 let timed = lines.iter().filter(|line| time.is_match(line)).count();
                 assert!(timed * 100 >= lines.len() * 99, "{name}: {timed} of {}", lines.len());
                 assert!(
@@ -391,7 +401,7 @@ mod tests {
         assert_eq!(found, PINNED);
     }
 
-    const PINNED: [(&str, &str); 28] = [
+    const PINNED: [(&str, &str); 34] = [
         ("postgres", "27aedc54ea441c11"),
         ("redis", "70a18bec3f4b82a9"),
         ("replica", "d6ae163b7c1234f1"),
@@ -420,5 +430,11 @@ mod tests {
         ("drift", "7e62381df3354d95"),
         ("shuffled-postgres", "19ddd6da0bb5239b"),
         ("renamed-postgres", "5f9c4b7f6b1ee98c"),
+        ("sales", "15f1eb8e05f4bc72"),
+        ("weather", "5cd7fec9f26dd8b7"),
+        ("rivers", "f938bc9fbdddedd5"),
+        ("shops", "46b8e256c8f9377d"),
+        ("shop-totals", "69cf8c2999488510"),
+        ("small-tables", "fd4fbc8af0a41ee4"),
     ];
 }

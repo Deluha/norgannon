@@ -552,7 +552,7 @@ impl Clock {
 }
 
 /// The year, month and day so many days after 1 January 1970.
-fn date(day: i64) -> (i64, i64, i64) {
+pub fn date(day: i64) -> (i64, i64, i64) {
     // Counted from 1 March of the year 0, in spans of 400 years that are all equally long.
     let day = day + 719_468;
     let (span, rest) = (day.div_euclid(146_097), day.rem_euclid(146_097));
@@ -566,7 +566,7 @@ fn date(day: i64) -> (i64, i64, i64) {
 
 /// Days from 1 January 1970 to this date. The year is counted from March, so that a leap day is
 /// its last day.
-fn days(year: i64, month: i64, day: i64) -> i64 {
+pub fn days(year: i64, month: i64, day: i64) -> i64 {
     let year = if month > 2 { year } else { year - 1 };
     let leap_days = year.div_euclid(4) - year.div_euclid(100) + year.div_euclid(400);
     let since_march = (153 * ((month + 9) % 12) + 2) / 5 + day - 1;

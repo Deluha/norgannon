@@ -1,6 +1,6 @@
 # Where these files are from
 
-The logs in this folder are measured by `cargo score`. All of them are our own work, under the licence of this repository. The scoreboard also downloads logs that may not be kept here: see [LogHub](#loghub-only-downloaded) below. Every line ends with a line feed, and git must not change that: see `.gitattributes`.
+The logs and tables in this folder are measured by `cargo score`. All of them but the two public tables are our own work, under the licence of this repository. The scoreboard also downloads logs that may not be kept here: see [LogHub](#loghub-only-downloaded) below. Every line ends with a line feed, and git must not change that: see `.gitattributes`.
 
 ## Recorded from real programs, and complete
 
@@ -34,6 +34,31 @@ Everything in them is invented. They were written once, on 31 December 2026, and
 `record.mjs` writes the time as minutes since midnight, and the night runs past the next one. Here each line begins with that time as `HH:MM`, so after `23:59` comes `00:00`.
 
 `corrow.labels` holds the kind of each line of both Corrow logs, as `record.mjs` names it, one per line. nor is never shown it.
+
+## Public tables
+
+The MIT licence of this repository does not cover these two. `cargo score --calendar` checks them against the calendar. [`fetch_tables.sh`](fetch_tables.sh) cuts both out of their sources anew: `./fetch_tables.sh FOLDER`.
+
+| File | Rows | SHA-256 | Retrieved |
+|---|---|---|---|
+| `weather.csv` | 5,803 | `c2873e8fe4aaf7b0f4693c23aac5e41e3b27b0b8f9c713595ae6d4b5a2422f21` | 1 January 2027 |
+| `rivers.csv` | 5,710 | `d2c2b5db59080bf56688a00f2dfa0d54b5f6118b29ae863012285b823eff0712` | 1 January 2027 |
+
+**`weather.csv`: weather stations in Vermont, 2023.** Cut from the Global Historical Climatology Network Daily of NOAA, version 3.35, in the public bucket `https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/`.
+
+- *What was done to it.* It is no longer NOAA's original data. Of the 46 stations in the script, the second half of the list. Of each, every day of 2023 that has a highest or a lowest temperature or a fall of rain, and these three values: tenths of a degree and of a millimetre. NOAA's flags are left out, and so are its other measurements. Five of the 23 stations have no such day.
+- *What a hole means.* On such a day none of the three was recorded. Another measurement may have been.
+- *Licence.* CC0 1.0: "There are no restrictions on the use of the data." Read on 1 January 2027 in the file from which the [Registry of Open Data on AWS](https://registry.opendata.aws/noaa-ghcn/) is made, [`noaa-ghcn.yaml`](https://github.com/awslabs/open-data-registry/blob/main/datasets/noaa-ghcn.yaml). The network refused the registry's own page and NOAA's. NOAA asks to be named, and does not endorse this project.
+- *Credit.* Menne, M.J., I. Durre, B. Korzeniewski, S. McNeill, K. Thomas, X. Yin, S. Anthony, R. Ray, R.S. Vose, B.E. Gleason, and T.G. Houston, 2012: Global Historical Climatology Network - Daily (GHCN-Daily), Version 3.35. NOAA National Climatic Data Center. http://doi.org/10.7289/V5D21VHZ, 1 January 2027.
+
+**`rivers.csv`: river gauges in New Jersey, 1977.** Mean flow of each day in cubic feet per second, from the National Water Information System of the U.S. Geological Survey. Taken from a package that the USGS publishes: [`DOI-USGS/EflowStats`](https://github.com/DOI-USGS/EflowStats), commit `b7766ed974b4c8f49d5fee03208273fe7abf87c7`, file `inst/extdata/old_code_example/ObservedStreamflowByBasin.zip`.
+
+- *What was done to it.* The 18 gauges that have days in 1977, and every one of these days. The codes that say whether a value was approved are left out. The USGS calls some of its values provisional.
+- *Licence.* Its file DESCRIPTION says that it "is in the public domain because it contains materials that originally came from the United States Geological Survey", and waives all rights with CC0 1.0. Read in that repository. The network refused the pages of the USGS itself.
+- *Credit.* U.S. Geological Survey, National Water Information System, https://doi.org/10.5066/F7P55KJN.
+- *It is not the table that was planned.* That one has 113 gauges in Alaska, of which 28 measure nothing for a long time each year. Only the service of the USGS has it, and the network refused that. No gauge here has a gap. `tests/tables.rs` has invented gauges with winters.
+
+**Not here: bike hire by the hour,** from the [UCI Bike Sharing Dataset](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset). The network refused that page, and with it both the file and the licence, which is said to be CC BY 4.0. Nobody at UCI or among its authors was found to offer it elsewhere. The figures in [`docs/tables.md`](../../docs/tables.md) section 5 come from a copy on GitHub that we only measured. Its `hour.csv` has the SHA-256 `e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f`, in five repositories. Whoever can reach UCI may compare it, read the licence, and add the file.
 
 ## LogHub, only downloaded
 

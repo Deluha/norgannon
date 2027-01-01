@@ -1,5 +1,7 @@
 //! The JSON, and the messages about files that cannot be examined.
 
+mod table;
+
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -10,9 +12,13 @@ use crate::like::{Change, Form, Like, Lines, Missing};
 use crate::rules::Label;
 use crate::tell::{self, Absent, Name, Piece, Reason, Report, thousands};
 use crate::text::{self, printable};
+use crate::whole::Tried;
 use crate::{Findings, Problem};
 
 pub fn json(found: &Findings, name: &str, marks: bool) -> String {
+    if let Some(sheet) = &found.table {
+        return table::json(found, sheet, name, marks);
+    }
     let Learned { reports, vanish, span, ignored, .. } = &found.learned;
     let promises = found.promises();
     let mut out = String::from(r#"{"schema":1,"file":"#);
@@ -49,12 +55,7 @@ pub fn json(found: &Findings, name: &str, marks: bool) -> String {
         push_json(out, by.as_deref().unwrap_or_default());
         out.push_str(&format!(r#","tried":{},"noticed":{noticed}"#, tried.len()));
         if marks {
-            out.push_str(r#","each":"#);
-            push_list(out, tried, |out, group| {
-                out.push_str(r#"{"lines":"#);
-                push_list(out, &group.lines, |out, line| out.push_str(&(line + 1).to_string()));
-                out.push_str(&format!(r#","noticed":{}}}"#, group.noticed));
-            });
+            push_each(out, tried);
         }
         out.push('}');
     });
@@ -75,13 +76,7 @@ pub fn json(found: &Findings, name: &str, marks: bool) -> String {
         push_like(&mut out, like);
     }
     if marks {
-        out.push_str(r#","marks":""#);
-        out.extend(promises.iter().map(|promise| match promise {
-            Promise::Rebuild => 'r',
-            Promise::Notice => 'n',
-            Promise::Vanish => 'v',
-        }));
-        out.push('"');
+        push_marks(&mut out, promises);
     }
     if marks && found.like.is_none() {
         out.push_str(r#","held_by":["#);
@@ -96,6 +91,27 @@ pub fn json(found: &Findings, name: &str, marks: bool) -> String {
     }
     out.push('}');
     out
+}
+
+/// Every group that was tried.
+fn push_each(out: &mut String, tried: &[Tried]) {
+    out.push_str(r#","each":"#);
+    push_list(out, tried, |out, group| {
+        out.push_str(r#"{"lines":"#);
+        push_list(out, &group.lines, |out, line| out.push_str(&(line + 1).to_string()));
+        out.push_str(&format!(r#","noticed":{}}}"#, group.noticed));
+    });
+}
+
+/// One letter for each line.
+fn push_marks(out: &mut String, promises: &[Promise]) {
+    out.push_str(r#","marks":""#);
+    out.extend(promises.iter().map(|promise| match promise {
+        Promise::Rebuild => 'r',
+        Promise::Notice => 'n',
+        Promise::Vanish => 'v',
+    }));
+    out.push('"');
 }
 
 /// What was compared, and how.

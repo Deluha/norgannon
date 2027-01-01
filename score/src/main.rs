@@ -2,12 +2,15 @@
 //! docs/scoreboard.md says what is measured and why.
 
 mod board;
+mod calendar;
 mod corpus;
 mod engine;
 mod fakes;
 #[cfg(test)]
 mod laws;
 mod measure;
+mod ordinary;
+mod rows;
 mod runs;
 mod trial;
 
@@ -31,9 +34,15 @@ cargo score --like FOLDER      compare recorded builds with each other, and with
                                them. score/runs/record.sh records such a folder. With --every,
                                each line is deleted, and not only 100 of each run
 cargo score --habits           compare quarters of service logs, in which no two lines are alike
+cargo score --calendar FILE:KEY:STEP:EVERY [...]
+                               check a real table against the calendar. KEY and STEP are columns,
+                               and KEY may be empty. EVERY is the distance between two steps: in
+                               days for dates, in seconds for dates with a time, else in numbers
+cargo score --ordinary LIST    what nor says about each table of a list of paths, to be read by you
 
 FILE is a name from the scoreboard, small:300-340 for small logs with other seeds, or the path
-of a log. Without one, all are measured. A line may also be asked for as small/chain-3:17.";
+of a log or table. small-tables:300-340 are small tables. Without a file, all are measured. A
+line may also be asked for as small/chain-3:17, or in a table as shops/plain-2:17.";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -47,6 +56,10 @@ fn main() -> ExitCode {
         ["--check"] => check(),
         ["--line", which] => explain(which),
         ["--habits"] => runs::habits(),
+        ["--calendar", files @ ..] if !files.is_empty() && no_flags(files) => {
+            calendar::run(&Nor, files)
+        }
+        ["--ordinary", list] => ordinary::run(&Nor, list),
         ["--like", folder] => {
             runs::run(folder.as_ref(), runs::Effort { single: 100, several: 10, traces: 3 })
         }
@@ -206,7 +219,7 @@ fn commit() -> String {
     let Some(commit) = git(&["rev-parse", "--short=10", "HEAD"]) else {
         return "unknown".into();
     };
-    let changed = git(&["status", "--porcelain", "--", "../src", "src", "files"]);
+    let changed = git(&["status", "--porcelain", "--", "../src", "src", "files", "../examples"]);
     let clean = changed.is_some_and(|text| text.is_empty());
     format!("{commit}{}", if clean { "" } else { "+" })
 }
@@ -291,7 +304,12 @@ fn one_sample(name: &str) -> Result<Sample, String> {
             let seed = seed.parse().map_err(|_| format!("{name}: no such log"))?;
             corpus::small(seed, seed)
         }
-        None => find(name)?,
+        // Such as shops/plain-2. A small table may have any seed.
+        None => match name.split_once('/').filter(|(row, _)| corpus::is_table(row)) {
+            Some(("small-tables", seed)) => find(&format!("small-tables:{seed}-{seed}"))?,
+            Some((row, _)) => find(row)?,
+            None => find(name)?,
+        },
     };
     let mut samples = (row.samples)()?;
     let at = if samples.len() == 1 { Some(0) } else { samples.iter().position(|s| s.name == name) };

@@ -17,6 +17,9 @@ impl Intact<'_> {
         };
         let mut out = format!("Deleted: line {}, marked {promise}\n", i + 1);
         out += &format!("  {}\n", safe(&readable(self.raw[i])));
+        if !self.is_judged(i) {
+            out += "  This line holds no whole row of the table, so its loss is not counted.\n";
+        }
         let (first, last) = self.runs[i];
         if first < last {
             let _ =
@@ -82,6 +85,10 @@ impl Intact<'_> {
         if let Some((first, last)) = entry.absent.numbers {
             let _ = write!(out, ", numbers {first} to {last}");
         }
+        if let Some((steps, until)) = entry.absent.row.as_ref().and_then(|row| row.stretch.as_ref())
+        {
+            let _ = write!(out, ", {steps} steps until {}", safe(until));
+        }
         let _ = writeln!(out, "\n    ?  {}", safe(&entry.absent.name.text));
         for name in &entry.absent.or {
             let _ = writeln!(out, "   or  {}", safe(&name.text));
@@ -102,18 +109,19 @@ impl Intact<'_> {
             Ok(fit) => fit,
             Err(rule) => return because(no, rule),
         };
-        if !self.holds(entry.place, i) {
+        if !self.any_place(fit) && !self.holds(entry.place, i) {
             return because(&format!("{no}, though the words fit"), Rule::Place);
         }
         if entry.label == Label::Unusual {
             return because("Counts as mentioned, not as noticed", Rule::Missing);
         }
+        let words = if self.sheet.is_some() { "cells" } else { "words" };
         let mut notes = vec![];
-        if !self.is_close(entry) {
+        if !self.any_place(fit) && !self.is_close(entry) {
             notes.push(format!("Not close: {} lines wide.", entry.width));
         }
         if fit.wrong > 0 {
-            notes.push(format!("Wrong words: {}.", fit.wrong));
+            notes.push(format!("Wrong {words}: {}.", fit.wrong));
         }
         if fit.unknown > 0 {
             notes.push(format!("Not known: {}.", fit.unknown));
@@ -121,8 +129,16 @@ impl Intact<'_> {
         if fit.names > 1 {
             notes.push(format!("Offers {} names, so it is not rebuilt.", fit.names));
         }
-        if self.is_rebuilt(fit) {
-            notes.push("Every word is right.".into());
+        if !fit.keyed {
+            notes.push("It knows no key, so it is not rebuilt.".into());
+        }
+        if self.is_rebuilt(fit, i) {
+            let right = match (&self.sheet, fit.unknown) {
+                (None, _) => "Every word is right.",
+                (_, 0) => "Every cell is right.",
+                _ => "The key and the step are right.",
+            };
+            notes.push(right.into());
         }
         format!("Counts as noticed. {}", notes.join(" "))
     }
@@ -133,7 +149,7 @@ fn because(verdict: &str, rule: Rule) -> String {
 }
 
 /// File contents are hostile: shows what could move the cursor or turn the text around as a code.
-fn safe(text: &str) -> String {
+pub fn safe(text: &str) -> String {
     let mut out = String::new();
     for c in text.chars() {
         let hidden = matches!(c, '\u{61c}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}'

@@ -56,6 +56,18 @@ rules! {
     Promise: "a line marked rebuild or notice must be noticed",
     Modest: "a line marked vanish may be noticed",
     OneLineEach: "each report stands for one deleted line",
+    KeyClaimed: "a row of a table is named by its whole key and its step",
+    KeyRight: "every cell of the key and the step must be that of the row",
+    KeyAlone: "no other row may have the same key and step",
+    KeyPlace: "a row named by its key and step is close wherever it is put",
+    KeyEnough: "a row is rebuilt if its key and its step are right and nothing is wrong",
+    KeyWhole: "a row marked rebuild is rebuilt only if every cell is right",
+    TotalClaims: "a total must claim at least one cell",
+    TotalRight: "every cell that a total claims must be that of the row",
+    TotalVague: "a total names no row for certain, so it never counts as rebuilt",
+    TotalLast: "a report with a key and step fits better than a total",
+    Stretch: "a stretch of steps that nobody has names the rows of its first and last step",
+    OldRow: "an old report about a table may have moved",
 }
 
 /// Every rule, but for those switched off.

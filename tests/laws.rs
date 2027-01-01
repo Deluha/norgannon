@@ -1,14 +1,15 @@
 //! The laws of docs/code.md section 7, on made-up input. Laws 1 and 5 need the scorer's judge and
-//! its logs, so they are in score/src/laws.rs. Law 4 comes in session 6.
+//! its logs, so they are in score/src/laws.rs.
 
 use std::collections::BTreeSet;
 use std::fs;
+use std::iter::once;
 use std::path::PathBuf;
 use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-use norgannon::{Findings, Good, Look, Options, examine, examine_with_seed, printable};
+use norgannon::{Findings, Good, Look, Options, examine, examine_with_seed, printable, records};
 use proptest::prelude::*;
 
 const LOOK: Look = Look { name: "log", again: "nor log", width: None, colour: false };
@@ -57,6 +58,129 @@ proptest! {
         let file = log(&steps, rounds);
         prop_assert_eq!(said(file.as_bytes(), 0), said(file.as_bytes(), seed));
     }
+
+    #[test]
+    fn tables_stored_in_any_order(table in tables(), seed in any::<u64>()) {
+        let file = table.written();
+        prop_assert_eq!(said(&file, 0), said(&file, seed));
+    }
+}
+
+/// A table with holes, whose names and cells are hostile.
+#[derive(Clone, Debug)]
+struct Sheet {
+    separator: u8,
+    /// How the steps are written, and how many there are.
+    form: u8,
+    steps: usize,
+    keys: usize,
+    /// Pieces in the names of the columns and of the keys, and in the cells of the last column.
+    names: [usize; 5],
+    key: [usize; 4],
+    cells: [usize; 4],
+    /// Two key columns instead of one, rows of totals, and running numbers.
+    has: [bool; 3],
+    /// Cells of the grid that are lost, and rows with an odd piece in a column, or after the last.
+    holes: Vec<(usize, usize)>,
+    odd: Vec<(usize, usize, usize)>,
+}
+
+fn tables() -> impl Strategy<Value = Sheet> {
+    let size = (prop::sample::select(vec![b',', b';', b'\t']), 0..6u8, 5..30usize, 2..9usize);
+    let names = (
+        prop::array::uniform5(pieces()),
+        prop::array::uniform4(pieces()),
+        prop::array::uniform4(pieces()),
+        prop::array::uniform3(any::<bool>()),
+    );
+    let holes = prop::collection::vec((0..30usize, 0..9usize), 0..12);
+    let odd = prop::collection::vec((100..300usize, 0..7usize, pieces()), 0..3);
+    (size, names, holes, odd).prop_map(|(size, names, holes, odd)| {
+        let (separator, form, steps, keys) = size;
+        let (names, key, cells, has) = names;
+        Sheet { separator, form, steps, keys, names, key, cells, has, holes, odd }
+    })
+}
+
+/// A cell in quotes, whatever it holds.
+fn in_quotes(cell: &[u8]) -> Vec<u8> {
+    let inner = cell.iter().flat_map(|&byte| [byte].repeat(if byte == b'"' { 2 } else { 1 }));
+    once(b'"').chain(inner).chain(once(b'"')).collect()
+}
+
+impl Sheet {
+    fn step(&self, at: usize) -> String {
+        match self.form {
+            0 | 1 => format!("2026-01-{:02}", 1 + at),
+            2 => format!("{:04}-{:02}", 9997 + at / 12, 1 + at % 12),
+            3 => format!("{}", 1990 + at),
+            4 => format!("{}", 999_999_999_999_000 - 500 + 25 * at),
+            _ => format!("0001-01-{:02}T{:02}:00:00.5+14:59", 1 + at / 24, at % 24),
+        }
+    }
+
+    /// The header and the rows. Rows are sorted by step, or by key if there are many keys.
+    fn written(&self) -> Vec<u8> {
+        let [has_pairs, has_totals, has_numbers] = self.has;
+        // A name with a letter in front is never a number or a date.
+        let name = |at: usize| in_quotes(&[b"n ", &piece(self.names[at])[..]].concat());
+        // A cell of more than 60 bytes is no key.
+        let key = |key: usize| {
+            let piece = piece(self.key[key % 4]);
+            let end = piece.len().min(40);
+            in_quotes(&[&piece[..end], format!(" {key}").as_bytes()].concat())
+        };
+        let mut rows = vec![(0..5).map(name).collect::<Vec<_>>()];
+        let mut sum = 0;
+        for at in 0..self.steps {
+            for id in 0..self.keys {
+                let units = scrambled(100 * at + id) % 50;
+                let (one, two) = if has_pairs { (id / 2, id % 2) } else { (id, id) };
+                sum += units;
+                if self.holes.contains(&(at, id)) {
+                    continue;
+                }
+                let number = if has_numbers { rows.len() } else { units };
+                rows.push(vec![
+                    self.step(at).into_bytes(),
+                    key(one),
+                    format!("{two}").into_bytes(),
+                    format!("{units}").into_bytes(),
+                    match id % 5 {
+                        4 => format!("{number}").into_bytes(),
+                        _ if has_numbers => format!("{number}").into_bytes(),
+                        nth => in_quotes(&piece(self.cells[nth])),
+                    },
+                ]);
+            }
+            if has_totals {
+                let total = format!("{}", core::mem::take(&mut sum)).into_bytes();
+                rows.push(vec![
+                    self.step(at).into_bytes(),
+                    b"Total".to_vec(),
+                    Vec::new(),
+                    total,
+                    Vec::new(),
+                ]);
+            }
+        }
+        for &(row, column, with) in &self.odd {
+            let count = rows.len();
+            // Without quotes: what follows may not be read at all.
+            match rows[1 + row % (count - 1)].get_mut(column) {
+                Some(cell) => *cell = piece(with),
+                None => rows[1 + row % (count - 1)].push(piece(with)),
+            }
+        }
+        let mut file: Vec<u8> = Vec::new();
+        for row in rows {
+            file.extend(row.join(&self.separator));
+            file.push(b'\n');
+        }
+        // A file with a zero byte near the start is refused.
+        file.retain(|&byte| byte != 0);
+        file
+    }
 }
 
 /// The same on real logs, which have reports of every sort.
@@ -76,6 +200,74 @@ fn real_logs_stored_in_any_order() {
         }
     }
     assert_eq!(tried, 9);
+    let sales = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("examples/sales.csv");
+    let sales = fs::read(sales).unwrap();
+    assert_eq!(said(&sales, 0), said(&sales, 1));
+}
+
+// Law 4: our CSV reader agrees with the csv crate.
+
+/// Text made of little but what matters to a reader.
+fn csv_text() -> impl Strategy<Value = Vec<u8>> {
+    let pieces: [&[u8]; 14] = [
+        b"\"", b"\"", b"\"\"", b",", b",", b";", b"\t", b"\r", b"\n", b"\n", b"\r\n", b"a", b" ",
+        b"\xff1",
+    ];
+    let piece = prop::sample::select(pieces.to_vec());
+    prop::collection::vec(piece, 0..60).prop_map(|pieces| pieces.concat())
+}
+
+fn agrees_with_the_csv_crate(text: &[u8], separator: u8) {
+    let mut reader = csv::ReaderBuilder::new()
+        .delimiter(separator)
+        .has_headers(false)
+        .flexible(true)
+        .from_reader(text);
+    let mut record = csv::ByteRecord::new();
+    let mut ours = records(text, separator).into_iter();
+    let is_end = |byte: &u8| matches!(byte, b'\r' | b'\n');
+    while reader.read_byte_record(&mut record).unwrap() {
+        let (start, end, cells) = ours.next().expect("we have fewer records");
+        // For the crate a record begins where the one before it ended, so blank lines may stand
+        // before its first cell, and so may the \n of a \r\n. No cell begins with either.
+        let from = record.position().unwrap().byte() as usize;
+        let blank = text[from..].iter().take_while(|byte| is_end(byte)).count();
+        assert_eq!(start, from + blank, "where a record starts");
+        // It ends behind the line end, or between \r and \n. We end before the line end.
+        let to = reader.position().byte() as usize;
+        let line_end = &text[end..to];
+        let is_right = match line_end {
+            [] => end == text.len(),
+            line_end => matches!(line_end, b"\r" | b"\n" | b"\r\n"),
+        };
+        assert!(is_right, "a record ends at {end}, and for the crate at {to}");
+        assert_eq!(cells, record.iter().map(<[u8]>::to_vec).collect::<Vec<_>>());
+    }
+    assert!(ours.next().is_none(), "we have more records");
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig { cases: 4000, failure_persistence: None, ..<_>::default() })]
+
+    #[test]
+    fn the_csv_crate_reads_the_same(
+        text in csv_text(),
+        separator in prop::sample::select(vec![b',', b';', b'\t']),
+    ) {
+        agrees_with_the_csv_crate(&text, separator);
+    }
+}
+
+/// Every text of up to seven of these bytes.
+#[test]
+fn the_csv_crate_reads_every_short_text_the_same() {
+    let bytes = *b"\",\r\na";
+    for length in 0..8 {
+        for number in 0..bytes.len().pow(length) {
+            let byte = |at: u32| bytes[number / bytes.len().pow(at) % bytes.len()];
+            agrees_with_the_csv_crate(&(0..length).map(byte).collect::<Vec<u8>>(), b',');
+        }
+    }
 }
 
 // Law 2: no input makes nor crash, hang or print a raw control character.
@@ -564,6 +756,19 @@ proptest! {
     fn hostile_habits_do_no_harm(habits in habits()) {
         say_everything(&hostile_log(&habits));
     }
+
+    #[test]
+    fn hostile_tables_do_no_harm(table in tables()) {
+        say_everything(&table.written());
+    }
+
+    /// The first record of a table decides much, so here each one is random.
+    #[test]
+    fn random_cells_do_no_harm(text in csv_text(), separator in 0..3usize, rows in 1..60usize) {
+        let mark = [",", ";", "\t"][separator];
+        let head = format!("day{mark}shop{mark}x\n");
+        say_everything(&[head.as_bytes(), &[&text[..], b"\n"].concat().repeat(rows)].concat());
+    }
 }
 
 /// The tests above would be worth little if nor had nothing to say about such files.
@@ -577,6 +782,41 @@ fn reports_quote_hostile_text() {
     for quoted in [r"\x9b1m520", r"\u{2066}a\u{2069}", r"\x1b]0;owned\x07", r"\xff\xfe"] {
         let is_missing = |line: &str| line.trim_start().starts_with('?') && line.contains(quoted);
         assert!(shown.lines().any(is_missing), "{quoted} is not in a missing line:\n{shown}");
+    }
+}
+
+/// The same for a table: in the names of its columns, in its keys, and where a total says what a
+/// cell must have been.
+#[test]
+fn reports_about_tables_quote_hostile_text() {
+    let table = Sheet {
+        separator: b';',
+        form: 0,
+        steps: 30,
+        keys: 8,
+        names: [0, 16, 2, 22, 23],
+        key: [1, 22, 17, 24],
+        cells: [3, 5, 8, 13],
+        has: [false; 3],
+        holes: vec![(10, 1), (12, 2), (12, 3), (14, 0), (20, 4)],
+        odd: vec![(150, 6, 1)],
+    };
+    let shown = say_everything(&table.written());
+    for quoted in [
+        r"One row per n \xff\xfe per day: 8 n \xff\xfes, 30 days, ",
+        r#"?  2026-01-11;"\u{202e}txt 1";{?}"#,
+        r"Also: 2026-01-15, n \xff\xfe \x1b[2J 0",
+        "1 row not read: wrong number of cells",
+    ] {
+        assert!(shown.contains(quoted), "{quoted} is not in the screen:\n{shown}");
+    }
+    // Enough of the made-up tables have a grid and holes to make the tests above worth it.
+    let found = |table: &Sheet| said(&table.written(), 0).contains("\nMissing: ");
+    assert!(found(&table));
+    for (form, pairs, totals) in (0..6).flat_map(|form| [(form, false, true), (form, true, false)])
+    {
+        let table = Sheet { form, has: [pairs, totals, false], odd: Vec::new(), ..table.clone() };
+        assert_eq!(found(&table), form != 4 || !pairs, "form {form}, {pairs}, {totals}");
     }
 }
 
@@ -633,6 +873,33 @@ fn many_running_columns() {
         columns.collect::<Vec<_>>().join(" ") + "\n"
     };
     says_all_in_time((0..120).map(line).collect::<String>().into_bytes());
+}
+
+/// As many columns as are tried, each of which could be a key or a step.
+#[test]
+fn many_columns_that_could_be_keys() {
+    let names = (0..42).map(|at| format!("c{at}")).collect::<Vec<_>>().join(",");
+    let line = |row: usize| {
+        let cells = (0..42).map(|column| {
+            let at = column / 3;
+            let of = |most: usize| (row / (1 + at)) % (most + at);
+            match column % 3 {
+                0 => format!("k{}", of(3)),
+                1 => format!("{}", 1900 + of(5)),
+                _ => format!("2026-01-{:02}", 1 + of(5)),
+            }
+        });
+        cells.collect::<Vec<_>>().join(",") + "\n"
+    };
+    says_all_in_time((names + "\n" + &(0..180).map(line).collect::<String>()).into_bytes());
+}
+
+/// A quote that is never closed makes the rest of the file one cell.
+#[test]
+fn quotes_that_never_close() {
+    let rows = |row: usize| format!("2026-01-{:02},\"{row}\"\",\"\n", 1 + row % 28);
+    let table = "day,shop,x\n".to_owned() + &(0..1500).map(rows).collect::<String>();
+    says_all_in_time(table.into_bytes());
 }
 
 /// Hundreds of kinds of line in every order.

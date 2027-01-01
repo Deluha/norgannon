@@ -6,7 +6,7 @@
 //! accepts exactly this list. To write a list anew, run `cargo test -p score laws` and copy the one
 //! that is printed. A list may only get shorter, unless the commit says why.
 
-use crate::corpus::{Origin, Sample, Time, renamed, rows, small};
+use crate::corpus::{Origin, Sample, Time, is_table, renamed, rows, small};
 use crate::engine::{Engine, Nor};
 use crate::measure::in_parallel;
 use crate::trial::{Intact, Rules};
@@ -110,6 +110,8 @@ fn other_words_change_nothing() {
     // The logs from LogHub are measured by `cargo score`.
     let rows = rows().into_iter().filter(|row| row.origin != Origin::Fetched);
     let rows = rows.filter(|row| !row.name.starts_with("renamed-"));
+    // In a table a word such as "Total" has a meaning.
+    let rows = rows.filter(|row| !is_table(&row.name));
     let samples: Vec<Sample> = rows.flat_map(|row| (row.samples)().unwrap()).collect();
     let found = in_parallel(samples.len(), |s| {
         let other = renamed(&samples[s]).unwrap();

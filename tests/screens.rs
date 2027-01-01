@@ -75,7 +75,7 @@ fn quoted(block: &str, found: &str) -> String {
     }
 }
 
-/// Every block that begins with `$ nor` is run as it stands. Tables are not built yet.
+/// Every block that begins with `$ nor` is run as it stands.
 #[test]
 fn every_screen_in_the_documents() {
     let notes = Path::new(env!("CARGO_TARGET_TMPDIR")).join("notes");
@@ -94,10 +94,6 @@ fn every_screen_in_the_documents() {
                 out += block;
                 continue;
             };
-            if line.contains(".csv") {
-                out += block;
-                continue;
-            }
             let args: Vec<&str> = line.split(' ').collect();
             let folder = if args[0] == "notes.txt" { notes.clone() } else { here("examples") };
             let found = String::from_utf8(nor(&folder, &args)).unwrap();
@@ -112,5 +108,5 @@ fn every_screen_in_the_documents() {
             fs::write(here(document), out).unwrap();
         }
     }
-    assert_eq!(tried, 11);
+    assert_eq!(tried, 13);
 }

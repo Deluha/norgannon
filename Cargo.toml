@@ -30,6 +30,7 @@ lexopt = { version = "0.3", optional = true }
 memchr = { version = "2.8", default-features = false }
 
 [dev-dependencies]
+csv = "1.4"
 proptest = { version = "1.12", default-features = false, features = ["std"] }
 
 [profile.dev]

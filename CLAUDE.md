@@ -59,13 +59,17 @@ cargo test -p score laws       law 1 and law 5. Prints the lists of known except
 cargo score --fetch            download LogHub into score/fetched, once for each new machine
 cargo score --line FILE:N      one deletion explained
 cargo score --like FOLDER      good runs: the trial of docs/compare.md section 5. score/runs/record.sh records a folder
+cargo score --calendar FILE:KEY:STEP:EVERY   a real table checked against the calendar
+cargo score --ordinary LIST    what nor says about many tables, for a person to read
 cargo score --habits           good runs that do not repeat each other: quarters of service logs
 ```
 
 After a change to `src/like` or `src/like.rs`, run `cargo score --like` on recorded builds as well.
 
+After a change to `src/table.rs` or `src/table/`, also run `FROM=9000000 TABLES=5000 cargo test --release --lib a_promise_about -- --nocapture`, with a FROM nobody has used. It takes a minute and must say `0 broken`.
+
 After a change to `src/` or `score/`: `cargo score --fetch` if it was never run here, commit the change, then run `cargo score --every` and commit `score/results.txt` by itself. That way each row names a commit that exists.
 
 ## Now
 
-Sessions 1 to 5 are done. nor learns all the rules of `docs/engine.md`, and prints the whole screen of `docs/command.md`: what could vanish, what is missing and when it was due, what is only unusual, what may lie outside the file. `--like` compares a log with good runs: line by line if they repeat each other, and otherwise by their habits. `--why`, `--audit`, `--ignore`, `--json` and `--color` work with and without it. Every screen in the README and in command.md is run as a test, except that of session 6. Every limit in `score/results.txt` holds, and `cargo score --check` fails if one no longer does. The targets of `docs/compare.md` section 7 are met. Sessions 6 (tables) and 7 (the page) are next. A CSV is read as plain lines.
+Sessions 1 to 6 are done. nor learns all the rules of `docs/engine.md`, and prints the whole screen of `docs/command.md`: what could vanish, what is missing and when it was due, what is only unusual, what may lie outside the file. `--like` compares a log with good runs: line by line if they repeat each other, and otherwise by their habits. `--why`, `--audit`, `--ignore`, `--json` and `--color` work with and without it. A CSV is read as a table: nor finds the grid by itself, names the missing rows, and audits every row (`docs/tables.md`). `--lines` reads it as a log. Every screen in the README and in command.md is run as a test. Every limit in `score/results.txt` holds, and `cargo score --check` fails if one no longer does. The targets of `docs/compare.md` section 7 and of `docs/tables.md` section 6 are met. Two of the three public tables are not what was planned, because the network refused UCI and the USGS: see `score/files/SOURCES.md`. Session 7 (the page) is next.

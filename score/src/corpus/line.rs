@@ -2,6 +2,9 @@
 
 use super::{Sample, Time};
 
+pub const DAY: i64 = 86_400_000;
+/// 2026-01-01 00:00, in milliseconds since 1970.
+pub const NEW_YEAR_2026: i64 = 1_767_225_600_000;
 /// 2026-12-19 14:00, in milliseconds since 1970.
 pub const START: i64 = 1_797_688_800_000;
 pub const STAMP: &str = "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}";
@@ -35,7 +38,7 @@ pub fn sample(name: &str, lines: &[Line], protectable: Option<Vec<bool>>) -> Sam
 
 /// Milliseconds since 1970 as `2026-12-19 14:00:00.123`. For the years 2000 to 2099, in which
 /// every fourth year has a 29 February.
-fn stamp(time: i64) -> String {
+pub fn stamp(time: i64) -> String {
     let (days, rest) = (time / 86_400_000 - 10_957, time % 86_400_000);
     let mut day = days % 1461;
     let mut year = 2000 + days / 1461 * 4;
@@ -67,6 +70,7 @@ mod tests {
     #[test]
     fn times_are_written_right() {
         assert_eq!(stamp(START + 123), "2026-12-19 14:00:00.123");
+        assert_eq!(stamp(NEW_YEAR_2026), "2026-01-01 00:00:00.000");
         assert_eq!(stamp(START + 13 * 86_400_000), "2027-01-01 14:00:00.000");
         assert_eq!(stamp(951_782_400_000), "2000-02-29 00:00:00.000");
         assert_eq!(stamp(1_709_251_199_999), "2024-02-29 23:59:59.999");

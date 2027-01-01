@@ -6,11 +6,24 @@
 // Outside the tests only the Oracle is needed: it is the cheat on the scoreboard.
 #![cfg_attr(not(test), allow(dead_code))]
 
-use crate::corpus::Time;
-use crate::engine::{Engine, Label, Part};
+mod table;
+
+use crate::corpus::{Sample, Time};
+use crate::engine::{Engine, Label, Part, Table};
 use crate::trial::{cut, digits, split};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
+pub use table::{RowAct, RowFake};
+#[cfg(test)]
+pub use table::{SayRow, answer as table_answer};
+
+/// The engine that secretly knows the original. It speaks of rows if `table` is given.
+pub fn oracle(sample: &Sample, table: Option<&Table>) -> Box<dyn Engine> {
+    match table {
+        Some(table) => Box::new(RowFake::like(RowAct::Oracle, &sample.bytes, table)),
+        None => Box::new(Fake::new(Act::Oracle, &sample.bytes, &sample.time)),
+    }
+}
 
 /// The first fourteen are those of docs/scoreboard.md section 4. The others catch the rules that
 /// none of the fourteen would miss.
@@ -141,7 +154,7 @@ impl Engine for Fake {
         if lines.is_empty() {
             return Err("the file is empty".into());
         }
-        let gone = self.gone(&lines);
+        let gone = gone(&self.raw, &lines);
         let says = if gone.is_empty() { self.before() } else { self.after(&gone, lines.len()) };
         Ok(self.write(&says, lines.len(), marks))
     }
@@ -167,27 +180,27 @@ fn room(before: usize, lines: usize, kept: usize) -> (usize, usize) {
     (from, from + lines + 1)
 }
 
+/// The lines that are gone, from 0, each with the number of lines kept before it. Where two lines are
+/// the same to the last byte, nobody can say which one went.
+fn gone(raw: &[Vec<u8>], kept: &[&[u8]]) -> Vec<(usize, usize)> {
+    let mut before = 0;
+    let mut gone = vec![];
+    for (i, line) in raw.iter().enumerate() {
+        if kept.get(before) == Some(&line.as_slice()) {
+            before += 1;
+        } else {
+            gone.push((i, before));
+        }
+    }
+    gone
+}
+
 impl Fake {
     /// `file` is the untouched file, and `time` how it writes the time.
     pub fn new(act: Act, file: &[u8], time: &Time) -> Fake {
         let raw = split(file);
         let lines = raw.iter().map(|line| cut(line, time)).collect();
         Fake { act, raw: raw.into_iter().map(<[u8]>::to_vec).collect(), lines }
-    }
-
-    /// The lines that are gone, from 0, each with the number of lines kept before it. Where two
-    /// lines are the same to the last byte, nobody can say which one went.
-    fn gone(&self, kept: &[&[u8]]) -> Vec<(usize, usize)> {
-        let mut before = 0;
-        let mut gone = vec![];
-        for (i, line) in self.raw.iter().enumerate() {
-            if kept.get(before) == Some(&line.as_slice()) {
-                before += 1;
-            } else {
-                gone.push((i, before));
-            }
-        }
-        gone
     }
 
     /// Each different line, but for those like the last one, whose place is the end of the file.

@@ -1,10 +1,15 @@
 //! Reads nor's JSON, as docs/command.md section 9 describes it. Anything that is not as described,
 //! or that contradicts itself, is refused: a sloppy answer must not turn into a score.
 
+mod table;
+
 use serde_json::{Map, Value};
+pub use table::{Row, Table};
 
 pub struct Answer {
     pub lines: usize,
+    /// Only if the engine read the file as a table.
+    pub table: Option<Table>,
     /// Lines labelled missing.
     pub missing: u64,
     pub reports: Vec<Report>,
@@ -40,6 +45,8 @@ pub struct Absent {
     pub place: (usize, usize),
     /// For a long gap in running numbers: the first and the last that are absent.
     pub numbers: Option<(u64, u64)>,
+    /// Only for a table.
+    pub row: Option<Row>,
 }
 
 pub struct Name {
@@ -87,8 +94,13 @@ fn read(json: &str, marks: bool) -> Result<Answer, String> {
     text_or_null(top, "to")?;
     list(top, "ignored")?;
     let lines = place(field(top, "lines")?, "lines")?;
-    let reports = each(top, "reports", |x| report(x, lines))
-        .and_then(|reports| check_counts(&reports).map(|()| reports))?;
+    let table = match (format, top.get("table")) {
+        ("csv", _) => Some(Table::read(field(top, "table")?)?),
+        (_, None | Some(Value::Null)) => None,
+        _ => return Err("a log has no table".into()),
+    };
+    let reports = each(top, "reports", |x| report(x, lines, table.as_ref()))?;
+    if table.is_some() { check_rows(&reports) } else { check_counts(&reports) }?;
     let missing = whole(top, "missing")?;
     let of_reports = reports.iter().filter(|r| r.label == Label::Missing).map(|r| r.count);
     let sum = of_reports.fold(0u64, u64::saturating_add);
@@ -103,15 +115,30 @@ fn read(json: &str, marks: bool) -> Result<Answer, String> {
     let promised =
         [whole(promised, "rebuild")?, whole(promised, "notice")?, whole(promised, "vanish")?];
     let marks = if marks { text(top, "marks")?.as_bytes().to_vec() } else { vec![] };
-    check_marks(&marks, promised, lines, format == "csv")?;
-    Ok(Answer { lines, missing, reports, marks, groups: groups.into_iter().flatten().collect() })
+    check_marks(&marks, promised, lines, table.as_ref())?;
+    let groups = groups.into_iter().flatten().collect();
+    Ok(Answer { lines, table, missing, reports, marks, groups })
 }
 
-/// The header of a CSV is one of its lines and has a mark, but it is not among the rows counted.
-fn check_marks(marks: &[u8], promised: [u64; 3], lines: usize, csv: bool) -> Result<(), String> {
-    let sum = promised.iter().fold(0u64, |sum, &x| sum.saturating_add(x));
-    if sum != lines as u64 && !(csv && sum < lines as u64) {
-        return Err(format!("one_line adds up to {sum}, but there are {lines} lines"));
+fn check_sum(promised: [u64; 3]) -> u64 {
+    promised.iter().fold(0u64, |sum, &x| sum.saturating_add(x))
+}
+
+/// In a table the header, a blank line and the lines of a longer row have a mark as well, which is
+/// `v`, but they are not among the rows counted.
+fn check_marks(
+    marks: &[u8],
+    promised: [u64; 3],
+    lines: usize,
+    table: Option<&Table>,
+) -> Result<(), String> {
+    let sum = check_sum(promised);
+    match table {
+        Some(table) => table.check_promises(promised, lines)?,
+        None if sum != lines as u64 => {
+            return Err(format!("one_line adds up to {sum}, but there are {lines} lines"));
+        }
+        None => {}
     }
     if marks.is_empty() {
         return Ok(());
@@ -123,7 +150,7 @@ fn check_marks(marks: &[u8], promised: [u64; 3], lines: usize, csv: bool) -> Res
         return Err(format!("unknown mark {:?}", *odd as char));
     }
     let mut counted = b"rnv".map(|x| marks.iter().filter(|&&m| m == x).count() as u64);
-    counted[2] -= lines as u64 - sum;
+    counted[2] = counted[2].saturating_sub(lines as u64 - sum);
     if counted != promised {
         return Err(format!("one_line says {promised:?}, but the marks add up to {counted:?}"));
     }
@@ -164,6 +191,18 @@ fn check_counts(reports: &[Report]) -> Result<(), String> {
     Ok(())
 }
 
+/// In a table each entry is one row, or a stretch of steps.
+fn check_rows(reports: &[Report]) -> Result<(), String> {
+    for Report { count, absent, .. } in reports {
+        let rows = absent.iter().filter_map(|entry| entry.row.as_ref());
+        let sum = rows.map(Row::stands_for).fold(0u64, u64::saturating_add);
+        if *count != sum {
+            return Err(format!("a report counts {count} rows, but its entries stand for {sum}"));
+        }
+    }
+    Ok(())
+}
+
 impl Absent {
     /// How many lines it stands for, at most.
     pub fn stands_for(&self) -> u64 {
@@ -171,7 +210,7 @@ impl Absent {
     }
 }
 
-fn report(value: &Value, lines: usize) -> Result<Report, String> {
+fn report(value: &Value, lines: usize, table: Option<&Table>) -> Result<Report, String> {
     let of = object(value, "a report")?;
     let label = match text(of, "label")? {
         "missing" => Label::Missing,
@@ -192,7 +231,17 @@ fn report(value: &Value, lines: usize) -> Result<Report, String> {
     if stopped && (count, label) != (0, Label::Unusual) {
         return Err("a clock that stopped, with silent_ms, is unusual and has a count of 0".into());
     }
-    let absent = each(of, "absent", |x| entry(x, lines))?;
+    if table.is_some() && (stopped || label == Label::Edge) {
+        return Err("a report about a table is missing or unusual, and about no clock".into());
+    }
+    let by = table.map(|table| table.by(of)).transpose()?.unwrap_or_default();
+    let absent = each(of, "absent", |x| {
+        let mut entry = entry(x, lines)?;
+        if let Some(table) = table {
+            entry.row = Some(table.row(object(x, "an absent row")?, &entry.name, label, &by)?);
+        }
+        Ok(entry)
+    })?;
     if absent.is_empty() {
         return Err("a report without an absent line".into());
     }
@@ -223,7 +272,8 @@ fn entry(value: &Value, lines: usize) -> Result<Absent, String> {
     if of.contains_key("or") && !(1..=2).contains(&or.len()) {
         return Err(format!("or offers {} more names, not one or two", or.len()));
     }
-    Ok(Absent { name: name(value)?, or, place: (from, to), numbers: numbers.transpose()? })
+    let numbers = numbers.transpose()?;
+    Ok(Absent { name: name(value)?, or, place: (from, to), numbers, row: None })
 }
 
 fn name(value: &Value) -> Result<Name, String> {
@@ -381,16 +431,125 @@ mod tests {
         assert!(Answer::read(&plain.to_string(), false).is_ok());
     }
 
-    /// The header of a CSV has a mark but is not counted as a row.
+    /// Three rows under a header, and a store that lacks one. Then a total and a quiet time.
+    fn good_table() -> Value {
+        json!({
+            "schema": 1, "file": "t.csv", "format": "csv", "lines": 4, "from": null, "to": null,
+            "audit": {
+                "one_line": {"rebuild": 0, "notice": 1, "vanish": 2}, "vanish_kinds": [],
+                "groups": [{"by": "date", "tried": 1, "noticed": 0, "each": [
+                    {"lines": [2, 3], "noticed": false}]}],
+            },
+            "missing": 2, "marks": "vnvv", "ignored": [],
+            "reports": [
+                {"label": "missing", "code": "c9rk", "count": 1, "by": [2, 1], "why": "",
+                 "because": [2], "held": 3, "of": 4, "absent": [
+                    {"text": "2026-10-01,\"a, \"\"b\"\"\",{?}", "place": [2, 3], "time": null,
+                     "likely": 2, "cells": ["2026-10-01", "a, \"b\"", null], "parts": [
+                        {"value": "2026-10-01"}, {"fixed": ",\""}, {"value": "a, \"\"b\"\""},
+                        {"fixed": "\","}, {"unknown": true}]}]},
+                {"label": "missing", "code": "c9rm", "count": 1, "by": [], "why": "",
+                 "because": [], "held": 3, "of": 4, "absent": [
+                    {"text": "{?},{?},7", "place": [0, 3], "time": null, "likely": 2,
+                     "cells": [null, null, "7"], "parts": [{"unknown": true}, {"fixed": ","},
+                        {"unknown": true}, {"fixed": ","}, {"value": "7"}]}]},
+                {"label": "unusual", "code": "c9rn", "count": 3, "by": [2, 1], "why": "",
+                 "because": [], "held": 3, "of": 4, "absent": [
+                    {"text": "2026-11-01,{?},{?}", "place": [3, 4], "time": null, "likely": 3,
+                     "steps": 3, "until": "2026-11-03", "cells": ["2026-11-01", null, null],
+                     "parts": [{"value": "2026-11-01"}, {"fixed": ","}, {"unknown": true},
+                        {"fixed": ","}, {"unknown": true}]}]},
+            ],
+            "table": {"columns": ["date", "store", "n"], "header": true, "separator": ",",
+                "rows": 3, "not_read": [], "vanish": [{"why": "the ends", "rows": 2}],
+                "grid": {"key": ["store"], "step": "date", "every": "day", "one_row": true,
+                    "keys": 2, "steps": 2, "not_judged": [], "stopped": []}},
+        })
+    }
+
     #[test]
-    fn a_table_may_leave_out_its_header() {
-        let mut table = good();
-        table["audit"]["one_line"]["vanish"] = json!(1);
-        assert!(Answer::read(&table.to_string(), true).is_err());
-        table["format"] = json!("csv");
-        assert!(Answer::read(&table.to_string(), true).is_ok());
-        table["marks"] = json!("rrvv");
-        assert!(Answer::read(&table.to_string(), true).is_err());
+    fn reads_a_table() {
+        let answer = Answer::read(&good_table().to_string(), true).unwrap();
+        let table = answer.table.as_ref().unwrap();
+        assert_eq!((table.separator, table.rows, table.columns.len()), (b',', 3, 3));
+        assert_eq!(table.grid.as_ref().unwrap().key, ["store"]);
+        let row = |report: usize| answer.reports[report].absent[0].row.as_ref().unwrap();
+        assert_eq!((&row(0).by[..], row(0).cells[1].as_deref()), (&[1, 0][..], Some("a, \"b\"")));
+        assert!(row(1).by.is_empty() && row(1).cells[0].is_none());
+        assert_eq!(row(2).stretch, Some((3, "2026-11-03".to_string())));
+        let mut no_grid = good_table();
+        no_grid["table"]["grid"] = Value::Null;
+        assert!(Answer::read(&no_grid.to_string(), true).is_ok());
+        // A row that was not read may be among those that could vanish, or not.
+        let mut odd = good_table();
+        odd["table"]["rows"] = json!(2);
+        assert!(Answer::read(&odd.to_string(), true).is_err());
+        odd["table"]["not_read"] = json!([{"why": "wrong number of cells", "lines": [4]}]);
+        assert!(Answer::read(&odd.to_string(), true).is_ok());
+    }
+
+    /// What this program ignores in a log stays ignored, but a log is no table.
+    #[test]
+    fn a_log_has_no_table() {
+        let mut log = good();
+        log["reports"][0]["by"] = json!([9]);
+        assert!(Answer::read(&log.to_string(), true).unwrap().table.is_none());
+        log["table"] = good_table()["table"].clone();
+        assert!(Answer::read(&log.to_string(), true).is_err());
+    }
+
+    #[test]
+    fn refuses_a_table_that_contradicts_itself() {
+        for (path, value) in [
+            ("/format", json!("log")),
+            ("/table", Value::Null),
+            ("/table/separator", json!("|")),
+            ("/table/separator", json!(";")),
+            ("/table/columns", json!(["date", "store"])),
+            ("/table/rows", json!(2)),
+            ("/table/rows", json!(4)),
+            ("/table/header", json!("yes")),
+            ("/table/vanish/0/rows", json!(3)),
+            ("/table/grid/key", json!(["shop"])),
+            ("/table/grid/step", json!("day")),
+            ("/marks", json!("nnvv")),
+            ("/marks", json!("nnnn")),
+            ("/audit/one_line/vanish", json!(3)),
+            ("/missing", json!(1)),
+            ("/reports/0/label", json!("edge")),
+            ("/reports/0/count", json!(2)),
+            ("/reports/0/by", json!([0, 1])),
+            ("/reports/0/by", json!([2, 4])),
+            ("/reports/0/by", json!([2, 2])),
+            ("/reports/0/absent/0/cells", json!(["2026-10-01", "a, \"b\""])),
+            ("/reports/0/absent/0/cells", json!(["2026-10-01", "a, b", null])),
+            ("/reports/0/absent/0/cells", json!(["2026-10-01", "a, \"b\"", "{?}"])),
+            ("/reports/0/absent/0/cells", json!(["2026-10-01", null, null])),
+            ("/reports/0/absent/0/cells/2", json!(7)),
+            ("/reports/0/absent/0/parts/0", json!({"fixed": "2026-10-01"})),
+            ("/reports/2/label", json!("missing")),
+            ("/reports/2/count", json!(1)),
+            ("/reports/2/by", json!([])),
+            ("/reports/2/by", json!([1, 2])),
+            ("/reports/2/absent/0/steps", json!(0)),
+        ] {
+            let mut broken = good_table();
+            *broken.pointer_mut(path).unwrap() = value.clone();
+            if path == "/reports/2/label" {
+                broken["missing"] = json!(5);
+            }
+            assert!(Answer::read(&broken.to_string(), true).is_err(), "{path} as {value}");
+        }
+        for (field, value) in [
+            ("or", json!([good_name()])),
+            ("numbers", json!([7, 7])),
+            ("steps", json!(1)),
+            ("until", json!("2026-10-02")),
+        ] {
+            let mut broken = good_table();
+            broken["reports"][0]["absent"][0][field] = value;
+            assert!(Answer::read(&broken.to_string(), true).is_err(), "{field}");
+        }
     }
 
     #[test]
@@ -444,6 +603,11 @@ mod tests {
 
     #[test]
     fn refuses_every_field_that_is_absent() {
+        refuses_what_lacks_a_field(good);
+        refuses_what_lacks_a_field(good_table);
+    }
+
+    fn refuses_what_lacks_a_field(good: fn() -> Value) {
         fn paths(value: &Value, at: &str, out: &mut Vec<String>) {
             if let Value::Object(fields) = value {
                 for (key, inner) in fields {
