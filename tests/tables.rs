@@ -199,6 +199,19 @@ fn a_row_without_its_date_splits_a_day() {
     let screen = nor("a_row_without_its_date_splits_a_day", &table, &[]);
     says(&screen, "?  2026-01-05,shop-1,{?}");
     says(&screen, "Also: shop-3, 2026-01-06");
+
+    // Where a row belongs is seen on the days beside it, also if a date is absent on both.
+    let mut table = String::from("date,shop,n\n");
+    for (at, shop) in (0..80).flat_map(|at| (0..7).map(move |shop| (at, shop))) {
+        if (at, shop) != (40, 5) {
+            let is_blank = shop == 1 && [39, 41].contains(&at);
+            let date = if is_blank { String::new() } else { day(at) };
+            table += &format!("{date},shop-{shop},{}\n", sold(shop, at).0);
+        }
+    }
+    let json = nor("a_row_without_its_date_splits_a_day", &table, &["--json"]);
+    assert!(json.contains(r#""text":"2026-02-10,shop-5,{?}""#), "{json}");
+    assert!(json.contains(r#""place":[286,287]"#), "{json}");
 }
 
 #[test]
