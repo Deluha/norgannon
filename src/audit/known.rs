@@ -2,6 +2,7 @@
 //! file, and a busy log that lacks many lines has thousands of them over every line. So what has
 //! nothing to do with a line must be passed over quickly.
 
+use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::groups::ANY;
@@ -20,6 +21,10 @@ pub struct Known<'m> {
     all: Marks,
     /// By each kind that they name.
     of_kind: Map<Kind, Marks>,
+    /// For each class, where `rivals` has put the first report that overlaps all its ghosts, and in
+    /// which search.
+    places: Vec<(u32, u32)>,
+    search: u32,
 }
 
 /// What matters most about a report, close together in memory.
@@ -35,6 +40,8 @@ struct Mark {
     /// The same number for all that name the same kinds in the same grouping and are heard alike.
     class: u32,
     rule: u32,
+    /// Its place in the order in which they have their turn.
+    turn: u32,
     /// It may end or move with the loss of any line.
     is_loose: bool,
     /// Its place in `Known::ghosts`.
@@ -87,6 +94,13 @@ impl<'m> Known<'m> {
         let mut ghosts: Vec<(&Ghost, u32)> = all.collect();
         ghosts.sort_by_key(|(ghost, _)| ghost.place());
 
+        let mut order: Vec<u32> = (0..ghosts.len() as u32).collect();
+        order.sort_by(|&x, &y| turn(ghosts[x as usize].0, ghosts[y as usize].0));
+        let mut turns = vec![0; ghosts.len()];
+        for (turn, &at) in (0..).zip(&order) {
+            turns[at as usize] = turn;
+        }
+
         type Class = (Kind, [Kind; NAMES - 1], u32, bool, bool);
         let mut classes: Map<Class, u32> = seed.map();
         let mut rule_ids: Map<Rule, u32> = seed.map();
@@ -113,6 +127,7 @@ impl<'m> Known<'m> {
                 group: ghost.gap.group,
                 class: number_of(&mut classes, class),
                 rule,
+                turn: turns[at as usize],
                 is_loose: moves || may_fall_silent(ghost, model),
                 at,
             };
@@ -123,7 +138,8 @@ impl<'m> Known<'m> {
         }
         let mut shelves = seed.map();
         shelves.extend(of_kind.into_iter().map(|(kind, marks)| (kind, Marks::new(marks))));
-        Known { ghosts, rules, all: Marks::new(marks), of_kind: shelves }
+        let places = vec![(0, 0); classes.len()];
+        Known { ghosts, rules, all: Marks::new(marks), of_kind: shelves, places, search: 0 }
     }
 
     /// The reports beside the first few of these ghosts that decide which of them all are kept. `None`
@@ -132,7 +148,12 @@ impl<'m> Known<'m> {
     /// The reports do not compete among themselves: that was settled before they were made. So of those
     /// that say the same about other jobs, in places that overlap the same ghosts, the first to have
     /// its turn stands for all.
-    pub fn rivals(&self, ghosts: &[Ghost], few: usize, kinds: &Kinds) -> Option<Vec<&'m Ghost>> {
+    pub fn rivals(
+        &mut self,
+        ghosts: &[Ghost],
+        few: usize,
+        kinds: &Kinds,
+    ) -> Option<Vec<&'m Ghost>> {
         let mut groups: Vec<(u32, u32)> =
             ghosts.iter().map(|ghost| (ghost.gap.grouping, ghost.gap.group)).collect();
         groups.sort_unstable();
@@ -159,6 +180,12 @@ impl<'m> Known<'m> {
         }
         asked.sort_unstable();
 
+        // A place that goes from the last beginning to the first end overlaps them all.
+        let ends = ghosts.iter().map(|ghost| (ghost.gap.lo, ghost.gap.hi));
+        let ends = ends.fold((0, u32::MAX), |ends, x| (ends.0.max(x.0), ends.1.min(x.1)));
+        let everybody = (0..ghosts.len()).fold(0u128, |all, at| all | 1 << at);
+
+        self.search += 1;
         let mut looked_at = 0;
         let mut alike: Vec<(Alike, &Mark)> = Vec::new();
         for same in asked.chunk_by(|x, y| x.0 == y.0) {
@@ -190,21 +217,33 @@ impl<'m> Known<'m> {
                 if !is_beside && !may_matter {
                     continue;
                 }
-                let overlaps = ghosts.iter().enumerate();
-                let overlaps = overlaps.filter(|(_, x)| x.gap.lo < mark.hi && mark.lo < x.gap.hi);
-                let overlaps = overlaps.fold(0u128, |all, (at, _)| all | 1 << at);
+                let overlaps = if mark.lo < ends.1 && ends.0 < mark.hi {
+                    everybody
+                } else {
+                    let all = ghosts.iter().enumerate();
+                    let all = all.filter(|(_, x)| x.gap.lo < mark.hi && mark.lo < x.gap.hi);
+                    all.fold(0, |all, (at, _)| all | 1 << at)
+                };
                 if overlaps & who == 0 {
                     continue;
                 }
                 let new = (mark.class, overlaps, is_beside.then_some(mark.at));
-                match alike.iter_mut().find(|(known, _)| *known == new) {
-                    Some((_, first)) => {
-                        let ghost = |mark: &Mark| self.ghosts[mark.at as usize].0;
-                        if turn(ghost(mark), ghost(first)).is_lt() {
-                            *first = mark;
+                // Nearly all are like this, so they are found without a search.
+                let is_plain = !is_beside && overlaps == everybody;
+                let place = &mut self.places[mark.class as usize];
+                let known = match is_plain {
+                    true => (place.1 == self.search).then_some(place.0 as usize),
+                    false => alike.iter().position(|(known, _)| *known == new),
+                };
+                match known {
+                    Some(known) if mark.turn < alike[known].1.turn => alike[known].1 = mark,
+                    Some(_) => {}
+                    None => {
+                        if is_plain {
+                            *place = (alike.len() as u32, self.search);
                         }
+                        alike.push((new, mark));
                     }
-                    None => alike.push((new, mark)),
                 }
             }
         }

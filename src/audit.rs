@@ -83,7 +83,7 @@ pub fn promises(
     let &Heard { rhythms, guards, accounts, missing, held_back, recount } = heard;
     let mut out = vec![Promise::Vanish; model.kinds.lines() as usize];
     let mut reasons = Vec::new();
-    let known = Known::new(missing, model, seed);
+    let mut known = Known::new(missing, model, seed);
     let mut ghosts: Vec<Ghost> = Vec::new();
     for of_line in guards.chunk_by(|a, b| a.line == b.line) {
         let line = of_line[0].line;
