@@ -30,18 +30,22 @@ export const STORY = {
     notice: 'Remove this and I will know what is gone, but not every word of it.',
     vanish: 'Remove this and I will not know. Nothing else in the record tells me to expect it.',
     edge: `Remove this and I will not know. ${EDGE}`,
+    uncounted: `Remove this and I will not count it as missing. ${EDGE}`,
   },
   more: (n) => `And ${n} more.`,
   removed: {
     rebuild: (text) => `You removed "${text}". I have written it back.`,
     notice: () => 'Something is gone. I know what kind of line it was and where it stood.',
     vanish: () => 'It is gone, and I have nothing to say. I told you that you would get away with it.',
+    uncounted: () => 'It is gone. One may be missing there, but I do not count it. You get away with it.',
   },
   kept: {
     rebuild: 'I can place it between two lines, not to the minute. Prediction kept.',
+    due: (time) => `It was due at ${time}. Prediction kept.`,
     notice: 'A question mark is a word I could not recover. Prediction kept.',
     vanish: 'Prediction kept.',
     edge: `${EDGE} Prediction kept.`,
+    uncounted: `${EDGE} Prediction kept.`,
   },
   next: 'Remove another and this one goes back first.',
   explained: {

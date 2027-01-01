@@ -62,7 +62,8 @@ h1 { margin: 0 0 14px; font-size: clamp(27px, 2.75vw, 40px); line-height: 1.12; 
 #words { min-height: 176px; }
 #words p { font-size: 18px; line-height: 1.35; }
 #words small { display: block; margin-bottom: 7px; max-width: 62ch; font-size: 14px; line-height: 1.4; color: var(--quiet); overflow-wrap: break-word; }
-#acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* In a low window the buttons stay in sight, whatever else has to be scrolled. */
+#acts { position: sticky; bottom: -20px; margin-bottom: -20px; padding-bottom: 20px; background: var(--page); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #acts button, #acts a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); border-radius: 2px; text-decoration: none; }
 #acts .main { background: var(--ink); color: var(--page); }
 #acts .asked { border-color: var(--rule); color: var(--quiet); }
@@ -82,6 +83,17 @@ h1 { margin: 0 0 14px; font-size: clamp(27px, 2.75vw, 40px); line-height: 1.12; 
 .ghost em { font-style: normal; font-weight: 700; }
 .writes > .row { animation: write .45s steps(24) both; }
 @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* Two columns in a low or a narrow window. */
+@media (min-width: 1000px) and (max-width: 1199px) { #words { min-height: 212px; } }
+@media (min-width: 1000px) and (max-height: 759px) {
+  .about { padding-top: 16px; }
+  h1 { font-size: 27px; }
+  #disc { width: 140px; height: 140px; }
+  .key { margin-bottom: 10px; }
+  #words { min-height: 128px; }
+  #words p { margin-bottom: 7px; }
+}
 
 /* Below the record. */
 article { border-top: 1px solid var(--rule); padding: 30px 24px 60px; display: grid; grid-template-columns: repeat(2, minmax(0, 62ch)); gap: 12px 64px; justify-content: start; }
@@ -105,6 +117,7 @@ code { font: inherit; }
   .record { border: 0; border-top: 1px solid var(--rule); overflow: visible; }
   #say { order: 3; position: sticky; bottom: 0; z-index: 1; max-height: 60vh; overflow: auto; background: var(--page); border: 0; border-top: 3px solid var(--ink); padding: 10px 16px 12px; }
   #words { min-height: 0; }
+  #acts { position: static; margin: 0; padding: 0; }
   #words p { font-size: 16px; margin-bottom: 6px; }
   #words small { font-size: 13px; margin-bottom: 5px; }
   .row { min-height: 44px; padding: 6px 16px; }

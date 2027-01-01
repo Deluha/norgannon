@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "What web/check.mjs needs to test the page. The page itself needs none of it.",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

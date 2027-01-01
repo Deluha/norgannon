@@ -54,14 +54,38 @@ const unknown = (part) => (part.unknown ? '?' : part.fixed ?? part.value);
 /// Every line that nor reports in a copy of the record from which some lines are gone.
 /// `place` is the line of the whole record after which it is drawn, -1 before the first.
 function ghosts(json, lines, isGone) {
-  const left = lines.flatMap((_, at) => (isGone(at) ? [] : [at]));
-  const there = left.map((at) => lines[at]);
-  return json.reports.flatMap((report) => report.absent.map((absent) => {
-    insist(!absent.or && !absent.numbers, `nor is not sure what is missing: ${absent.text}`);
-    const { after, time } = about(absent, there);
-    const text = absent.parts.map(unknown).join('');
-    return { label: report.label, text, isWhole: !absent.parts.some((part) => part.unknown), place: after ? left[after - 1] : -1, time, why: report };
-  }));
+  const left = lines.flatMap((_, at) => (isGone(at) ? [] : [{ ...lines[at], at }]));
+  return json.reports.flatMap((report) => {
+    insist(report.count === report.absent.length && report.count > 0, `nor counts ${report.count} lines but shows ${report.absent.length}`);
+    return report.absent.map((absent) => {
+      insist(!absent.or && !absent.numbers, `nor is not sure what is missing: ${absent.text}`);
+      const text = absent.parts.map(unknown).join('');
+      const [lo, hi] = absent.place;
+      const ghost = { label: report.label, text, absent, left, why: report, isWhole: !absent.parts.some((part) => part.unknown),
+        // Between these two lines of the whole record nor looks for it.
+        range: [left[lo - 1]?.at ?? -1, left[hi - 1]?.at ?? lines.length] };
+      return { ...ghost, ...drawnIn(ghost) };
+    });
+  });
+}
+
+function drawnIn({ absent, left }) {
+  const { after, time, isDue } = about(absent, left);
+  return { place: left[after - 1]?.at ?? -1, time, isDue };
+}
+
+/// Two lines may be missing side by side. Then each is drawn as if the other had come back:
+/// otherwise a disc could be put back before it was heard. `later` says that the second of them
+/// belongs behind the first, if both stand after the same line.
+function besides(ghost, other) {
+  const at = ghost.left.filter((line) => line.at <= other.place).length;
+  const left = [...ghost.left.slice(0, at), { at: other.place, time: other.time, text: other.text, isOther: true }, ...ghost.left.slice(at)];
+  const [lo, hi] = ghost.absent.place;
+  const shift = (line) => (line > at ? line + 1 : line);
+  const absent = { ...ghost.absent, place: [shift(lo), shift(hi)], likely: shift(ghost.absent.likely) };
+  const { after, time, isDue } = about(absent, left);
+  const place = left[after - 1]?.at ?? -1;
+  return { ...ghost, place, time, isDue, later: place === other.place && left.slice(0, after).some((line) => line.isOther) };
 }
 
 /// Could this be the line, apart from the words that nor does not know?
@@ -88,34 +112,51 @@ async function examine(lines, numbered) {
 
   const whole = await ask(all, '--audit');
   const before = ghosts(whole, timed, () => false);
-  insist(before.length === 1 && before[0].label === 'missing', `${name} should lack exactly one line: ${JSON.stringify(before)}`);
+  insist(before.length === 1 && before[0].label === 'missing', `${name} should lack exactly one line, not ${told(before)}`);
   const [old] = before;
+  // The line after which Corrow's disc was never put back.
+  const heard = lines.findLastIndex(({ label }) => label === 'heard');
+  insist(old.text === `${texts[heard].match(/disc \d+/)[0]} put back`.replace(/^/, 'shelf: ') && old.place === heard, `${name}: ${old.text} is not what Corrow left undone`);
+  const isOld = (ghost) => ghost.label === 'missing' && ghost.text === old.text;
   const FATES = { r: 'rebuild', n: 'notice', v: 'vanish' };
   const kinds = kindsOf(texts);
+  const firstOpening = lines.findIndex(({ label }) => label === 'open');
 
   const marked = await each(texts, async (text, gone) => {
     const fate = FATES[whole.marks[gone]];
     const found = await without((at) => at === gone);
     const where = `${name}, line ${gone + 1}, "${text}", marked ${fate}`;
-    const isOld = (ghost) => ghost.label === 'missing' && ghost.text === old.text;
-    const still = found.find(isOld);
-    insist(still, `${where}: without it, the line that was missing before is no longer told`);
-    const news = found.filter((ghost) => ghost !== still);
-    const counted = news.filter((ghost) => ghost.label !== 'edge');
+    insist(found.filter(isOld).length === 1, `${where}: the line that was missing before must be told once, not ${told(found)}`);
+    const news = found.filter((ghost) => !isOld(ghost));
+    // nor mentions such a line under "not counted". The page says so, and why.
+    const isUncounted = gone === firstOpening && news.length === 1 && news[0].label === 'edge' && news[0].text === text;
+    const counted = isUncounted ? [] : news;
+    insist(counted.length === (fate === 'vanish' ? 0 : 1), `${where}: nor told ${told(counted)}`);
+
+    const line = { time: lines[gone].time, text, fate };
+    if (isUncounted) line.edge = 'uncounted';
+    else if (gone === 0 || gone === texts.length - 1) line.edge = 'edge';
+    insist(!line.edge || fate === 'vanish', `${where}: it stands at the edge`);
+
     const [ghost] = counted;
-    insist(counted.length === (fate === 'vanish' ? 0 : 1), `${where}: nor told ${JSON.stringify(counted.map((g) => [g.label, g.text]))}`);
+    let still = found.find(isOld);
     if (ghost) {
       insist(ghost.label === 'missing', `${where}: called ${ghost.label}`);
-      insist(fate === 'rebuild' ? ghost.text === text : !ghost.isWhole && fits(ghost, text), `${where}: came back as "${ghost.text}"`);
+      insist(fate === 'rebuild' ? ghost.text === text : !ghost.isWhole && fits(ghost, text) && says(ghost, kinds[gone]), `${where}: came back as "${ghost.text}"`);
+      insist(ghost.range[0] < gone && gone < ghost.range[1], `${where}: nor looks for it elsewhere`);
+      insist(ghost.place === gone - 1 && Math.abs(ghost.time - line.time) <= 1, `${where}: drawn after line ${ghost.place + 1}, at ${clock(ghost.time)}`);
+      still = besides(still, ghost);
+      line.ghost = drawn(ghost);
+      if (ghost.isDue) line.ghost.due = true;
     }
-    const line = { time: lines[gone].time, text, fate };
-    // nor mentions such a line under "not counted". The page says why it does not count.
-    const isEdge = gone === 0 || gone === texts.length - 1 || news.some((g) => g.label === 'edge');
-    if (isEdge) insist(fate === 'vanish', `${where}: it stands at the edge`);
-    if (isEdge) line.edge = true;
-    if (ghost) line.ghost = drawn(ghost);
-    if (still.place !== old.place || still.time !== old.time) line.old = drawn(still);
-    return { ...line, ...reasons(whole.held_by[gone], kinds[gone]) };
+    const isBehind = gone === heard ? still.place === heard - 1 && still.later : still.place === heard && !still.later;
+    insist(isBehind, `${where}: "${old.text}" is drawn after line ${still.place + 1}`);
+    if (still.place !== old.place || still.time !== old.time) line.old = { ...drawn(still), ...(still.later && { later: true }) };
+
+    const { reasons: habits, more } = whole.held_by[gone];
+    insist((habits.length > 0) === (fate !== 'vanish') && more < 20, `${where}: ${habits.length} reasons and ${more} more`);
+    for (const habit of habits) insist(isSound(habit, gone, kinds), `${where}: this reason is wrong: ${JSON.stringify(habit)}`);
+    return { ...line, ...reasons(habits, more, kinds[gone]) };
   });
 
   // Each visitor leaves as if he or she had never come. Corrow is no visitor.
@@ -123,31 +164,57 @@ async function examine(lines, numbered) {
   const corrow = ids.pop();
   insist(texts[lines.findIndex(({ visit }) => visit === corrow)].includes('Corrow'), 'Corrow should come last');
   const visits = await each(ids, async (id) => {
-    const isGone = (at) => lines[at].visit === id;
-    const found = await without(isGone);
-    const news = found.filter((ghost) => ghost.label !== 'edge' && ghost.text !== old.text);
-    return { id, isGone, news, old: found.find((ghost) => ghost.text === old.text) };
+    const gone = lines.flatMap(({ visit }, at) => (visit === id ? [at] : []));
+    const found = await without((at) => lines[at].visit === id);
+    const news = found.filter((ghost) => !isOld(ghost) && ghost.label !== 'edge');
+    const where = `${name}, without visit ${id}`;
+    insist(found.filter(isOld).length === 1 && found.find(isOld).place === old.place, `${where}: nor told ${told(found)}`);
+    const opening = texts[gone[0]];
+    for (const ghost of news) {
+      const isIts = news.length === 1 && ghost.label === 'missing' && fits(ghost, opening) && ghost.text.endsWith(`, visit ${id}`);
+      const isThere = ghost.range[0] < gone[0] && ghost.range[1] > gone[0] && lines.slice(ghost.place + 1, gone[0]).every(({ visit }) => !visit)
+        && (ghost.place < gone[0] || lines.slice(gone.at(-1) + 1, ghost.place + 1).every(({ visit }) => !visit));
+      insist(isIts && isThere, `${where}: nor told ${told(news)}`);
+    }
+    return { gone, news };
   });
-  // How well the missing lines are placed, for whoever changes about.mjs.
-  const back = marked.flatMap((line, at) => (line.ghost ? [{ ...line, at }] : []));
-  const drawing = { all: back.length, place: back.filter((x) => x.ghost.place === x.at - 1).length,
-    minute: back.filter((x) => x.ghost.time === x.time).length };
-  const quill = visits[2];
-  insist(quill.old && quill.old.place === old.place, `${name}: without the visit, the line that was missing before has moved`);
-  const gone = lines.flatMap((_, at) => (quill.isGone(at) ? [at] : []));
-  insist(quill.news.length === (numbered ? 1 : 0), `${name}: a whole visit was answered with ${quill.news.length} lines`);
+  const { gone, news } = visits[2];
 
-  const rule = reasonOf(old, whole, kinds);
   return {
     lines: marked,
-    old: { ...drawn(old), why: rule },
-    visit: { who: callerAt(texts, gone[0]), gone, ghosts: quill.news.map(drawn), before: callerAt(texts, gone[0] - 1, -1), after: callerAt(texts, gone.at(-1) + 1, 1) },
+    old: { ...drawn(old), why: reasonOf(old, kinds) },
+    visit: { who: callerAt(texts, gone[0]), gone, ghosts: news.map(drawn), before: callerAt(texts, gone[0] - 1, -1), after: callerAt(texts, gone.at(-1) + 1, 1) },
     visits: { all: ids.length, noticed: visits.filter((visit) => visit.news.length).length },
-    drawing,
   };
 }
 
 const drawn = ({ text, place, time }) => ({ text, place, time });
+const told = (found) => JSON.stringify(found.map(({ label, text, place }) => [label, text, place + 1]));
+
+/// Does the report have every word that lines of this kind share?
+function says(ghost, kind) {
+  let from = 0;
+  return kind.split('{?}').every((piece) => {
+    const at = ghost.text.indexOf(piece, from);
+    from = at + piece.length;
+    return at >= 0;
+  });
+}
+
+/// A reason is shown to people, so it is held against the record: the lines it rests on are near and
+/// of the kinds it names, and it counts no more than there is. What comes on a clock is counted anew.
+function isSound({ rule, because, held, of, after, before }, gone, kinds) {
+  const count = (kind) => kinds.filter((other) => other === kind).length;
+  const named = [after, before].filter(Boolean);
+  const isThere = (kind) => because.some((line) => kinds[line - 1] === kind);
+  const isNear = because.every((line) => Math.abs(line - 1 - gone) <= 60)
+    && (rule === 'between' ? named.every(isThere) : named.some(isThere));
+  const isHabit = held <= of && 20 * (of - held) <= held;
+  if (rule === 'clock' || rule === 'number') {
+    return isNear && named.every((kind) => kind === kinds[gone]) && held === of && of === count(kinds[gone]) - 1;
+  }
+  return because.length > 0 && isNear && isHabit && of <= Math.max(...named.map(count), count(kinds[gone]));
+}
 
 /// The name in the nearest opening of the door, from a line on.
 function callerAt(texts, from, step = 1) {
@@ -165,13 +232,11 @@ function kindsOf(texts) {
 }
 
 /// At most two reasons, the plainest first, and the same habit only once.
-function reasons({ reasons: all, more }, kind) {
+function reasons(all, more, kind) {
   const why = [];
   for (const one of all) {
     const say = reason(one, kind);
-    const known = why.find((other) => other.say === say);
-    if (known) more++;
-    else why.push({ say, on: one.because.map((line) => line - 1) });
+    if (!why.some((other) => other.say === say)) why.push({ say, on: one.because.map((line) => line - 1) });
   }
   why.sort((a, b) => a.say.length - b.say.length);
   return { ...(why.length && { why }), ...(more && { more }) };
@@ -179,8 +244,9 @@ function reasons({ reasons: all, more }, kind) {
 
 /// The same for the line that was missing before: nor gives its reason as a sentence with line
 /// numbers, which the page does not show. So it names the two lines beside it.
-function reasonOf({ text, why: { why, because, held, of } }, whole, kinds) {
-  insist(/stands between lines like/.test(why) && because.length === 2, `no words for this reason: ${why}`);
+function reasonOf({ text, place, why: { why, because, held, of } }, kinds) {
+  insist(/stands between lines like/.test(why) && because[0] === place + 1 && because[1] === place + 2, `no words for this reason: ${why}`);
+  insist(held < of && 20 * (of - held) <= held && why.startsWith(`${held} of ${of} times`), `this is no habit: ${why}`);
   const [after, before] = because.map((line) => kinds[line - 1]);
   return reason({ rule: 'between', after, before, held, of }, kindsOf([text])[0]);
 }
@@ -239,11 +305,6 @@ async function build() {
   const [plain, numbered] = await Promise.all([examine(lines, false), examine(lines, true)]);
   inspect(plain, false);
   inspect(numbered, true);
-
-  const { all, place, minute } = plain.drawing;
-  console.log(`Of ${all} lines that come back, ${place} stand in their own place and ${minute} have the right minute`);
-  delete plain.drawing;
-  delete numbered.drawing;
 
   const { rows, key } = plainly(plain);
   const style = `\n${read('page.css')}`;

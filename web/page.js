@@ -8,6 +8,7 @@ const found = JSON.parse($('found').textContent);
 const list = $('rows');
 const narrow = matchMedia('(max-width: 999px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
+const touch = matchMedia('(hover: none)');
 
 // One removal at a time: `gone` is null, { line }, or { visit: true }.
 let record = found.plain;
@@ -66,12 +67,12 @@ function update({ isWaiting = false, writes = false } = {}) {
   rows.forEach((item, at) => { item.hidden = isGone(at); });
   for (const item of list.querySelectorAll('.ghost')) item.remove();
   const { fresh, old } = missing();
-  const ghosts = [[old, 'old'], ...(isWaiting ? [] : fresh.map((ghost) => [ghost, 'new']))];
-  // In one place the earlier comes first, so the later is put in before it.
-  ghosts.sort(([a], [b]) => b.time - a.time);
+  const news = isWaiting ? [] : fresh.map((ghost) => [ghost, 'new']);
+  // After the same line, the one that is put in last stands first.
+  const ghosts = old.later ? [[old, 'old'], ...news] : [...news, [old, 'old']];
   for (const [ghost, age] of ghosts) {
-    const item = row('ghost', element('span', 'plus', '+'), `about ${clock(ghost.time)}`, ghost.text,
-      `Missing, about ${clock(ghost.time)}: ${ghost.text}.`);
+    const when = `${ghost.due ? 'due' : 'about'} ${clock(ghost.time)}`;
+    const item = row('ghost', element('span', 'plus', '+'), when, ghost.text, `Missing, ${when}: ${ghost.text}.`);
     item.firstChild.append(element('em', '', 'missing'));
     item.dataset.ghost = age;
     item.classList.toggle('writes', writes && age === 'new');
@@ -102,12 +103,17 @@ const scroller = () => (narrow.matches ? window : $('record'));
 
 /// The part of the window in which rows can be seen.
 function frame() {
-  if (!narrow.matches) return $('record').getBoundingClientRect();
-  return { top: 0, bottom: Math.min(innerHeight, $('say').getBoundingClientRect().top) };
+  // The sheet may be out of sight, below or above. It comes back with the rows.
+  if (narrow.matches) return { top: 0, bottom: innerHeight - $('say').offsetHeight };
+  const { top, bottom } = $('record').getBoundingClientRect();
+  return { top: Math.max(top, 0), bottom: Math.min(bottom, innerHeight) };
 }
 
 /// Brings rows into sight, if they are not: to the middle, or only as far as needed.
 function reveal(items, { isMiddle = false, glides = false } = {}) {
+  const isOut = () => items[0].getBoundingClientRect().top < frame().top || items.at(-1).getBoundingClientRect().bottom > frame().bottom;
+  // Beside the two columns, the whole page can be scrolled as well. Then it goes back first.
+  if (!narrow.matches && scrollY > 0 && isOut()) scrollTo({ top: 0, behavior: 'instant' });
   const top = items[0].getBoundingClientRect().top;
   const bottom = items.at(-1).getBoundingClientRect().bottom;
   const space = frame();
@@ -182,14 +188,19 @@ function say(words, small, acts, { isGhostly = false, isAloud = true } = {}) {
   $('words').replaceChildren(element('p', '', words), ...small.map((text) => element('small', '', text)));
   if (acts) {
     // A button that was pressed is replaced, and the focus must not get lost with it.
-    const hadFocus = $('acts').contains(document.activeElement);
+    const pressed = $('acts').contains(document.activeElement) ? document.activeElement.textContent : null;
     $('acts').replaceChildren(...acts.map(([text, act, className]) => {
       const made = element(typeof act === 'string' ? 'a' : 'button', className, text);
       if (typeof act === 'string') made.href = act;
       else [made.type, made.onclick] = ['button', act];
       return made;
     }));
-    if (hadFocus) $('acts').firstChild?.focus({ preventScroll: true });
+    if (pressed !== null) {
+      const all = [...$('acts').children];
+      const next = all.find((button) => button.textContent === pressed) ?? all[0];
+      if (next) next.focus({ preventScroll: true });
+      else focus(list.querySelector('[tabindex="0"]').parentElement);
+    }
   }
   if (isAloud) $('live').textContent = [words, ...small].join(' ');
 }
@@ -201,13 +212,14 @@ const wholeVisit = () => [buttons.visit(record.visit.who), takeVisit];
 const SAY = {
   rest(how) {
     const isNumbered = record === found.numbered;
-    const hint = narrow.matches ? STORY.rest.tap : STORY.rest.hint;
+    const hint = narrow.matches || touch.matches ? STORY.rest.tap : STORY.rest.hint;
     const acts = [...(hasRemoved || !narrow.matches ? [wholeVisit()] : []), ...(isNumbered ? [[buttons.unnumber, unnumber]] : [])];
     say(isNumbered ? STORY.rest.numbered : STORY.rest.words, [hint], acts, how);
   },
   removed(how) {
-    const { text, fate, edge } = record.lines[gone.line];
-    say(STORY.removed[fate](text), [STORY.kept[edge ? 'edge' : fate], STORY.next],
+    const { text, fate, edge, ghost } = record.lines[gone.line];
+    const kept = ghost?.due ? STORY.kept.due(clock(ghost.time)) : STORY.kept[edge ?? fate];
+    say(STORY.removed[edge === 'uncounted' ? edge : fate](text), [kept, STORY.next],
       [putBack(), wholeVisit(), [buttons.how, () => turnTo('explained'), 'link']], { isGhostly: fate !== 'vanish', ...how });
   },
   explained(how) {
@@ -237,6 +249,7 @@ const SAY = {
       small.push(STORY.corrow.last);
       acts.push([buttons.yours, '#install', 'main']);
     }
+    if (gone) acts.push(putBack());
     say(latest ? latest[1] : STORY.corrow.words, small, acts, { isGhostly: true, ...how });
   },
 };
@@ -261,7 +274,8 @@ function unmark() {
   $('disc').lastChild?.setAttribute('d', 'M0 0');
 }
 
-function preview(item) {
+/// `asks` says that a tap chose the line, so that removing it takes another.
+function preview(item, asks = narrow.matches) {
   if (busy) return;
   if (item.dataset.ghost) {
     settle({ isAloud: false });
@@ -276,8 +290,12 @@ function preview(item) {
   $('disc').lastChild.setAttribute('d', tick(at, 40, 100));
   const small = why.map(([sentence]) => found.sentences[sentence]);
   if (more) small.push(STORY.more(more));
-  const acts = [[buttons.remove, () => remove(at), 'main'], [buttons.leave, () => settle()]];
-  say(STORY.preview[edge ? 'edge' : fate], small, narrow.matches ? acts : null, { isAloud: false });
+  const leave = () => {
+    settle();
+    focus(item);
+  };
+  const acts = [[buttons.remove, () => remove(at), 'main'], [buttons.leave, leave]];
+  say(STORY.preview[edge ?? fate], small, asks ? acts : null, { isAloud: false });
 }
 
 // ---- Removing ----
@@ -383,7 +401,11 @@ list.addEventListener('pointermove', (event) => {
   pointer = { x: event.clientX, y: event.clientY };
   if (!item.classList.contains('now')) preview(item);
 });
-list.addEventListener('pointerdown', (event) => { pointer = { x: event.clientX, y: event.clientY }; });
+let isTouch = false;
+list.addEventListener('pointerdown', (event) => {
+  pointer = { x: event.clientX, y: event.clientY };
+  isTouch = event.pointerType === 'touch';
+});
 list.addEventListener('pointerleave', (event) => {
   if (!busy && !narrow.matches && event.pointerType !== 'touch') settle({ isAloud: false });
 });
@@ -392,18 +414,25 @@ list.addEventListener('click', (event) => {
   if (!item || busy) return;
   const isKey = event.detail === 0;
   if (item.dataset.ghost) choose(item);
-  else if (narrow.matches && !isKey) {
+  else if ((narrow.matches || isTouch) && !isKey) {
     stopAt(item);
-    preview(item);
+    preview(item, true);
     reveal([item]);
   } else remove(Number(item.dataset.line));
 });
 
+const SCROLLING = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Tab'];
 document.addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
+  // While a line writes itself in, no key may scroll it out of sight or take the focus elsewhere.
+  if (busy && SCROLLING.includes(event.key)) return event.preventDefault();
   const item = document.activeElement?.closest('#rows li');
   const all = visible();
   const at = all.indexOf(item);
+  // A key that is held down removes one line, not one after the other.
+  if (event.repeat && (item ? !['ArrowDown', 'ArrowUp'].includes(event.key) : /^[zg]$/i.test(event.key))) {
+    return event.key === 'Tab' ? undefined : event.preventDefault();
+  }
   const steps = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 };
   if (item && event.key in steps) {
     event.preventDefault();
@@ -423,8 +452,24 @@ document.addEventListener('keydown', (event) => {
 list.addEventListener('focusin', (event) => {
   if (!busy && !isMoved && event.target.matches(':focus-visible')) preview(event.target.closest('li'));
 });
-narrow.addEventListener('change', () => settle({ isAloud: false }));
 
+/// In one column the sheet comes after the record, for the Tab key as for the eye.
+function arrange() {
+  if (narrow.matches) document.querySelector('main').append($('say'));
+  else document.querySelector('.about').append($('say'));
+}
+// The record moves into another scroller when a tablet is turned, and the visitor with it.
+narrow.addEventListener('change', () => {
+  const hasFocus = $('say').contains(document.activeElement);
+  arrange();
+  settle({ isAloud: false });
+  if (hasFocus) $('acts').firstChild?.focus({ preventScroll: true });
+  if (!narrow.matches) scrollTo({ top: 0, behavior: 'instant' });
+  const here = list.querySelector('[data-ghost=new]') ?? list.querySelector('[tabindex="0"]').parentElement;
+  if (here !== visible()[0]) reveal([here], { isMiddle: true });
+});
+
+arrange();
 write();
 update();
 settle({ isAloud: false });

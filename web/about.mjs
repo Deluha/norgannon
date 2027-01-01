@@ -6,24 +6,31 @@
 // finding: no mark and no outcome depends on it.
 
 const median = (all) => [...all].sort((a, b) => a - b)[all.length >> 1];
+const escaped = (text) => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+const source = (line) => line.text.split(' ', 1)[0];
+/// Something that stands beside fewer of its like than one in so many is no neighbour: a bell may
+/// ring anywhere.
+const SELDOM = 20;
 
 /// `lines` are those of the damaged file, each with its `time` in minutes and its `text`, and
 /// `absent` is one entry from the JSON. Gives the number of lines before it, and the minute.
 export function about(absent, lines) {
   const [lo, hi] = absent.place;
   const [early, late] = absent.time.map((clock) => nearest(clock, lines[Math.max(lo, 1) - 1].time));
+  const isDue = early === late;
   let time = early;
-  if (early !== late) {
-    const kind = new RegExp(`^${absent.parts.map((part) => (part.fixed ? RegExp.escape?.(part.fixed)
-      ?? part.fixed.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&') : '.*')).join('')}$`);
+  if (!isDue) {
+    const kind = new RegExp(`^${absent.parts.map((part) => (part.fixed ? escaped(part.fixed) : '.*')).join('')}$`);
     const like = lines.flatMap((line, at) => (kind.test(line.text) ? [at] : []));
-    // How far its like stand from the line before them, and from the one after.
-    const sides = [
-      { from: lines[absent.likely - 1], way: 1, all: like.filter((at) => at > 0).map((at) => lines[at].time - lines[at - 1].time) },
-      { from: lines[hi - 1], way: -1, all: like.filter((at) => at + 1 < lines.length).map((at) => lines[at + 1].time - lines[at].time) },
-    ].filter((side) => side.from && side.all.length).map((side) => {
-      const usual = median(side.all);
-      return { time: side.from.time + side.way * usual, steady: side.all.filter((x) => x === usual).length / side.all.length };
+    const sides = [1, -1].flatMap((way) => {
+      // How far its like stand from the line before them, or from the one after, and what that is.
+      const pairs = like.filter((at) => lines[at - way]).map((at) => [source(lines[at - way]), Math.abs(lines[at].time - lines[at - way].time)]);
+      const isNeighbour = (line) => pairs.filter(([name]) => name === source(line)).length * SELDOM >= pairs.length;
+      // Before it, the last line in its place that is such a neighbour. Behind it, the end of its place.
+      const from = way > 0 ? lines.slice(Math.max(lo - 1, 0), hi - 1).findLast(isNeighbour) : lines[hi - 1];
+      if (!pairs.length || !from) return [];
+      const usual = median(pairs.map(([, distance]) => distance));
+      return [{ time: from.time + way * usual, steady: pairs.filter(([, distance]) => distance === usual).length / pairs.length }];
     });
     sides.sort((a, b) => b.steady - a.steady);
     if (sides.length) time = Math.min(Math.max(sides[0].time, early), late);
@@ -32,7 +39,7 @@ export function about(absent, lines) {
   let [first, last] = [lo, hi - 1];
   while (first < last && lines[first].time < time) first++;
   while (last > first && lines[last - 1].time > time) last--;
-  return { after: Math.min(Math.max(absent.likely, first), last), time };
+  return { after: Math.min(Math.max(absent.likely, first), last), time, isDue };
 }
 
 /// A clock reads the same every day. This is the minute nearest to another that is known.
