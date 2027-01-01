@@ -312,6 +312,13 @@ fn thousands(number: u64) -> String {
 /// A JSON string. JSON is often printed in a terminal, so what is hostile there is escaped too.
 fn push_json(out: &mut String, text: &str) {
     out.push('"');
+    let is_plain = |byte: u8| matches!(byte, b' '..=b'~') && byte != b'"' && byte != b'\\';
+    if text.bytes().all(is_plain) {
+        // Nearly every text is.
+        out.push_str(text);
+        out.push('"');
+        return;
+    }
     for c in text.chars() {
         match c {
             '"' => out.push_str("\\\""),

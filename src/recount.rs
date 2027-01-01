@@ -106,35 +106,32 @@ impl Evidence {
         accounts: &Accounts,
         seed: Seed,
     ) -> Evidence {
-        let speaks = |rule: &Rule| {
-            let account = accounts.get(rule).filter(|_| !rule.family.is_rhythm());
-            account.filter(|account| account.label(rule.family) == Some(Label::Missing))
-        };
         let mut gaps: Map<Rule, Vec<Ghost>> = seed.map();
         for ghost in ghosts.into_iter().flatten().filter(|ghost| !ghost.rule.family.is_rhythm()) {
             gaps.entry(place(&ghost.rule)).or_default().push(*ghost);
         }
-        // For each rule also how many of its lines have been seen.
-        let mut lines: Map<Rule, (u32, Vec<u32>)> = seed.map();
-        for guard in guards.iter().filter(|guard| guard.holds) {
-            let rule = guard.ghost.rule;
-            let Some(account) = speaks(&rule) else { continue };
-            let (seen, kept) = lines.entry(rule).or_default();
-            let is_named = guard.ghost.names(model.kinds.of(guard.line), &model.kinds);
-            if !is_named || kept.last() == Some(&guard.line) {
-                continue;
+        // For each rule also how many of its lines to pass over each time, and how many it has shown.
+        let mut lines: Map<Rule, (u32, u32, Vec<u32>)> = seed.map();
+        for (rule, account) in accounts.iter().filter(|(rule, _)| !rule.family.is_rhythm()) {
+            if account.label(rule.family) == Some(Label::Missing) {
+                // Some of them will not be guarded any more, so keep more than the rule needs.
+                let most = 4 * price(rule.family, account.ghosts + 1);
+                let most = u32::try_from(most).unwrap_or(u32::MAX);
+                lines.insert(*rule, (account.guards.div_ceil(most), 0, Vec::new()));
             }
-            // Twice what the rule needs, and the rest only to have some to choose from.
-            let most = 2 * price(rule.family, account.ghosts + 1) + u64::from(MOST_COUNTED_ANEW);
-            let one_of = u64::from(account.guards).div_ceil(most);
-            if u64::from(*seen) % one_of == 0 {
-                kept.push(guard.line);
-            }
-            *seen += 1;
         }
-        let lines = lines.into_iter().map(|(rule, (_, lines))| (rule, lines));
+        for guard in guards.iter().filter(|guard| guard.holds) {
+            let Some((one_of, seen, kept)) = lines.get_mut(&guard.ghost.rule) else { continue };
+            let is_named = guard.ghost.names(model.kinds.of(guard.line), &model.kinds);
+            if is_named && kept.last() != Some(&guard.line) {
+                if *seen % *one_of == 0 {
+                    kept.push(guard.line);
+                }
+                *seen += 1;
+            }
+        }
         let mut by_rule: Map<Rule, Vec<u32>> = seed.map();
-        by_rule.extend(lines);
+        by_rule.extend(lines.into_iter().map(|(rule, (_, _, lines))| (rule, lines)));
         Evidence { gaps, lines: by_rule }
     }
 

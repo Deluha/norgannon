@@ -463,6 +463,9 @@ fn fixed_letters(kinds: &Kinds, kind: Kind, is_vague: bool) -> usize {
 }
 
 fn letters(text: &[u8]) -> usize {
+    if text.is_ascii() {
+        return text.iter().filter(|byte| byte.is_ascii_alphabetic()).count();
+    }
     let chars = text.utf8_chunks().flat_map(|chunk| chunk.valid().chars());
     chars.filter(|c| c.is_alphabetic()).count()
 }

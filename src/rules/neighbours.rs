@@ -448,10 +448,14 @@ impl<'m> Neighbours<'m> {
         ends: [Kind; 3],
         lost: Option<(u32, Kind)>,
     ) -> [Option<(Spot, Ghost)>; 4] {
-        FAMILIES.map(|family| self.judge_by(family, gap, at, before, ends, lost))
+        // While a whole group is tried, no other loss is imagined.
+        let line = lost.map(|(line, _)| line);
+        let gone = line.as_ref().map_or(self.gone, core::slice::from_ref);
+        FAMILIES.map(|family| self.judge_by(family, gap, at, before, ends, lost, gone))
     }
 
-    /// The same, by one of the rules.
+    /// The same, by one of the rules. `gone` are all the lines that are not there, the lost one too.
+    #[allow(clippy::too_many_arguments, reason = "the same as above, and one more")]
     fn judge_by(
         &mut self,
         family: Family,
@@ -460,6 +464,7 @@ impl<'m> Neighbours<'m> {
         before: Option<u32>,
         ends: [Kind; 3],
         lost: Option<(u32, Kind)>,
+        gone: Gone,
     ) -> Option<(Spot, Ghost)> {
         let [z, a, b] = ends;
         if a == NONE || b == NONE || family == Family::BetweenAfterTwo && z == NONE {
@@ -471,17 +476,6 @@ impl<'m> Neighbours<'m> {
         });
         let best = self.best(spot, loss, Excuse::Given)?;
         let line = lost.map(|(line, _)| line);
-        let mut more = Vec::new();
-        let gone = match (line, self.gone) {
-            (None, gone) => gone,
-            (Some(_), []) => line.as_slice(),
-            (Some(line), gone) => {
-                more.extend(gone);
-                more.push(line);
-                more.sort_unstable();
-                &more[..]
-            }
-        };
         if !self.is_due(family, gap, best.kind, [a, b], loss, gone) {
             return None;
         }
@@ -517,7 +511,8 @@ impl<'m> Neighbours<'m> {
             let hole = table.around(group, right, &model.kinds, self.gone, marks);
             let Some(hole) = hole else { continue };
             let gap = self.gap(rule.grouping, group, hole.left, hole.right);
-            let found = self.judge_by(rule.family, &gap, hole.at, hole.before, hole.ends, None);
+            let found =
+                self.judge_by(rule.family, &gap, hole.at, hole.before, hole.ends, None, self.gone);
             if let Some((spot, ghost)) = found.filter(|(_, ghost)| ghost.rule == rule) {
                 *self.suspects.entry(spot).or_default() += 1;
                 ghosts.push(ghost);
@@ -528,16 +523,17 @@ impl<'m> Neighbours<'m> {
         self.hopeless.clear();
         let mut guards = 0;
         let enough = enough(ghosts.len() as u32);
+        // The lines that are gone, and one more at a time.
+        let mut gone = self.gone.to_vec();
         for &line in lines.iter().filter(|&&line| !is_gone(self.gone, line)) {
             if guards >= enough {
                 break;
             }
+            let its_place = gone.partition_point(|&other| other < line);
+            gone.insert(its_place, line);
             let places = model.groups.places(line).iter().filter(|x| x.grouping == rule.grouping);
             let whole = (rule.grouping == 0).then_some(0);
             let is_guarded = places.map(|x| x.group).chain(whole).any(|group| {
-                let mut gone = self.gone.to_vec();
-                gone.push(line);
-                gone.sort_unstable();
                 // Whether the group is complete is judged with this line still there.
                 let marks = table.marks_without(group, &model.kinds, self.gone);
                 let hole = table.around(group, Some(line), &model.kinds, &gone, marks);
@@ -550,13 +546,15 @@ impl<'m> Neighbours<'m> {
                 };
                 let gap = self.gap(rule.grouping, group, hole.left, hole.right);
                 let lost = Some((line, next));
-                let found = self.judge_by(rule.family, &gap, hole.at, hole.before, hole.ends, lost);
+                let found =
+                    self.judge_by(rule.family, &gap, hole.at, hole.before, hole.ends, lost, &gone);
                 let holds = gap.lo <= line + 1 && line < gap.hi;
                 let kinds = &model.kinds;
                 let is_right =
                     |ghost: &Ghost| ghost.rule == rule && ghost.names(kinds.of(line), kinds);
                 holds && found.is_some_and(|(_, ghost)| is_right(&ghost))
             });
+            gone.remove(its_place);
             guards += u32::from(is_guarded);
         }
         (ghosts, guards)
