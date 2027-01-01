@@ -8,18 +8,19 @@ A CI job goes red, and the reason is a step that never ran. Most tools that comp
 
 It does not use the engine's kinds of line. When lines were compared by kind, or with all their numbers hidden, six tests that never ran became a single line, `case_#`. So `--like` compares the text itself and hides only what always varies.
 
-A working script is in [`research/compare/`](../research/compare/). Read it for behaviour.
+Built in session 5: `src/like.rs`, `src/like/names.rs` and `src/screen/like.rs`. The planning session tried the method with a script, which the program has replaced. To see it: `git checkout a1ac7cc -- research/compare`.
 
 ## 1. Preparing a line
 
 Apply these in order. The result is the line's **name**.
 
-1. Remove colour codes and the timestamp. `gh run view --log` writes job, tab, step, tab, time: keep the job and the step.
-2. Replace what always varies: other full timestamps, UUIDs, hex strings of eight or more characters that contain a digit, seven-character ones that mix digits and letters (short commit hashes), and `0x...`.
+1. Remove colour codes and the timestamp. `gh run view --log` writes job, tab, step, tab, time: keep the job and the step. Each line is asked by itself whether it begins with a time, so that no line depends on another.
+2. Replace what always varies: other full timestamps, UUIDs, hex strings of seven or more characters that contain a digit, and `0x...`. A short commit hash has seven characters, and one in 27 of them has digits only. GitHub writes some paths with every mark escaped, so `\-` counts as `-` in a UUID.
 3. Remove a bracketed duration completely, with the spaces before it: `(12ms)` or `(in 3s)`. Test runners print one only when a test is slow.
 4. Replace every other duration. `1m 3s` is one duration, so that a step crossing one minute does not look new.
 5. Replace percentages **together with the spaces before them**, so that `[ 99%]` equals `[100%]`.
 6. Replace parallel worker labels such as `[gw3]`, and squeeze runs of spaces into one.
+7. Replace the last word of a line `Region: westus2`. GitHub begins its log with the place of the machine, and that changes from run to run.
 
 The line's **shape** is its name with every run of digits hidden.
 
@@ -40,10 +41,19 @@ Comparing line by line only makes sense for a job that does the same thing every
 The first version asked how much of the *checked* log was familiar. That fails when it matters most: 500 new lines from a stack trace brought a broken run down to 14%, and the comparison was dropped.
 
 - **With one good run**, compare it with the checked log in the same way, but leave out whatever the checked log has after the last line they share.
-- **Below 80%**, compare habits instead: learn the ordinary rules of [engine.md](engine.md) from the good files, keep those that would be allowed to speak there, and apply them to the checked file. Label everything unusual, and say so: `The good runs share only 46% of their lines, so nor compared habits, not lines.` This part is not in the script and has hardly been tested.
-- **A log of something else.** If the good runs do repeat each other, but the checked log shares under 20% with every one of them, say that, and stop with exit code 2. Never ask this of service logs: quarters of one and the same OpenSSH log share 0% of their lines.
+- **Below 80%**, compare habits instead: learn the ordinary rules of [engine.md](engine.md) from the good files, keep those that would say *missing* there, and apply them to the checked file. Label everything unusual, and say so: `The good runs share only 46% of their lines, so nor compared habits, not lines.` Section 2.1 says how.
+- **A log of something else.** One good run cannot tell a log of something else from a job that never repeats itself, so it compares habits then. With two or more, if the good runs do repeat each other, but the checked log shares under 20% with every one of them, say that, and stop with exit code 2. Never ask this of service logs: quarters of one and the same OpenSSH log share 0% of their lines.
 
 Never make this a flag that users can get wrong. Line by line, service logs gave 20 to 302 false reports. One Hadoop sample passed the test and still gave 302, which is why the number of printed blocks is capped.
+
+### 2.1 Comparing habits
+
+The checked log and the good runs are read as one text, the checked log first. So its lines keep their numbers, and all files have the same kinds of line and the same keys.
+
+- What a rule guards, and how often it fails, is counted in the good runs only. So a habit that failed 60 times in the checked log is still a habit.
+- What follows what is counted in the good runs too. A pair that only the checked log has counts once. Each rule leaves out one pair for the gap it looks at, so it must find one. Before this was done, a log that had lost half of the lines of one kind was told that nothing was unusual.
+- Nothing is said about a gap that reaches into the next file, nor about a group that may simply go on after the end of the checked log.
+- Nothing is promised.
 
 ## 3. What the good runs require
 
@@ -55,19 +65,21 @@ Take each line of the first good run:
 
 If every good run has the same count, require that count. If the counts differ, require one.
 
+Only a line whose count can fall short is *required* on the screen and promised by `--audit`: if the good runs have a line two and three times, the loss of one copy says nothing. A promise also needs that no new line could pass for the changed form of this one (section 4, rule 2), and that the log would still count as one of the same job.
+
 Ignore order completely. Two clean runs of the same build gave 25 to 43 false lines when order was compared, and thousands with parallel tests.
 
 ## 4. What is absent
 
 1. A required name or shape that falls below its count is short by the difference. Take away from a shape what its names already explain.
 2. **Changed, not missing.** A line of the checked log that no good run has may excuse *one* missing copy, if the two differ only in their numbers. A version such as `1.2.3` counts as one number. `running 36 tests` became `running 30 tests`. A new line whose shape is itself required excuses nothing.
-3. A name or shape with no copy left is **gone**. Join gone lines that stand next to each other in the first good run, allowing a gap of one line. Run on over a line after them that is merely short, such as `##[endgroup]`.
+3. A name or shape with no copy left is **gone**. Join gone lines that stand next to each other in the first good run, allowing a gap of one line. Take in a line between or behind them that is merely short, such as `##[endgroup]`.
 4. Title each block with its first gone line that occurs only once in the good run. Never use a repeated line.
 5. Join blocks by file: find a file name or path that is mentioned on at least three lines, all of them gone, and join the blocks where most lines mention it, if there are two or more. A test file that never ran went from 17 scattered places to one item, `tests/test_chain.py`.
 6. **Stopped early.** Match the two logs copy by copy, from the front. Everything required after the last match is one block, but only if at least one of those lines is gone, not merely short.
 7. Report what is left as `1 of 3 copies did not come`.
 8. Print the ten largest blocks, three lines each, then `and N more places`.
-9. In a missing line, print everything that section 1 replaces or removes as `{?}`, unit included: `applied 0042_ledger ({?})`. The script prints the good run's own number there, as if it were known.
+9. In a missing line, print everything that section 1 replaces or removes as `{?}`, unit included: `applied 0042_ledger ({?})`. If the good runs do not agree on the numbers of a line, they are all `{?}`: `added {?} packages in {?}`.
 
 With two or more good runs, also check each one against the others and say how often they disagree: `The good runs share 98% of their lines and differ in 3 places.` That tells the reader how much noise to expect.
 
@@ -131,6 +143,7 @@ logfold was judged by reading its documentation and source, not by running it. S
 - **Asking the checked log whether it is familiar.** See section 2.
 - **Hiding whole words that contain a digit** when looking for changed lines. It paired unrelated tests such as `test_a[x1]` and `test_b[y2]`, and hid 78 absent tests as "changed". Hide the digits only.
 - **Letting one new line excuse every missing copy.** One for one.
+- **Equal lines in different words.** A shape may be required although some lines of it are required by name. When a line of the shape is lost, but only the named ones are in the first good run, it must still be counted. A test with 20,000 made-up runs found this, and four other ways to break a promise, before any build did.
 - **Good runs with a different cache.** A run that started with an empty one lists downloads that later runs skip. With one good run they look missing. Keep such a run as a test.
 - **Good runs from the same commit** share hashes and package counts, so these look constant. Suggest good runs from different commits.
 - **More good service logs do not always help.** OpenSSH got worse with five, because its traffic changes character.

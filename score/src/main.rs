@@ -30,6 +30,7 @@ cargo score --line FILE:N      delete one line and explain what came of it
 cargo score --like FOLDER      compare recorded builds with each other, and with lines deleted from
                                them. score/runs/record.sh records such a folder. With --every,
                                each line is deleted, and not only 100 of each run
+cargo score --habits           compare quarters of service logs, in which no two lines are alike
 
 FILE is a name from the scoreboard, small:300-340 for small logs with other seeds, or the path
 of a log. Without one, all are measured. A line may also be asked for as small/chain-3:17.";
@@ -45,6 +46,7 @@ fn main() -> ExitCode {
         ["--fetch"] => corpus::fetch().map(|()| true),
         ["--check"] => check(),
         ["--line", which] => explain(which),
+        ["--habits"] => runs::habits(),
         ["--like", folder] => {
             runs::run(folder.as_ref(), runs::Effort { single: 100, several: 10, traces: 3 })
         }

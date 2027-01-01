@@ -480,6 +480,63 @@ fn print_row(name: &str, tally: &Tally) {
     );
 }
 
+/// Quarters of service logs, each compared with the two after it: `cargo score --habits`. How many
+/// lines are called unusual in the untouched quarter, and how many of 100 deleted ones are noticed?
+pub fn habits() -> Result<bool, String> {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files: Vec<PathBuf> = Vec::new();
+    for name in ["postgres", "redis", "php", "git", "auth", "checkout"] {
+        files.push(folder.join("files").join(format!("{name}.log")));
+    }
+    for name in ["OpenSSH", "Spark", "Hadoop", "OpenStack", "Linux", "Apache", "HDFS", "Zookeeper"]
+    {
+        files.push(folder.join("fetched").join(format!("{name}_2k.log")));
+    }
+    println!(
+        "{:<14} {:>6} {:>8} {:>16} {:>14}",
+        "file", "lines", "shared", "said, untouched", "noticed"
+    );
+    let rows = in_parallel(files.len(), |at| -> Result<String, String> {
+        let name = files[at].file_stem().unwrap().to_string_lossy().into_owned();
+        let Ok(file) = fs::read(&files[at]) else {
+            return Ok(format!("{name:<14} not there: cargo score --fetch"));
+        };
+        let all = lines(&file);
+        let size = all.len() / 4;
+        let quarter = |nth: usize| joined(all[nth % 4 * size..][..size].iter().copied());
+        let quarters = [0, 1, 2, 3].map(quarter);
+        let mut random = Random::named(&name);
+        let (mut told, mut noticed, mut refused, mut shared) = (0, 0, 0, Vec::new());
+        for nth in 0..4 {
+            let good = [1, 2].map(|step| &quarters[(nth + step) % 4][..]);
+            let Ok(said) = compare(&quarters[nth], &good, false) else {
+                refused += 1;
+                continue;
+            };
+            told += said.told();
+            shared.push(said.json["like"]["shared_percent"].as_u64().unwrap());
+            let all = lines(&quarters[nth]);
+            for _ in 0..25 {
+                let gone = random.index(all.len());
+                let rest = joined(all[..gone].iter().chain(&all[gone + 1..]).copied());
+                noticed += u64::from(compare(&rest, &good, false)?.told() > said.told());
+            }
+        }
+        let shared = match (shared.iter().min(), shared.iter().max()) {
+            (Some(least), Some(most)) => format!("{least}-{most}%"),
+            _ => "-".into(),
+        };
+        let tried = (4 - refused) * 25;
+        let note = if refused > 0 { format!("  {refused} refused") } else { String::new() };
+        let noticed = share(noticed, tried);
+        Ok(format!("{name:<14} {:>6} {shared:>8} {told:>16} {noticed:>14}{note}", 4 * size))
+    });
+    for row in rows {
+        println!("{}", row?);
+    }
+    Ok(true)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

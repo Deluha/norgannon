@@ -30,6 +30,7 @@ The brief was open: anything original, loosely inspired by Norgannon, the titan 
 | `--like` compares text and hides only what always varies | Comparing kinds of line hid which test never ran | Reusing the engine |
 | `--like` compares line by line only if the good runs repeat each other | Asking whether the broken run looks familiar fails when it prints a long stack trace, which is when it is needed | Measuring the checked log |
 | With one good run, reports are "unusual" and exit 0; with two, "missing" and exit 1 | One run cannot tell always from once | Demanding three runs |
+| If the good runs do not repeat each other, their habits are counted without the checked log | A log that lost half the lines of one kind would otherwise count as proof that the habit does not hold | Learning from all files together |
 | Tables have their own method | In a table every row is the same kind, so neighbours say nothing | Treating rows as log lines |
 | `--lines` reads a CSV as plain lines | Deciding what a file is can go wrong, and the user must be able to correct it | Guessing without a way out |
 | One line of advice instead of a `harden` command | The answer is always the same: start each line with a running number | A command that simulates changes |
