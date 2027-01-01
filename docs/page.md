@@ -162,9 +162,10 @@ Here the missing lines come first and the audit second, because what is missing 
 | Not text | "This does not look like text. Compressed files need unpacking first." |
 | Too large | "This page stops at 50 MB. The command goes further." with the install command and `nor yourfile.log`. 50 MB are 50,000,000 bytes |
 | Crashed | "The engine stopped. Your file is untouched and went nowhere. The command may manage it." |
+| The same with more than 200,000 lines | "The engine stopped. So many lines need more memory than a page can have. ..." |
 | Unreadable, such as a folder | "Your browser could not read this." |
 
-Buttons: **Copy the report** (the same text as the command, byte for byte), **Show the picture**, **Open another**, **Back to the sample**. Every line is audited, at any size the page accepts.
+Buttons: **Copy the report** (the same text as the command, byte for byte), **Show the picture**, **Open another**, **Back to the sample**. Every line is audited, or nothing is shown: the engine has 4 GB at most, as every WebAssembly has. A log of 50 MB with 1.1 million lines takes 2.2 GB. One with 1.2 million short lines and three lines for each job needs more than there is, and the page says so.
 
 **Removing a line** works as in the sample, with plain wording. The mark is the promise of the real engine. Then the engine reads a copy without that line from nothing, and the page compares: it says that the mark was right, that it noticed more than it had promised, or that nor broke its word and should be reported. In a CSV the whole row goes, also if it stands on several lines. The header stays.
 
@@ -231,11 +232,20 @@ The policy alone is not enough. [`web/leak.mjs`](../web/leak.mjs) opens a log in
 | `top.location`, `window.open`, a link | nothing | nothing | the line | nothing | the line |
 | WebRTC | nothing | nothing | nothing | the line | the line |
 
-About thirty further ways are tried as well, from a font to a WebRTC connection borrowed from another frame. None gets out.
+32 further ways are tried as well, from a font to a WebRTC connection borrowed from another frame. None gets out with all three locks, and 31 of them do with none.
 
-**The gap that is left.** A page can hint to its browser that it will soon need another address, and no lock known to us covers such hints. In an ordinary window of Chromium, `<link rel="preconnect">` opens a connection to the computer that it names, and `<link rel="prerender">` even asks that computer for a page, so a whole line gets out in the address. The browser also connects first and refuses afterwards when a page tries to go to another address. The name of a computer is enough to carry a piece of a file. Private windows and the browsers of a test ignore the hints, which is why the planning session did not see this.
+**The gap that is left.** No lock known to us closes it. Measured in the full Chromium 159:
 
-So the page does not promise what it cannot keep. Section 5 says "your browser blocks every usual way to try", the text below the record names the gap, and `web/leak.mjs` fails if those words disappear. What stands against it is that the page has no such hint: the policy allows only the one script whose sum it knows, and `web/check.mjs` looks through that script for anything of the kind. Whoever wants more can disconnect first.
+| What a page does | What the other computer sees |
+|---|---|
+| Goes to another address: `location.href`, a link, a refresh, a nested frame, a download | A connection, before the policy refuses |
+| `<link rel="preconnect">` | A connection, in an ordinary window |
+| `<link rel="dns-prefetch">` | Nothing, but its name is looked up |
+| `<link rel="prerender">` | A request with the whole address, so with a whole line of the file. In a private window as well |
+
+The name of a computer is enough to carry a piece of a file. The small Chromium that tests start by themselves ignores the hints, which is why the planning session did not see this.
+
+So the page does not promise what it cannot keep. Section 5 says "your browser blocks every usual way to try", the text below the record names the gap, and `web/leak.mjs` fails if those words disappear. What stands against it is that the page does none of this: the policy allows only the one script whose sum it knows, and `web/check.mjs` looks through that script for anything of the kind. Whoever wants more can disconnect first.
 
 - The page is one HTML file, with the engine inside it, packed with LZMA and written as base64 text. It also works saved to disk and opened offline.
 - **The page around the frame has no script.** It holds the plain record for browsers without scripts, and everything with a link in it: Install and Source. A link inside the frame does not open.

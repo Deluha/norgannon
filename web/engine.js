@@ -14,8 +14,9 @@ function engine(port) {
   let nor = null;
 
   const ask = (what, line = 0) => {
-    const length = nor.ask(what, line);
-    return words.decode(new Uint8Array(nor.memory.buffer, nor.output(), length));
+    // Above 2 GB a place in the memory comes as a negative number.
+    const length = nor.ask(what, line) >>> 0;
+    return words.decode(new Uint8Array(nor.memory.buffer, nor.output() >>> 0, length));
   };
 
   /// Where each line from `first` to `last` begins and ends. UTF-16 has two bytes for a line end.
@@ -57,7 +58,7 @@ function engine(port) {
     let bytes = new Uint8Array(file);
     if (gone) bytes = cut(bytes, gone);
     const called = new TextEncoder().encode(name);
-    const room = nor.input(called.length, bytes.length);
+    const room = nor.input(called.length, bytes.length) >>> 0;
     const memory = new Uint8Array(nor.memory.buffer);
     memory.set(called, room);
     memory.set(bytes, room + called.length);

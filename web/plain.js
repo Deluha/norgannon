@@ -24,6 +24,7 @@ export const PLAIN = {
   about: (name, lines) => `${name}, ${counted(lines, 'line')}`,
   missing: (n, what) => `${counted(n, what)} ${n === 1 ? 'looks' : 'look'} missing.`,
   none: 'Nothing looks missing.',
+  odd: (n) => `Nothing is missing for certain, but ${n === 1 ? 'one thing is' : `${figure(n)} things are`} unusual.`,
   covers: (percent, what) => `That covers the ${percent} of ${what}s I can defend. I cannot speak for the rest.`,
   unusual: 'What is marked unusual may have a good reason.',
   nothing: 'I found no habit strong enough to use.',
@@ -39,7 +40,11 @@ export const PLAIN = {
   labels: { missing: 'missing', unusual: 'unusual', edge: 'not counted' },
   many: (n, what) => `(${counted(n, what)})`,
   others: (n) => `and ${figure(n)} more like it`,
-  silent: '(silent)',
+  /// As on the screen of the command, which rounds in the same way.
+  silent(ms) {
+    const [unit, name] = [[3_600_000, 'hour'], [60_000, 'minute'], [1000, 'second']].find(([size], at) => at === 2 || ms >= 2 * size);
+    return `(silent for ${counted(Math.floor((ms + unit / 2) / unit), name)})`;
+  },
   more: (n) => `And ${figure(n)} more. Copy the report to see the rest.`,
   audit: (what) => `If any one ${what} were deleted:`,
   marks: {
@@ -67,7 +72,7 @@ export const PLAIN = {
   },
   rest: {
     words: 'Choose a line.',
-    hint: 'Point at one to see what holds it. Click to remove it here. Your file is never changed.',
+    hint: 'Point at one to see what holds it. Click to remove it here. Arrow keys and Enter work too, Z puts it back, and G goes to the next missing line. Your file is never changed.',
     tap: 'Tap one to see what holds it, and to remove it here. Your file is never changed.',
   },
   preview: {
@@ -76,6 +81,8 @@ export const PLAIN = {
     vanish: 'Remove this and I would never know.',
     row: 'Remove this and I would put it back.',
   },
+  /// What the command calls {?}, and itself `nor`.
+  plainly: (text) => text.replaceAll('{?}', '...').replaceAll('nor would', 'I would'),
   edge: 'It stands at the edge of the file. I need something on both sides.',
   header: 'This is the header. It names the columns, so it stays.',
   blank: 'This line is no row of the table, so it stays.',
@@ -91,6 +98,7 @@ export const PLAIN = {
     row: (line) => `You removed line ${figure(line)}. I have put it back.`,
     notice: (line) => `You removed line ${figure(line)}. I know that something is gone, but not all it said.`,
     vanish: (line) => `You removed line ${figure(line)}, and I have nothing to say. I would never know.`,
+    uncounted: (line) => `You removed line ${figure(line)}. One may be missing there, but I do not count it.`,
     better: (line) => `You removed line ${figure(line)}. I noticed, although I had not promised it.`,
     broken: (line) => `You removed line ${figure(line)}. I had promised to notice, and I did not.`,
   },
@@ -98,11 +106,13 @@ export const PLAIN = {
     rebuild: 'The mark was right.',
     notice: 'A question mark is a part I cannot know. The mark was right.',
     vanish: 'The mark was right.',
+    uncounted: 'It stands at the edge of the file. I need something on both sides. The mark was right.',
     better: 'A mark promises the least that I would do.',
     broken: 'That is a fault in nor. Please report it where the source is, if you may share such a file.',
   },
   next: 'Remove another and this one goes back first. Your file is untouched.',
   found: 'You did not remove this. It is not in your file.',
+  uncounted: 'It may just fall outside the file, so I do not count it.',
   because: (lines) => `This rests on ${lines.length > 1 ? `lines ${lines.slice(0, -1).map(figure).join(', ')} and` : 'line'} ${figure(lines.at(-1))}.`,
   copied: 'Copied. It is the same text that the command prints.',
   uncopied: 'Your browser did not let me copy. Select the text here instead.',
@@ -119,6 +129,7 @@ export const PLAIN = {
     large: ['This page stops at 50 MB.', 'The command goes further.'],
     without: ['This needs WebAssembly, which this browser has not started.', 'The command-line tool does the same job.'],
     stopped: ['The engine stopped.', 'Your file is untouched and went nowhere. The command may manage it.'],
+    heavy: ['The engine stopped.', 'So many lines need more memory than a page can have. Your file is untouched and went nowhere. The command can manage it.'],
     unread: ['Your browser could not read this.', 'It may be a folder, or it was moved or changed meanwhile. Your file is untouched.'],
   },
   install: 'cargo install --git https://github.com/deluha/norgannon norgannon',

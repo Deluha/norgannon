@@ -29,7 +29,9 @@ process.on('exit', () => rmSync(TEMP, { recursive: true, force: true }));
 
 const figure = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 /// A reason of the command, as the page writes it: a sentence begins with a capital letter.
-const sentence = (why) => why.replace(/^./u, (c) => c.toUpperCase());
+/// It writes `...` for the {?} of the command, and speaks of itself as `I`.
+const plainly = (text) => text.replaceAll('{?}', '...').replaceAll('nor would', 'I would');
+const sentence = (why) => plainly(why).replace(/^./u, (c) => c.toUpperCase());
 /// `This rests on line 7.`, `lines 7 and 8.`, `lines 7, 8 and 9.`
 const restsOn = (lines) => {
   const all = lines.map(figure);
@@ -41,6 +43,7 @@ const SAYS = {
   stays: 'It stays in this tab. This page sends nothing, and your browser blocks every usual way to try. Disconnect first if you would rather check than trust.',
   missing: (n, what) => `${counted(n, what)} ${n === 1 ? 'looks' : 'look'} missing.`,
   none: 'Nothing looks missing.',
+  odd: (n) => `Nothing is missing for certain, but ${n === 1 ? 'one thing is' : `${figure(n)} things are`} unusual.`,
   covers: (share, what) => `That covers the ${share} of ${what}s I can defend. I cannot speak for the rest.`,
   nothing: 'I found no habit strong enough to use.',
   silence: 'I cannot defend any line of this file, so my silence means nothing here.',
@@ -51,6 +54,7 @@ const SAYS = {
   only: 'nor reads one file at a time. This is the first one.',
   rest: 'Choose a line.',
   found: 'You did not remove this. It is not in your file.',
+  uncounted: 'It may just fall outside the file, so I do not count it.',
   header: 'This is the header. It names the columns, so it stays.',
   copied: 'Copied. It is the same text that the command prints.',
 };
@@ -67,12 +71,14 @@ const REMOVED = {
   half: (n) => `You removed line ${figure(n)}. I know that something is gone, but not all it said.`,
   empty: (n) => `You removed line ${figure(n)}, and I have nothing to say. I would never know.`,
   row: (n) => `You removed line ${figure(n)}. I have put it back.`,
+  uncounted: (n) => `You removed line ${figure(n)}. One may be missing there, but I do not count it.`,
   better: (n) => `You removed line ${figure(n)}. I noticed, although I had not promised it.`,
 };
 const KEPT = {
   full: 'The mark was right.',
   half: 'A question mark is a part I cannot know. The mark was right.',
   empty: 'The mark was right.',
+  uncounted: 'It stands at the edge of the file. I need something on both sides. The mark was right.',
   better: 'A mark promises the least that I would do.',
 };
 const NEXT = 'Remove another and this one goes back first. Your file is untouched.';
@@ -120,12 +126,19 @@ const wide = (text, isLittle) => {
   return isLittle ? bytes : bytes.swap16();
 };
 const EVIL = ['open <script>window.hacked = 1</script><b>x</b>', 'shut <img src=x onerror="window.hacked=1"> \u202egol.\u2066 \x07\x1b]0;evil\x07 \u200b&amp;'];
+const shuffled = (text) => {
+  const [head, ...rows] = String(text).trimEnd().split('\n');
+  const turn = (row) => [...row].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 99991, 7);
+  return `${[head, ...rows.sort((a, b) => turn(a) - turn(b) || (a < b ? -1 : 1))].join('\n')}\n`;
+};
 const MADE = {
   'colours.log': jobs(300, [101], (job, isEnd) => `\x1b[3${isEnd ? 2 : 6}mINFO\x1b[0m job ${job} ${isEnd ? 'done' : 'started'}`, '\r\n'),
   'little.log': wide(jobs(300, [101], (job, isEnd) => `caf\u00e9 ${job} ${isEnd ? 'schlie\u00dft' : '\u00f6ffnet'}`), true),
   'big.log': wide(jobs(300, [101], (job, isEnd) => `caf\u00e9 ${job} ${isEnd ? 'schlie\u00dft' : '\u00f6ffnet'}`, '\r\n'), false),
   'notes.csv': table(30, 10, [[5, 6]], (day, shop) => ((day + shop) % 3 ? '"late"' : '"two\nlines, \n""more"""')),
   'grid.csv': table(30, 20, [[5, 6], [17, 3]], (day, shop) => (day * 7 + shop * 13) % 90),
+  // The same rows in no order at all. Then nobody can say where a missing one belongs.
+  'shuffled.csv': shuffled(table(30, 20, [[5, 6], [17, 3]], (day, shop) => (day * 7 + shop * 13) % 90)),
   'numbers.log': Array.from({ length: 1900 }, (_, n) => n + 1).filter((n) => n !== 1500 && !(n > 700 && n < 780))
     .map((n) => `${n} the ${['red', 'blue', 'grey'][(n * n) % 3]} light ${n % 7 ? 'went on' : 'went off'}\n`).join(''),
   'months.csv': `day,shop,sold\n${Array.from({ length: 61 }, (_, n) => n).flatMap((n) => Array.from({ length: 20 }, (_, shop) =>
@@ -184,6 +197,7 @@ const visible = (text) => text.replace(/[\0-\x1f\x7f]/g, (c) => `\\x${pad(c.char
 function missingOf({ reports }, lines, after = (line) => line) {
   return reports.flatMap((report) => report.absent.map((absent) => ({
     code: report.code,
+    by: report.by,
     label: { missing: 'missing', unusual: 'unusual', edge: 'not counted' }[report.label],
     text: absent.numbers ? absent.numbers.join(' to ') : absent.until ? absent.until
       : visible(absent.parts.map((part) => (part.unknown ? '?' : part.fixed ?? part.value)).join('')),
@@ -303,7 +317,11 @@ const saying = (page, words) => until(page, (start) => document.querySelector('#
 /// Gives the page a file, as the browser's own window for choosing one does.
 async function give(page, { name, bytes, path }) {
   await page.setInputFiles('#file', path ?? { name, mimeType: 'text/plain', buffer: bytes });
-  if (!await isDone(page)) throw new Error(`${name}: the page was never done with it`);
+  // A browser without a fast way for WebAssembly may take a while over a table, above all beside others.
+  const start = Date.now();
+  while (!await isDone(page)) {
+    if (Date.now() - start > 60_000) throw new Error(`${name}: the page was never done with it: ${await page.evaluate(() => document.querySelector('#mine').innerText.slice(0, 200))}`);
+  }
   return see(page);
 }
 
@@ -333,8 +351,8 @@ function compareMissing(rows, due) {
       before = null;
       continue;
     }
-    const [, text, many] = row.text.match(/^(.*?)(?: \(([\d,]+) (?:lines?|rows?|steps?)\)| \(silent\))?$/s);
-    const isSilent = row.text.endsWith(' (silent)');
+    const [, text, many] = row.text.match(/^(.*?)(?: \(([\d,]+) (?:lines?|rows?|steps?)\)| \(silent for [\d,]+ \w+\))?$/s);
+    const isSilent = / \(silent for [\d,]+ \w+\)$/.test(row.text);
     let count = many ? Number(many.replaceAll(',', '')) : 1;
     const long = text.match(/^(.*) \.\.\. and ([\d,]+) more characters$/s);
     const isSame = (one) => (long ? long[1].includes(one.text.slice(0, 1900)) && Number(long[2].replaceAll(',', '')) < one.text.length : text === one.text || text.endsWith(` ${one.text}`));
@@ -375,7 +393,8 @@ function compare(seen, said, { name, isFirst = false, isPasted = false }) {
   const what = found.format === 'csv' ? 'row' : 'line';
   const missing = missingOf(found, found.lines);
   const isNothing = shares[2] === '100%' && !found.reports.length;
-  due('heading', seen.title, found.missing ? SAYS.missing(found.missing, what) : isNothing ? SAYS.nothing : SAYS.none);
+  const odd = found.reports.filter(({ label }) => label === 'unusual').length;
+  due('heading', seen.title, found.missing ? SAYS.missing(found.missing, what) : isNothing ? SAYS.nothing : odd ? SAYS.odd(odd) : SAYS.none);
   due('announced', seen.live, seen.title);
   due('first line', seen.about[0], `${isPasted ? 'pasted text' : name}, ${counted(found.lines, 'line')}`);
   const is = (text, isDue) => seen.about.includes(text) !== isDue && wrong.push(`${isDue ? 'does not say' : 'says'} "${text}"`);
@@ -385,11 +404,11 @@ function compare(seen, said, { name, isFirst = false, isPasted = false }) {
   // What is left of a hundred, in the words that the command has for very little and very much.
   const rest = { 'under 1%': 'over 99%', 'over 99%': 'under 1%' }[shares[2]] ?? `${100 - parseInt(shares[2], 10)}%`;
   const covers = seen.about.filter((text) => text.startsWith('That covers'));
-  due('covers', covers, !found.missing && !isNothing ? [SAYS.covers(rest, what)] : []);
+  due('covers', covers, !found.missing && !isNothing && !odd ? [SAYS.covers(rest, what)] : []);
   due('table', seen.about.filter((text) => text.startsWith('Read as CSV')), found.table ? [SAYS.csv(found.table.columns.length)] : []);
   due('asks', seen.about.includes(`If any one ${what} were deleted:`), true);
   due('key', seen.key.map(({ mark, words, share }) => [mark, words, share].join()), Object.keys(KEY).map((mark, n) => [mark, KEY[mark], shares[n]].join()));
-  due('groups', seen.about.filter((text) => text.startsWith('If every ')), said.groups);
+  due('groups', seen.about.filter((text) => text.startsWith('If every ')), said.groups.map(plainly));
   due('disc', seen.disc, `Disc of ${counted(found.lines, 'line')}. If one were deleted: ${shares[0]} put back, ${shares[1]} noticed, ${shares[2]} never known.`);
   due('entries', seen.found.length, Math.min(found.reports.length, 200));
   let from = 0;
@@ -462,9 +481,14 @@ async function test(name, browser, folder) {
     const at = await page.evaluate((n) => [...document.querySelectorAll('#rows > li:not([hidden])')]
       .findIndex((el) => el.querySelector('time')?.textContent === String(n)), line);
     await toTop(page);
-    const place = await page.evaluate(bring, [at, 'middle', slant]);
-    await page.mouse.move(place.x, place.y);
-    return place;
+    // Firefox may put a scroller back to where it was a moment ago, so this looks where the pointer is.
+    for (let tries = 1; ; tries++) {
+      const place = await page.evaluate(bring, [at, 'middle', slant]);
+      await page.mouse.move(place.x, place.y);
+      const isThere = await page.evaluate(([{ x, y }, n]) => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() =>
+        done(document.elementFromPoint(x, y)?.closest('li')?.querySelector('time')?.textContent === String(n)))); }), [place, line]);
+      if (isThere || tries === 3) return place;
+    }
   }
   /// Playwright may have scrolled the page around the frame to reach a button. Places count from its top.
   const toTop = (page) => page.around.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
@@ -493,7 +517,9 @@ async function test(name, browser, folder) {
     const isTable = said.found.format === 'csv';
     if (!await isDrawn(page, line)) await jump(page, line);
     const mark = (await see(page)).rows.find((row) => row.line === line)?.mark;
-    const fate = mark === 'full' && isTable ? 'row' : mark;
+    // Without times, nothing is said of them.
+    const isTimeless = isTable || said.found.from === null;
+    const fate = mark === 'full' && isTimeless ? 'row' : mark;
     // What is said of it first, with the reasons of the command.
     if (isKey) await walk(page, line);
     else await point(page, line);
@@ -521,26 +547,30 @@ async function test(name, browser, folder) {
     const missing = copy.problem ? [] : missingOf(copy.found, copy.found.lines, after);
     wrong.push(...compareRows(now, said, missing, [line, last]).map((one) => `without line ${line}: ${one}`));
 
-    // What is new, and fits the gap. An entry that was there before does not count.
+    // What is new, and fits the gap. An entry that was there before does not count. Which row of a
+    // table is meant is said by its key and its step, so there the place does not matter:
+    // docs/scoreboard.md section 2.
+    const isMeant = (one) => one.by?.length > 0 || (one.place[0] < line && one.place[1] >= line);
     const old = missingOf(said.found, said.found.lines).map((one) => `${one.code} ${one.text}`);
-    const news = missing.filter((one) => {
-      const at = old.indexOf(`${one.code} ${one.text}`);
-      if (at >= 0) old.splice(at, 1);
-      return at < 0 && one.label !== 'not counted' && one.place[0] < line && one.place[1] >= line;
-    });
     // A byte that is not UTF-8 is a code in a line of the file, and one sign in the JSON.
     const bare = (text) => text.replace(/\\x[89a-f][0-9a-f]/g, '\ufffd').replace(/\\x1b\[\d*m/g, '').replace(/^\S+ \d\d:\d\d:\d\d(\.\d+)? |^\w{3} \d+ \d\d:\d\d:\d\d |^\d\d:\d\d /, '').replace(/\s+/g, ' ').trim();
+    const fresh = missing.filter((one) => {
+      const at = old.indexOf(`${one.code} ${one.text}`);
+      if (at >= 0) old.splice(at, 1);
+      return at < 0 && isMeant(one);
+    });
+    const news = fresh.filter((one) => one.label !== 'not counted');
     const isBack = news.some((one) => bare(one.text) === bare(said.texts[line - 1]));
-    const outcome = !news.length ? 'empty' : mark === 'empty' ? 'better' : isBack && mark === 'full' ? 'full' : 'half';
-    if (outcome !== mark && outcome !== 'better') wrong.push(`line ${line}: marked ${mark}, and the command says ${outcome}`);
-    const words = outcome === 'full' && isTable ? 'row' : outcome;
+    const outcome = !news.length ? (fresh.length && mark === 'empty' ? 'uncounted' : 'empty') : mark === 'empty' ? 'better' : isBack && mark === 'full' ? 'full' : 'half';
+    if (outcome !== mark && !['better', 'uncounted'].includes(outcome)) wrong.push(`line ${line}: marked ${mark}, and the command says ${outcome}`);
+    const words = outcome === 'full' && isTimeless ? 'row' : outcome;
     if (now.words !== REMOVED[words](line)) wrong.push(`line ${line}, ${outcome}: says "${now.words}"`);
     if (now.small.join(' ') !== `${KEPT[outcome]} ${NEXT}`) wrong.push(`line ${line}: says "${now.small.join(' ')}"`);
     if (now.live !== [now.words, ...now.small].join(' ')) wrong.push(`line ${line}: announced "${now.live}"`);
     if (now.buttons.join() !== PUT_BACK) wrong.push(`line ${line}: offers ${now.buttons.join(', ')}`);
     const focus = now.rows.find((row) => row.hasFocus);
     if (!focus?.isSeen) wrong.push(`line ${line}: the focus is on ${now.focus}, ${focus ? 'out of sight' : ''}`);
-    else if (news.length ? !isGhost(focus) || !news.some((one) => focus.text.includes(one.text.slice(0, 1900))) : !isReal(focus) && !isGhost(focus)) wrong.push(`line ${line}: the focus is on "${focus.text}"`);
+    else if (fresh.length ? !isGhost(focus) || !fresh.some((one) => focus.text.includes(one.text.slice(0, 1900))) : !isReal(focus) && !isGhost(focus)) wrong.push(`line ${line}: the focus is on "${focus.text}"`);
     return { wrong, outcome };
   }
 
@@ -744,10 +774,12 @@ async function test(name, browser, folder) {
           await page.locator('#mine .found button').nth(n).click();
           const { because } = said.found.reports[n];
           const why = sentence(said.found.reports[n].why);
-          await until(page, (start) => document.querySelector('#say small')?.innerText.startsWith(start), why.slice(0, 200));
+          // What is not counted says so before its reason.
+          const first = said.found.reports[n].label === 'edge' ? 1 : 0;
+          await until(page, (start) => [...document.querySelectorAll('#say small')].some((el) => el.innerText.startsWith(start)), why.slice(0, 200));
           const now = await see(page);
-          if (now.words !== SAYS.found || now.small[0] !== why) wrong.push(`${entry.text}: says ${now.words} ${now.small.join(' ')}`);
-          if (because.length && now.small[1] !== restsOn(because)) wrong.push(`${entry.text}: says ${now.small[1]}`);
+          if (now.words !== SAYS.found || now.small[first] !== why || (first && now.small[0] !== SAYS.uncounted)) wrong.push(`${entry.text}: says ${now.words} ${now.small.join(' ')}`);
+          if (because.length && now.small[first + 1] !== restsOn(because)) wrong.push(`${entry.text}: says ${now.small[first + 1]}`);
           const row = now.rows.find((one) => one.hasFocus);
           if (entry.place !== 'in no one place' && !(row && isGhost(row) && row.isSeen)) wrong.push(`${entry.text}: the focus is on ${row?.text ?? now.focus}`);
           const unseen = because.filter((line) => !now.rows.some((one) => one.line === line));
@@ -792,6 +824,7 @@ async function test(name, browser, folder) {
     },
     async removingTables(check) {
       await removing(check, made('grid.csv'));
+      await removing(check, made('shuffled.csv'));
       // Which lines begin a row, worked out from the quotes alone.
       let isInside = false;
       const sorts = String(MADE['notes.csv']).split('\n').slice(0, -1).map((line, n) => {
@@ -828,6 +861,22 @@ async function test(name, browser, folder) {
       await clean('after a removal');
       await page.locator('#mine .found button').first().click();
       await clean('its evidence');
+
+      // The names of columns come from the file too.
+      const named = { name: 'named.csv', bytes: bytesOf(String(MADE['grid.csv']).replace(/^.*/, 'da\u202Ete,sh\u202Eop\u200B,<b>n</b>')) };
+      await give(page, named);
+      await point(page, 40);
+      await until(page, () => document.querySelector('#say p')?.innerText.startsWith('Remove this'));
+      const said_ = await page.evaluate(() => document.querySelector('#words').textContent);
+      check('a hostile table: the names of its columns show as codes', said_.includes('one row per sh\\u{202e}op\\u{200b} per da\\u{202e}te') && !/[\u202e\u200b]/.test(said_), said_);
+      await clean('a hostile table');
+      // A table that is dropped while the picture of another is open.
+      await press(page, 'Show the picture');
+      await give(page, made('little.log'));
+      check('a new file closes what was open of the last', !(await page.evaluate(() => document.querySelector('dialog[open]'))));
+      await press(page, 'Back to the sample');
+      const kept = await page.evaluate(() => [...document.querySelectorAll('dialog, textarea, input, #mine, #words')].map((el) => (el.value ?? '') + el.textContent).join(''));
+      check('back at the sample, nothing of a file is kept in the page', !/caf\u00e9|little/.test(kept), kept.slice(0, 200));
 
       await page.context().close();
     },
@@ -976,9 +1025,12 @@ async function test(name, browser, folder) {
             }
           }
           const dialog = document.querySelector('dialog[open]');
-          return { inks, blue, width: image.naturalWidth, height: image.naturalHeight, src: image.src, alt: image.alt, html: dialog.outerHTML.replace(image.src, ''), text: dialog.innerText };
+          // Firefox changes a few pixels by a little each time, so that nobody can be known again by them.
+          const coarse = [];
+          for (let y = 5; y < 630; y += 10) for (let x = 5; x < 1200; x += 10) coarse.push(data[4 * (1200 * y + x)] >> 4);
+          return { coarse: coarse.join(), inks, blue, width: image.naturalWidth, height: image.naturalHeight, src: image.src, alt: image.alt, html: dialog.outerHTML.replace(image.src, ''), text: dialog.innerText };
         });
-        pictures.push(now.src);
+        pictures.push(now.coarse);
         if (pictures.length === 1) {
           check('the picture is an ordinary image, 1200 by 630', now.width === 1200 && now.height === 630 && now.src.startsWith('data:image/png;base64,'), `${now.width} by ${now.height}, ${now.src.slice(0, 22)}`);
           const { disc, one, two, three, name: title, edge } = now.inks;

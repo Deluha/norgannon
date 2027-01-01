@@ -50,7 +50,7 @@ How to read it: `1392` is a line of the file, with its number. The line marked `
 
 No mark on it was typed by hand. When the page is built, the real command marks each line, every line is really removed, and if one mark was wrong there is no page (`node web/build.mjs`). It loads nothing from anywhere else.
 
-**Then open a log or CSV of your own**, on the same page. It runs the same engine as the command, and gives the same report (`node web/same.mjs`). Your file stays in the tab. Ten ways to send it away are tried in three browsers on every change, and all of them fail (`node web/leak.mjs`). One gap is left that no browser lets a page close, and the page says so. If you would rather check than trust, disconnect first.
+**Then open a log or CSV of your own**, on the same page. It runs the same engine as the command, and gives the same report (`node web/same.mjs`). Your file stays in the tab. Ten ways to send it away are tried in three browsers on every change, and all of them fail (`node web/leak.mjs`). One gap is left that we know of no way to close, and the page says so. If you would rather check than trust, disconnect first.
 
 ## Compare with good runs
 

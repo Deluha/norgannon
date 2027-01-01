@@ -39,7 +39,7 @@ The brief was open: anything original, loosely inspired by Norgannon, the titan 
 | Never say that numbering stops tampering | Whoever can edit the file can renumber it | "A record nobody can quietly edit" |
 | The page offers no way to save an edited file | nor never helps a removal look natural | An export button |
 | The page's sample is worked out when the page is built | The first thing a stranger sees then needs no WebAssembly, and every mark is tested before it ships | Running the engine in the browser first |
-| The page says that one gap is left, and does not say that the browser stops it from sending anything | Hints such as `preconnect` pass every lock we know of, in an ordinary window of Chromium: [page.md](page.md) section 8 | The sentence that was planned |
+| The page says that one gap is left, and does not say that the browser stops it from sending anything | Chromium connects to another address before it refuses to go there, and hints such as `prerender` pass every lock we know of: [page.md](page.md) section 8 | The sentence that was planned |
 | The page's engine is packed with LZMA, and has no `--like` | With gzip alone it was far over the 200 KB that the page allows: [code.md](code.md) section 8 | A higher limit |
 | The page runs inside a sandboxed frame, without WebRTC | A policy against network requests alone let five of ten ways out stay open: [page.md](page.md) section 8 | Promising privacy because of the policy |
 | On the page, one removal at a time | One removal changes 6% of the other marks on average, and to a visitor that looks random | Redrawing every mark after each click |

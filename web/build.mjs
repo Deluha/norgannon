@@ -366,12 +366,13 @@ async function build() {
   const small = execFileSync('xz', ['--format=lzma', '--lzma1=preset=9e,lc=3,pb=0', '--stdout'], { input: wasm, maxBuffer: 1 << 26 });
   const unpack = runInNewContext(`${read('unpack.js')}; unpack`, { Uint8Array, Uint16Array });
   insist(wasm.equals(Buffer.from(unpack(small, wasm.length))), 'the engine does not come out as it went in');
-  // One script, so what the files hand to each other need not be imported.
+  // One script, so what the files hand to each other need not be imported. The comments stay here: a
+  // visitor should not have to download them.
   const code = ['story.js', 'plain.js', 'unpack.js', 'engine.js', 'page.js', 'own.js']
-    .map((name) => read(name).replace(/^export /gm, '').replace(/^import .*\n/gm, '')).join('\n');
+    .map((name) => read(name).replace(/^export /gm, '').replace(/^import .*\n/gm, '').replace(/^ *\/\/.*\n/gm, '')).join('\n');
   insist(!/<\/script|<!--/i.test(code), 'the script would end too early');
   new Script(code); // throws if two files use one name
-  const style = `\n${read('page.css')}`;
+  const style = `\n${read('page.css').replace(/\/\*.*?\*\/\n?/gs, '')}`;
   const script = `\n'use strict';\n${NO_WEBRTC}\n${code}`;
   const found = JSON.stringify(packed({ plain, numbered })).replaceAll('<', '\\u003c');
   const filled = (name, parts) => read(name).replace(/\{\{([A-Z]+)\}\}/g, (_, part) => parts[part]);

@@ -194,7 +194,7 @@ Ideas nor builds on. Items marked * were checked online during planning. The oth
 - Real logs longer than 2,000 lines. The million-line runs used a made-up log.
 - Records that span several lines, such as stack traces.
 - Numbers that count down, and silences of many steps, except in small made-up files.
-- The page on a real phone or with a real screen reader, and Safari itself: CI runs WebKit on Linux. The ten ways out of the page, anywhere but in Chromium.
+- The page on a real phone or with a real screen reader, and Safari itself: CI runs WebKit on Linux. So the ten ways out were never tried in Safari or on a phone either. Dropping and pasting by hand: the tests make up those events.
 - Logs downloaded from GitHub Actions.
 - Tables that spread a date over several columns, and totals in real files: the totals rule never fired on 5,629 public tables.
 - Somebody who deletes lines cleverly, rather than at random.

@@ -477,6 +477,16 @@ document.addEventListener('keydown', (event) => {
   if (event.repeat && (item ? !['ArrowDown', 'ArrowUp'].includes(event.key) : /^[zg]$/i.test(event.key))) {
     return event.key === 'Tab' ? undefined : event.preventDefault();
   }
+  // Nothing has the focus yet, so the first arrow goes to the record.
+  if (!item && !narrow.matches && !busy && ['ArrowDown', 'ArrowUp'].includes(event.key) && document.activeElement?.matches('body, #my-title')) {
+    const start = list.querySelector('[tabindex="0"]')?.parentElement;
+    if (!start) return;
+    event.preventDefault();
+    focus(start);
+    view.preview(start);
+    reveal([start]);
+    return;
+  }
   const steps = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 };
   if (item && event.key in steps) {
     event.preventDefault();

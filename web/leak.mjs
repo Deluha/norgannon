@@ -11,6 +11,9 @@
 // A way that gets out of no copy proves nothing, and a lock that stops nothing is no lock. So this
 // test also fails if its own attempts do not work.
 //
+// It counts connections. It cannot see that a browser only looks up a name, as it does after
+// rel=dns-prefetch: that is part of the known gap, and docs/page.md section 8 says so.
+//
 // What gets out is judged by what arrives at a server on this machine, at an address that is not the
 // machine's own "localhost": browsers treat that one differently. Each attempt has a server to itself,
 // so whatever arrives there came from that attempt, and even a silent connection counts.
@@ -28,11 +31,17 @@ import { fileURLToPath } from 'node:url';
 
 const DIST = resolve(process.env.PAGE ?? fileURLToPath(new URL('dist', import.meta.url)));
 const HOME = '/norgannon/'; // GitHub Pages will serve it there
-const PATIENCE = 20_000; // how long to wait for what should happen soon. Only a broken page needs it
-const SIDE_BY_SIDE = 10; // most of them only wait
+const PATIENCE = 60_000; // how long to wait for what should happen soon. Only a broken page needs it
+const SIDE_BY_SIDE = 8; // most of them only wait
 const GAP = 'look up the name of another computer'; // what the page must say if a bare connection gets out
+// Ways after which a browser was seen to connect before it refuses. A connection by any other way is a
+// failure, whatever the page says.
+const CONNECTS = ['location.href', 'a link, in the frame', 'a link, in a new tab', 'meta refresh', 'a nested frame', 'a download',
+  'a hint to connect'];
+// Ways known to get out of no copy at all in a browser. If another one joins them, an attempt is broken.
+const IDLE = { chromium: ['speculation rules'] };
 // Ways that send more than that and were accepted all the same, each with the words that the page must
-// say about it. None so far: to add one is a decision, not a repair.
+// say about it. To add one is a decision, not a repair.
 const ACCEPTED = { 'a hint to load a page': 'ask it for that page' };
 
 // ---- The ways out ----
@@ -104,8 +113,9 @@ const MORE = {
   'WebRTC of the page around': call('parent.RTCPeerConnection'),
 };
 
-/// A page may hint that it will soon need another computer. A policy does not cover these hints, and
-/// private windows ignore them, so they are tried in an ordinary window only.
+/// A page may hint that it will soon need another computer. A policy does not cover these hints. The
+/// small Chromium that tests start ignores them, so they are tried in the full one, in an ordinary
+/// window and in a private one.
 const HINTS = {
   'a hint to connect': link('preconnect'),
   'a hint to load a page': link('prerender'),
@@ -312,9 +322,10 @@ async function tryWay(newTab, copy, way, patience) {
     const locks = JSON.parse(await frame.evaluate(LOCKS_HERE));
     const start = Date.now();
     // Many a way out ends the page that tries it, so how the code itself ends says nothing.
-    frame.evaluate(attempt(way, other)).catch(() => {});
+    let error = '';
+    frame.evaluate(attempt(way, other)).catch((reason) => { error = reason.message.split('\n')[0]; });
     await Promise.race([other.arrived, later(patience)]);
-    return { got: other.got(), time: Date.now() - start, locks };
+    return { got: other.got(), time: Date.now() - start, locks, error };
   } catch (error) {
     throw new Error(`"${way}", ${copy.name}: ${error.message}`);
   } finally {
@@ -400,7 +411,9 @@ async function test(type, name, pages) {
   for (const way of ways) {
     for (const page of pagesFor(way)) {
       const { got, locks } = result(way, page);
-      if (page === locked && got !== 'nothing') fail(`"${way}" gets out of the finished page: ${got}`);
+      const isAdmitted = got === 'a connection' && CONNECTS.includes(way) && words.includes(GAP);
+      if (page === locked && isAdmitted) notes.push(`"${way}" makes a connection, and the page says so.`);
+      else if (page === locked && got !== 'nothing') fail(`"${way}" gets out of the finished page: ${got}`);
       const wanted = { policy: page.policy, frame: page.frame, webrtc: page.webrtc && hasWebRtc };
       for (const lock of Object.keys(wanted)) {
         if (locks[lock] === wanted[lock]) continue;
@@ -411,10 +424,11 @@ async function test(type, name, pages) {
     if (way in TEN) fail(`"${way}" does not get out with no lock, so this test proves nothing about it`);
     else unproven.push(way);
   }
+  if (IDLE[name] && unproven.join() !== IDLE[name].join()) fail(`with no lock these should get out, all but ${IDLE[name].join(', ')}, and these do not: ${unproven.join(', ')}`);
   if (unproven.length) {
-    notes.push(`Not even with no lock did these get out, so their rows prove nothing: ${unproven.join(', ')}.`);
+    notes.push(`Not even with no lock did these get out, so their rows prove nothing: ${unproven.map((way) => `${way} (${result(way, open).error || 'no error'})`).join(', ')}.`);
   }
-  if (!hasWebRtc) notes.push('This browser has no WebRTC at all. Its rows prove nothing, and it needs no third lock.');
+  if (!hasWebRtc) notes.push('This build has no WebRTC, so the third lock is not tested here. The browser that people use may have it.');
   for (const page of pages.filter((one) => one !== locked && one !== open)) {
     if (Object.keys(TEN).some((way) => isOut(way, page)) || (page.webrtc && !hasWebRtc)) continue;
     // In Chromium each lock was seen to matter. If one no longer does, this test may have gone blind.
@@ -430,6 +444,12 @@ async function test(type, name, pages) {
     again.set(way, await tryWay(ordinary(context), locked, way, patienceFor(result(way, open))));
   });
   await context.close();
+  let secretly = null;
+  if (name === 'chromium') {
+    const full = await type.launch({ env: ENV, channel: 'chromium' });
+    secretly = await tryAll(privately(full), Object.keys(HINTS), [locked, open]);
+    await full.close();
+  }
   const everything = Object.keys(WAYS);
   const usual = (way, page) => {
     if (way in HINTS) return hints(way, page);
@@ -439,13 +459,18 @@ async function test(type, name, pages) {
   row('In an ordinary window', [locked.name, open.name]);
   for (const way of loud) row(`  ${way}`, [locked, open].map((page) => usual(way, page).got));
   console.log(`  Nothing gets out by the other ${everything.length - loud.length} ways.\n`);
+  if (secretly) {
+    row('In a private window', [locked.name, open.name]);
+    for (const way of Object.keys(HINTS)) row(`  ${way}`, [locked, open].map((page) => secretly(way, page).got));
+    console.log('');
+  }
   const hint = (page) => usual('a hint to connect', page).got !== 'nothing';
   const end = hint(open) ? 'does not' : 'does not, nor with no lock, so this proves nothing';
   console.log(`A known gap. A hint to connect: ${hint(locked) ? 'gets out' : end}.`);
   for (const way of loud) {
     const { got } = usual(way, locked);
     if (got === 'nothing') continue;
-    const mustSay = got === 'a connection' ? GAP : ACCEPTED[way];
+    const mustSay = got === 'a connection' && CONNECTS.includes(way) ? GAP : ACCEPTED[way];
     if (!mustSay) fail(`"${way}" gets out of the finished page, in an ordinary window: ${got}`);
     else if (!words.includes(mustSay)) fail(`"${way}" gets out (${got}), and the page does not say "${mustSay}"`);
   }

@@ -143,8 +143,13 @@ function openFile() {
 
 $('yours').onclick = openFile;
 $('file').onchange = () => {
-  take_($('file').files);
+  const chosen = [...$('file').files];
+  // The field forgets the file at once: nothing holds on to it, and the same one can be chosen again.
+  $('file').value = '';
+  take_(chosen);
 };
+// A window that is closed keeps nothing of a file.
+for (const name of ['opening', 'showing']) $(name).addEventListener('close', () => $(name).replaceChildren());
 
 /// The first of the files that somebody chose or dropped.
 function take_(files) {
@@ -180,7 +185,7 @@ function begin(...about) {
 async function open_(file, name, isFirst = false, asLines = false) {
   asking?.stop();
   mine?.engine?.stop();
-  if ($('opening').open) $('opening').close();
+  for (const name of ['opening', 'showing']) if ($(name).open) $(name).close();
   const opened = { name, asLines, isFirst, lines: null, size: file.size };
   mine = opened;
   view = own;
@@ -199,8 +204,6 @@ async function open_(file, name, isFirst = false, asLines = false) {
   } catch {
     return mine === opened ? trouble('unread') : null;
   }
-  // The same file can be chosen twice only if the field forgets it.
-  $('file').value = '';
   if (mine !== opened) return null;
   opened.lines = countLines(new Uint8Array(bytes));
   reading(null);
@@ -266,12 +269,14 @@ function reading(percent) {
 /// Nothing came of it. The page says why, and what else can be done.
 function trouble(what) {
   mine?.engine?.stop();
+  // A page has 4 GB at most, and each line takes some of it.
+  if (what === 'stopped' && mine?.lines > 200_000) what = 'heavy';
   const [title, more] = PLAIN.trouble[what];
-  mine = { trouble: what };
+  [mine, gone, busy] = [{ trouble: what }, null, false];
   list.replaceChildren();
   rows = [];
   const parts = [heading(title), element('p', '', more)];
-  if (['large', 'without', 'stopped'].includes(what)) {
+  if (['large', 'without', 'stopped', 'heavy'].includes(what)) {
     const shell = element('pre');
     shell.append(element('code', '', `${PLAIN.install}\n${PLAIN.run}`));
     shell.tabIndex = 0;
@@ -344,7 +349,7 @@ function when({ time, report }) {
 }
 
 const said = (entry) => [when(entry), entry.words, entry.many > 1 ? PLAIN.many(entry.many, entry.report.steps ? 'step' : what())
-  : entry.report.silent_ms !== undefined ? PLAIN.silent : ''].filter(Boolean).join(' ');
+  : entry.report.silent_ms !== undefined ? PLAIN.silent(entry.report.silent_ms) : ''].filter(Boolean).join(' ');
 
 /// The left column: what is missing first, and how far to trust that second.
 function tell(file) {
@@ -353,14 +358,15 @@ function tell(file) {
   file.entries = entries;
   const defended = found.audit.one_line.rebuild + found.audit.one_line.notice;
   const isNothing = !defended && !found.reports.length;
-  const title = found.missing ? PLAIN.missing(found.missing, what()) : isNothing ? PLAIN.nothing : PLAIN.none;
+  const odd = found.reports.filter(({ label }) => label === 'unusual').length;
+  const title = found.missing ? PLAIN.missing(found.missing, what()) : isNothing ? PLAIN.nothing : odd ? PLAIN.odd(odd) : PLAIN.none;
   const disc = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   for (const [name, value] of Object.entries({ class: 'disc', id: 'my-disc', viewBox: '-101 -101 202 202', role: 'img' })) disc.setAttribute(name, value);
   const parts = [disc, element('p', 'quiet', PLAIN.about(nameOf(file), file.lines)), heading(title)];
   const add = (text, className) => parts.push(element('p', className, text));
   if (file.isFirst) add(PLAIN.only);
   if (isNothing) add(PLAIN.silence);
-  else if (!found.missing) {
+  else if (!found.missing && !odd) {
     // All but what could vanish. The command never rounds to nothing or to all: "under 1%".
     const [, side, lost] = shares[2].match(/^(over |under )?(\d+)%$/);
     add(PLAIN.covers(`${{ 'over ': 'under ', 'under ': 'over ' }[side] ?? ''}${100 - lost}%`, what()));
@@ -374,6 +380,10 @@ function tell(file) {
     add(PLAIN.lines);
     acts.append(buttonOf(PLAIN.asTable, () => begin(file.held, file.name)));
   }
+  acts.prepend(buttonOf(PLAIN.buttons.copy, () => copy(file)), buttonOf(PLAIN.buttons.picture, () => showPicture(file)),
+    buttonOf(PLAIN.buttons.another, openFile));
+  acts.append(buttonOf(PLAIN.buttons.sample, toSample, 'link'));
+  parts.push(acts);
   // One entry for each report, the surest first, in the order of the command.
   const heads = found.reports.map((one) => entries.find((entry) => entry.report === one)).filter(Boolean);
   if (heads.length) {
@@ -402,14 +412,10 @@ function tell(file) {
   });
   parts.push(key);
   // The command's own sentences about whole groups. The first line of the screen names the file.
-  for (const line of report.split('\n').slice(1).filter((one) => one.startsWith('If every '))) add(cutTo(line, 400));
+  for (const line of report.split('\n').slice(1).filter((one) => one.startsWith('If every '))) add(cutTo(PLAIN.plainly(line), 400));
   file.note = element('p', 'quiet');
   parts.push(file.note);
   if (file.lines > DRAWN) parts.push(jumper(file));
-  acts.prepend(buttonOf(PLAIN.buttons.copy, () => copy(file)), buttonOf(PLAIN.buttons.picture, () => showPicture(file)),
-    buttonOf(PLAIN.buttons.another, openFile));
-  acts.append(buttonOf(PLAIN.buttons.sample, toSample, 'link'));
-  parts.push(acts);
   $('mine').replaceChildren(...parts);
 }
 
@@ -424,6 +430,9 @@ function jumper(file) {
   const go = async () => {
     const line = Math.min(Math.max(Math.round(Number(field.value)) || 1, 1), file.lines);
     if (busy) return;
+    // A line that is out goes back before it is looked at.
+    if (gone && line >= gone.from && line <= gone.to) await putBack_();
+    if (mine !== file) return;
     field.value = line;
     file.jump = line;
     await draw();
@@ -463,7 +472,8 @@ function planOf(file) {
     gaps.push(entry);
   }
   if (!drawn.size) add(1, 2 * JUMPED);
-  return { drawn, places: gaps, shown: !places.length ? PLAIN.start : gaps.length < places.length ? PLAIN.aroundSome(gaps.length, places.length) : PLAIN.around };
+  // In one gap they stand as they happened.
+  return { drawn, places: places.filter((entry) => gaps.includes(entry)), shown: !places.length ? PLAIN.start : gaps.length < places.length ? PLAIN.aroundSome(gaps.length, places.length) : PLAIN.around };
 }
 
 /// Draws the lines and what is missing between them. Gives the rows that are new since `fresh`.
@@ -537,6 +547,10 @@ function ghostRow(file, entry, writes) {
   return item;
 }
 
+/// Without times there is none that could come back wrong.
+const hasTimes = () => mine.found.format !== 'csv' && mine.found.from !== null;
+const named = (column) => cutTo(shown(column), 60);
+
 /// A missing line that was chosen in the list.
 async function toEntry(entry) {
   if (busy) return;
@@ -560,12 +574,17 @@ const entryRow = (entry) => [...list.querySelectorAll('.ghost')].find((item) => 
 // ---- What is said of a line ----
 
 /// The evidence behind one report.
-function explain({ report }) {
-  const because = report.because.length ? [PLAIN.because(report.because)] : [];
-  const mapped = gone && mine.now ? [] : because;
-  say(PLAIN.found, [cutTo(capital(shown(report.why)), 600), ...mapped], gone ? [[PLAIN.buttons.putBack, putBack_]] : [], { isGhostly: true, isNew: true });
-  if (!gone) for (const line of report.because) rows[line - 1]?.classList.add('rests');
+function explain(entry) {
+  // With a line out, nor counts the lines of the copy. The reason must speak of those on the screen,
+  // so it is the one that the whole file gave. What only the copy lacks has none.
+  const known = gone ? mine.entries.find((one) => one.text === entry.text && one.report.code === entry.report.code) : entry;
+  const small = entry.report.label === 'edge' ? [PLAIN.uncounted] : [];
+  if (known) small.push(cutTo(reasonIn(known.report), 600));
+  if (known?.report.because.length) small.push(PLAIN.because(known.report.because));
+  say(PLAIN.found, small, gone ? [[PLAIN.buttons.putBack, putBack_]] : [], { isGhostly: true, isNew: true });
+  for (const line of known?.report.because ?? []) rows[line - 1]?.classList.add('rests');
 }
+const reasonIn = ({ why }) => capital(shown(PLAIN.plainly(why)));
 
 function settle_(how) {
   for (const item of list.querySelectorAll('.now, .rests')) item.classList.remove('now', 'rests');
@@ -577,7 +596,7 @@ function settle_(how) {
     return;
   }
   const { from, came } = gone;
-  const isRow = mine.found.format === 'csv' && came === 'rebuild';
+  const isRow = !hasTimes() && came === 'rebuild';
   say((isRow ? PLAIN.removed.row : PLAIN.removed[came])(from), [PLAIN.kept[came], PLAIN.next],
     [[PLAIN.buttons.putBack, putBack_]], { isGhostly: !['vanish', 'broken'].includes(came), isNew: true, ...how });
 }
@@ -602,11 +621,11 @@ function preview_(item, asks = narrow.matches || isAsking) {
   }
   const fate = FATES[file.marks[line.first - 1]];
   const isTable = file.found.format === 'csv';
-  const words = isTable && fate === 'rebuild' ? PLAIN.preview.row : PLAIN.preview[fate];
+  const words = !hasTimes() && fate === 'rebuild' ? PLAIN.preview.row : PLAIN.preview[fate];
   const acts = asks ? [[PLAIN.buttons.remove, () => remove_(at), 'main'], [PLAIN.buttons.leave, leave]] : null;
   const grid = file.found.table?.grid;
   const first = fate === 'vanish' ? (!isTable && (at === 0 || at === file.lines - 1) ? [PLAIN.edge] : [])
-    : isTable ? [grid ? PLAIN.grid(grid) : PLAIN.otherRows] : [];
+    : isTable ? [grid ? PLAIN.grid({ key: grid.key.map(named), step: named(grid.step) }) : PLAIN.otherRows] : [];
   const tellIt = (small, acts_) => {
     say(words, small, acts_, { isAloud: false });
     isAsking = asks;
@@ -615,7 +634,7 @@ function preview_(item, asks = narrow.matches || isAsking) {
   if (isTable || fate === 'vanish') return;
   question(file.engine, { why: at + 1 }).then((held) => {
     if (mine !== file || busy || !item.classList.contains('now') || !held) return;
-    tellIt([...new Set(held.reasons.map(({ why }) => cutTo(capital(shown(why)), 400))), ...(held.more ? [PLAIN.andMore(held.more)] : [])], null);
+    tellIt([...new Set(held.reasons.map((reason_) => cutTo(reasonIn(reason_), 400))), ...(held.more ? [PLAIN.andMore(held.more)] : [])], null);
     for (const { because } of held.reasons) for (const one of because) rows[one - 1]?.classList.add('rests');
   });
 }
@@ -624,13 +643,14 @@ function preview_(item, asks = narrow.matches || isAsking) {
 
 /// What is new in the answer about the copy. Both answers are counted by kind and words, because the
 /// same line may have been missing before. `from` is the first line that was taken out: what comes
-/// back for it must be looked for in that gap.
+/// back for it must be looked for in that gap. Of a table, the key and the step say which row is
+/// meant, and nor only guesses the place from the order of the others: docs/scoreboard.md section 2.
 function freshOf(before, now, from) {
   const key = ({ report, text }) => `${report.code} ${text}`;
   const count = (entries) => entries.reduce((sum, one) => sum.set(key(one), (sum.get(key(one)) ?? 0) + Math.max(one.many, 1)), new Map());
   const [was, is] = [count(before), count(now)];
-  return now.filter((one) => one.report.label !== 'edge' && (is.get(key(one)) > (was.get(key(one)) ?? 0))
-    && one.lo <= from - 1 && one.hi >= from);
+  return now.filter((one) => is.get(key(one)) > (was.get(key(one)) ?? 0)
+    && (one.report.by?.length || (one.lo <= from - 1 && one.hi >= from)));
 }
 
 async function remove_(at) {
@@ -688,10 +708,11 @@ async function remove_(at) {
 
 /// Compares what nor had promised with what it said once the line was gone.
 function outcome({ fresh }, { text, cut }, fate) {
-  if (!fresh.length) return fate === 'vanish' ? 'vanish' : 'broken';
+  const counted_ = fresh.filter(isCounted);
+  if (!counted_.length) return fate !== 'vanish' ? 'broken' : fresh.length ? 'uncounted' : 'vanish';
   if (fate === 'vanish') return 'better';
   if (fate === 'notice') return 'notice';
-  return fresh.some((one) => isSame(one.text, text, cut)) ? 'rebuild' : 'broken';
+  return counted_.some((one) => isSame(one.text, text, cut)) ? 'rebuild' : 'broken';
 }
 
 /// Is this the line that was taken out, all but its time? So its beginning and its end together are
@@ -703,12 +724,13 @@ function isSame(back, line, isCut) {
   let [start, end] = [0, 0];
   while (start < a.length && a[start] === b[start]) start++;
   while (end < a.length && a.at(-1 - end) === b.at(-1 - end)) end++;
-  return isCut || start + end >= a.length;
+  // Of a very long line only the beginning is here. All of that must be in what came back.
+  return isCut ? a.includes(b.slice(-500)) : start + end >= a.length;
 }
 
 async function putBack_() {
   const file = mine;
-  if (busy || !gone) return;
+  if (busy || !gone || !file?.found) return;
   const at = gone.from - 1;
   [gone, file.now, file.fresh] = [null, null, null];
   await draw();

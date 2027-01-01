@@ -371,6 +371,14 @@ async function test(name, browser, folder) {
       await page.keyboard.press('g');
       check('G works at once, without a click before it', await saying(page, CORROW));
       await page.context().close();
+      page = await open(still);
+      await page.keyboard.press('ArrowDown');
+      await saying(page, 'Remove this');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await saying(page, 'It is gone');
+      check('arrow keys and Enter work at once, as the page says', (await see(page)).words === REMOVED.empty(), (await see(page)).words);
+      await page.context().close();
 
       // Keys while a line writes itself in.
       page = await open();
@@ -1127,8 +1135,10 @@ async function test(name, browser, folder) {
     await stop('visit');
     await press(page, NUMBER);
     await saying(page, 'Someone came in');
+    await rested(page);
     await stop('numbered');
     await press(page, PUT_BACK);
+    await saying(page, 'Every visit has a number');
     await press(page, UNNUMBER);
     await press(page, /Missing before you came/);
     await saying(page, CORROW);

@@ -97,12 +97,12 @@ h1 { margin: 0 0 14px; font-size: clamp(27px, 2.75vw, 40px); line-height: 1.12; 
 input[type=number], textarea { font: 16px/1.4 var(--tool); color: inherit; background: var(--sheet); border: 1px solid var(--quiet); border-radius: 2px; padding: 9px 10px; }
 input[type=number] { width: 13ch; }
 textarea { display: block; width: 100%; margin: 12px 0; resize: vertical; }
-dialog { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 18px 22px; border: 1px solid var(--ink); background: var(--page); color: var(--ink); }
-dialog::backdrop { background: #0008; }
+dialog { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - var(--head) - 24px); margin: calc(var(--head) + 12px) auto auto; overflow: auto; padding: 18px 22px; border: 1px solid var(--ink); background: var(--page); color: var(--ink); }
+dialog::backdrop { top: var(--head); background: #0008; }
 dialog h2 { margin-top: 0; }
 dialog img { display: block; width: 100%; height: auto; margin-bottom: 12px; }
 #showing:has(img) { width: min(900px, calc(100vw - 24px)); }
-.dropping { outline: 3px dashed var(--ink); outline-offset: -6px; }
+.dropping::after { content: "Drop it anywhere"; position: fixed; z-index: 9; inset: 6px; display: grid; place-items: center; border: 3px dashed var(--ink); background: var(--page); opacity: .92; font-size: 27px; pointer-events: none; }
 
 /* Beside a visitor's file the column is long. It scrolls by itself, and what I say stays below it. */
 @media (min-width: 1000px) and (min-height: 560px) {
@@ -152,7 +152,7 @@ article section { min-width: 0; }
 h2 { margin: 12px 0 8px; font-size: 22px; line-height: 1.2; font-weight: 500; }
 article ul { margin: 0; padding-left: 1.1em; }
 article li { margin-bottom: 7px; }
-pre { margin: 0 0 12px; padding: 12px 14px; background: var(--sheet); border: 1px solid var(--rule); overflow: auto; font: 14px/1.5 var(--tool); }
+pre { margin: 0 0 12px; padding: 12px 14px; background: var(--sheet); border: 1px solid var(--rule); overflow: auto; font: 14px/1.5 var(--tool); white-space: pre-wrap; overflow-wrap: anywhere; }
 code { font: inherit; }
 
 /* One column. What I say, and every button, move to a sheet at the bottom of the window. It comes
