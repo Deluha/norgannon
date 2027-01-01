@@ -415,3 +415,49 @@ fn print_row(name: &str, tally: &Tally) {
         100 * tally.cut_folded / tally.cut_lines.max(1),
     );
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The judge must not be fooled by a row that says too little, or another thing.
+    #[test]
+    fn what_counts_as_shown() {
+        let line = b"2026-12-19T14:00:00.123456Z [ 42%] Building  a.o (12ms)\n";
+        let shown = |row: &str| is_shown(&format!("Missing: 1 line\n     ?  {row}\n"), line);
+        assert!(shown("[{?}] Building a.o ({?})"));
+        assert!(shown("[{?}] Building a.o"));
+        assert!(!shown("[{?}] Building b.o"));
+        assert!(!shown("[{?}] Building"));
+        assert!(!shown("{?}"));
+        // A line of the file is not a missing one.
+        assert!(!is_shown("    12  [ 42%] Building a.o\n", line));
+    }
+
+    const QUICK: Effort = Effort { single: 25, several: 4, traces: 1 };
+
+    /// The small builds that we recorded, in score/runs: no false report, every required line that is
+    /// deleted is shown, and a step left out is the title of one block.
+    #[test]
+    fn our_own_builds() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("runs/logs");
+        let projects = projects(&folder).unwrap();
+        assert_eq!(projects.len(), 3);
+        for (project, runs) in projects {
+            let good = good(&runs);
+            for at in 0..good.len() {
+                let others = [1, 2].map(|step| good[(at + step) % good.len()]);
+                let tally = check(&project, good[at], &others, QUICK, &format!("{project} {at}"));
+                assert_eq!(tally.notes, Vec::<String>::new());
+                assert_eq!((tally.clean_false, tally.broken), (0, 0), "{project}");
+                assert_eq!(tally.shown, tally.deleted, "{project}");
+                assert!(tally.deleted > 20 && 100 * tally.required >= 95 * tally.lines);
+                assert_eq!(tally.trace_shown, tally.trace, "{project}");
+                assert_eq!(tally.cut_stopped, tally.cut, "{project}");
+            }
+            let (_, bad) = runs.iter().find(|(run, _)| run == "dropstep").unwrap();
+            let (step, is_title) = dropped_step(bad, &good[..2]).unwrap();
+            assert!(is_title, "{project}: {step}");
+        }
+    }
+}

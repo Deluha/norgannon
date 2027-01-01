@@ -488,6 +488,14 @@ impl<'g> Gathering<'g> {
                 places.entry(key).or_default().push(at);
             }
         }
+        // Any line of a shape may be the one, also those that are required by their name.
+        for at in 0..size {
+            let shape = by_shape(self.first.lines[at].shape);
+            let others = places.get_mut(&shape).filter(|_| self.keys[at] != Some(shape));
+            if let Some(lines) = others {
+                lines.push(at);
+            }
+        }
         for (key, mut lines) in places {
             let form = Form::Copies(u64::from(left[&key]), lines.len() as u64);
             lines.truncate(left[&key] as usize);
@@ -623,9 +631,14 @@ fn promises(
     }
     let shares: Vec<[Share; 2]> =
         good.iter().map(|run| [run.shared_with(bad), begun_like(run, bad)]).collect();
-    let mut first_text: BTreeMap<Id, usize> = BTreeMap::new();
+    // The one text that the lines of a name have in the first good run, if it is only one.
+    let mut first_text: BTreeMap<Id, Option<Vec<u8>>> = BTreeMap::new();
     for (at, line) in good[0].lines.iter().enumerate() {
-        first_text.entry(line.name).or_insert(at);
+        let text = good[0].text(at);
+        let known = first_text.entry(line.name).or_insert_with(|| Some(text.clone()));
+        if known.as_ref() != Some(&text) {
+            *known = None;
+        }
     }
     for (at, line) in bad.lines.iter().enumerate() {
         if lack.new.contains_key(&words.loose(line.name)) {
@@ -651,8 +664,8 @@ fn promises(
         let text = bad.text(at);
         let is_whole = || {
             let known = names::pieces(&text, false);
-            let first = first_text.get(&line.name).map(|&at| good[0].text(at));
-            known.iter().all(|piece| *piece != Piece::Unknown) && first == Some(text)
+            let first = first_text.get(&line.name).and_then(Option::as_ref);
+            known.iter().all(|piece| *piece != Piece::Unknown) && first == Some(&text)
         };
         let is_last = is_named && bad.count(key) == 1;
         out[line.number as usize - 1] =
@@ -749,10 +762,16 @@ pub fn compare(
         }
     }
     let told = |found: Found| {
+        // By which key the first line is missing, the others of these copies are too.
+        let is_copies = matches!(found.form, Form::Copies(..));
+        let is_shape = |at: usize| {
+            let at = if is_copies { found.lines[0] } else { at };
+            required.of(by_name(first.lines[at].name)) == 0
+        };
         let absent = |&at: &usize| {
             let line = &first.lines[at];
             Absent {
-                name: missing_name(&first.text(at), required.of(by_name(line.name)) == 0),
+                name: missing_name(&first.text(at), is_shape(at)),
                 at: wanted[&line.name].clone(),
                 is_gone: gathering.is_gone(at),
             }

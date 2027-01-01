@@ -64,7 +64,7 @@ Not counted: 1 line that may just fall after the end of the file.
 More on one of these: nor checkout.log --why ch2m
 ```
 
-Every screen on this page that begins with `$ nor` is what the command prints in the folder [`examples/`](../examples/README.md). A test runs them all, except those of sections 5 and 6, which are not built yet: their numbers are the prototype's, and their codes are made up.
+Every screen on this page that begins with `$ nor` is what the command prints in the folder [`examples/`](../examples/README.md). A test runs them all, except that of section 6, which is not built yet: its numbers are the prototype's, and its code is made up.
 
 The order never changes: the file, the audit, what is missing, what is unusual, what was not counted, what to do next, what was ignored. The audit comes first because it says how much silence is worth. The missing lines come last because that is where the eye rests, just above the prompt.
 
@@ -209,7 +209,7 @@ The good runs share 100% of their lines.
 Missing: 1 line
      5  test  Migrate  applied 0041_refunds (89 ms)
      ?  test  Migrate  applied 0042_ledger ({?})
-        Why: both good runs have this line, first at good-1.log:6. [t8vn]
+        Why: both good runs have this line, first at good-1.log:6. [rw6s]
 
 Stopped early: 9 lines that end every good run never came
     15  test  Test  PASS orders lists orders (14 ms)
@@ -228,7 +228,20 @@ The rules behind this screen are in [compare.md](compare.md).
 - In a missing line, everything that varies between runs is printed as `{?}`, unit included.
 - With one good run, every absent line is **unusual** and the exit code is 0, even if the run stopped early, with this sentence: `With only one good run, anything that happens once, such as a download, is listed too. Add a second good run to remove these.`
 - Everything absent after the last line shared with the good runs folds into one `Stopped early` block. A failed run always lacks its ending. The cause is usually the single absent line before it.
-- A number that changed is not a missing line: `Changed: running 36 tests -> running 30 tests`.
+- A number that changed is not a missing line. It is written as `running 36 -> 30 tests`, and only three are shown. Then `... 46 more ...`.
+- Several places are counted in the heading: `Missing: 12 lines in 3 places`. At most ten are shown, the largest first, with three lines each, beginning with the line that gives the block its name. Then `and 13 more places. To see them all: nor ... --json`.
+- Several places that speak of one file are one block. It begins with `34 lines from 17 places, about tests/test_chain.py`.
+- Nothing missing: `Nothing missing. Every line that is in every good run is here too.` If only numbers changed: `Nothing missing. Some lines have other numbers.`
+- `--why CODE` prints every line of that block, and the line of the checked log on either side.
+- `--audit` marks each line of the checked log as before. With one good run every mark is `vanish`, because nor then never says *missing*.
+
+If the good runs do not repeat each other, nor compares habits. The second line of the screen says so, everything found is *unusual*, and the blocks look as in section 2:
+
+```
+The good runs share only 46% of their lines, so nor compared habits, not lines.
+```
+
+With one good run it begins `These two logs share only 46% of their lines`. Nothing is promised then, so there is no audit, `--audit` marks every line `vanish`, and the exit code is 0.
 
 ## 6. A table with missing rows
 
@@ -310,9 +323,10 @@ nor: logs is a folder. nor checks one file at a time.
 nor: unknown option --lik. See nor --help
 nor: no report has the code q7d9 in this file
 nor: bad.log shares only 4% of its lines with the good runs. It looks like a log of something else.
+nor: only the file to check can be a pipe: command | nor - --like good.log
 ```
 
-Positions count from 0. For a pipe, the name is `standard input`. The words are always ours, never the operating system's, because those differ from one system to the next.
+If the fault lies with a good run, the message names that file. Positions count from 0. For a pipe, the name is `standard input`. The words are always ours, never the operating system's, because those differ from one system to the next.
 
 ## 9. JSON
 
@@ -375,7 +389,7 @@ Positions count from 0. For a pipe, the name is `standard input`. The words are 
 | `place` | The line belongs after the first number and before the second. 0 is the start of the file; `lines` + 1 is its end |
 | `likely` | The line it most likely followed, judging by the usual distance from its nearest witness. The page draws it there |
 | `ignored` | One entry for each code given with `--ignore` that names a kind of line in the file: `{"code": "qmm6", "lines": 4}`, with the missing lines left out for it. A silence counts for none, nor does a line that a long gap in the numbers has counted |
-| `like` | Only with `--like`: `{"runs": 2, "shared_percent": 100, "required": 25, "stopped_early": 9, "changed": [{"from": "added 812 packages in 12s", "to": "added 815 packages in 15s"}]}` |
+| `like` | Only with `--like`: `{"runs": 2, "shared_percent": 100, "by": "lines", "places": 0, "required": 25, "stopped_early": 9, "changed": [{"from": "added 812 packages in 12s", "to": "added 815 packages in 15s"}]}`. `places` says in how many places the good runs differ. If `by` is `habits`, only the first three are there |
 | `table` | Only for a CSV: `columns`, whether the first row is a `header`, and the grid if there is one: its key columns, step column, step, and the keys that were not judged |
 
 With `--audit --json` there is more, for the page and the scorer:
@@ -385,6 +399,13 @@ With `--audit --json` there is more, for the page and the scorer:
 | `marks` | One string with one letter per line: `r`, `n` or `v`. The header of a CSV gets `v` |
 | `held_by` | A list with one entry per line: `{"reasons": [...], "more": 0}`. At most two reasons why the line would be missed, and how many more there are. Each reason has its `why`, `because`, `held` and `of`, and the pieces to word it differently: the `rule` (`between`, `after`, `before`, `clock` or `number`), the shared value it goes `by`, such as `job {?}`, and the kinds it stands `after` and `before` |
 | `groups` | Each group tried also has `each`: a list of `{"lines": [12, 15], "noticed": true}`, with its lines, and whether nor would notice if all of them went. Groups with the same name have an entry each here, while the screen counts them together |
+
+**With `--like`**, if lines were compared:
+
+- `reports` has one entry for each place, then one for a run that stopped early. That one has `"stopped_early": true` and the `code` `null`. `held` and `of` are the number of good runs, and `because` is empty.
+- Each entry of `absent` also has `at`, its first line number in each good run, `null` where that run has other numbers in it, and `is_gone`, false if other copies of the line are left. `time` is `null`. `place` is where the first good run had the line. Jobs that run side by side end in a different order each time, so the line may belong elsewhere.
+- `audit` counts the promises for the checked log. `vanish_kinds` and `groups` are empty, and so they are if habits were compared.
+- With `--audit`, `marks` is there and `held_by` is not.
 
 The example is cut short: `vanish_kinds` has four more entries, `groups` two and `reports` two. The real JSON never shortens a code or a text. All counts, line numbers and running numbers are whole numbers. Fields may be added under schema 1. Renaming or removing one means schema 2.
 

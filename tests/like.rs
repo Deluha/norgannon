@@ -458,7 +458,7 @@ proptest! {
             let rest = lines(&rest);
             let after = examine(rest.as_bytes(), &options);
             let after = after.map_err(|_| TestCaseError::fail("the log is refused after a loss"))?;
-            prop_assert!(after.missing() > found.missing(), "{} at {}", gone, at);
+            prop_assert!(after.missing() > found.missing(), "{} at {} of {:?}\n{}\n{}", gone, at, runs, screen, after.screen(&look));
             if mark == 'r' && !gone.contains('\x1b') {
                 let text = format!("\"text\":\"{gone}\"");
                 let count = |json: &str| json.matches(&text).count();
