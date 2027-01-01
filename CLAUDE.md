@@ -64,6 +64,7 @@ cargo score --calendar FILE:KEY:STEP:EVERY   a real table checked against the ca
 cargo score --ordinary LIST    what nor says about many tables, for a person to read
 node web/build.mjs             the page: web/dist/index.html. Needs cargo build --release first
 node web/check.mjs             the page in Chromium. CI adds firefox and webkit. --pictures FOLDER saves screenshots
+node web/install.mjs           installs nor with the command that the page shows, and runs it
 node web/record.mjs            writes the page's sample into score/files anew, after a change to it
 cargo score --habits           good runs that do not repeat each other: quarters of service logs
 ```

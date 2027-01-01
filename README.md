@@ -8,7 +8,7 @@ It also tells you how far to trust it. Before it reports anything, it says which
 
 > **nor is not finished.** It reads logs, alone or beside good runs, and CSV tables. [The web page](https://deluha.github.io/norgannon/) lets you remove a line from a record and see that nor already knew. Everything on the screens below is real: the command printed it from the invented files in [`examples/`](examples/README.md). From `checkout.log`, five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). The page cannot open your own file yet, and there is no release.
 
-To try it, install Rust from [rustup.rs](https://rustup.rs), then `cargo install --git https://github.com/deluha/norgannon`, then `nor your.log`.
+To try it, install Rust from [rustup.rs](https://rustup.rs), then `cargo install --git https://github.com/deluha/norgannon norgannon`, then `nor your.log`.
 
 ```
 $ nor checkout.log

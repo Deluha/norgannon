@@ -45,12 +45,13 @@ web/about.mjs           where a missing line is drawn
 web/story.js            what the page says about the sample
 web/page.html, .css, .js   the page itself
 web/check.mjs           its test in real browsers
+web/install.mjs         does what the page says under Install, from this repository
 tests/                  expected screens, and laws that must always hold
 examples/               original example files used by the README and the tests
 research/               experiments from the planning session; removed as sessions replace them
 ```
 
-One package, `norgannon`, is published. It holds the library and the `nor` command, so `cargo install norgannon` works. `score/` is never published, nor is the crate that `web/` gets in session 8.
+One package, `norgannon`, is published. It holds the library and the `nor` command, so `cargo install norgannon` works. From GitHub the name is needed as well, because `score` is a program too: `cargo install --git https://github.com/deluha/norgannon norgannon`. `score/` is never published, nor is the crate that `web/` gets in session 8.
 
 ## 2. Cargo.toml
 
@@ -252,7 +253,7 @@ Everything is packed into one HTML file. The page's rules are in [page.md](page.
 - **library** on Linux: the library alone, built for `wasm32-unknown-unknown`, where there is no operating system it could call.
 - **score** on Linux: `cargo score --check`, which fails if the committed results no longer match, or if a limit does not hold in them.
 - **deny**: licences, known vulnerabilities, and a ban on networking crates (`reqwest`, `hyper`, `ureq`, `curl`, `tokio`, `socket2`, `openssl-sys`). Building this tool took 4 min 35 s, so it runs only here.
-- **page** on Linux: build and `check.mjs`, in Chromium, Firefox and WebKit. From session 8 also `same.mjs` and the ten ways out.
+- **page** on Linux: build, `install.mjs`, which runs the install command that the page shows, and `check.mjs`, in Chromium, Firefox and WebKit. From session 8 also `same.mjs` and the ten ways out.
 - **publish**, only on `main`, and only when all the others have passed: the very files that **page** tested go to GitHub Pages, at <https://deluha.github.io/norgannon/>. It alone may write, and only to Pages. The owner has to choose Settings, Pages, Source: GitHub Actions once.
 
 Pin every action to a commit. These were current on 24 December 2026, the last two on 1 January 2027:

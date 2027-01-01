@@ -85,6 +85,8 @@ jobs:
       - run: rustup toolchain install 1.100.1 --profile minimal
       - run: cargo build --release --locked
       - run: node web/build.mjs
+      # The commands that the page shows, tried as they stand.
+      - run: node web/install.mjs
       - run: npm ci --ignore-scripts
         working-directory: web
       - run: npx playwright install --with-deps chromium firefox webkit

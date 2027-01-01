@@ -137,7 +137,7 @@ Sessions 11 to 13 were added on 31 December 2026 and change nothing in the ten b
 
 **Your part**
 
-1. Try it on a log you know well, and say where the screen confused you. On your own computer: install Rust from [rustup.rs](https://rustup.rs), then run `cargo install --git https://github.com/deluha/norgannon`, then `nor your.log`. Or attach a log to the session, if there is nothing private in it.
+1. Try it on a log you know well, and say where the screen confused you. On your own computer: install Rust from [rustup.rs](https://rustup.rs), then run `cargo install --git https://github.com/deluha/norgannon norgannon`, then `nor your.log`. Or attach a log to the session, if there is nothing private in it.
 2. This is a good moment to reserve the name on crates.io, as version 0.0.1. Sign in there with GitHub, confirm your e-mail address, and make a token. Then, in a copy of this repository on your own computer, run `cargo login` and `cargo publish`. **Never paste the token into a chat.** Merge the pull request first, because the README is uploaded too.
 
 ---
