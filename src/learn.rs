@@ -215,6 +215,8 @@ fn learn_from(
     done(68);
     let recount = recount::count_anew(&mut model, [&raw, &close], &guards, &accounts, seed);
     let evidence = Evidence::new(&model, [&raw, &close], &guards, &accounts, seed);
+    // Nobody asks for these any more, and some are long.
+    drop((raw, close, placed, at_the_edge, nearly, guards_here));
     done(69);
     let letters = Letters::new(&model.kinds);
     let heard = Heard {
