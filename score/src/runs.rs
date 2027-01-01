@@ -33,6 +33,10 @@ impl Said {
         let reports = self.json["reports"].as_array().unwrap();
         reports.iter().map(|report| report["count"].as_u64().unwrap()).sum()
     }
+
+    fn places(&self) -> usize {
+        self.json["reports"].as_array().unwrap().len()
+    }
 }
 
 pub fn compare(file: &[u8], good: &[&[u8]], marks: bool) -> Result<Said, String> {
@@ -173,6 +177,8 @@ pub fn check(name: &str, run: &[u8], others: &[&[u8]], effort: Effort, seed: &st
             return tally;
         }
     };
+    // A promise is about lines called missing. With one good run nothing is.
+    let counted = |said: &Said| if others.len() > 1 { said.missing } else { said.told() };
     let found = |said: &Said| !said.json["reports"].as_array().unwrap().is_empty();
     tally.clean = 1;
     if found(&whole) {
@@ -198,7 +204,7 @@ pub fn check(name: &str, run: &[u8], others: &[&[u8]], effort: Effort, seed: &st
         *if is_open { &mut tally.open } else { &mut tally.deleted } += 1;
         *if is_open { &mut tally.open_shown } else { &mut tally.shown } += u64::from(is_shown);
         let line = String::from_utf8_lossy(all[at]).trim_end().to_string();
-        if !is_open && said.told() <= whole.told() {
+        if !is_open && counted(&said) <= counted(&whole) {
             tally.broken += 1;
             tally.notes.push(format!("{name}:{} promise broken: {line}", at + 1));
         } else if !is_open && !is_shown {
@@ -249,15 +255,18 @@ pub fn check(name: &str, run: &[u8], others: &[&[u8]], effort: Effort, seed: &st
     tally
 }
 
+/// The runs of one project, each with its name: `good1`, `dropstep`.
+type Runs = Vec<(String, Vec<u8>)>;
+
 /// `NAME.good1.log` and so on, by project.
-pub fn projects(folder: &Path) -> Result<BTreeMap<String, Vec<(String, Vec<u8>)>>, String> {
+pub fn projects(folder: &Path) -> Result<BTreeMap<String, Runs>, String> {
     let error = |error: std::io::Error| format!("{}: {error}", folder.display());
     let mut paths: Vec<PathBuf> = Vec::new();
     for entry in fs::read_dir(folder).map_err(error)? {
         paths.push(entry.map_err(error)?.path());
     }
     paths.sort();
-    let mut projects: BTreeMap<String, Vec<(String, Vec<u8>)>> = BTreeMap::new();
+    let mut projects: BTreeMap<String, Runs> = BTreeMap::new();
     for path in paths {
         let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
         let Some((project, run)) = name.strip_suffix(".log").and_then(|x| x.split_once('.')) else {
@@ -273,10 +282,24 @@ pub fn projects(folder: &Path) -> Result<BTreeMap<String, Vec<(String, Vec<u8>)>
     Ok(projects)
 }
 
-type Runs = [(String, Vec<u8>)];
+pub fn good(runs: &[(String, Vec<u8>)]) -> Vec<&[u8]> {
+    runs_like(runs, "good")
+}
 
-pub fn good(runs: &Runs) -> Vec<&[u8]> {
-    runs.iter().filter(|(run, _)| run.starts_with("good")).map(|(_, bytes)| &bytes[..]).collect()
+fn runs_like<'a>(runs: &'a [(String, Vec<u8>)], start: &str) -> Vec<&'a [u8]> {
+    runs.iter().filter(|(run, _)| run.starts_with(start)).map(|(_, bytes)| &bytes[..]).collect()
+}
+
+/// What each run with a defect lacks, as `record.sh` writes it down: the project, the run, and a text
+/// that every good run has and this one has not.
+fn defects(folder: &Path) -> BTreeMap<String, String> {
+    let text = fs::read_to_string(folder.join("defects.txt")).unwrap_or_default();
+    let line = |line: &str| {
+        let mut words = line.splitn(3, ' ');
+        let run = format!("{}.{}", words.next()?, words.next()?);
+        Some((run, words.next()?.to_string()))
+    };
+    text.lines().filter_map(line).collect()
 }
 
 /// A run in which a whole step was left out. Is the command line of that step the title of one block,
@@ -296,6 +319,15 @@ pub fn dropped_step(run: &[u8], others: &[&[u8]]) -> Result<(String, bool), Stri
         titles += u64::from(!missing(pair[0]) && missing(pair[1]) && is_shown(pair[1], gone));
     }
     Ok((String::from_utf8_lossy(gone).into_owned(), titles == 1))
+}
+
+/// Is this text in a line that the screen calls missing, or in what it says of several?
+fn names(screen: &str, word: &str) -> bool {
+    let word = plain(word.as_bytes());
+    let is_about = |row: &str| row.contains(" places, ") && row.contains("about ");
+    let rows = screen.lines().filter(|row| row.trim_start().starts_with("?  ") || is_about(row));
+    rows.map(|row| plain(row.as_bytes()))
+        .any(|row| row.windows(word.len().max(1)).any(|part| part == word))
 }
 
 fn share(part: u64, all: u64) -> String {
@@ -363,36 +395,68 @@ pub fn run(folder: &Path, effort: Effort) -> Result<bool, String> {
     }
 
     println!("\nReal defects, 2 good runs");
+    let words = defects(folder);
     let (mut steps, mut titles) = (0, 0);
+    let (mut others, mut named) = (0, 0);
     for (project, runs) in &projects {
         let good = good(runs);
-        for (name, bytes) in runs.iter().filter(|(name, _)| !name.starts_with("good")) {
-            let result = if name.starts_with("dropstep") {
+        for (name, bytes) in runs {
+            let name = format!("{project}.{name}");
+            let word = words.get(&name);
+            if word.is_none() && !name.ends_with("dropstep") {
+                continue;
+            }
+            let said = compare(bytes, &good[..2], false)?;
+            let result = if name.ends_with("dropstep") {
+                let (step, is_title) = dropped_step(bytes, &good[..2])?;
                 steps += 1;
-                match dropped_step(bytes, &good[..2]) {
-                    Ok((step, is_title)) => {
-                        titles += u64::from(is_title);
-                        format!(
-                            "{}: {step}",
-                            if is_title { "title of one block" } else { "NO TITLE" }
-                        )
-                    }
-                    Err(error) => error,
-                }
+                titles += u64::from(is_title);
+                format!("{}: {step}", if is_title { "title of one block" } else { "NO TITLE" })
             } else {
-                match compare(bytes, &good[..2], false) {
-                    Ok(said) => {
-                        let places = said.json["reports"].as_array().unwrap().len();
-                        format!("{} missing in {places} places", said.missing)
-                    }
-                    Err(error) => error,
-                }
+                let word = word.map_or("", String::as_str);
+                let is_named = names(&said.screen, word);
+                others += 1;
+                named += u64::from(is_named);
+                format!("{}: {word}", if is_named { "shown" } else { "NOT SHOWN" })
             };
-            println!("{:<24} {result}", format!("{project}.{name}"));
+            println!(
+                "{name:<22} {:>5} lines in {:>2} places, {result}",
+                said.told(),
+                said.places()
+            );
         }
     }
     println!("A step left out is the title of one block: {}", share(titles, steps));
+    println!("A test or a test file left out is shown: {}", share(named, others));
     is_met &= 10 * titles >= 9 * steps;
+
+    println!("\nGood runs of other commits, and with an empty cache");
+    let count = |what: String, file: &[u8], others: &[&[u8]]| -> Result<(), String> {
+        let said = compare(file, others, false)?;
+        let shared = &said.json["like"]["shared_percent"];
+        let (told, places) = (said.told(), said.places());
+        println!("{what}: {told} lines in {places} places. {shared}% of the lines are shared");
+        Ok(())
+    };
+    for (project, runs) in &projects {
+        let good = good(runs);
+        if let [first, second, third, ..] = runs_like(runs, "older")[..] {
+            count(format!("{project}, against the two commits before"), good[0], &[first, second])?;
+            count(
+                format!("{project}, one commit before, in the same way"),
+                first,
+                &[second, third],
+            )?;
+        }
+        if let [cold] = runs_like(runs, "coldcache")[..] {
+            count(format!("{project}, against one run with an empty cache"), good[0], &[cold])?;
+            count(
+                format!("{project}, and against one without as well"),
+                good[0],
+                &[cold, good[1]],
+            )?;
+        }
+    }
     println!(
         "\nThe targets of docs/compare.md section 7: {}",
         if is_met { "met" } else { "MISSED" }
