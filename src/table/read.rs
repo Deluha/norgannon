@@ -2,7 +2,6 @@
 //! docs/tables.md section 1, and docs/command.md section 12 for when a file is a table at all.
 
 use alloc::borrow::Cow;
-use alloc::collections::BTreeSet;
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -158,14 +157,42 @@ fn is_table(text: &[u8], separator: u8) -> bool {
         return false;
     }
     let width = cells.len();
-    let (mut records, mut odd) = (1, 0);
+    let (mut records, mut odd, mut broken_times) = (1, 0, 0);
+    let names: Vec<Vec<u8>> = cells.iter().map(|cell| without_numbers(&cell.text)).collect();
+    let mut alike = vec![0; width];
     while records < LOOKED_AT && reader.next(&mut cells).is_some() {
         records += 1;
         odd += usize::from(cells.len() != width);
+        let same = |(name, cell): (&Vec<u8>, &Cell)| {
+            !name.is_empty() && *name == without_numbers(&cell.text)
+        };
+        for (count, pair) in alike.iter_mut().zip(names.iter().zip(&cells)) {
+            *count += usize::from(same(pair));
+        }
+        let mut pairs = cells.windows(2);
+        broken_times += usize::from(pairs.any(|x| is_broken_time([x[0].raw, x[1].raw])));
     }
     // In a shorter file one odd record is more than one in a hundred, but it may stand in a table
     // all the same.
-    width >= 2 && records >= 2 && odd <= usize::from(records >= COUNTED)
+    width >= 2
+        && records >= 2
+        && odd <= usize::from(records >= COUNTED)
+        && 2 * alike.iter().max().map_or(0, |most| *most) < records
+        && 2 * broken_times < records
+}
+
+/// Is a time such as `14:19:16,601 INFO` cut in two here? Then the comma belongs to a log.
+fn is_broken_time([before, after]: [&[u8]; 2]) -> bool {
+    let has_digits = |text: &[u8]| text.iter().all(u8::is_ascii_digit);
+    let has_seconds = before.last_chunk::<3>().is_some_and(|x| x[0] == b':' && has_digits(&x[1..]));
+    let has_parts = after.get(..3).is_some_and(has_digits);
+    has_seconds && has_parts && after.get(3).is_some_and(|byte| !byte.is_ascii_digit())
+}
+
+/// The same with a zero for each number. In a log the first line looks like the others.
+fn without_numbers(text: &[u8]) -> Vec<u8> {
+    let runs = text.chunk_by(|a, b| a.is_ascii_digit() && b.is_ascii_digit());
+    runs.map(|run| if run[0].is_ascii_digit() { b'0' } else { run[0] }).collect()
 }
 
 /// Does the first record look like names? No number and no date, and only the first may be empty.
@@ -176,7 +203,17 @@ fn are_names(cells: &[Cell]) -> bool {
     };
     let dates =
         |cell: &Cell| moment(cell.text.trim_ascii()).is_some() || looks_like_date(&cell.text);
-    cells.iter().enumerate().all(is_name) && !cells.iter().any(dates)
+    // `{"log": ...`, `[14:19:16] ...`, `level=info`: so begins a line of a log.
+    let is_line = |cell: &Cell| {
+        let text = cell.text.trim_ascii();
+        let is_clock =
+            |x: &[u8]| x[2] == b':' && [0, 1, 3, 4].iter().all(|&at| x[at].is_ascii_digit());
+        text.starts_with(b"{")
+            || text.starts_with(b"[")
+            || text.contains(&b'=')
+            || text.windows(5).any(is_clock)
+    };
+    cells.iter().enumerate().all(is_name) && !cells.iter().any(|cell| dates(cell) || is_line(cell))
 }
 
 /// What numbers, dates and times are made of.
@@ -438,12 +475,6 @@ impl Column<'_> {
     }
 }
 
-/// A record with another number of cells than the header.
-pub struct Unread<'a> {
-    pub span: Span,
-    pub cells: BTreeSet<Cow<'a, [u8]>>,
-}
-
 pub struct Table<'a> {
     pub separator: u8,
     /// The records and the notes at the top begin here.
@@ -451,7 +482,12 @@ pub struct Table<'a> {
     pub columns: Vec<Column<'a>>,
     /// The records that could be read, without the header.
     pub rows: Vec<Span>,
-    pub unread: Vec<Unread<'a>>,
+    /// Of each row: it stands on one line, and nothing else does.
+    pub is_alone: Vec<bool>,
+    /// Records with another number of cells than the header.
+    pub unread: Vec<Span>,
+    /// The last line of the header.
+    pub header: u32,
     /// So many of the first records, the header included, decide whether this is a table.
     head: Vec<Span>,
 }
@@ -474,15 +510,24 @@ impl<'a> Table<'a> {
         let mut columns: Vec<Column> = cells.iter().map(column).collect();
         let mut known: Vec<Map<Cow<[u8]>, u32>> = columns.iter().map(|_| seed.map()).collect();
         let (mut rows, mut unread, mut head) = (Vec::new(), Vec::new(), vec![header]);
+        let mut is_alone: Vec<bool> = Vec::new();
+        // The last line of the record before, and whether that was a row.
+        let mut before = (header.last, false);
         while let Some(span) = reader.next(&mut cells) {
             if head.len() <= LOOKED_AT {
                 head.push(span);
             }
-            if cells.len() != columns.len() {
-                let cells = cells.drain(..).map(|cell| cell.text).collect();
-                unread.push(Unread { span, cells });
+            let is_row = cells.len() == columns.len();
+            let shares = span.first == before.0;
+            if let Some(last) = is_alone.last_mut().filter(|_| shares && before.1) {
+                *last = false;
+            }
+            before = (span.last, is_row);
+            if !is_row {
+                unread.push(span);
                 continue;
             }
+            is_alone.push(!shares && span.first == span.last);
             rows.push(span);
             for ((column, known), cell) in columns.iter_mut().zip(&mut known).zip(&cells) {
                 let id = *known.entry(cell.text.clone()).or_insert_with(|| {
@@ -493,7 +538,14 @@ impl<'a> Table<'a> {
                 column.ids.push(id);
             }
         }
-        Some(Table { separator, text, columns, rows, unread, head })
+        Some(Table { separator, text, columns, rows, is_alone, unread, header: header.last, head })
+    }
+
+    /// The cells of a record once more.
+    pub fn cells_of(&self, span: Span) -> Vec<Cell<'a>> {
+        let mut cells = Vec::new();
+        Reader::new(&self.text[span.from..span.to], self.separator).next(&mut cells);
+        cells
     }
 
     /// Would the file still be read in the same way without these records, which must rise? Only the
@@ -501,7 +553,7 @@ impl<'a> Table<'a> {
     pub fn stays_without(&self, gone: &[Span]) -> bool {
         const MOST: usize = 1 << 20;
         // One more record than needed, and the lines in which separators are counted.
-        let last = self.head.iter().take(LOOKED_AT + 1).last().map_or(0, |span| span.to);
+        let last = self.head[..self.head.len().min(LOOKED_AT + 1)].last().map_or(0, |span| span.to);
         if gone.first().is_none_or(|span| span.from > last) {
             return true;
         }
@@ -529,6 +581,7 @@ impl<'a> Table<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::format;
     use alloc::string::String;
 
     fn records(text: &str) -> Vec<Vec<String>> {
@@ -579,6 +632,26 @@ mod tests {
         ] {
             assert_eq!(found(text), None, "{text}");
         }
+        // Lines of a log stay lines of a log, although each has a comma.
+        for line in [
+            "[2026-12-19 14:00:08,737] INFO job N started",
+            "INFO [main] 2026-12-19 14:00:08,737 job N started",
+            "Dec 19 14:00:08 host app: job N started, all well",
+            "{\"log\":\"job N started\",\"stream\":\"stdout\"}",
+            "level=info, job=N",
+            "job N started, all well",
+            "INFO\tjob N started",
+        ] {
+            let lines = |n: u32| format!("{}\n", line.replace('N', &format!("{n}")));
+            let log: String = (1000..1040).map(lines).collect();
+            assert_eq!(found(&log), None, "{line}");
+        }
+        let log: String =
+            (10..50).map(|n| format!("2026-12-19 14:00:{n},601 INFO job {n}\n")).collect();
+        assert_eq!(found(&format!("Starting the worker, version two\n{log}")), None);
+        // A column of times, and one of numbers beside it.
+        let times: String = (10..50).map(|n| format!("14:00:{n},601\n")).collect();
+        assert_eq!(found(&format!("time,units\n{times}")), Some(','));
         // One odd record in a hundred is allowed, and two are not.
         let rows = |odd: usize| {
             let row = |at: usize| if at < odd { "1,2,3\n" } else { "1,2\n" };

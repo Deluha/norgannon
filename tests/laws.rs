@@ -757,11 +757,9 @@ proptest! {
         say_everything(&hostile_log(&habits));
     }
 
-    /// The last row has one cell only. Without it the sentence about the first and the last row of
-    /// each shop stands beside "vanish", and there the name of the shop's column is not yet escaped.
     #[test]
     fn hostile_tables_do_no_harm(table in tables()) {
-        say_everything(&[&table.written()[..], b"end\n"].concat());
+        say_everything(&table.written());
     }
 
     /// The first record of a table decides much, so here each one is random.
@@ -805,9 +803,9 @@ fn reports_about_tables_quote_hostile_text() {
     };
     let shown = say_everything(&table.written());
     for quoted in [
-        "One row per n \u{fffd}\u{fffd} per day: 8 n \u{fffd}\u{fffd}, 30 days, ",
+        r"One row per n \xff\xfe per day: 8 n \xff\xfes, 30 days, ",
         r#"?  2026-01-11;"\u{202e}txt 1";{?}"#,
-        "Also: 2026-01-15, n \u{fffd}\u{fffd} \\x1b[2J 0",
+        r"Also: 2026-01-15, n \xff\xfe \x1b[2J 0",
         "1 row not read: wrong number of cells",
     ] {
         assert!(shown.contains(quoted), "{quoted} is not in the screen:\n{shown}");

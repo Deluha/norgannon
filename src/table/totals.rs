@@ -10,6 +10,8 @@ const LEAST: usize = 5;
 pub struct Block {
     /// The total, and the rows that it adds up, which all stand above it.
     pub total: u32,
+    /// The total before, if there is one.
+    pub after: Option<u32>,
     pub rows: Vec<u32>,
     /// For each of `Totals::columns`: what the rows lack. `None` if a cell is no number.
     pub lacks: Vec<Option<Decimal>>,
@@ -31,8 +33,14 @@ impl Block {
         number: impl Fn(u32, usize) -> Option<Decimal>,
         columns: &[usize],
     ) -> Option<Split> {
-        // A row that is missing leaves something lacking. Here is too much of everything.
+        // A row that is missing leaves something lacking. Here is too much of everything. Amounts
+        // below zero could do that as well.
         if self.lacks.iter().flatten().any(|lack| lack.mantissa > 0) {
+            return None;
+        }
+        let is_negative = |x: Option<Decimal>| x.is_some_and(|x| x.mantissa < 0);
+        let mut below = self.rows.iter().flat_map(|&row| columns.iter().map(move |&x| (row, x)));
+        if below.any(|(row, column)| is_negative(number(row, column))) {
             return None;
         }
         let all =
@@ -102,6 +110,7 @@ pub fn sort(table: &Table, rows: Vec<u32>) -> Sorted {
         return none(rows, false);
     }
     let mut blocks: Vec<(u32, Vec<u32>)> = Vec::new();
+    let (mut before, mut last) = (Vec::new(), None);
     let (mut open, mut plain, mut marked) = (Vec::new(), Vec::new(), 0);
     for &row in &rows {
         if !marks(row) {
@@ -113,7 +122,9 @@ pub fn sort(table: &Table, rows: Vec<u32>) -> Sorted {
         // A grand total directly below a total has no rows of its own.
         if !open.is_empty() {
             blocks.push((row, core::mem::take(&mut open)));
+            before.push(last);
         }
+        last = Some(row);
     }
     if marked < LEAST {
         return none(rows, false);
@@ -140,7 +151,7 @@ pub fn sort(table: &Table, rows: Vec<u32>) -> Sorted {
     }
     let blocks = blocks.into_iter().enumerate().map(|(at, (total, rows))| {
         let lacks = lacks.iter().map(|of_blocks| of_blocks[at]).collect();
-        Block { total, rows, lacks }
+        Block { total, after: before[at], rows, lacks }
     });
     let totals = Totals { columns, right, blocks: blocks.collect() };
     Sorted { plain, totals: Some(totals), is_close: false }

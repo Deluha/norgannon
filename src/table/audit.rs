@@ -9,7 +9,6 @@ use alloc::vec::Vec;
 use crate::audit::Promise;
 
 use super::grid::{self, Grid, Keys, LEAST_ROWS, NONE, days_off, is_regular, is_share, weekday};
-use super::read::Span;
 use super::totals::{Block, is_enough};
 use super::{Analysis, Unread};
 
@@ -39,10 +38,15 @@ pub enum Fate {
 }
 
 /// The promise for each row, and why not if there is none.
-pub fn audit(found: &Analysis, unread: &Unread, watch: [bool; 2]) -> Vec<(Promise, Fate)> {
+pub fn audit(
+    found: &Analysis,
+    unread: Option<&Unread>,
+    of_blocks: &[Vec<(u32, i64)>],
+    watch: [bool; 2],
+) -> Vec<(Promise, Fate)> {
     let table = found.view.table;
     let mut out = vec![(Promise::Vanish, Fate::Total); table.rows.len()];
-    let loss = Loss::new(found, unread, watch);
+    let loss = Loss::new(found, unread, of_blocks, watch);
     for (at, &row) in found.view.rows.iter().enumerate() {
         out[row as usize] = loss.of(at, row);
     }
@@ -53,6 +57,9 @@ pub fn audit(found: &Analysis, unread: &Unread, watch: [bool; 2]) -> Vec<(Promis
 struct Common {
     step: Trait,
     keys: [Trait; 2],
+    /// If there is nothing of that, as in a total for a whole week: the first and the last step. Only
+    /// if no other block has steps in between.
+    range: Option<[u32; 2]>,
 }
 
 /// One quality of the rows of a block.
@@ -84,6 +91,21 @@ impl Trait {
 }
 
 impl Common {
+    /// For every block of the totals.
+    fn of_all(found: &Analysis, grid: &Grid, blocks: &[Block]) -> Vec<Common> {
+        let mut all: Vec<Common> =
+            blocks.iter().map(|block| Common::of(found, grid, block)).collect();
+        let mut ranges: Vec<[u32; 2]> = all.iter().filter_map(|common| common.range).collect();
+        ranges.sort_unstable();
+        let is_apart = ranges.len() == all.len() && ranges.windows(2).all(|x| x[0][1] < x[1][0]);
+        for common in &mut all {
+            let is_needed =
+                common.step.only.is_none() && common.keys.iter().all(|x| x.only.is_none());
+            common.range = common.range.filter(|_| is_apart && is_needed);
+        }
+        all
+    }
+
     fn of(found: &Analysis, grid: &Grid, block: &Block) -> Common {
         let columns = &found.view.table.columns;
         let value = |column: Option<&usize>| match column {
@@ -93,7 +115,10 @@ impl Common {
             None => Trait::default(),
         };
         let step = |&row: &u32| (row, grid.steps.ids[found.at[row as usize] as usize]);
+        let steps = || block.rows.iter().map(|row| step(row).1);
+        let range = steps().min().zip(steps().max()).filter(|(_, last)| *last != NONE);
         Common {
+            range: range.map(|(first, last)| [first, last]),
             step: Trait::of(block.rows.iter().map(step)),
             keys: [value(grid.keys.columns.first()), value(grid.keys.columns.get(1))],
         }
@@ -101,7 +126,11 @@ impl Common {
 
     /// Does this hole belong to the block?
     fn holds(&self, found: &Analysis, grid: &Grid, (key, step): (u32, i64)) -> bool {
-        let Common { step: of_step, keys } = self;
+        let Common { step: of_step, keys, range } = self;
+        if let Some([first, last]) = range {
+            let values = &grid.steps.values;
+            return (values[*first as usize]..=values[*last as usize]).contains(&step);
+        }
         if of_step.only.is_none() && keys.iter().all(|x| x.only.is_none()) {
             return false;
         }
@@ -124,26 +153,34 @@ pub fn holes_of_blocks(found: &Analysis) -> Vec<Vec<(u32, i64)>> {
     };
     let mut by_step: Vec<(i64, u32)> = grid.holes.iter().map(|&(key, step)| (step, key)).collect();
     by_step.sort_unstable();
-    let of_block = |block: &Block| {
-        let common = Common::of(found, grid, block);
+    let of_block = |(block, common): (&Block, &Common)| {
         let holds = |hole: &(u32, i64)| common.holds(found, grid, *hole);
-        match common.step.only {
-            Some(NONE) => Vec::new(),
-            Some(at) => {
-                let step = grid.steps.values[at as usize];
-                let here = &by_step[by_step.partition_point(|hole| hole.0 < step)..];
-                let here = here.iter().take_while(|hole| hole.0 == step);
-                here.map(|&(step, key)| (key, step)).filter(holds).collect()
-            }
-            None => grid.holes.iter().copied().filter(holds).collect(),
+        let steps = match (common.step.only, common.range) {
+            (Some(NONE), _) => return Vec::new(),
+            (Some(at), _) => Some([at, at]),
+            (None, range) => range,
+        };
+        if let Some(steps) = steps {
+            let [first, last] = steps.map(|at| grid.steps.values[at as usize]);
+            let here = &by_step[by_step.partition_point(|hole| hole.0 < first)..];
+            let here = here.iter().take_while(|hole| hole.0 <= last);
+            return here.map(|&(step, key)| (key, step)).filter(holds).collect();
         }
+        let width = grid.keys.columns.len();
+        if width > 0 && common.keys[..width].iter().all(|key| key.only.is_some()) {
+            // All rows of the block have one key.
+            let key = grid.keys.ids[found.at[block.rows[0] as usize] as usize];
+            let here = &grid.holes[grid.holes.partition_point(|hole| hole.0 < key)..];
+            return here.iter().take_while(|hole| hole.0 == key).copied().collect();
+        }
+        grid.holes.iter().copied().filter(holds).collect()
     };
-    totals.blocks.iter().map(of_block).collect()
+    totals.blocks.iter().zip(&Common::of_all(found, grid, &totals.blocks)).map(of_block).collect()
 }
 
 struct Loss<'f, 't, 'a> {
     found: &'f Analysis<'t, 'a>,
-    unread: &'f Unread,
+    unread: Option<&'f Unread>,
     /// The grid, if its reports are wanted, and the totals in the same way.
     grid: Option<&'f Grid>,
     watches_totals: bool,
@@ -160,7 +197,12 @@ struct Loss<'f, 't, 'a> {
 }
 
 impl<'f, 't, 'a> Loss<'f, 't, 'a> {
-    fn new(found: &'f Analysis<'t, 'a>, unread: &'f Unread, [grid, totals]: [bool; 2]) -> Self {
+    fn new(
+        found: &'f Analysis<'t, 'a>,
+        unread: Option<&'f Unread>,
+        of_blocks: &[Vec<(u32, i64)>],
+        [grid, totals]: [bool; 2],
+    ) -> Self {
         let rows = found.view.rows.len();
         let chosen = found.grid.as_ref();
         let mut beside = vec![[NONE; 2]; chosen.map_or(0, |grid| grid.is_base.len())];
@@ -185,9 +227,8 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
         for (at, block) in blocks.iter().enumerate() {
             block.rows.iter().for_each(|&row| block_of[row as usize] = at as u32);
         }
-        let holes = holes_of_blocks(found);
         let common = match chosen {
-            Some(grid) => blocks.iter().map(|block| Common::of(found, grid, block)).collect(),
+            Some(grid) => Common::of_all(found, grid, blocks),
             None => Vec::new(),
         };
         let enough_keys = |grid: &Grid| {
@@ -208,27 +249,29 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
             beside,
             with_step,
             block_of,
-            block_has_holes: holes.iter().map(|holes| !holes.is_empty()).collect(),
+            block_has_holes: of_blocks.iter().map(|holes| !holes.is_empty()).collect(),
             common,
         }
     }
 
     fn of(&self, at: usize, row: u32) -> (Promise, Fate) {
-        let spans = &self.found.view.table.rows;
-        let Span { first, last, .. } = spans[row as usize];
-        let shares =
-            |other: Option<&Span>| other.is_some_and(|x| x.last == first || x.first == last);
-        let before = (row as usize).checked_sub(1).and_then(|row| spans.get(row));
-        if first != last || shares(before) || shares(spans.get(row as usize + 1)) {
+        let table = self.found.view.table;
+        let span = table.rows[row as usize];
+        if !table.is_alone[row as usize] {
             return (Promise::Vanish, Fate::Lines);
         }
         let in_grid = self.in_grid(at);
-        let by_total = self.by_total(row);
+        // With a row less, a key may be judged that was not before, and then the total would seem to
+        // speak of one of its old holes.
+        let is_told = || match in_grid {
+            Fate::Kept => true,
+            Fate::Edge => self.keeps_edge(at),
+            _ => self.found.grid.is_none(),
+        };
+        let by_total = self.by_total(row).map(|differs| differs && is_told());
         // What holds for both.
         let stays = || {
-            self.is_settled
-                && self.found.view.is_same_without(row)
-                && self.found.view.table.stays_without(&spans[row as usize..=row as usize])
+            self.is_settled && self.found.view.is_same_without(row) && table.stays_without(&[span])
         };
         if (in_grid == Fate::Kept || by_total == Some(true)) && by_total.is_some() && stays() {
             let is_rebuilt =
@@ -264,7 +307,8 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
         if !grid.is_expected(step) || !grid.is_open(key, value) {
             return Fate::Unexpected;
         }
-        if self.unread.fills(self.found.view.table, grid, (id, value)) {
+        let fills = |unread: &Unread| unread.may_fill(self.found.view.table, grid, (id, value));
+        if self.unread.is_some_and(fills) {
             return Fate::Unread;
         }
         let rows = (self.found.view.rows.len() - 1) as u64;
@@ -275,6 +319,20 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
             self.keeps_key(grid, key, value) && self.keeps_step(grid, step)
         };
         if has_cells && holds { Fate::Kept } else { Fate::Limit }
+    }
+
+    /// Would everything stay as it is without this first or last row of a key, but for the total?
+    fn keeps_edge(&self, at: usize) -> bool {
+        let Some(grid) = self.grid else { return false };
+        let (id, step) = (grid.keys.ids[at], grid.steps.ids[at]);
+        let key = &grid.of_key[id as usize];
+        let rows = (self.found.view.rows.len() - 1) as u64;
+        !grid.keys.columns.is_empty()
+            && key.to - key.from > 6
+            && key.has == key.due
+            && grid.is_expected(step)
+            && self.keeps_step(grid, step)
+            && is_share(grid.cells.len() as u64 - 1, rows, 995)
     }
 
     /// Would the key still be judged, and have this weekday on?
@@ -342,7 +400,7 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
         if block.rows.len() == 1 {
             return None;
         }
-        let mut differs = false;
+        let (mut differs, mut is_clear) = (false, true);
         for ((&column, &right), lack) in totals.columns.iter().zip(&totals.right).zip(&block.lacks)
         {
             let amount = self.found.number(row, column);
@@ -350,6 +408,9 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
             if amount.is_zero() {
                 continue;
             }
+            // Without an amount below zero the total seems to have rows too many, which has other
+            // explanations.
+            is_clear &= amount.mantissa > 0;
             differs = true;
             if !is_enough(right - usize::from(lack.is_zero()), totals.blocks.len()) {
                 return None;
@@ -357,7 +418,7 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
         }
         let is_told =
             self.watches_totals && !self.block_has_holes[at as usize] && !block.is_short();
-        Some(differs && is_told)
+        Some(differs && is_clear && is_told)
     }
 
     /// Are all its cells known: from the key, the step and the total?
@@ -369,8 +430,19 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
         if block.rows.len() < 3 || is_odd(&common.step) || common.keys.iter().any(is_odd) {
             return false;
         }
+        let of_step = grid.steps.ids[at];
+        let is_common = common.step.only.is_some() || common.keys.iter().any(|x| x.only.is_some());
+        let is_within = common.range.is_some_and(|[first, last]| {
+            let steps =
+                block.rows.iter().map(|&row| grid.steps.ids[self.found.at[row as usize] as usize]);
+            let mut same = steps.filter(|&step| step == of_step);
+            (first < of_step && of_step < last) || same.nth(1).is_some()
+        });
+        if !is_common && !is_within {
+            return false;
+        }
         let columns = &self.found.view.table.columns;
-        let step = grid.steps.ids[at] as usize;
+        let step = of_step as usize;
         (0..columns.len()).all(|column| {
             let id = columns[column].ids[row as usize] as usize;
             if grid.keys.columns.contains(&column) {

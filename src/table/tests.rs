@@ -214,3 +214,76 @@ fn a_promise_about_a_row_is_kept() {
     );
     assert!(all.iter().all(|&tried| tried > 0) && bad == 0);
 }
+
+/// Tables in which a promise was once broken. Each was found by somebody who tried to break one.
+#[test]
+fn promises_that_were_broken_once() {
+    let day = |day: u64| format!("2026-06-{:02}", 1 + day);
+    let mut all: Vec<(&str, String)> = Vec::new();
+
+    // A total for every four days. The rows above it share neither the day nor the shop.
+    let mut weekly = String::from("date,shop,n\n");
+    let mut sum = 0;
+    for at in 0..28 {
+        for (nth, shop) in ["a", "b", "c"].iter().enumerate() {
+            let n = 10 + (at * 7 + nth as u64 * 5) % 23;
+            sum += n;
+            weekly += &format!("{},{shop},{n}\n", day(at));
+        }
+        if at % 4 == 3 {
+            weekly += &format!("{},Total,{}\n", day(at), core::mem::take(&mut sum));
+        }
+    }
+    all.push(("weekly", weekly));
+
+    // Shop c has two holes in twelve days. Without its first row it has one in ten, so it is judged.
+    let mut edge = String::from("shop,date,n\n");
+    for shop in ["a", "b", "c", "d", "e", "f", "g"] {
+        let days = (0..12).filter(|at| shop != "c" || ![1, 6].contains(at));
+        let rows: Vec<(u64, u64)> = days.map(|at| (at, 30 + at * 13 % 29)).collect();
+        rows.iter().for_each(|(at, n)| edge += &format!("{shop},{},{n}\n", day(*at)));
+        edge += &format!("{shop},Total,{}\n", rows.iter().map(|row| row.1).sum::<u64>());
+    }
+    all.push(("edge", edge));
+
+    // A year may be demanded by the rhythm, and a number may not.
+    let mut years = String::from("shop,year,wave\n");
+    for year in 0..12 {
+        for shop in ["a", "b", "c", "d"] {
+            if year != 5 || ["c", "d"].contains(&shop) {
+                years += &format!("{shop},{},{}\n", 2000 + year, 1 + year);
+            }
+        }
+    }
+    all.push(("years", years));
+
+    // A sale, and its refund below it.
+    let mut refund = String::from("item,amount\n");
+    for block in 0..8 {
+        let amounts = [20 + block, -20 - block, 31 + 2 * block];
+        for (nth, amount) in amounts.iter().enumerate() {
+            refund += &format!("thing {block}{nth},{amount}\n");
+        }
+        refund += &format!("Total,{}\n", amounts.iter().sum::<i64>());
+    }
+    all.push(("refund", refund));
+
+    // Two dates that are nearly always the same distance apart. Shops d and e are just not judged.
+    let mut ships = String::from("shop,ordered,shipped\n");
+    for shop in ["a", "b", "c", "d", "e"] {
+        for at in 0..28u64 {
+            let is_gone = ["d", "e"].contains(&shop) && [5, 11, 17].contains(&at);
+            let late = if shop == "a" && at >= 26 { 53 - at } else { at };
+            if !is_gone {
+                ships += &format!("{shop},{},{}\n", day(at), day(late + 2));
+            }
+        }
+    }
+    all.push(("ships", ships));
+
+    for (name, file) in all {
+        let (tried, broken) = try_all(&file);
+        assert!(broken.is_empty(), "{name}: {broken:?}");
+        assert!(name == "ships" || tried.iter().sum::<u64>() > 0, "{name}: nothing is promised");
+    }
+}

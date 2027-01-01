@@ -187,7 +187,7 @@ impl RowFake {
             RowAct::WrongTotal => vec![wrong(total())],
             RowAct::BlankTotal => vec![self.say(vec![], vec![], place)],
             RowAct::Bookkeeper => vec![total(), key()],
-            RowAct::Drought if i % 2 == 0 => vec![stretch(all[..1].to_vec(), "later")],
+            RowAct::Drought if i.is_multiple_of(2) => vec![stretch(all[..1].to_vec(), "later")],
             RowAct::Drought => vec![stretch(vec![Some("earlier".into())], &cells[0])],
             RowAct::Desert => vec![stretch(vec![Some("earlier".into())], "later")],
         }

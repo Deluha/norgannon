@@ -68,9 +68,10 @@ pub fn screen(found: &Findings, sheet: &Sheet, look: &Look) -> String {
     written(&rows, look)
 }
 
-/// A sentence with names from the file in it. They are made safe, and a long line may be cut.
+/// A sentence with names from the file in it. They are made safe. It is needed whole, so it is never
+/// cut.
 fn own(text: &str) -> Row {
-    Row::of(printable(text.as_bytes())).cut_before("")
+    Row::of(printable(text.as_bytes()))
 }
 
 fn unread(sheet: &Sheet) -> Option<Row> {
@@ -97,7 +98,7 @@ fn grid(grid: &Summary) -> Row {
     let start = if grid.one_row { "One row" } else { "At least one row" };
     let (per, keys) = match words.key.is_empty() {
         true => (String::new(), String::new()),
-        false => (format!(" per {}", words.key), format!("{}, ", count_of(grid.keys, &words.key))),
+        false => (format!(" per {}", words.key), format!("{}, ", words.keys(grid.keys))),
     };
     // Rounded, but never up to full.
     let tenths = ((2000 * held + of) / (2 * of)).min(if held < of { 999 } else { 1000 });
@@ -119,7 +120,10 @@ fn audit(sheet: &Sheet) -> Vec<Row> {
         "nor would put it back".into(),
         "nor would know it was gone, not all it said".into(),
         match only_edge {
-            true => format!("nor would never know: {}", why_lost(Fate::Edge, sheet)),
+            true => {
+                let why = why_lost(Fate::Edge, sheet);
+                format!("nor would never know: {}", printable(why.as_bytes()))
+            }
             false => "nor would never know".into(),
         },
     ];
@@ -190,7 +194,7 @@ fn block(file: &Numbered, finding: &Finding, sheet: &Sheet, again: &str) -> Vec<
             let words = sheet.shape.grid.as_ref().map(|grid| &grid.words);
             let (key, step) = words.map_or(("", ""), |words| (&words.key, &words.step));
             let (steps, count) = (count_of(finding.count, step), finding.all.len() as u64);
-            let places = count_of(count, "stretch").replace("stretchs", "stretches");
+            let places = count_of(count, "stretch");
             let mut rows =
                 vec![own(&format!("{label}: no {key} has a row for {steps}, in {places}{code}"))];
             rows.extend(
@@ -243,14 +247,14 @@ fn tail(sheet: &Sheet) -> Vec<Row> {
             let names: Vec<String> = stopped.iter().map(text).collect();
             rows.push(own(&format!(
                 "Not counted: {} stopped before the end of the file: {}",
-                count_of(names.len() as u64, &words.key),
+                words.keys(names.len() as u64),
                 named(&names, ", ")
             )));
         }
         if !irregular.is_empty() {
             rows.push(own(&format!(
                 "Not judged, because of too many holes or too few rows: {}: {}",
-                count_of(irregular.len() as u64, &words.key),
+                words.keys(irregular.len() as u64),
                 named(irregular, if grid.key_names.len() > 1 { "; " } else { ", " })
             )));
         }
@@ -269,7 +273,7 @@ pub fn why(found: &Findings, sheet: &Sheet, code: &str, look: &Look) -> Option<S
     let first = of_code.first()?;
     let file = Numbered::new(found);
     let columns = |by: &[usize]| {
-        let names: Vec<String> = by.iter().map(|&at| sheet.shape.columns[at].clone()).collect();
+        let names: Vec<String> = by.iter().map(|&at| sheet.shape.names[at].clone()).collect();
         names.join(", ")
     };
     let title = match first.form {
@@ -310,14 +314,14 @@ pub fn why(found: &Findings, sheet: &Sheet, code: &str, look: &Look) -> Option<S
         rows.extend(finding.all.iter().map(|text| own(&format!("  {text}"))));
         rows.extend(finding.remarks.iter().map(|text| own(&format!("  {text}"))));
     }
-    if let Some(grid) = sheet.shape.grid.as_ref().filter(|_| first.form != Form::Totals) {
-        if !grid.irregular.is_empty() && first.form != Form::Numbers {
-            rows.extend([
-                Row::default(),
-                Row::of("Not judged, because of too many holes or too few rows:"),
-            ]);
-            rows.extend(grid.irregular.iter().map(|key| own(&format!("  {key}"))));
-        }
+    let is_of_grid = matches!(first.form, Form::Holes | Form::Stretches);
+    let grid = sheet.shape.grid.as_ref().filter(|grid| is_of_grid && !grid.irregular.is_empty());
+    if let Some(grid) = grid {
+        rows.extend([
+            Row::default(),
+            Row::of("Not judged, because of too many holes or too few rows:"),
+        ]);
+        rows.extend(grid.irregular.iter().map(|key| own(&format!("  {key}"))));
     }
     let again = printable(look.again.as_bytes());
     let again = format!("If this is a false report: {again} --ignore {code}");

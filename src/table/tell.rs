@@ -7,20 +7,32 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
+use core::cell::RefCell;
 use core::cmp::Reverse;
 
 use crate::hash::of_bytes;
 use crate::learn;
-use crate::tell::{string, thousands};
+use crate::tell::thousands;
 
-use super::audit::holes_of_blocks;
-use super::grid::{Grid, Kind, LEAST_ROWS, NONE, is_share};
+use super::grid::{COLUMNS, Grid, Kind, LEAST_ROWS, NONE, is_share};
 use super::read::{DAY, Unit, looks_like_date, written};
 use super::totals::{Block, Split};
 use super::{Analysis, Text};
 
 /// Names listed before `and 5 more`.
 pub const NAMES: usize = 5;
+/// Letters of a column's name.
+const LONGEST_NAME: usize = 40;
+
+/// Bytes that are not UTF-8 are written as `\xe9`, so that two names never look the same.
+fn string(bytes: &[u8]) -> String {
+    let mut out = String::new();
+    for chunk in bytes.utf8_chunks() {
+        out.push_str(chunk.valid());
+        chunk.invalid().iter().for_each(|byte| out.push_str(&format!("\\x{byte:02x}")));
+    }
+    out
+}
 
 /// `1 row`, `4,412 rows`.
 pub fn rows_of(count: u64) -> String {
@@ -34,14 +46,14 @@ pub fn count_of(count: u64, what: &str) -> String {
 
 /// The name of a column, for several of what it holds: `stores`, `countries`, `pairs of a and b`.
 fn plural(name: &str) -> String {
-    if name.contains(" and ") {
-        return format!("pairs of {name}");
-    }
     let lower = name.to_lowercase();
     let is_upper = name.len() > 1 && !name.chars().any(char::is_lowercase);
     match lower.strip_suffix('y') {
         Some(rest) if !rest.is_empty() && !rest.ends_with(['a', 'e', 'i', 'o', 'u']) => {
             format!("{}{}", &name[..name.len() - 1], if is_upper { "IES" } else { "ies" })
+        }
+        _ if ["ch", "sh", "x", "z"].iter().any(|end| lower.ends_with(end)) => {
+            format!("{name}{}", if is_upper { "ES" } else { "es" })
         }
         _ if lower.ends_with('s') || !lower.ends_with(char::is_alphabetic) => name.to_owned(),
         _ => format!("{name}s"),
@@ -55,9 +67,19 @@ pub struct Words {
     /// `day`, `hour` or the name of the column.
     pub step: String,
     pub step_name: String,
+    /// The key has two columns.
+    pub is_pair: bool,
 }
 
 impl Words {
+    /// `48 stores`, `96 pairs of store and dept`.
+    pub fn keys(&self, count: u64) -> String {
+        match self.is_pair {
+            true => format!("{} of {}", count_of(count, "pair"), self.key),
+            false => count_of(count, &self.key),
+        }
+    }
+
     pub fn new(found: &Analysis, grid: &Grid) -> Words {
         let name = |&column: &usize| name_of(found, column);
         let names: Vec<String> = grid.keys.columns.iter().map(name).collect();
@@ -70,14 +92,21 @@ impl Words {
             },
             String::from,
         );
-        Words { key: names.join(" and "), step, step_name }
+        Words { is_pair: names.len() > 1, key: names.join(" and "), step, step_name }
     }
 }
 
 /// What a column is called. Nobody has to give it a name.
 fn name_of(found: &Analysis, column: usize) -> String {
     let name = string(found.view.table.columns[column].name.text.trim_ascii());
-    if name.is_empty() { format!("column {}", column + 1) } else { name }
+    if name.is_empty() {
+        return format!("column {}", column + 1);
+    }
+    // These stand in sentences that are never cut.
+    match name.char_indices().nth(LONGEST_NAME) {
+        Some((end, _)) => format!("{}...", &name[..end]),
+        None => name,
+    }
 }
 
 fn every(grid: &Grid) -> Option<&'static str> {
@@ -101,8 +130,13 @@ impl Codes {
     pub fn new(found: &Analysis, numberings: &[Numbering]) -> Codes {
         let names = |start: &[u8], columns: &[usize]| {
             let mut text = start.to_vec();
+            let all = &found.view.table.columns;
             for &column in columns {
-                text.extend_from_slice(&found.view.table.columns[column].name.text);
+                let name = &all[column].name.text;
+                text.extend_from_slice(name);
+                // Another column may have the same name.
+                let same = all[..column].iter().filter(|other| other.name.text == *name).count();
+                text.extend((0..same).map(|_| b'\r'));
                 text.push(b'\n');
             }
             of_bytes(&text)
@@ -127,6 +161,8 @@ impl Codes {
 pub struct Shape {
     pub separator: u8,
     pub columns: Vec<String>,
+    /// The same for a sentence: short, and never without a name.
+    pub names: Vec<String>,
     pub rows: u64,
     /// First and last line of each row with the wrong number of cells.
     pub unread: Vec<(u32, u32)>,
@@ -159,8 +195,9 @@ impl Shape {
         Shape {
             separator: table.separator,
             columns: table.columns.iter().map(|column| string(&column.name.text)).collect(),
+            names: (0..table.columns.len()).map(|column| name_of(found, column)).collect(),
             rows: (table.rows.len() + table.unread.len()) as u64,
-            unread: table.unread.iter().map(|row| (row.span.first, row.span.last)).collect(),
+            unread: table.unread.iter().map(|span| (span.first, span.last)).collect(),
             notes: if found.grid.is_none() { notes(found) } else { Vec::new() },
             grid: found.grid.as_ref().map(|grid| Summary::new(found, grid)),
         }
@@ -177,6 +214,9 @@ fn notes(found: &Analysis) -> Vec<String> {
         ));
     }
     for (at, column) in found.view.table.columns.iter().enumerate() {
+        if matches!(found.view.roles[at].kind, Kind::Step(Unit::Date | Unit::Month)) {
+            continue;
+        }
         let count = &found.view.facts[at].count;
         let here = column.values.iter().zip(count).filter(|(_, count)| **count > 0);
         let dates = here.filter(|(value, _)| looks_like_date(&value.text));
@@ -278,17 +318,17 @@ pub fn findings(
     found: &Analysis,
     numberings: &[Numbering],
     codes: &Codes,
+    of_blocks: &[Vec<(u32, i64)>],
     lines: u32,
 ) -> Vec<Finding> {
     let mut out = Vec::new();
-    let of_blocks = holes_of_blocks(found);
     if let (Some(grid), Some(code)) = (&found.grid, &codes.grid) {
         let writer = Writer::new(found, grid);
-        out.extend(writer.holes(code, &of_blocks, lines));
+        out.extend(writer.holes(code, of_blocks, lines));
         out.extend(writer.stretches(code, lines));
     }
     if let Some(code) = &codes.totals {
-        out.extend(totals(found, code, &of_blocks));
+        out.extend(totals(found, code, of_blocks));
     }
     for (numbering, code) in numberings.iter().zip(&codes.numberings) {
         out.push(numbering.finding(found, code, lines));
@@ -306,6 +346,11 @@ struct Writer<'f, 't, 'a> {
     /// For each step, the first row that has it. For each of the grid's cells too.
     with_step: Vec<u32>,
     with_cell: Vec<u32>,
+    /// The last row of each cell.
+    last_with_cell: Vec<u32>,
+    /// For one step that lacks keys, and one before it that has them: for each position in the block of
+    /// the second, the nearest row further up whose key has the first step too.
+    witnesses: RefCell<(u32, u32, Vec<u32>)>,
     /// The rows are sorted into blocks of one step, or of one key.
     is_by_step: bool,
 }
@@ -314,6 +359,7 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
     fn new(found: &'f Analysis<'t, 'a>, grid: &'f Grid) -> Self {
         let mut with_step = vec![NONE; grid.steps.values.len()];
         let mut with_cell = vec![NONE; grid.cells.len()];
+        let mut last_with_cell = vec![0; grid.cells.len()];
         let mut changes = 0;
         let mut last = NONE;
         for (at, (&key, &step)) in grid.keys.ids.iter().zip(&grid.steps.ids).enumerate() {
@@ -324,6 +370,7 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
             let cell = u64::from(key) << 32 | u64::from(step);
             if let Ok(cell) = grid.cells.binary_search(&cell) {
                 with_cell[cell] = with_cell[cell].min(row);
+                last_with_cell[cell] = row;
             }
             with_step[step as usize] = with_step[step as usize].min(row);
             changes += usize::from(step != last);
@@ -331,7 +378,8 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
         }
         let is_by_step = changes == grid.steps.values.len() && !grid.keys.columns.is_empty();
         let words = Words::new(found, grid);
-        Writer { found, grid, words, with_step, with_cell, is_by_step }
+        let witnesses = RefCell::new((NONE, NONE, Vec::new()));
+        Writer { found, grid, words, with_step, with_cell, last_with_cell, witnesses, is_by_step }
     }
 
     /// How the file writes this step. If no row has it, like the one before it.
@@ -419,17 +467,28 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
                 // the day before.
                 let Some(before) = before else { return whole };
                 let (rows, steps) = (&self.found.view.rows, &self.grid.steps.ids);
-                let mut position = self.found.at[before as usize] as usize;
+                let position = self.found.at[before as usize] as usize;
                 let day = steps[position];
-                while position > 0 && steps[position - 1] == day {
-                    position -= 1;
-                    let cell = u64::from(self.grid.keys.ids[position]) << 32 | at as u64;
-                    if let Ok(cell) = self.grid.cells.binary_search(&cell) {
-                        let left = self.with_cell[cell];
-                        let right = spans.get(left as usize + 1).map_or(lines + 1, |x| x.first);
-                        let left = spans[left as usize].last;
-                        return if left < right { (left, right) } else { whole };
-                    }
+                let start = self.found.at[self.with_step[day as usize] as usize] as usize;
+                let mut known = self.witnesses.borrow_mut();
+                if (known.0, known.1) != (at as u32, day) {
+                    let mut last = NONE;
+                    let block = (start..rows.len()).take_while(|&next| steps[next] == day);
+                    let witness = |next: usize| {
+                        let before = last;
+                        let cell = u64::from(self.grid.keys.ids[next]) << 32 | at as u64;
+                        if let Ok(cell) = self.grid.cells.binary_search(&cell) {
+                            last = self.last_with_cell[cell];
+                        }
+                        before
+                    };
+                    *known = (at as u32, day, block.map(witness).collect());
+                }
+                let left = known.2[position - start];
+                if left != NONE {
+                    let right = spans.get(left as usize + 1).map_or(lines + 1, |x| x.first);
+                    let left = spans[left as usize].last;
+                    return if left < right { (left, right) } else { whole };
                 }
                 let first = self.with_step[at];
                 let position = self.found.at[first as usize] as usize;
@@ -458,21 +517,26 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
     /// The rows that are missing from the grid.
     fn holes(&self, code: &str, of_blocks: &[Vec<(u32, i64)>], lines: u32) -> Option<Finding> {
         let grid = self.grid;
+        // Step by step: that way each block of rows is gone through once.
+        let mut order = grid.holes.clone();
+        order.sort_unstable_by_key(|&(key, step)| (step, key));
         let mut holes: Vec<(Entry, (u32, i64))> =
-            grid.holes.iter().map(|&hole| (self.hole(hole, lines), hole)).collect();
+            order.iter().map(|&hole| (self.hole(hole, lines), hole)).collect();
         holes.sort_by_key(|(entry, (key, step))| (entry.place, *step, *key));
         if holes.is_empty() {
             return None;
         }
         let mut remarks = Vec::new();
         if let Some(totals) = &self.found.totals {
+            let position: BTreeMap<(u32, i64), usize> =
+                (0..).zip(&holes).map(|(at, hole)| (hole.1, at)).collect();
             for (block, of_block) in totals.blocks.iter().zip(of_blocks) {
                 if !block.is_short() || of_block.is_empty() {
                     continue;
                 }
                 let line = self.found.view.table.rows[block.total as usize].first;
                 if let [only] = of_block[..] {
-                    let Some(at) = holes.iter().position(|hole| hole.1 == only) else { continue };
+                    let Some(&at) = position.get(&only) else { continue };
                     for (&column, lack) in totals.columns.iter().zip(&block.lacks) {
                         if let Some(lack) = lack.filter(|_| holes[at].0.cells[column].is_none()) {
                             holes[at].0.cells[column] =
@@ -500,11 +564,11 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
         let told = if grid.nobody_is_told() { grid.absent_for_all() } else { 0 };
         let steps = grid.expected() + told;
         let plenty = format!("{} of {}", thousands(held), thousands(of));
-        let Words { key, step, .. } = &self.words;
+        let step = &self.words.step;
         let why = if grid.keys.columns.is_empty() {
             format!("{plenty} {} have a row.", plural(step))
         } else {
-            let keys = count_of(grid.regular, key);
+            let keys = self.words.keys(grid.regular);
             let a_row = if grid.one_row { "a row" } else { "at least one row" };
             let ends = judged().map(|key| (key.first, key.last));
             let is_whole = ends.clone().min() == ends.clone().max();
@@ -607,18 +671,24 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
     /// `hr 0 to 11`, `shop a, b, c and 4 more`.
     fn several(&self, keys: &[u32]) -> String {
         if keys.len() as u64 == self.grid.regular && keys.len() > NAMES {
-            return format!("all {}", count_of(keys.len() as u64, &self.words.key));
+            return format!("all {}", self.words.keys(keys.len() as u64));
         }
         let texts: Vec<String> = keys.iter().map(|&key| self.key_text(key)).collect();
-        let numbers: Option<Vec<i64>> = texts.iter().map(|text| text.parse().ok()).collect();
+        // As the file writes them, but `006, 007, 008` is shorter as a range.
+        let is_even = texts.iter().all(|text| text.len() == texts[0].len());
+        let number = |text: &String| {
+            let number: i64 = text.parse().ok()?;
+            (is_even || number.to_string() == *text).then(|| (number, text.clone()))
+        };
+        let numbers: Option<Vec<(i64, String)>> = texts.iter().map(number).collect();
         let parts: Vec<String> = match numbers {
             Some(mut numbers) => {
                 numbers.sort_unstable();
-                let runs = numbers.chunk_by(|a, b| a.checked_add(1) == Some(*b));
+                let runs = numbers.chunk_by(|a, b| a.0.checked_add(1) == Some(b.0));
                 runs.map(|run| match run {
-                    [one] => one.to_string(),
-                    [one, two] => format!("{one}, {two}"),
-                    [first, .., last] => format!("{first} to {last}"),
+                    [one] => one.1.clone(),
+                    [one, two] => format!("{}, {}", one.1, two.1),
+                    [first, .., last] => format!("{} to {}", first.1, last.1),
                     [] => String::new(),
                 })
                 .collect()
@@ -752,7 +822,11 @@ fn totals(found: &Analysis, code: &str, of_blocks: &[Vec<(u32, i64)>]) -> Option
             Some(Split { between: [before, after], .. }) => {
                 (line(block.rows[*before]), line(block.rows[*after]))
             }
-            None => (line(block.rows[0]) - 1, line(block.total)),
+            // Anywhere below the total before, or below the header.
+            None => (
+                block.after.map_or(found.view.table.header, |row| rows[row as usize].last),
+                line(block.total),
+            ),
         };
         // Two rows may stand on one line.
         Entry { cells, place: (from, to.max(from + 1)), stretch: None }
@@ -848,7 +922,8 @@ impl Numbering {
             let gaps = numbers.windows(2).flat_map(|pair| pair[0].0 + 1..pair[1].0);
             Some(Numbering { column, absent: gaps.collect(), numbers })
         };
-        whole.filter_map(find).collect()
+        // A file can have thousands of columns.
+        whole.take(COLUMNS).filter_map(find).collect()
     }
 
     fn finding(&self, found: &Analysis, code: &str, lines: u32) -> Finding {
@@ -904,7 +979,8 @@ mod tests {
             ("COUNTRY", "COUNTRIES"),
             ("Store ID", "Store IDs"),
             ("address", "address"),
-            ("store and dept", "pairs of store and dept"),
+            ("Branch", "Branches"),
+            ("BOX", "BOXES"),
             ("x_2", "x_2"),
         ] {
             assert_eq!(plural(one), many);

@@ -44,18 +44,22 @@ pub struct Analysis<'t, 'a> {
     pub grid: Option<Grid>,
 }
 
+/// `unread` is worked out if it is not known yet.
 fn analyse<'t, 'a>(
     table: &'t Table<'a>,
     rows: Vec<u32>,
-    unread: &Unread,
+    unread: &mut Option<Unread>,
     seed: Seed,
 ) -> Analysis<'t, 'a> {
     let totals::Sorted { plain, totals, is_close } = totals::sort(table, rows);
     let view = View::new(table, plain, seed);
     let mut grid = view.grid().or_else(|| view.series());
     if let Some(grid) = &mut grid {
+        let unread = unread.get_or_insert_with(|| Unread::new(&view, grid));
+        // What is found in another grid is not used by whoever asks.
+        let is_same = unread.by.0 == grid.keys.columns && unread.by.1 == grid.steps.column;
         let holes = core::mem::take(&mut grid.holes);
-        let is_empty = |hole: &(u32, i64)| !unread.fills(table, grid, *hole);
+        let is_empty = |hole: &(u32, i64)| !is_same || !unread.fills(table, grid, *hole);
         grid.holes = holes.into_iter().filter(is_empty).collect();
     }
     let mut at = alloc::vec![NONE; table.rows.len()];
@@ -82,47 +86,79 @@ impl Analysis<'_, '_> {
 /// What stands in the rows that have the wrong number of cells. Such a row is there all the same: it
 /// fills the hole whose key and step are in it.
 pub struct Unread {
-    /// For each text, and each step, the rows it stands in.
-    texts: Map<Vec<u8>, Vec<u32>>,
-    steps: Map<(u8, i64), Vec<u32>>,
+    /// The columns of the grid that it was made for.
+    by: (Vec<usize>, usize),
+    /// For each key column, the rows in which each of its values stands. Then the same for steps.
+    keys: Vec<Map<u32, Vec<u32>>>,
+    steps: Map<i64, Vec<u32>>,
 }
 
 impl Unread {
-    fn new(table: &Table, seed: Seed) -> Unread {
-        let mut unread = Unread { texts: seed.map(), steps: seed.map() };
-        for (row, record) in (0..).zip(&table.unread) {
-            let mut steps = BTreeSet::new();
-            for cell in &record.cells {
-                unread.texts.entry(cell.to_vec()).or_default().push(row);
-                let text = cell.trim_ascii();
-                steps.extend(read::moment(text).map(|(unit, step)| (unit as u8, step)));
-                steps.extend(read::whole(text).map(|step| (Unit::Whole as u8, step)));
+    /// Only what could be a key or a step of this grid is kept.
+    fn new(view: &View, grid: &Grid) -> Unread {
+        let (table, seed) = (view.table, view.seed);
+        let mut unread = Unread {
+            by: (grid.keys.columns.clone(), grid.steps.column),
+            keys: grid.keys.columns.iter().map(|_| seed.map()).collect(),
+            steps: seed.map(),
+        };
+        if table.unread.is_empty() {
+            return unread;
+        }
+        let ids = |&column: &usize| {
+            let mut ids: Map<&[u8], u32> = seed.map();
+            ids.extend((0..).zip(&table.columns[column].values).map(|(id, x)| (&x.text[..], id)));
+            ids
+        };
+        let ids: Vec<Map<&[u8], u32>> = grid.keys.columns.iter().map(ids).collect();
+        fn put(rows: &mut Vec<u32>, row: u32) {
+            if rows.last() != Some(&row) {
+                rows.push(row);
             }
-            steps.into_iter().for_each(|step| unread.steps.entry(step).or_default().push(row));
+        }
+        for (row, &span) in (0..).zip(&table.unread) {
+            for cell in table.cells_of(span) {
+                for (ids, rows) in ids.iter().zip(&mut unread.keys) {
+                    if let Some(&id) = ids.get(&cell.text[..]) {
+                        put(rows.entry(id).or_default(), row);
+                    }
+                }
+                let text = cell.text.trim_ascii();
+                let step = match grid.steps.unit {
+                    Unit::Whole => read::whole(text),
+                    unit => read::moment(text).filter(|found| found.0 == unit).map(|x| x.1),
+                };
+                if let Some(step) = step {
+                    put(unread.steps.entry(step).or_default(), row);
+                }
+            }
         }
         unread
     }
 
-    fn fills(&self, table: &Table, grid: &Grid, (key, step): (u32, i64)) -> bool {
-        if self.texts.is_empty() {
-            return false;
-        }
-        let Some(mut rows) = self.steps.get(&(grid.steps.unit as u8, step)) else { return false };
+    /// The rows with this step, and those with each part of this key. `None` if there are none.
+    fn lists(&self, table: &Table, grid: &Grid, (key, step): (u32, i64)) -> Option<Vec<&[u32]>> {
+        let mut lists = alloc::vec![&self.steps.get(&step)?[..]];
         let example = grid.keys.examples[key as usize] as usize;
-        let mut others = Vec::new();
-        for &column in &grid.keys.columns {
-            let column = &table.columns[column];
-            let text = &column.values[column.ids[example] as usize].text;
-            let Some(with_text) = self.texts.get(&text[..]) else { return false };
-            others.push(with_text);
+        for (rows, &column) in self.keys.iter().zip(&grid.keys.columns) {
+            lists.push(rows.get(&table.columns[column].ids[example])?);
         }
-        // Go through the shortest list.
-        for other in &mut others {
-            if other.len() < rows.len() {
-                core::mem::swap(other, &mut rows);
-            }
-        }
-        rows.iter().any(|row| others.iter().all(|other| other.binary_search(row).is_ok()))
+        lists.sort_by_key(|rows| rows.len());
+        Some(lists)
+    }
+
+    fn fills(&self, table: &Table, grid: &Grid, hole: (u32, i64)) -> bool {
+        let Some(lists) = self.lists(table, grid, hole) else { return false };
+        let is_in_all = |row| lists[1..].iter().all(|rows| rows.binary_search(row).is_ok());
+        lists[0].iter().any(is_in_all)
+    }
+
+    /// Could it fill this hole? Without going through long lists, which nobody could do for every
+    /// row of a large table.
+    fn may_fill(&self, table: &Table, grid: &Grid, hole: (u32, i64)) -> bool {
+        const LONG: usize = 100;
+        let lists = self.lists(table, grid, hole);
+        lists.is_some_and(|lists| lists[0].len() > LONG || self.fills(table, grid, hole))
     }
 }
 
@@ -146,7 +182,7 @@ pub struct Sheet {
     /// Why rows could vanish, and how many.
     pub fates: Vec<(Fate, u64)>,
     pub groupings: Vec<Grouping>,
-    /// Code and missing rows of what was ignored.
+    /// The code of what was ignored, and how many rows it had.
     pub ignored: Vec<(String, u64)>,
 }
 
@@ -168,18 +204,19 @@ pub fn examine(
 ) -> Option<Sheet> {
     let table = Table::read(file, seed)?;
     done(30);
-    let unread = Unread::new(&table, seed);
-    let found = analyse(&table, (0..table.rows.len() as u32).collect(), &unread, seed);
+    let mut unread = None;
+    let found = analyse(&table, (0..table.rows.len() as u32).collect(), &mut unread, seed);
+    let of_blocks = audit::holes_of_blocks(&found);
     done(60);
     let numberings = Numbering::find(&found);
     let codes = tell::Codes::new(&found, &numberings);
     let is_ignored =
         |code: &Option<String>| code.as_ref().is_some_and(|code| ignore.contains(&code.as_str()));
     let watch = [!is_ignored(&codes.grid), !is_ignored(&codes.totals)];
-    let marks = audit::audit(&found, &unread, watch);
+    let marks = audit::audit(&found, unread.as_ref(), &of_blocks, watch);
     done(70);
-    let groupings = if watch[0] { groupings(&found, &unread, done, seed) } else { Vec::new() };
-    let findings = tell::findings(&found, &numberings, &codes, lines);
+    let groupings = if watch[0] { groupings(&found, &mut unread, done, seed) } else { Vec::new() };
+    let findings = tell::findings(&found, &numberings, &codes, &of_blocks, lines);
     let (ignored, findings): (Vec<Finding>, Vec<Finding>) =
         findings.into_iter().partition(|finding| ignore.contains(&finding.code.as_str()));
 
@@ -201,9 +238,8 @@ pub fn examine(
     }
     let mut fates: Vec<(Fate, u64)> = fates.into_iter().collect();
     fates.sort_by_key(|&(fate, count)| (u64::MAX - count, fate));
-    let missing = |finding: &Finding| if finding.is_missing { finding.count } else { 0 };
     let mut known: Vec<(String, u64)> =
-        ignored.iter().map(|finding| (finding.code.clone(), missing(finding))).collect();
+        ignored.iter().map(|finding| (finding.code.clone(), finding.count)).collect();
     // A grid without a hole can be left out as well.
     for code in [&codes.grid, &codes.totals].into_iter().flatten() {
         if ignore.contains(&code.as_str()) && !known.iter().any(|(other, _)| other == code) {
@@ -222,7 +258,12 @@ pub fn examine(
 }
 
 /// Deletes every row of one step, and then every row of one key, and works everything out anew.
-fn groupings(found: &Analysis, unread: &Unread, done: &dyn Fn(u32), seed: Seed) -> Vec<Grouping> {
+fn groupings(
+    found: &Analysis,
+    unread: &mut Option<Unread>,
+    done: &dyn Fn(u32),
+    seed: Seed,
+) -> Vec<Grouping> {
     let Some(grid) = found.grid.as_ref().filter(|grid| grid.one_row) else { return Vec::new() };
     if grid.keys.columns.is_empty() {
         return Vec::new();
@@ -276,10 +317,17 @@ fn groups(ids: impl Iterator<Item = u32>, count: usize) -> Vec<Vec<u32>> {
 }
 
 /// Would one of these rows, which rise, be called missing if all of them were gone?
-fn is_noticed(found: &Analysis, grid: &Grid, unread: &Unread, gone: &[u32], seed: Seed) -> bool {
+fn is_noticed(
+    found: &Analysis,
+    grid: &Grid,
+    unread: &mut Option<Unread>,
+    gone: &[u32],
+    seed: Seed,
+) -> bool {
     let table = found.view.table;
     let spans: Vec<read::Span> = gone.iter().map(|&row| table.rows[row as usize]).collect();
-    if spans.iter().any(|span| span.first != span.last) || !table.stays_without(&spans) {
+    let is_alone = |&row: &u32| table.is_alone[row as usize];
+    if !gone.iter().all(is_alone) || !table.stays_without(&spans) {
         return false;
     }
     let kept = (0..table.rows.len() as u32).filter(|row| gone.binary_search(row).is_err());

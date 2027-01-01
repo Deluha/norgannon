@@ -13,7 +13,7 @@ pub const LEAST_ROWS: usize = 20;
 const LEAST_KEYS: u64 = 3;
 const LEAST_STEPS: u64 = 5;
 /// Of a longer list of columns only the first are tried.
-const COLUMNS: usize = 14;
+pub const COLUMNS: usize = 14;
 /// A step is not looked for in every number of a gap longer than this.
 pub const LONGEST_GAP: i64 = 1000;
 /// With daily data over so many days, a key may have days off.
@@ -154,6 +154,10 @@ impl<'t, 'a> View<'t, 'a> {
         };
         let mut known = vec![NONE; columns.first().map_or(0, |&x| self.facts[x].count.len())];
         let mut pairs: Map<u64, u32> = self.seed.map();
+        // Columns with few different values need no map, which is much slower.
+        let values = |nth: usize| columns.get(nth).map_or(0, |&x| self.facts[x].count.len());
+        let is_small = values(0) * values(1) <= 1 << 22;
+        let mut table = vec![NONE; if is_small { values(0) * values(1) } else { 0 }];
         let mut keys = Keys { columns: columns.to_vec(), ids: Vec::new(), examples: Vec::new() };
         let mut number = |known: &mut u32, at: usize| {
             if *known == NONE {
@@ -171,6 +175,9 @@ impl<'t, 'a> View<'t, 'a> {
             [one] => {
                 (ids(one).enumerate()).map(|(at, id)| number(&mut known[id as usize], at)).collect()
             }
+            [one, two, ..] if is_small => (ids(one).zip(ids(two)).enumerate())
+                .map(|(at, (a, b))| number(&mut table[a as usize * values(1) + b as usize], at))
+                .collect(),
             [one, two, ..] => (ids(one).zip(ids(two)).enumerate())
                 .map(|(at, (a, b))| {
                     let pair = u64::from(a) << 32 | u64::from(b);
@@ -252,26 +259,32 @@ impl<'t, 'a> View<'t, 'a> {
             return None;
         }
         let steps = self.all_steps();
-        let mut best: Option<Grid> = None;
         if steps.is_empty() {
             return None;
         }
-        for width in [1, 2] {
-            for keys in self.all_keys(width, 0) {
-                for steps in steps.iter().filter(|steps| fits(&keys, steps)) {
-                    let grid = fit(&keys, steps, 0);
-                    let is_better =
-                        |grid: &Grid| best.as_ref().is_none_or(|best| grid.worth() > best.worth());
-                    if let Some(grid) = grid.filter(is_better) {
-                        best = Some(grid);
+        // One row for each cell is better than several, and one key column is enough. So the others
+        // are not even tried once something is found.
+        for one_row in [true, false] {
+            let mut best: Option<Grid> = None;
+            for width in [1, 2] {
+                for keys in self.all_keys(width, 0) {
+                    let steps = steps.iter().filter(|x| fits(&keys, x));
+                    for steps in steps.filter(|x| one_row || x.unit != Unit::Whole) {
+                        let Some(grid) = fit(&keys, steps, one_row, 0) else { continue };
+                        if best.as_ref().is_none_or(|best| grid.worth() > best.worth()) {
+                            best = Some(grid);
+                        }
                     }
                 }
+                if one_row && best.is_some() {
+                    break;
+                }
             }
-            if best.as_ref().is_some_and(|best| best.one_row) {
-                break;
+            if best.is_some() {
+                return best;
             }
         }
-        best
+        None
     }
 
     /// Without a grid: one row per day, hour or month, if the rhythm is steady.
@@ -301,7 +314,7 @@ impl<'t, 'a> View<'t, 'a> {
         let Some(chosen) = chosen.filter(|grid| grid.one_row && !is_series(grid)) else {
             let any = |keys: Keys| {
                 let mut steps = steps.iter().filter(|steps| fits(&keys, steps));
-                steps.any(|steps| fit(&keys, steps, SLACK).is_some())
+                steps.any(|steps| fit(&keys, steps, true, SLACK).is_some())
             };
             return [1, 2].into_iter().any(|width| self.all_keys(width, SLACK).any(any));
         };
@@ -314,8 +327,8 @@ impl<'t, 'a> View<'t, 'a> {
             let steps = steps.iter().filter(|steps| {
                 fits(&keys, steps) && rank(&keys, steps) >= own && !is_same(&keys, steps, chosen)
             });
-            let mut rivals =
-                steps.filter_map(|steps| Some((rank(&keys, steps), fit(&keys, steps, SLACK)?)));
+            let mut rivals = steps
+                .filter_map(|steps| Some((rank(&keys, steps), fit(&keys, steps, true, SLACK)?)));
             let most = chosen.holes.len() as u64 + 1;
             rivals.any(|(rank, rival)| rank > own || rival.sure_holes() <= most)
         })
@@ -334,6 +347,7 @@ fn is_same(keys: &Keys, steps: &Steps, chosen: &Grid) -> bool {
     let distance = |steps: &Steps, at: usize| steps.values[at] - steps.values[0];
     keys.ids == chosen.keys.ids
         && steps.unit == other.unit
+        && steps.is_calendar == other.is_calendar
         && steps.ids == other.ids
         && steps.values.len() == other.values.len()
         && (0..steps.values.len()).all(|at| distance(steps, at) == distance(other, at))
@@ -431,6 +445,8 @@ pub struct Grid {
     /// Every expected step is a whole day, so a key may have weekdays off.
     pub has_days: bool,
     pub nobody: Vec<Stretch>,
+    /// How many they are together.
+    pub absent: u64,
     /// Keys and steps without a row, where there should be one. Steps that nobody has are among them
     /// if they are few.
     pub holes: Vec<(u32, i64)>,
@@ -470,7 +486,14 @@ impl Grid {
         let mut of_key = vec![0; self.of_key.len()];
         let mut of_step = vec![0; self.steps.values.len()];
         let mut forced = 0;
-        for &(key, step) in &self.holes {
+        // A key that only the slack makes regular has no holes that count.
+        let is_sure = |key: u32| {
+            let key = &self.of_key[key as usize];
+            is_regular(key.has, key.due, 0) && key.to - key.from > LEAST_STEPS as usize + 1
+        };
+        let sure = self.holes.iter().filter(|hole| is_sure(hole.0));
+        let all = sure.clone().count() as u64;
+        for &(key, step) in sure {
             of_key[key as usize] += 1;
             if let Ok(at) = self.steps.values.binary_search(&step) {
                 of_step[at] += 1;
@@ -479,7 +502,7 @@ impl Grid {
                 forced += 1;
             }
         }
-        (self.holes.len() as u64).saturating_sub(most(of_key) + most(of_step) + forced)
+        all.saturating_sub(most(of_key) + most(of_step) + forced)
     }
 
     pub fn is_expected(&self, step: u32) -> bool {
@@ -501,7 +524,7 @@ impl Grid {
     }
 
     pub fn absent_for_all(&self) -> u64 {
-        self.nobody.iter().map(|stretch| stretch.count).sum()
+        self.absent
     }
 
     pub fn nobody_is_told(&self) -> bool {
@@ -541,11 +564,13 @@ fn rhythm(steps: &[i64]) -> (i64, u64, u64) {
     most.map_or((1, 0, 0), |(count, size)| (size, count, gaps.len() as u64))
 }
 
-/// How many different pairs there are. Most choices of columns fail here, so it must be quick.
-fn count_pairs<'p>(
+/// How many rows have a pair that stands further up already. Most choices of columns fail here, so it
+/// must be quick: it stops when there are more than `most`.
+fn count_twice<'p>(
     pairs: impl Iterator<Item = (&'p u32, &'p u32)>,
     keys: usize,
     steps: usize,
+    most: Option<u64>,
 ) -> u64 {
     // One bit for each possible pair, unless that would take much more room than the pairs.
     if keys.saturating_mul(steps) <= 1 << 26 {
@@ -554,25 +579,32 @@ fn count_pairs<'p>(
         for (&key, &step) in pairs {
             let at = key as usize * steps + step as usize;
             let bit = 1 << (at % 64);
-            count += u64::from(seen[at / 64] & bit == 0);
+            count += u64::from(seen[at / 64] & bit != 0);
             seen[at / 64] |= bit;
+            if most.is_some_and(|most| count > most) {
+                break;
+            }
         }
         return count;
     }
     let mut all: Vec<u64> = pairs.map(|(&key, &step)| cell(key, step)).collect();
+    let rows = all.len();
     all.sort_unstable();
     all.dedup();
-    all.len() as u64
+    (rows - all.len()) as u64
 }
 
 /// Tries one choice of key and step columns. `slack` is added to every count that must be large
 /// enough, to find out what might pass with one row less.
-fn fit(keys: &Keys, steps: &Steps, slack: u64) -> Option<Grid> {
+fn fit(keys: &Keys, steps: &Steps, one_row: bool, slack: u64) -> Option<Grid> {
     let all = keys.ids.len() as u64;
     let pairs = || keys.ids.iter().zip(&steps.ids).filter(|(_, step)| **step != NONE);
-    let different = count_pairs(pairs(), keys.examples.len(), steps.values.len());
-    let one_row = is_share(different + slack, all, 995);
-    if !one_row && (steps.unit == Unit::Whole || slack > 0) {
+    // Rows that may have a pair that another row has already.
+    let most = all / 200 + slack;
+    let twice =
+        count_twice(pairs(), keys.examples.len(), steps.values.len(), one_row.then_some(most));
+    let blank = all - pairs().count() as u64;
+    if one_row != is_share(all - blank - twice + slack, all, 995) {
         return None;
     }
     let mut cells: Vec<u64> = pairs().map(|(&key, &step)| cell(key, step)).collect();
@@ -632,6 +664,7 @@ fn fit(keys: &Keys, steps: &Steps, slack: u64) -> Option<Grid> {
         is_steady: false,
         has_days: false,
         nobody: Vec::new(),
+        absent: 0,
         holes: Vec::new(),
         shared: 0,
         regular: 0,
@@ -702,6 +735,7 @@ fn row_by_row(keys: &Keys, steps: &Steps, slack: u64) -> Option<Grid> {
         is_steady: false,
         has_days: false,
         nobody: Vec::new(),
+        absent: 0,
         holes: Vec::new(),
         shared: 0,
         regular: 1,
@@ -738,8 +772,7 @@ impl Grid {
             }
             // The steps in between that somebody has, and after them the next one.
             let mut last = from;
-            for at in pair[0] + 1..=pair[1] {
-                let step = values[at];
+            for (at, &step) in values.iter().enumerate().take(pair[1] + 1).skip(pair[0] + 1) {
                 if (step - from) % size != 0 {
                     continue;
                 }
@@ -759,8 +792,10 @@ impl Grid {
             self.forced = forced.len() as u64;
             forced.into_iter().for_each(|at| self.is_forced[at] = true);
         }
+        self.absent = self.nobody.iter().map(|stretch| stretch.count).sum();
         if !self.steps.is_calendar && !self.nobody_is_told() {
             self.nobody.clear();
+            self.absent = 0;
         }
     }
 
