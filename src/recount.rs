@@ -116,7 +116,7 @@ impl Evidence {
             if account.label(rule.family) == Some(Label::Missing) {
                 // Some of them will not be guarded any more, so keep more than the rule needs.
                 let most = 4 * price(rule.family, account.ghosts + 1);
-                let most = u32::try_from(most).unwrap_or(u32::MAX);
+                let most = u32::try_from(most).unwrap_or(u32::MAX).max(MOST_COUNTED_ANEW);
                 lines.insert(*rule, (account.guards.div_ceil(most), 0, Vec::new()));
             }
         }
