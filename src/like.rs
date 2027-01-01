@@ -72,6 +72,8 @@ pub struct Missing {
     pub lines: Vec<Absent>,
     /// Which of them gives the block its name.
     pub title: usize,
+    /// Where the first of them stands in the first good run, counted from 1.
+    pub from: u32,
     /// The lines of the checked log that it belongs between, counted from 1. 0 is its start.
     pub place: (u32, u32),
 }
@@ -388,12 +390,38 @@ struct Gathering<'g> {
 
 impl<'g> Gathering<'g> {
     fn new(first: &'g Run, bad: &Run, required: &Required, lack: &'g Lack, seed: Seed) -> Self {
-        let mut places: Map<Id, Vec<u32>> = seed.map();
-        for line in bad.lines.iter().rev() {
-            places.entry(line.name).or_default().push(line.number);
+        let keys: Vec<Option<Key>> = first.lines.iter().map(|line| required.key(line)).collect();
+        // Line by line, by name. Then what is left is matched by its shape, where that is all that is
+        // required, and last the lines whose numbers changed.
+        let mut spot: Vec<Option<u32>> = vec![None; keys.len()];
+        let mut is_used = vec![false; bad.lines.len()];
+        for by_shapes in [false, true] {
+            let key_of = |line: &Line| line.keys()[usize::from(by_shapes)];
+            let mut places: Map<Key, Vec<usize>> = seed.map();
+            for (at, line) in bad.lines.iter().enumerate().rev().filter(|x| !is_used[x.0]) {
+                places.entry(key_of(line)).or_default().push(at);
+            }
+            for (at, line) in first.lines.iter().enumerate() {
+                let key = key_of(line);
+                if spot[at].is_some() || by_shapes && keys[at] != Some(key) {
+                    continue;
+                }
+                if let Some(found) = places.get_mut(&key).and_then(Vec::pop) {
+                    is_used[found] = true;
+                    spot[at] = Some(bad.lines[found].number);
+                }
+            }
         }
-        let spot = first.lines.iter().map(|line| places.get_mut(&line.name)?.pop()).collect();
-        let keys = first.lines.iter().map(|line| required.key(line)).collect();
+        let mut open: Map<Key, Vec<usize>> = seed.map();
+        for (at, key) in keys.iter().enumerate().rev().filter(|(at, _)| spot[*at].is_none()) {
+            open.entry(key.unwrap_or(Key::MAX)).or_default().push(at);
+        }
+        for &(old, new) in &lack.changed {
+            let old = keys[old].and_then(|key| open.get_mut(&key)?.pop());
+            if let Some(old) = old {
+                spot[old] = Some(bad.lines[new].number);
+            }
+        }
         Gathering { first, lack, keys, spot }
     }
 
@@ -430,9 +458,7 @@ impl<'g> Gathering<'g> {
 
         // The last line that both runs have. All that is required after it never came. If only copies
         // of repeated lines are missing there, that is no proof of a stop.
-        let mut is_changed = vec![false; size];
-        self.lack.changed.iter().for_each(|&(at, _)| is_changed[at] = true);
-        let last = (0..size).rev().find(|&at| self.spot[at].is_some() || is_changed[at]);
+        let last = (0..size).rev().find(|&at| self.spot[at].is_some());
         let mut end = last.map_or(0, |at| at + 1);
         let mut stopped = None;
         if (end..size).any(|at| self.is_gone(at) && self.key_in(at, &left).is_some()) {
@@ -497,7 +523,10 @@ impl<'g> Gathering<'g> {
             }
         }
         for (key, mut lines) in places {
-            let form = Form::Copies(u64::from(left[&key]), lines.len() as u64);
+            // A block may have taken some of them, but a reader counts them all.
+            let explained = self.lack.explained.get(&(key / 2)).filter(|_| key % 2 == 1);
+            let missing = self.lack.short[&key] + explained.copied().unwrap_or(0);
+            let form = Form::Copies(missing.into(), self.first.count(key).into());
             lines.truncate(left[&key] as usize);
             found.push(Found { form, lines, title: 0, between: (None, None) });
         }
@@ -619,6 +648,7 @@ fn differences(good: &[Run], words: &Words, seed: Seed) -> u64 {
 /// What nor would say of each line of the checked log if it were gone. Only *missing* counts, so
 /// with a single good run it promises nothing. If unsure, no.
 fn promises(
+    ignored: &Map<Key, usize>,
     good: &[Run],
     bad: &Run,
     required: &Required,
@@ -652,7 +682,8 @@ fn promises(
             least(whole, copies).reaches(SAME_JOB_PERCENT)
                 || least(begun, 1).reaches(SAME_JOB_PERCENT)
         });
-        let Some(key) = required.key(line).filter(|_| is_same_job) else { continue };
+        let key = required.key(line).filter(|key| is_same_job && !ignored.contains_key(key));
+        let Some(key) = key else { continue };
         let is_named = key == by_name(line.name);
         let explained = match is_named {
             true => 0,
@@ -725,10 +756,7 @@ pub fn compare(
     let all: Vec<&Run> = runs.iter().collect();
     let first = &runs[0];
     let required = Required::new(&all, seed);
-    let lack = lack(&all, &bad, &required, &words, seed);
-    let gathering = Gathering::new(first, &bad, &required, &lack, seed);
-    let (stopped, found) = gathering.gather(seed);
-    done(75);
+    let mut lack = lack(&all, &bad, &required, &words, seed);
 
     // Every line of the first good run has a code, so that it does not depend on what is missing.
     let mut ids: Vec<Id> = first.lines.iter().map(|line| line.name).collect();
@@ -744,8 +772,28 @@ pub fn compare(
     let codes = learn::codes(hashes.iter().map(|x| x.1));
     let code_of = |at: usize| {
         let id = first.lines[at].name;
-        codes[ids.binary_search(&id).unwrap_or(0)].clone()
+        &codes[ids.binary_search(&id).unwrap_or(0)][..]
     };
+    // What is ignored is taken out line by line. The neighbours in the same block may be new.
+    let mut ignored: Vec<(String, u64)> = Vec::new();
+    for code in codes.iter().filter(|code| ignore.contains(&code.as_str())) {
+        ignored.push((code.to_string(), 0));
+    }
+    ignored.sort_unstable();
+    let mut ignored_keys: Map<Key, usize> = seed.map();
+    for (at, line) in first.lines.iter().enumerate() {
+        let Ok(nth) = ignored.binary_search_by(|x| x.0.as_str().cmp(code_of(at))) else { continue };
+        let Some(key) = required.key(line) else { continue };
+        if !ignored_keys.contains_key(&key) {
+            ignored_keys.insert(key, nth);
+            ignored[nth].1 += u64::from(lack.short.remove(&key).unwrap_or(0));
+            lack.gone.remove(&key);
+        }
+    }
+    let gathering = Gathering::new(first, &bad, &required, &lack, seed);
+    let (stopped, found) = gathering.gather(seed);
+    done(75);
+
     let mut wanted: BTreeMap<Id, Vec<u32>> = BTreeMap::new();
     for found in found.iter().chain(&stopped) {
         for &at in &found.lines {
@@ -781,25 +829,16 @@ pub fn compare(
         let (lo, hi) = (spot(found.between.0), spot(found.between.1));
         let (lo, hi) = (lo.unwrap_or(0), hi.unwrap_or(after_all));
         Missing {
-            code: (found.form != Form::Stopped).then(|| code_of(found.lines[found.title])),
+            code: (found.form != Form::Stopped).then(|| code_of(found.lines[found.title]).into()),
             lines: found.lines.iter().map(absent).collect(),
             title: found.title,
+            from: first.lines[found.lines[0]].number,
             // Jobs that run side by side may have ended in another order.
             place: (lo, if lo < hi { hi } else { after_all }),
             form: found.form,
         }
     };
-    let mut ignored: Vec<(String, u64)> = Vec::new();
-    for code in codes.iter().filter(|code| ignore.contains(&code.as_str())) {
-        ignored.push((code.to_string(), 0));
-    }
-    ignored.sort_unstable();
-    let mut found: Vec<Missing> = found.into_iter().map(told).collect();
-    found.retain(|missing| {
-        let code = missing.code.as_ref();
-        let known = ignored.iter_mut().find(|(ignored, _)| Some(ignored) == code);
-        known.map(|(_, lines)| *lines += missing.lines.len() as u64).is_none()
-    });
+    let found = found.into_iter().map(told).collect();
     let stopped = stopped.map(told);
     let changed = lack.changed.iter().map(|&(old, new)| {
         let (from, to) = (first.text(old), bad.text(new));
@@ -808,10 +847,14 @@ pub fn compare(
     });
     let changed = changed.collect();
     done(80);
-    let promises = promises(&runs, &bad, &required, &lack, &words);
+    let promises = promises(&ignored_keys, &runs, &bad, &required, &lack, &words);
     let places = if count > 1 { differences(&runs, &words, seed) } else { 0 };
     done(100);
-    let required = first.lines.iter().filter(|line| required.guards(first, line)).count() as u64;
+    let is_watched = |line: &&Line| {
+        let is_ignored = required.key(line).is_some_and(|key| ignored_keys.contains_key(&key));
+        !is_ignored && required.guards(first, line)
+    };
+    let required = first.lines.iter().filter(is_watched).count() as u64;
     let lines = Lines { places, required, found, stopped, changed, promises, ignored };
     Ok(Like { runs: count, first: good[0].name.into(), shared, lines: Some(lines) })
 }
@@ -835,7 +878,7 @@ impl Missing {
             2 => "both good runs have".into(),
             runs => format!("all {runs} good runs have"),
         };
-        let first = format!("first at {}:{}", like.first, self.lines[0].at[0]);
+        let first = format!("first at {}:{}", like.first, self.from);
         match &self.form {
             Form::Copies(missing, all) => {
                 let missing = thousands(*missing);

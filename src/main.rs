@@ -101,7 +101,12 @@ fn run() -> Result<ExitCode, String> {
         Some(path) => {
             let typed = shown(path);
             let short = Path::new(path).file_name().map_or_else(|| typed.clone(), shown);
-            (open(path, &typed)?, typed, short)
+            let bytes = open(path, &typed).map_err(|message| match args.like.is_empty() {
+                // The comparison must not get lost on the way.
+                false if message == compressed(&typed) => format!("{message} - --like GOOD..."),
+                _ => message,
+            });
+            (bytes?, typed, short)
         }
         None => (read(io::stdin().lock(), STDIN, 0, MOST)?, STDIN.into(), STDIN.into()),
     };
@@ -143,7 +148,7 @@ fn run() -> Result<ExitCode, String> {
             "nor: --ignore {code} did nothing: no line of this file has that code\n"
         ));
     }
-    let again = again(path.is_some().then_some(&typed), &good, args.lines);
+    let again = again(path, &good, args.lines);
     let look = Look { name: &short, again: &again, width: width(), colour: colour(&args.color) };
     if let Some(code) = &args.why {
         let Some(evidence) = findings.why(code, &look) else {
@@ -233,23 +238,26 @@ fn colour(asked: &Color) -> bool {
 }
 
 /// The start of a command that looks at the same file again.
-fn again(path: Option<&String>, good: &[Good], lines: bool) -> String {
-    // Typed in again, an escaped character would be another name.
-    let is_plain = |name: &String| printable(name.as_bytes()) == *name;
+fn again(path: Option<&OsStr>, good: &[Good], lines: bool) -> String {
     let mut command = match path {
-        Some(path) if is_plain(path) => format!("nor {}", shell_word(path)),
+        Some(path) if is_plain(path) => format!("nor {}", shell_word(&shown(path))),
         Some(_) => "nor FILE".into(),
         None if good.is_empty() => "... | nor".into(),
         None => "... | nor -".into(),
     };
     if !good.is_empty() {
         command += " --like";
-        match good.iter().all(|run| is_plain(&run.name)) {
+        match good.iter().all(|run| run.is_plain) {
             true => good.iter().for_each(|run| command += &format!(" {}", shell_word(&run.name))),
             false => command += " GOOD...",
         }
     }
     if lines { command + " --lines" } else { command }
+}
+
+/// Typed in again, an escaped character would be another name.
+fn is_plain(path: &OsStr) -> bool {
+    path.to_str().is_some_and(|name| printable(name.as_bytes()) == name)
 }
 
 /// A good run, as it was read.
@@ -258,14 +266,23 @@ struct Good {
     bytes: Vec<u8>,
     /// Only if it was UTF-16.
     text: Option<Vec<u8>>,
+    /// It can be typed in again as it is shown.
+    is_plain: bool,
 }
 
 impl Good {
     fn read(path: &OsString) -> Result<Good, String> {
         let name = shown(path);
-        let bytes = open(path, &name)?;
+        let bytes = open(path, &name).map_err(|message| {
+            if message != compressed(&name) {
+                return message;
+            }
+            // Only the file to check can be a pipe.
+            let name = printable(name.as_bytes());
+            format!("{name} is compressed. Unpack it first: gunzip -k {}", shell_word(&name))
+        })?;
         let text = from_utf16(&bytes).map(String::into_bytes);
-        Ok(Good { name, bytes, text })
+        Ok(Good { name, bytes, text, is_plain: is_plain(path) })
     }
 
     fn as_seen(&self) -> norgannon::Good<'_> {

@@ -253,7 +253,7 @@ fn a_log_of_something_else() {
     // One good run alone cannot know whether the program repeats itself.
     let ran = said("else-one", &[&good], &other);
     let note = "These two logs share only 0% of their lines, so nor compared habits, not lines.\n";
-    assert_says(&ran, 0, &[note, "Nothing unusual."]);
+    assert_says(&ran, 0, &[note, "nor found no habits in the good run, so any line"]);
 }
 
 /// Three days of a service. No two share a line, but the habits are the same.
@@ -306,11 +306,13 @@ fn faults_of_a_good_run() {
         ("blank.log", "blank.log is empty".into()),
         ("binary.log", binary("binary.log", 2)),
         ("wide-binary.log", binary("wide-binary.log", 4)),
-        ("old.log.gz", "old.log.gz is compressed. Try: zcat old.log.gz | nor".into()),
+        ("old.log.gz", "old.log.gz is compressed. Unpack it first: gunzip -k old.log.gz".into()),
         ("-", "only the file to check can be a pipe: command | nor - --like good.log".into()),
     ] {
         assert_eq!(dir.nor(&["bad.log", "--like", "good.log", name]), refused(&message));
     }
+    let zipped = "old.log.gz is compressed. Try: zcat old.log.gz | nor - --like GOOD...";
+    assert_eq!(dir.nor(&["old.log.gz", "--like", "good.log"]), refused(zipped));
     assert_eq!(dir.nor(&["blank.log", "--like", "good.log"]), refused("blank.log is empty"));
     assert_says(&dir.nor(&["bad.log", "--like", "good.log", "wide.log"]), 0, &["Nothing missing"]);
     // Windows line endings, colours and a byte-order mark make no difference.
@@ -347,13 +349,16 @@ fn why_and_ignore() {
     );
     assert_eq!((status, why), (0, expected));
 
+    // Only that line is left out. Its neighbours may be new, so they are still told.
     let ran = dir.nor(&[&args[..], &["--ignore", &code]].concat());
-    assert_says(
-        &ran,
-        1,
-        &["Missing: 1 line\n", "docs-2", &format!("\nIgnored: {code} (5 lines)\n")],
-    );
-    assert!(!ran.1.contains("lint"));
+    let note = format!("\nIgnored: {code} (1 line)\n");
+    assert_says(&ran, 1, &["47 lines are in every", "Missing: 5 lines in 2 places\n", &note]);
+    assert!(!ran.1.contains("make lint"));
+    // And it is not promised either.
+    let audit = ["good 1.log", "--like", "good 1.log", "good 2.log", "--audit", "--ignore", &code];
+    let (_, marks, _) = dir.nor(&audit);
+    assert!(marks.contains("vanish      25  ##[group]Run make lint\n"), "{marks}");
+    assert_eq!(marks.matches("vanish").count(), 1);
     // A code of a line that is there does nothing, but it is known. Another one is not.
     let ran = dir.nor(&[&args[..], &["--ignore", "zzzz"]].concat());
     assert_eq!(ran.2, "nor: --ignore zzzz did nothing: no line of this file has that code\n");
@@ -382,7 +387,179 @@ fn json() {
     }
 }
 
-const WORDS: [&str; 24] = [
+#[test]
+fn all_that_is_ignored_is_not_all_that_is_there() {
+    let dir = Folder::new("ignored");
+    let good = build();
+    dir.put("good.log", text(&good));
+    dir.put("bad.log", text(&without(&good, |line| line.contains("docs-2"))));
+    let args = ["bad.log", "--like", "good.log", "good.log"];
+    let (_, screen, _) = dir.nor(&args);
+    let code = screen.rsplit(['[', ']']).nth(1).unwrap();
+    let ran = dir.nor(&[&args[..], &["--ignore", code]].concat());
+    assert_says(&ran, 0, &["\nNothing missing, apart from what was ignored.\n"]);
+}
+
+fn after_build(lines: &[&str]) -> Vec<String> {
+    build().into_iter().chain(lines.iter().map(|line| line.to_string())).collect()
+}
+
+/// A hash of seven digits looks like a number that has just passed a million.
+#[test]
+fn a_number_that_passes_a_million() {
+    for [a, b, now] in [
+        ["wrote 998112 bytes", "wrote 999320 bytes", "wrote 1000145 bytes"],
+        ["parse took 987654 ns", "parse took 991234 ns", "parse took 1012345 ns"],
+        ["run 100 991234 ns/op", "run 100 981234 ns/op", "run 100 1001234 ns/op"],
+        ["HEAD is now at 1234567", "HEAD is now at 12a4567", "HEAD is now at 7654321"],
+    ] {
+        let good = [a, b].map(|line| after_build(&[line, "the end"]));
+        let ran = said("million", &[&good[0], &good[1]], &after_build(&[now, "the end"]));
+        assert_says(&ran, 0, &["Nothing missing. Every"]);
+    }
+    let good = after_build(&["wrote 812 bytes", "the end"]);
+    let ran =
+        said("million-now", &[&good, &good], &after_build(&["wrote 1000145 bytes", "the end"]));
+    assert_says(&ran, 0, &["Changed: 1 line\n        wrote {?} bytes\n"]);
+}
+
+/// A line whose number differs each time is there, so the run has not stopped before it.
+#[test]
+fn the_place_of_lines_with_other_numbers() {
+    let good = [["wrote 812 bytes", "5 items"], ["wrote 815 bytes", "6 items"]]
+        .map(|[wrote, items]| after_build(&["before", "uploading", wrote, items]));
+    let bad = after_build(&["before", "wrote 819 bytes", "9 items"]);
+    let ran = said("numbers-at-the-end", &[&good[0], &good[1]], &bad);
+    assert_says(&ran, 1, &["Missing: 1 line\n    49  before\n     ?  uploading\n"]);
+
+    let good = after_build(&["running 36 tests", "first passes", "second passes"]);
+    let ran = said("stopped-after-change", &[&good, &good], &after_build(&["running 30 tests"]));
+    let block =
+        "Stopped early: 2 lines that end every good run never came\n    49  running 30 tests\n";
+    assert_says(&ran, 1, &[block, "Changed: 1 line\n        running 36 -> 30 tests\n"]);
+}
+
+#[test]
+fn a_reader_who_counts_gets_the_same() {
+    // A whole step and one more end mark are gone: six of eight are left.
+    let good = build();
+    let mut bad: Vec<String> = [&good[..24], &good[30..]].concat();
+    bad.remove(5);
+    let ran = said("counting", &[&good, &good], &bad);
+    assert_says(&ran, 1, &["Missing: 7 lines in 2 places\n", "Why: 2 of 8 copies did not come"]);
+
+    // The line number is that of the block, not of the first line that says the same.
+    let good: Vec<String> = ["make: enter".into()]
+        .into_iter()
+        .chain(after_build(&["zz", "make: enter", "link", "end"]))
+        .collect();
+    let bad = without(&good, |line| line.contains("enter") || line == "link");
+    let ran = said("first-at", &[&good, &good], &bad);
+    assert_says(
+        &ran,
+        1,
+        &["these lines, first at good-1.log:51.", "this line, first at good-1.log:1."],
+    );
+}
+
+/// One line per second: 12 jobs run at once, and each takes 36 seconds. The log begins and ends in
+/// the middle of some.
+fn busy_day(day: usize, first_job: usize, gone: &[usize]) -> Vec<String> {
+    let lines = (0..300).map(|at| {
+        let (job, step) = ((at + 24 - at % 3 * 12) / 3 * 3 / 3, at % 3);
+        let text = ["started", "loaded its input", "finished"][step];
+        let time = format!("10:{:02}:{:02}", at / 60, at % 60);
+        format!("2026-12-{day:02} {time} job {} {text} on host{day}", first_job + job)
+    });
+    (1..).zip(lines).filter(|(at, _)| !gone.contains(at)).map(|(_, line)| line).collect()
+}
+
+/// Each good run is a log of its own: with its own start and end, and its own job 1.
+#[test]
+fn good_runs_of_a_service_are_kept_apart() {
+    for (name, first) in [("same", [1000; 5]), ("other", [1000, 2000, 3000, 4000, 5000])] {
+        let good = [1, 2, 3, 4].map(|nth| busy_day(nth, first[nth - 1], &[]));
+        let good: Vec<&[String]> = good.iter().map(|run| &run[..]).collect();
+        let ran = said(&format!("apart-{name}"), &good, &busy_day(9, first[4], &[150, 152, 201]));
+        assert_says(&ran, 0, &["compared habits", "Unusual: 3 lines\n"]);
+        let ran = said(&format!("apart-{name}-clean"), &good, &busy_day(9, first[4], &[]));
+        assert_says(&ran, 0, &["Nothing unusual.\n"]);
+    }
+}
+
+/// The step of a clock is that of the good runs, however many beats the checked log lacks.
+#[test]
+fn clocks_of_good_runs() {
+    let beats = |day: usize, count: usize, is_gone: fn(usize) -> bool| -> Vec<String> {
+        let time = |at: usize| {
+            format!("2026-12-{day:02} {:02}:{:02}:{:02}", at / 120, at / 2 % 60, at % 2 * 30)
+        };
+        let all = (0..count).filter(|&at| !is_gone(at));
+        all.map(|at| format!("{} health check of day {day} is fine", time(at))).collect()
+    };
+    let good = [beats(1, 100, |_| false), beats(2, 100, |_| false)];
+    let bad = beats(3, 300, |at| at % 4 == 2);
+    let ran = said("clocks", &[&good[0], &good[1]], &bad);
+    assert_says(
+        &ran,
+        0,
+        &["Unusual: 75 lines\n", "come every 30 seconds, 198 times out of 198. ["],
+    );
+}
+
+/// What is rare in the good runs is no habit, even if it never failed there.
+#[test]
+fn a_few_times_are_no_habit() {
+    let day = |day: usize, is_whole: bool| -> Vec<String> {
+        let mut out = Vec::new();
+        for at in 0..200 {
+            out.push(format!(
+                "2026-12-{day:02} 10:00:00 request {} took {at} ms",
+                day * 7919 + at * 31
+            ));
+            if at % 60 == 7 {
+                out.push(format!("2026-12-{day:02} 10:00:00 cache {day}x{at} is full"));
+                if is_whole || at > 100 {
+                    out.push(format!("2026-12-{day:02} 10:00:00 cache {day}x{at} is swept"));
+                }
+            }
+        }
+        out
+    };
+    let ran = said("few", &[&day(1, true), &day(2, true)], &day(3, false));
+    assert!(!ran.1.contains("swept"), "{}", ran.1);
+}
+
+#[test]
+fn a_half_written_last_line_counts() {
+    let dir = Folder::new("half");
+    let day = |nth: usize| text(&busy_day(nth, 1000 * nth, &[]));
+    dir.put("bad.log", day(1).trim_end());
+    dir.put("good.log", day(2));
+    dir.put("short.log", "one line");
+    let args = ["bad.log", "--like", "good.log"];
+    assert_eq!(dir.nor(&[&args[..], &["--audit"]].concat()).1.lines().count(), 300);
+    let (_, json, _) = dir.nor(&[&args[..], &["--audit", "--json"]].concat());
+    assert!(json.contains(r#""one_line":{"rebuild":0,"notice":0,"vanish":300}"#), "{json}");
+    let few = "Nothing to report. 1 line is too few to compare habits.\n";
+    assert_says(&dir.nor(&["short.log", "--like", "good.log"]), 0, &[few]);
+    assert_eq!(
+        dir.nor(&["short.log", "--like", "good.log", "--audit"]).1,
+        "vanish       1  one line\n"
+    );
+}
+
+#[test]
+fn bytes_that_are_not_text() {
+    let dir = Folder::new("bytes-like");
+    let build = text(&build());
+    dir.put("good.log", [b"caf\xe9 opens\n", build.as_bytes()].concat());
+    dir.put("bad.log", &build);
+    let ran = dir.nor(&["bad.log", "--like", "good.log", "good.log"]);
+    assert_says(&ran, 1, &[r"     ?  caf\xe9 opens"]);
+}
+
+const WORDS: [&str; 27] = [
     "PASS test_a",
     "PASS test_b (3ms)",
     "PASS test_b",
@@ -406,6 +583,9 @@ const WORDS: [&str; 24] = [
     "  indented",
     "",
     "last line",
+    "wrote 999999 bytes",
+    "wrote 1000000 bytes",
+    "wrote 12 bytes",
     "\x1b[31mred\x1b[0m \u{202e}\x07",
 ];
 
@@ -440,7 +620,13 @@ proptest! {
         let good = [&files[1], &files[2]];
         let good = good.map(|file| Good { name: "good", bytes: file.as_bytes() });
         let options = Options { like: &good, ..Options::default() };
+        // Now and then something is ignored.
         let Ok(found) = examine(files[0].as_bytes(), &options) else { return Ok(()) };
+        let all = found.json("log", false);
+        let codes: Vec<&str> = all.split(r#""code":""#).skip(1).map(|x| &x[..4]).collect();
+        let ignore: Vec<&str> = codes.into_iter().filter(|_| seed % 2 == 0).step_by(2).collect();
+        let options = Options { like: &good, ignore: &ignore, ..Options::default() };
+        let found = examine(files[0].as_bytes(), &options).unwrap();
         let look = Look { name: "log", again: "nor log", width: None, colour: false };
         let screen = found.screen(&look);
         let json = found.json("log", true);

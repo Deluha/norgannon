@@ -64,7 +64,11 @@ fn hide_numbers(name: &[u8], length: impl Fn(&[u8]) -> usize) -> Vec<u8> {
     let mut out = Vec::with_capacity(name.len());
     let mut at = 0;
     while let Some(&byte) = name.get(at) {
-        if byte.is_ascii_digit() {
+        if name[at..].starts_with(HEX) {
+            // `wrote 999999 bytes` and `wrote 1000000 bytes` differ only in a number.
+            out.push(b'0');
+            at += HEX.len();
+        } else if byte.is_ascii_digit() {
             out.push(b'0');
             at += length(&name[at..]);
         } else {
@@ -131,6 +135,8 @@ fn push_unknown(out: &mut Vec<Piece>) {
 enum Token<'a> {
     Text(&'a [u8]),
     Number(&'a [u8]),
+    /// A number so long that it may be a hash.
+    Long,
     Hidden,
 }
 
@@ -163,17 +169,23 @@ pub fn change(old: &[u8], new: &[u8]) -> Vec<Piece> {
     let tokens = |text| -> Vec<Token> {
         let of = |part| match part {
             Part::Text(text) => tokens_of(text),
+            Part::Hidden(HEX) => Vec::from([Token::Long]),
             Part::Hidden(_) => Vec::from([Token::Hidden]),
             Part::Optional(_) => Vec::new(),
         };
         parts(text).into_iter().flat_map(of).collect()
     };
-    let mut numbers = tokens(old).into_iter().filter(|token| matches!(token, Token::Number(_)));
+    let is_number = |token: &Token| matches!(token, Token::Number(_) | Token::Long);
+    let mut numbers = tokens(old).into_iter().filter(is_number);
     let mut out = Vec::new();
     for token in tokens(new) {
         match token {
             Token::Text(text) => push_fixed(&mut out, text),
             Token::Hidden => push_unknown(&mut out),
+            Token::Long => {
+                numbers.next();
+                push_unknown(&mut out);
+            }
             Token::Number(new) => {
                 if let Some(Token::Number(old)) = numbers.next().filter(|old| *old != token) {
                     push_fixed(&mut out, old);
@@ -246,6 +258,7 @@ fn parts(text: &[u8]) -> Vec<Part<'_>> {
 }
 
 const PERCENT: &[u8] = b"<percent>";
+const HEX: &[u8] = b"<hex>";
 
 /// `Region: westus2`: GitHub starts its log with the place where the machine stands, and that is a
 /// matter of luck. How long the last word is.
@@ -266,16 +279,16 @@ fn hidden(text: &[u8], at: usize) -> Option<(usize, &'static [u8])> {
     if let Some(end) = time::end_of_time(text, at) {
         return Some((end - at, b"<time>"));
     }
-    if let Some(length) = identifier(rest) {
-        return Some((length, b"<hex>"));
+    if rest[0].is_ascii_digit() {
+        // Before an identifier: a duration may have seven digits too.
+        if let Some(length) = duration(rest) {
+            return Some((length, b"<duration>"));
+        }
+        if let Some(length) = percentage(rest) {
+            return Some((length, PERCENT));
+        }
     }
-    if !rest[0].is_ascii_digit() {
-        return None;
-    }
-    if let Some(length) = duration(rest) {
-        return Some((length, b"<duration>"));
-    }
-    percentage(rest).map(|length| (length, PERCENT))
+    identifier(rest).map(|length| (length, HEX))
 }
 
 /// A UUID, a hash, an address in memory.
@@ -481,6 +494,8 @@ mod tests {
     fn numbers() {
         assert_eq!(shape(b"a 1.22.3 b4"), b"a 0.0.0 b0");
         assert_eq!(loose(b"a 1.22.3 b4. 5"), b"a 0 b0. 0");
+        assert_eq!(shape(&name(b"wrote 1000000 bytes")), shape(&name(b"wrote 999999 bytes")));
+        assert_eq!(named("took 1234567 ns"), named("took 987654 ns"));
     }
 
     #[test]
@@ -499,6 +514,8 @@ mod tests {
             changed("added 812 packages in 12s", "added 815 packages in 9 ms"),
             "added 812 -> 815 packages in {?}"
         );
+        assert_eq!(changed("a 1 b 1234567 c 2", "a 1 b 5 c 3"), "a 1 b 5 c 2 -> 3");
+        assert_eq!(changed("a 1 b 5 c 2", "a 1 b 1234567 c 3"), "a 1 b {?} c 2 -> 3");
         assert_eq!(changed("a 1.2.3 b 4 (2s)", "a 1.3 b 4"), "a 1.2.3 -> 1.3 b 4");
     }
 }

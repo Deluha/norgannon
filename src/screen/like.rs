@@ -30,16 +30,31 @@ pub fn screen(found: &Findings, like: &Like, look: &Look) -> String {
             let tail = tail(found, look);
             let reports = reports(found, look, TALL.saturating_sub(rows.len() + tail.len()));
             if reports.is_empty() {
-                rows.push(Row::of(
-                    "Nothing unusual. Every strong habit of the good runs holds here.",
-                ));
-                rows.push(Row::of("That does not show that the file is complete."));
+                rows.extend(no_habit_fails(found, like));
             }
             rows.extend(reports);
             rows.extend(tail);
         }
     }
     written(&rows, look)
+}
+
+/// Silence must not pass for a check that was made.
+fn no_habit_fails(found: &Findings, like: &Like) -> Vec<Row> {
+    if found.lines < TOO_FEW {
+        let few = lines_of(found.lines.into());
+        let are = if found.lines == 1 { "is" } else { "are" };
+        return vec![Row::of(format!("Nothing to report. {few} {are} too few to compare habits."))];
+    }
+    if !found.learned.has_habits {
+        let run = if like.runs == 1 { "run" } else { "runs" };
+        return vec![Row::of(format!(
+            "Nothing to report. nor found no habits in the good {run}, so any line could vanish."
+        ))];
+    }
+    let but = if found.learned.ignored.is_empty() { "" } else { ", apart from what was ignored" };
+    let none = Row::of(format!("Nothing unusual{but}."));
+    vec![none, Row::of("That does not show that the file is complete.")]
 }
 
 fn compared(found: &Findings, like: &Like, lines: &Lines, share: &str, look: &Look) -> Vec<Row> {
@@ -58,12 +73,12 @@ fn compared(found: &Findings, like: &Like, lines: &Lines, share: &str, look: &Lo
         ));
     }
     let every = if has_several { "every good run" } else { "the good run" };
-    rows.push(Row::of(match lines.required {
-        1 => format!("1 line is in {every}. nor would notice if it went missing."),
-        required => format!(
-            "{} are in {every}. nor would notice if any of them went missing.",
-            lines_of(required)
-        ),
+    let required = lines_of(lines.required);
+    let (are, one) = if lines.required == 1 { ("is", "it") } else { ("are", "any of them") };
+    rows.push(Row::of(if has_several {
+        format!("{required} {are} in {every}. nor would notice if {one} went missing.")
+    } else {
+        format!("{required} {are} in {every}. If {one} went missing, nor would call that unusual.")
     }));
 
     let file = Printed::new(found);
@@ -106,7 +121,9 @@ fn compared(found: &Findings, like: &Like, lines: &Lines, share: &str, look: &Lo
     }
     if lines.found.is_empty() && lines.stopped.is_none() {
         rows.push(Row::default());
-        rows.push(Row::of(if lines.changed.is_empty() {
+        rows.push(Row::of(if lines.ignored.iter().any(|(_, lines)| *lines > 0) {
+            "Nothing missing, apart from what was ignored.".into()
+        } else if lines.changed.is_empty() {
             format!("Nothing missing. Every line that is in {every} is here too.")
         } else {
             "Nothing missing. Some lines have other numbers.".into()
@@ -165,7 +182,11 @@ pub fn why(
 /// A missing line, made safe to print. Here the columns of a log need not line up, and the places of
 /// a tab would differ from those in the file.
 fn text_of(name: &Name) -> String {
-    printable(name.text().replace('\t', "  ").as_bytes())
+    let text = |piece: &Piece| match piece {
+        Piece::Fixed(text) | Piece::Value(text) => printable(text).replace('\t', "  "),
+        Piece::Unknown => "{?}".into(),
+    };
+    name.pieces.iter().map(text).collect()
 }
 
 /// The lines of the checked log, without the time at their start: the runs differ in it.
@@ -208,7 +229,7 @@ impl<'a> Printed<'a> {
         let mostly = if *mentions == count { "" } else { "mostly " };
         let name = printable(name.as_bytes());
         let text = format!("{} from {blocks} places, {mostly}about {name}", lines_of(count));
-        Some(Row::of(" ".repeat(self.width + 2) + &text))
+        Some(Row::of(" ".repeat(self.width + 2) + &text).cut_before(""))
     }
 
     /// The title first, then what follows it, then how many are not shown.
