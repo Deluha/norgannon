@@ -161,8 +161,8 @@ Checked on 24 December 2026, and logfold again on 1 January 2027.
 | | Nothing tuned | Tuned, 1 good run | Tuned, 3 good runs | The same, with a file of masks |
 |---|---|---|---|---|
 | Step left out, named | 16 of 16 | 16 of 16 | 16 of 16 | 16 of 16 |
-| Test skipped, named | 2 of 12 | 10 of 12 | 11 of 12 | 12 of 12 |
-| Test file left out, named | 7 of 12 | 11 of 12 | 12 of 12 | 12 of 12 |
+| Test skipped, named | 2 of 12 | 11 of 12 | 11 of 12 | 12 of 12 |
+| Test file left out, named | 7 of 12 | 12 of 12 | 12 of 12 | 12 of 12 |
 | One line deleted, and named only then | 41 of 240 | 214 of 240 | 207 of 240 | 224 of 240 |
 | Clean runs that list nothing as gone or fewer | 80 of 96 | 0 of 96 | 48 of 96 | 72 of 96 |
 | Kinds listed for a clean run, on average | 1 | 581 | 192 | 85 |
