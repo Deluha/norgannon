@@ -170,26 +170,11 @@ pub fn promises(
             let more = more + released.iter().filter(|other| other.rule == *rule).count() as u32;
             !accounts[rule].affords(rule.family, more, KIN as u32)
         };
-        // A line that is missing already must not swallow this one, nor may the new report merely take
-        // the place of one that goes or moves.
-        let leaves_alone = |ghost: &Ghost, other: &Ghost, at: u32| {
-            let known = &missing[at as usize];
-            let place = (other.gap.lo, other.gap.hi);
-            let goes = || {
-                [other.gap.left, other.gap.right].contains(&Some(line))
-                    || may_fall_silent(other, model)
-                    || may_go_silent(&other.rule)
-                    || known.ghosts.iter().any(|x| (x.gap.lo, x.gap.hi) != place)
-            };
-            !known.may_accept(ghost) && !(is_like(other, ghost) && goes())
-        };
         let mut silent: Vec<(u32, bool)> = Vec::new();
         let mut is_said = |ghost: &Ghost| {
             spokesmen(*ghost).all(|other| other.holds && other.inside)
                 && !released.iter().any(|other| is_same_line(ghost, other))
-                && known.all_leave_alone(ghost, line, &mut silent, may_go_silent, |other, at| {
-                    leaves_alone(ghost, other, at)
-                })
+                && known.leave_alone(ghost, line, &mut silent, may_go_silent)
         };
         let mut promise = Promise::Vanish;
         let mut kept: Vec<Ghost> = Vec::new();
@@ -275,18 +260,6 @@ pub fn best_known(x: &Ghost, y: &Ghost) -> Ordering {
 
 pub fn is_like(x: &Ghost, y: &Ghost) -> bool {
     x.kind() == y.kind() && x.gap.lo < y.gap.hi && y.gap.lo < x.gap.hi
-}
-
-/// If the reach of a grouping grows by the loss, nor is no longer sure that a group near the end
-/// of the file is complete, and says nothing about it.
-fn may_fall_silent(ghost: &Ghost, model: &Model) -> bool {
-    let reach = model.groups.all[ghost.gap.grouping as usize].most_reach;
-    let is_near = |lines: u32| lines <= reach + 1;
-    match (ghost.gap.left, ghost.gap.right) {
-        (None, Some(right)) => is_near(right),
-        (Some(left), None) => is_near(model.kinds.lines() - left),
-        _ => false,
-    }
 }
 
 /// How well the words of a line would be filled in.

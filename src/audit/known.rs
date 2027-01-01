@@ -12,9 +12,8 @@ use crate::rules::places::Ends;
 use crate::rules::{Gap, Ghost, Line, Model, Rule, turn};
 use crate::settings::{MOST_GUARDS, MOST_REPORTS, NAMES};
 
-use super::may_fall_silent;
-
 pub struct Known<'m> {
+    missing: &'m [Line],
     /// What is reported, each ghost with the number of its line.
     ghosts: Vec<(&'m Ghost, u32)>,
     /// Their rules, each once.
@@ -128,7 +127,15 @@ impl<'m> Known<'m> {
         let mut shelves = seed.map();
         shelves.extend(of_kind.into_iter().map(|(kind, marks)| (kind, Marks::new(marks))));
         let places = vec![(0, 0); classes.len()];
-        Known { ghosts, rules, all: Marks::new(marks), of_kind: shelves, places, search: 0 }
+        Known {
+            missing,
+            ghosts,
+            rules,
+            all: Marks::new(marks),
+            of_kind: shelves,
+            places,
+            search: 0,
+        }
     }
 
     /// The reports beside the first few of these ghosts that decide which of them all are kept. `None`
@@ -239,17 +246,18 @@ impl<'m> Known<'m> {
         Some(alike.into_iter().map(|(_, mark)| self.ghosts[mark.at as usize].0).collect())
     }
 
-    /// Do all reports that lie over this ghost leave it alone? `leaves_alone` says so for one report and
-    /// the number of its line. It is not asked about another job if nothing can happen to that report
-    /// with the loss of `line`: `may_go_silent` is asked once for each rule. If there are too many
-    /// reports, no.
-    pub fn all_leave_alone(
+    /// Would this ghost be told, for all that is reported where it lies? A line that is missing already
+    /// must not swallow the one that is lost, nor may the new report merely take the place of one that
+    /// goes or moves with the loss of `line`. If there are too many reports, no.
+    ///
+    /// `may_go_silent` is asked once for each rule that reports something. `silent` keeps the answers
+    /// for the other ghosts of the line.
+    pub fn leave_alone(
         &self,
         ghost: &Ghost,
         line: u32,
         silent: &mut Vec<(u32, bool)>,
         may_go_silent: impl Fn(&Rule) -> bool,
-        leaves_alone: impl Fn(&Ghost, u32) -> bool,
     ) -> bool {
         let shelves = match ghost.kind() {
             ANY => [Some(&self.all), None],
@@ -257,29 +265,35 @@ impl<'m> Known<'m> {
         };
         let Gap { lo, hi, grouping, group, .. } = ghost.gap;
         let all = shelves.into_iter().flatten().flat_map(|shelf| shelf.overlapping(lo, hi));
-        let mut looked_at = 0;
-        for mark in all {
-            looked_at += 1;
-            if looked_at > MOST_REPORTS {
-                return false;
-            }
-            let is_other_job = grouping > 0 && mark.grouping == grouping && mark.group != group;
-            if is_other_job && !mark.is_loose && ![mark.left, mark.right].contains(&(line + 1)) {
+        all.zip(0..).all(|(mark, looked_at)| {
+            let mut goes = || {
                 let known = silent.iter().find(|x| x.0 == mark.rule).map(|x| x.1);
-                let is_silent = known.unwrap_or_else(|| {
-                    let new = may_go_silent(&self.rules[mark.rule as usize]);
-                    silent.push((mark.rule, new));
-                    new
-                });
-                if !is_silent {
-                    continue;
-                }
-            }
+                mark.is_loose
+                    || [mark.left, mark.right].contains(&(line + 1))
+                    || known.unwrap_or_else(|| {
+                        let new = may_go_silent(&self.rules[mark.rule as usize]);
+                        silent.push((mark.rule, new));
+                        new
+                    })
+            };
+            // A report about another job never swallows it.
+            let is_other_job = grouping > 0 && mark.grouping == grouping && mark.group != group;
             let (other, at) = self.ghosts[mark.at as usize];
-            if !leaves_alone(other, at) {
-                return false;
-            }
-        }
-        true
+            looked_at < MOST_REPORTS
+                && (is_other_job || !self.missing[at as usize].may_accept(ghost))
+                && !(other.kind() == ghost.kind() && goes())
+        })
+    }
+}
+
+/// If the reach of a grouping grows by the loss, nor is no longer sure that a group near the end
+/// of the file is complete, and says nothing about it.
+fn may_fall_silent(ghost: &Ghost, model: &Model) -> bool {
+    let reach = model.groups.all[ghost.gap.grouping as usize].most_reach;
+    let is_near = |lines: u32| lines <= reach + 1;
+    match (ghost.gap.left, ghost.gap.right) {
+        (None, Some(right)) => is_near(right),
+        (Some(left), None) => is_near(model.kinds.lines() - left),
+        _ => false,
     }
 }
