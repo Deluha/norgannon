@@ -17,7 +17,9 @@ mod rebuild;
 mod recount;
 mod report;
 mod rules;
+mod screen;
 mod settings;
+mod tell;
 mod text;
 mod time;
 mod whole;
@@ -35,7 +37,7 @@ pub struct Good<'a> {
     pub bytes: &'a [u8],
 }
 
-#[derive(Default)]
+#[derive(Clone, Copy, Default)]
 pub struct Options<'a> {
     /// Good runs, already read.
     pub like: &'a [Good<'a>],
@@ -43,6 +45,20 @@ pub struct Options<'a> {
     pub ignore: &'a [&'a str],
     /// Read a CSV as plain lines.
     pub lines: bool,
+    /// Told from time to time how much of the work is behind, in percent.
+    pub progress: Option<&'a dyn Fn(u32)>,
+}
+
+/// How to print something for a person.
+#[derive(Clone, Copy)]
+pub struct Look<'a> {
+    /// The name of the file.
+    pub name: &'a str,
+    /// The start of a command that looks at the same file again, such as `nor app.log`.
+    pub again: &'a str,
+    /// Lines with text from the file are cut at this width, if there is one.
+    pub width: Option<usize>,
+    pub colour: bool,
 }
 
 /// Why a file cannot be examined.
@@ -87,7 +103,12 @@ pub fn examine_with_seed<'a>(
 ) -> Result<Findings<'a>, Problem> {
     let text = text::open(file)?;
     let lines = text::count(text, u32::MAX)?;
-    let learned = learn::learn(text, options.ignore, hash::Seed(seed));
+    let done = |percent| {
+        if let Some(progress) = options.progress {
+            progress(percent);
+        }
+    };
+    let learned = learn::learn(text, lines, options.ignore, &done, hash::Seed(seed));
     Ok(Findings { text, lines, learned })
 }
 
@@ -100,24 +121,22 @@ impl Findings<'_> {
     /// Whether some kind of line in this file has this code, which was to be ignored. If not,
     /// ignoring it did nothing.
     pub fn ignored(&self, code: &str) -> bool {
-        self.learned.ignored.iter().any(|(known, _)| known == code)
+        self.learned.ignored.iter().any(|(known, ..)| known == code)
     }
 
-    /// The report for a person. Lines are cut at `width`, if there is one.
-    pub fn screen(&self, name: &str, width: Option<usize>, colour: bool) -> String {
-        // The first line is short and has no colour.
-        let _ = (width, colour);
-        report::screen(self, name)
+    /// The report for a person.
+    pub fn screen(&self, look: &Look) -> String {
+        screen::screen(self, look)
     }
 
     /// The evidence behind the report with this code, or `None` if no report has it.
-    pub fn why(&self, code: &str) -> Option<String> {
-        report::why(self, code)
+    pub fn why(&self, code: &str, look: &Look) -> Option<String> {
+        screen::why(self, code, look)
     }
 
     /// Every line of the file with its promise and its number.
-    pub fn marks(&self) -> String {
-        report::marks(self)
+    pub fn marks(&self, look: &Look) -> String {
+        screen::marks(self, look)
     }
 
     /// One JSON object on one line. With `marks` it also has the promise for every line.

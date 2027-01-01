@@ -201,7 +201,7 @@ pub struct Blank<'g> {
     /// one step away, so only words that stay the same are taken from them.
     pub in_silence: bool,
     /// A counting rule covers this slot. What it says is final, also that the number is unknown.
-    pub counted: Option<(usize, Option<i64>)>,
+    pub counted: [Option<(usize, Option<i64>)>; 2],
     /// The line under test, which is still in the file. All is worked out as if it were gone.
     pub mine: Option<u32>,
 }
@@ -236,7 +236,7 @@ impl Sources {
         kind: Kind,
         gap: &Gap,
         in_silence: bool,
-        counted: Option<(usize, Option<i64>)>,
+        counted: [Option<(usize, Option<i64>)>; 2],
         mine: Option<u32>,
     ) -> Vec<Option<Vec<u8>>> {
         self.think(model, Blank { kind, gap, in_silence, counted, mine });
@@ -305,9 +305,10 @@ impl Sources {
         if gap.grouping > 0 && self.draft.iter().any(Option::is_none) {
             self.ask_same_group(model, kind, gap, mine, [previous, next]);
         }
-        if let Some((slot, number)) = counted
-            && slot < self.draft.len()
-        {
+        for (slot, number) in counted.into_iter().flatten() {
+            if slot >= self.draft.len() {
+                continue;
+            }
             let word = number.map(|number| {
                 Word::Number(number, width(model, &self.numbers, [previous, next], slot))
             });
@@ -1041,7 +1042,7 @@ mod tests {
         let every: Vec<u32> = (0..model.kinds.lines()).collect();
         let gap = gap(&every, 0, 0, gone);
         let mut sources = Sources::new(&model, Seed(1));
-        shown(&sources.fill(&model, kind.unwrap(), &gap, false, None, None))
+        shown(&sources.fill(&model, kind.unwrap(), &gap, false, [None; 2], None))
     }
 
     fn borrowed(lines: &[String]) -> Vec<&str> {
@@ -1094,10 +1095,10 @@ mod tests {
         let mut sources = Sources::new(&model, Seed(1));
         let mut ask =
             |in_silence, counted| shown(&sources.fill(&model, 0, &gap, in_silence, counted, None));
-        assert_eq!(ask(false, Some((0, Some(77)))), ["0077", "80"]);
-        assert_eq!(ask(false, Some((0, None))), ["?", "80"]);
-        assert_eq!(ask(false, Some((9, Some(1)))), ["0010", "80"]);
-        assert_eq!(ask(true, None)[1], "80");
+        assert_eq!(ask(false, [Some((0, Some(77))), None]), ["0077", "80"]);
+        assert_eq!(ask(false, [None, Some((0, None))]), ["?", "80"]);
+        assert_eq!(ask(false, [Some((9, Some(1))), None]), ["0010", "80"]);
+        assert_eq!(ask(true, [None; 2])[1], "80");
     }
 
     fn groups_of(table: &Grouping) -> Vec<Vec<u32>> {
@@ -1213,8 +1214,8 @@ mod tests {
                     let Some((group, _)) = same else { continue };
                     let then = gap(&shifted, grouping, group, at as usize);
                     let own = before.kinds.of(mine);
-                    let promised = early.fill(&before, own, &now, false, None, Some(mine));
-                    let found = late.fill(&after, kind, &then, false, None, None);
+                    let promised = early.fill(&before, own, &now, false, [None; 2], Some(mine));
+                    let found = late.fill(&after, kind, &then, false, [None; 2], None);
                     assert_eq!(
                         shown(&promised),
                         shown(&found),

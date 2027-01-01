@@ -39,54 +39,54 @@ $ nor checkout.log
 checkout.log  2,229 lines, 2026-12-19 14:00:00 to 14:31:29
 
 If any one line were deleted:
-  rebuild   37%    835 lines  nor would put it back, all but the exact time
-  notice    41%    904 lines  nor would know it was gone, not all it said
-  vanish    22%    490 lines  nor would never know
+  rebuild   38%    835 lines  nor would put it back, all but the exact time
+  notice    40%    901 lines  nor would know it was gone, not all it said
+  vanish    22%    493 lines  nor would never know
                    431 of 431  api POST /orders 201 {?}
                      47 of 47  cache evicted {?} entries
-                     7 of 845  worker-{?} job {?} finished in {?} ms
+                     8 of 845  worker-{?} job {?} finished in {?} ms
                    and 2 more kinds. To see every line: nor checkout.log --audit
 If every line sharing one "job {?}" were deleted, nor would notice 100% (200 of 200 tried)
-Start each line with a running number, and only the first and last could vanish.
+Start each line with a running number, and hardly any line could vanish.
 That catches accidents, not forgers.
 
 Missing: 5 lines
   1392  2026-12-19 14:19:16.601 worker-6 job 9128 started
      ?  2026-12-19 {14:19:16..14:19:25} worker-6 job 9128 finished in {?} ms
-        Why: 845 of 846 lines like 1392 are followed by this one within 9 seconds. [q7d2]
+        Why: 845 of 846 lines like 1392 are followed by this one within 9 seconds. [ch2m]
 
   1451  2026-12-19 14:20:00.160 queue depth 33
      ?  2026-12-19 {14:20:30..14:22:00} queue depth {?}   (4 lines)
   1608  2026-12-19 14:22:30.294 queue depth 11
-        Why: lines like 1451 come every 30 seconds, 57 times out of 58. [m3xf]
+        Why: lines like 1451 come every 30 seconds, 57 times out of 58. [qmm6]
 
 Not counted: 1 line that may just fall after the end of the file.
-More on one of these: nor checkout.log --why q7d2
+More on one of these: nor checkout.log --why ch2m
 ```
 
-Every number on this page is what the prototype found in the example files of [`research/examples/`](../research/examples/). The layout is a design, printed by nothing yet, and the four-character codes are made up.
+Every screen on this page that begins with `$ nor` is what the command prints in the folder [`examples/`](../examples/README.md). A test runs them all, except those of sections 5 and 6, which are not built yet: their numbers are the prototype's, and their codes are made up.
 
-The order never changes: the file, the audit, what is missing, what is unusual, what was not counted, what to do next. The audit comes first because it says how much silence is worth. The missing lines come last because that is where the eye rests, just above the prompt.
+The order never changes: the file, the audit, what is missing, what is unusual, what was not counted, what to do next, what was ignored. The audit comes first because it says how much silence is worth. The missing lines come last because that is where the eye rests, just above the prompt.
 
 **The audit block**
 
 - Three rows: rebuild, notice, vanish. Counts add up to the number of lines, percentages to 100.
-- Never round to 0% or 100%. Print `under 1%` and `over 99%`, unless it is exactly none or all.
+- Never round to 0% or 100%. Print `under 1%` and `over 99%`, unless it is exactly none or all. Half a percent counts as under 1%.
 - Under `vanish`, at most three kinds of line, commonest first, then `and 12 more kinds. To see every line: nor FILE --audit`.
 - Then one sentence for each of the two largest kinds of group: what happens if every line sharing one job, session or address is deleted. Try every group up to 200, otherwise 200 spread evenly, and say how many were tried. This number is often 0%, and hiding it would mislead the reader who needs it most.
-- Use only groups worth naming: the key ties at least two kinds of line together, and at least half of its values are seen twice. Otherwise the screen talks about lines that share a duration.
-- When more than 5% of lines could vanish, one piece of advice, as above. Leave it out below 23 lines: a rule must guard more than 20 lines to promise anything, and the first and last never count. Say *start each line*, because nor looks for the number near the beginning.
+- Use only groups worth naming: the key ties at least two kinds of line together, and at least half of its values are seen twice. Otherwise the screen talks about lines that share a duration. Groups with the same name are counted together: each user's sessions may be a kind of group of their own. The largest are those with the most lines in groups of two or more.
+- When more than 5% of lines could vanish, one piece of advice, as above. Leave it out if the lines are numbered already, and below 23 lines: a rule must guard more than 20 lines to promise anything, and the first and last never count. Say *start each line*, because nor looks for the number near the beginning.
 - Every line is audited, at any size. Only the group test may sample.
 
 **A report block**
 
-1. Print only the lines the reasoning rests on, with their line numbers. More context belongs in `--why`.
+1. Print only the lines the reasoning rests on, with their line numbers. If that is the line before the gap, the line after it is not shown, and the other way round. More context belongs in `--why`.
 2. Real lines are copied byte for byte. With `--like` the time at the start is left out, because the runs differ in it, and a tab becomes two spaces. A missing line has `?` where a real one has its number, so it reads without colour and cannot be pasted somewhere as a real line.
-3. Braces hold whatever nor cannot know: `{?}` for a word or for the rest of a line, as in `#1234 {?}`, `{14:19:16..14:19:25}` for a time. The time runs from the line before the gap to the line after it, but no further than the longest delay ever seen. For lines due on a clock it runs from the first moment to the last. If both ends fall in the same second, print it once.
+3. Braces hold whatever nor cannot know: `{?}` for a word or for the rest of a line, as in `#1234 {?}`, `{14:19:16..14:19:25}` for a time. The time runs from the line before the gap to the line after it, but no further than the longest delay ever seen. For lines due on a clock it runs from the first moment to the last. If both ends fall in the same second, print it once. The time stands where the file writes it, and the date outside the braces if it is the same at both ends.
 4. Several missing lines of one kind in one place fold into one, with `(4 lines)`. A long gap in running numbers is one report too: `?  #1234 to #1533 {?}   (300 lines)`. If another rule names some of those lines, they are printed as well but counted once. For a clock that stopped, show the last beat, the next one, and the length of the silence between them. Section 2.1 has an example.
-5. Several rules pointing at the same missing line make one report. Quote the rule with the narrowest time.
-6. `Why` is one sentence in a fixed shape, and it points at a line number the reader can check: followed by, comes after, every N seconds, numbers run in order, every X has a row for every Y, all N good runs have this line. Some end with a second sentence. A stopped clock: `Nothing else was written meanwhile, so the program may have been stopped.` or, if there are other lines in the silence, `122 other lines were written meanwhile.` A line whose neighbours are numbered without a gap: `The line numbers have no gap here, so it was probably never written.`
-7. One full block per code, then `and 13 more like this: nor FILE --why q7d2`. After eight blocks, one line per code; after twenty of those, a count. So the screen has a greatest height, whatever the file. Tables list their other holes differently: see section 6.
+5. Several rules pointing at the same missing line make one report. Quote the rule with the narrowest time. The `place` in the JSON stays that of the rule with the best odds, because the promise rests on it.
+6. `Why` is one sentence in a fixed shape, and it points at a line number the reader can check: followed by, comes after, every N seconds, numbers run in order, every X has a row for every Y, all N good runs have this line. Where the time is known, it says `within 9 seconds`: no such line ever took longer. That is rounded up. If the clocks of two lines disagree, so that the later one has the earlier time, no delay is given. Some end with a second sentence. A stopped clock: `Nothing else was written meanwhile, so the program may have been stopped.` or, if there are other lines in the silence, `122 other lines were written meanwhile.` A line whose neighbours are numbered without a gap: `The line numbers have no gap here, so it was probably never written.`
+7. One full block per code, or per silence, then `and 13 more like this: nor FILE --why ch2m`. After eight blocks, one line per code, which stands where a real line has its number; after twenty of those, a count. The first block is always whole. Fewer than eight are if the screen would otherwise pass 70 lines. So the screen has a greatest height, whatever the file, and one with up to eight kinds of report never has more than 70 lines. Tables list their other holes differently: see section 6.
 8. Groups are named by the characters beside the shared value: `job {?}`, `sshd[{?}]`. If there are none: `lines sharing one value, such as 9128`.
 
 **Labels**
@@ -103,17 +103,21 @@ The audit counts *missing* only. `notice` is a promise that nor would say **miss
 
 ### 2.1 Something unusual
 
-The last part of the screen for a made-up service whose heartbeat stopped for three hours. The file is `beats_lost_3h`, the `heartbeat-lost-3h` of the scoreboard, but made by an earlier script; only the date is added. Nothing is missing, so the exit code is 0:
+The last part of the screen for a made-up mail server whose heartbeat stopped for three hours. Nothing is missing, so the exit code is 0:
 
 ```
+$ nor beats.log
+...
 Nothing missing that nor can prove.
 
 Unusual: 1 silence
-  1025  2026-12-20 09:59:27.555 heartbeat ok
-     ?  2026-12-20 {09:59:27..13:00:26} heartbeat ok   (silent for 3 hours)
-  1148  2026-12-20 13:00:26.605 heartbeat ok
-        Why: lines like 1025 come every minute, 1,258 times out of 1,259.
-        122 other lines were written meanwhile. [b6gm]
+  1095  2026-12-19 19:58:26.850 heartbeat ok
+     ?  2026-12-19 {19:58:26..23:00:26} heartbeat ok   (silent for 3 hours)
+  1153  2026-12-19 23:00:26.808 heartbeat ok
+        Why: lines like 1095 come every 2 minutes, 1,348 times out of 1,349.
+        57 other lines were written meanwhile. [jnft]
+
+More on one of these: nor beats.log --why jnft
 ```
 
 The heading counts lines, silences, or both: `Unusual: 3 lines and 1 silence`.
@@ -121,8 +125,8 @@ The heading counts lines, silences, or both: `Unusual: 3 lines and 1 silence`.
 ## 3. The evidence
 
 ```
-$ nor checkout.log --why q7d2
-q7d2  worker-{?} job {?} finished in {?} ms
+$ nor checkout.log --why ch2m
+ch2m  worker-{?} job {?} finished in {?} ms
 
 Expected after      worker-{?} job {?} started
 Same in both        the worker number and the job number
@@ -140,7 +144,7 @@ After the end of the file: 1 line
   2222  2026-12-19 14:31:23.152 worker-2 job 9445 started
      ?  2026-12-19 {14:31:23..14:31:32} worker-2 job 9445 finished in {?} ms
 
-If this is a false report: nor checkout.log --ignore q7d2
+If this is a false report: nor checkout.log --ignore ch2m
 ```
 
 ## 4. A log you may not be able to trust
@@ -150,29 +154,32 @@ $ nor auth.log
 auth.log  1,350 lines, 2026-12-19 14:00:00 to 21:39:08
 
 If any one line were deleted:
-  rebuild   76%  1,027 lines  nor would put it back, all but the exact time
+  rebuild   75%  1,021 lines  nor would put it back, all but the exact time
   notice     1%      9 lines  nor would know it was gone, not all it said
-  vanish    23%    314 lines  nor would never know
+  vanish    24%    320 lines  nor would never know
                    312 of 312  sshd[{?}]: Failed password for root from {?} port {?}
+                     6 of 260  sshd[{?}]: Disconnected from {?} port {?}
                       1 of 76  sshd[{?}]: Accepted publickey for jonas from {?} port {?}
-                      1 of 76  sshd[{?}]: session closed for user jonas
-If every line sharing one "sshd[{?}]" were deleted, nor would notice under 1% (1 of 200 tried)
+                   and 1 more kind. To see every line: nor auth.log --audit
+If every line sharing one "sshd[{?}]" were deleted, nor would notice 0% (0 of 200 tried)
 If every line sharing one "from {?}" were deleted, nor would notice 100% (200 of 200 tried)
-Start each line with a running number, and only the first and last could vanish.
+Start each line with a running number, and hardly any line could vanish.
 That catches accidents, not forgers.
 
 Missing: 2 lines
    882  2026-12-19 19:00:56.276 sshd[20979]: Accepted publickey for jonas from 10.4.3.44 port 31390
      ?  2026-12-19 {19:00:56} sshd[20979]: session opened for user jonas
-        Why: 75 of 76 lines like 882 are followed by this one within 1 second. [h5kc]
+        Why: 75 of 76 lines like 882 are followed by this one within 1 second. [44wc]
 
    460  2026-12-19 16:41:12.807 sshd[20573]: session opened for user deploy
    470  2026-12-19 16:44:11.101 sshd[20573]: Disconnected from 10.4.3.18 port 48747
      ?  2026-12-19 {16:44:11} sshd[20573]: session closed for user deploy
-        Why: 66 of 67 times, 460 and 470 are followed by this one within 1 second. [w2hj]
+        Why: after lines like 460 and 470, this one came 66 times within 1 second, and nothing more came once. [d7h2]
+
+More on one of these: nor auth.log --why 44wc
 ```
 
-This is the most persuasive screen in the tool. Single lines look well protected. But all 312 failed logins could go, and so could nearly any whole session, and the log would still look complete.
+This is the most persuasive screen in the tool. Single lines look well protected. But all 312 failed logins could go, and so could any whole session, and the log would still look complete.
 
 `--audit` prints every line of the file with its mark and its number, in order, and nothing else:
 
@@ -185,7 +192,7 @@ rebuild      4  2026-12-19 14:00:29.090 sshd[20121]: session opened for user jon
 ...
 ```
 
-So this lists the 314 lines somebody could get away with deleting:
+So this lists the 320 lines somebody could get away with deleting:
 
 ```
 nor auth.log --audit | grep ^vanish
@@ -258,16 +265,24 @@ notes.txt  3 lines, no times
 Nothing to report. 3 lines are too few to learn from; any of them could vanish.
 ```
 
-Nothing missing:
+So short a file is one with fewer than 23 lines. Nothing missing:
 
 ```
+$ nor checkout.log --ignore ch2m --ignore qmm6
+...
+
 Nothing missing that nor can prove.
-490 lines could vanish without a trace, so this does not show that the file is complete.
+1,385 lines could vanish without a trace, so this does not show that the file is complete.
+
+Ignored: ch2m (1 line), qmm6 (4 lines)
 ```
 
-No habits found:
+The second sentence is left out if something is unusual. No habits found:
 
 ```
+$ nor good-1.log
+good-1.log  25 lines, 2026-12-01T09:00:01Z to 09:00:36
+
 Nothing to report. nor found no habits in this file, so any line could vanish.
 ```
 
@@ -312,15 +327,15 @@ Positions count from 0. For a pipe, the name is `standard input`. The words are 
   "from": "2026-12-19 14:00:00.000",
   "to": "2026-12-19 14:31:29.717",
   "audit": {
-    "one_line": {"rebuild": 835, "notice": 904, "vanish": 490},
-    "vanish_kinds": [{"code": "p4ns", "text": "api POST /orders 201 {?}", "lines": 431}],
+    "one_line": {"rebuild": 835, "notice": 901, "vanish": 493},
+    "vanish_kinds": [{"code": "p8ms", "text": "api POST /orders 201 {?}", "lines": 431, "of": 431}],
     "groups": [{"by": "job {?}", "tried": 200, "noticed": 200}]
   },
   "missing": 5,
   "reports": [
     {
       "label": "missing",
-      "code": "q7d2",
+      "code": "ch2m",
       "count": 1,
       "why": "845 of 846 lines like 1392 are followed by this one within 9 seconds.",
       "because": [1392],
@@ -333,7 +348,7 @@ Positions count from 0. For a pipe, the name is `standard input`. The words are 
                     {"fixed": " finished in "}, {"unknown": true}, {"fixed": " ms"}],
           "place": [1392, 1415],
           "time": ["2026-12-19 14:19:16.601", "2026-12-19 14:19:25.601"],
-          "likely": 1396
+          "likely": 1397
         }
       ]
     }
@@ -349,16 +364,17 @@ Positions count from 0. For a pipe, the name is `standard input`. The words are 
 | `lines` | Lines in the file. In a CSV these include the header |
 | `from`, `to` | The first and the last time as the file writes them, or `null` if the lines carry no time. A last line without a line end may be half written, so it is left out here and in `vanish_kinds` |
 | `missing` | Lines labelled missing, without those left out by `--ignore`. More than 0 means exit code 1 |
-| `label` | `missing`, `unusual` or `edge` |
+| `label` | `missing`, `unusual` or `edge`. On the screen, `edge` is *not counted* |
 | `count` | How many missing lines the report stands for. 0 for a clock that stopped: it has `silent_ms` instead, the length of the silence. Also 0 if every line of the report lies in a long gap of running numbers with the same label, because the gap has counted them already |
+| `vanish_kinds` | The kinds that have lines which could vanish, commonest first: how many `lines` could, `of` how many of that kind |
 | `because` | The lines the reasoning rests on |
 | `absent` | One entry for each missing line, also when the screen folds them into one. The scorer compares these with the line it deleted. A gap of more than 50 running numbers has one entry, with `numbers`: the first and the last that are missing |
 | `text`, `parts` | The missing line without its time, first whole and then in pieces: `fixed` words of this kind of line, a `value` nor claims to know, or `unknown` |
 | `or` | Only when several quite different kinds fit one gap: up to two more, each with its `text` and `parts`. The screen writes them after "or" |
-| `time` | The earliest and the latest moment, or `null` |
+| `time` | The earliest and the latest moment, or `null`. For a line that was due on a clock, both are the moment when it was due |
 | `place` | The line belongs after the first number and before the second. 0 is the start of the file; `lines` + 1 is its end |
 | `likely` | The line it most likely followed, judging by the usual distance from its nearest witness. The page draws it there |
-| `ignored` | One entry for each code given with `--ignore` that names a kind of line in the file: `{"code": "m3xf", "lines": 4}`, with the missing lines left out for it |
+| `ignored` | One entry for each code given with `--ignore` that names a kind of line in the file: `{"code": "qmm6", "lines": 4}`, with the missing lines left out for it. A silence counts for none, nor does a line that a long gap in the numbers has counted |
 | `like` | Only with `--like`: `{"runs": 2, "shared_percent": 100, "required": 25, "stopped_early": 9, "changed": [{"from": "added 812 packages in 12s", "to": "added 815 packages in 15s"}]}` |
 | `table` | Only for a CSV: `columns`, whether the first row is a `header`, and the grid if there is one: its key columns, step column, step, and the keys that were not judged |
 
@@ -368,9 +384,9 @@ With `--audit --json` there is more, for the page and the scorer:
 |---|---|
 | `marks` | One string with one letter per line: `r`, `n` or `v`. The header of a CSV gets `v` |
 | `held_by` | A list with one entry per line: `{"reasons": [...], "more": 0}`. At most two reasons why the line would be missed, and how many more there are. Each reason has its `why`, `because`, `held` and `of`, and the pieces to word it differently: the `rule` (`between`, `after`, `before`, `clock` or `number`), the shared value it goes `by`, such as `job {?}`, and the kinds it stands `after` and `before` |
-| `groups` | Each group tried also has `each`: a list of `{"lines": [12, 15], "noticed": true}`, with its lines, and whether nor would notice if all of them went |
+| `groups` | Each group tried also has `each`: a list of `{"lines": [12, 15], "noticed": true}`, with its lines, and whether nor would notice if all of them went. Groups with the same name have an entry each here, while the screen counts them together |
 
-The example is cut short: `vanish_kinds` has four more entries and `reports` two. The real JSON never shortens a code or a text. All counts, line numbers and running numbers are whole numbers. Fields may be added under schema 1. Renaming or removing one means schema 2.
+The example is cut short: `vanish_kinds` has four more entries, `groups` two and `reports` two. The real JSON never shortens a code or a text. All counts, line numbers and running numbers are whole numbers. Fields may be added under schema 1. Renaming or removing one means schema 2.
 
 ## 10. Codes
 
@@ -382,13 +398,13 @@ A code names a kind of missing line, not a report number, so it stays the same w
 | `--like` | The name of the block's title line, as defined in [compare.md](compare.md) section 1. `Stopped early` has no code |
 | A table | The names of the grid's key and step columns. All holes of one grid share a code |
 
-`nor app.log --ignore m3xf` removes that kind from the reports and also from the audit, because nor no longer watches it. The screen ends with `Ignored: m3xf (4 lines)`. If no kind of line in the file has the code, say so on standard error and leave the exit code alone. Teams keep the flag in their CI file, beside a comment that says why.
+`nor app.log --ignore qmm6` removes that kind from the reports and also from the audit, because nor no longer watches it. The screen ends with `Ignored: qmm6 (4 lines)`, or `(1 silence)`. If no kind of line in the file has the code, say so on standard error and leave the exit code alone. Teams keep the flag in their CI file, beside a comment that says why.
 
 ## 11. Colour and width
 
 Colour has three uses: missing lines yellow, the word `vanish` red, line numbers and `Why` dim. Order of control: `--color`, then `NO_COLOR`, then whether the output is a terminal.
 
-Everything nor writes is plain ASCII. On a terminal, long lines are cut at the window's edge with `...`; in a pipe they never are. For a file that takes more than a second, show `reading... 62%` on standard error, only on a terminal.
+Everything nor writes is plain ASCII. On a terminal, lines with text from the file are cut at the window's edge with `...`; in a pipe they never are. The sentences and commands that nor adds are never cut, because they are needed whole. Rust's library cannot ask a terminal for its width, and a crate for it would be one more dependency, so nor asks `/bin/stty`, which Linux and macOS have. The variable `COLUMNS` comes first if it is set. Without either, as on Windows, the terminal wraps long lines itself. For a file that takes more than a second, show `reading... 62%` on standard error, only on a terminal. The library says after each step how much is behind it. nor itself looks at the time, because the library has no clock.
 
 ## 12. Deciding what the file is
 

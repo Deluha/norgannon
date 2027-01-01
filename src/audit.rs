@@ -1,22 +1,25 @@
 //! What nor promises for each line, worked out without deleting anything.
 //! docs/engine.md section 6, "The promise".
 
+mod known;
+
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
 
+use known::Known;
+
 use crate::groups::ANY;
-use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds, Part};
 use crate::rebuild::{Blank, Sources};
 use crate::recount::Recount;
 use crate::rules::neighbours::Guard;
 use crate::rules::rhythm::{Counted, Rhythms};
 use crate::rules::{
-    Accounts, Family, Gap, Ghost, Gone, Line, Model, Numbers, Rule, Shelf, is_same_line, is_tied,
-    settle, who_speaks,
+    Accounts, Family, Gap, Ghost, Gone, Line, Model, Numbers, Rule, is_same_line, is_tied, settle,
+    who_speaks,
 };
-use crate::settings::{KIN, SPARE_GUARDS, WIDEST};
+use crate::settings::{KIN, MOST_GUARDS, SPARE_GUARDS, WIDEST};
 
 /// What nor would say if a line were gone.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -80,12 +83,12 @@ pub fn promises(
     let &Heard { rhythms, guards, accounts, missing, held_back, recount } = heard;
     let mut out = vec![Promise::Vanish; model.kinds.lines() as usize];
     let mut reasons = Vec::new();
-    let known = Known::new(missing, seed);
+    let mut known = Known::new(missing, model, seed);
     let mut ghosts: Vec<Ghost> = Vec::new();
     for of_line in guards.chunk_by(|a, b| a.line == b.line) {
         let line = of_line[0].line;
         // Without a line that a slot needs, the kinds would be others.
-        if model.kinds.needed[line as usize] {
+        if model.kinds.needed[line as usize] || model.groups.is_crowded(&model.kinds, line) {
             continue;
         }
         let may = |guard: &&Guard| {
@@ -95,19 +98,23 @@ pub fn promises(
         if speaking.is_empty() {
             continue;
         }
-        // What is reported here already competes with them.
-        let old = known.beside(speaking.iter().map(|guard| &guard.ghost), &model.kinds);
-        ghosts.clear();
-        ghosts.extend(speaking.iter().map(|guard| guard.ghost));
-        ghosts.extend(old.iter().map(|(ghost, _)| *ghost));
         let from = held_back.partition_point(|(other, _)| *other < line);
         let released = held_back[from..].iter().take_while(|(other, _)| *other == line);
         let released: Vec<&Ghost> = released.map(|(_, ghost)| ghost).collect();
+        // Each of them is compared with every other.
+        if speaking.len() + released.len() > MOST_GUARDS {
+            continue;
+        }
         let is_loud = |ghost: &Ghost| {
             let account = accounts.get(&ghost.rule);
             account.is_some_and(|a| a.might_afford(ghost.rule.family))
         };
+        ghosts.clear();
+        ghosts.extend(speaking.iter().map(|guard| guard.ghost));
         ghosts.extend(released.iter().copied().filter(|ghost| is_loud(ghost)));
+        // What is reported here already competes with them.
+        let Some(old) = known.rivals(&ghosts, speaking.len(), &model.kinds) else { continue };
+        ghosts.extend(old.into_iter().copied());
         let keep = settle(&ghosts, &model.kinds, seed);
         let said: Vec<&&Guard> =
             speaking.iter().zip(keep).filter(|(_, keep)| *keep).map(|(guard, _)| guard).collect();
@@ -156,28 +163,17 @@ pub fn promises(
             })
         };
         // The loss may be the one ghost too many for a rule that reports something now.
-        let may_go_silent = |old: &Ghost| {
-            let more = of_line.iter().filter(|guard| guard.ghost.rule == old.rule);
+        let may_go_silent = |rule: &Rule| {
+            let more = of_line.iter().filter(|guard| guard.ghost.rule == *rule);
             let more: u32 = more.map(|guard| guard.gaps).sum();
-            let more = more + released.iter().filter(|other| other.rule == old.rule).count() as u32;
-            !accounts[&old.rule].affords(old.rule.family, more, KIN as u32)
+            let more = more + released.iter().filter(|other| other.rule == *rule).count() as u32;
+            !accounts[rule].affords(rule.family, more, KIN as u32)
         };
-        let is_said = |ghost: &Ghost| {
+        let mut silent: Vec<(u32, bool)> = Vec::new();
+        let mut is_said = |ghost: &Ghost| {
             spokesmen(*ghost).all(|other| other.holds && other.inside)
                 && !released.iter().any(|other| is_same_line(ghost, other))
-                && !old.iter().any(|(other, at)| {
-                    // A line that is missing already must not swallow this one, nor may the new
-                    // report merely take the place of one that goes or moves.
-                    let known = &missing[*at as usize];
-                    let goes = [other.gap.left, other.gap.right].contains(&Some(line))
-                        || may_fall_silent(other, model)
-                        || may_go_silent(other)
-                        || known
-                            .ghosts
-                            .iter()
-                            .any(|x| (x.gap.lo, x.gap.hi) != (other.gap.lo, other.gap.hi));
-                    known.may_accept(ghost) || goes && is_like(other, ghost)
-                })
+                && known.leave_alone(ghost, line, &mut silent, may_go_silent)
         };
         let mut promise = Promise::Vanish;
         let mut kept: Vec<Ghost> = Vec::new();
@@ -265,65 +261,6 @@ pub fn is_like(x: &Ghost, y: &Ghost) -> bool {
     x.kind() == y.kind() && x.gap.lo < y.gap.hi && y.gap.lo < x.gap.hi
 }
 
-/// What is reported now, by the kinds that it names. Some places are as wide as the file, so what has
-/// nothing to do with a line must be passed over quickly.
-struct Known {
-    all: Shelf,
-    of_kind: Map<Kind, Shelf>,
-}
-
-impl Known {
-    fn new(missing: &[Line], seed: Seed) -> Known {
-        let all = (0..).zip(missing);
-        let all = || all.clone().flat_map(|(at, line)| line.ghosts.iter().map(move |x| (*x, at)));
-        let mut of_kind: Map<Kind, Vec<(Ghost, u32)>> = seed.map();
-        for (ghost, at) in all() {
-            for kind in core::iter::once(ghost.kind()).chain(ghost.others()) {
-                of_kind.entry(kind).or_default().push((ghost, at));
-            }
-        }
-        let mut shelves = seed.map();
-        shelves.extend(of_kind.into_iter().map(|(kind, x)| (kind, Shelf::new(x.into_iter()))));
-        Known { all: Shelf::new(all()), of_kind: shelves }
-    }
-
-    /// The reports that may be about the same lines as these, each with the number of its line.
-    fn beside<'g>(
-        &self,
-        ghosts: impl Iterator<Item = &'g Ghost>,
-        kinds: &Kinds,
-    ) -> Vec<(Ghost, u32)> {
-        let mut out: Vec<(Ghost, u32)> = Vec::new();
-        for ghost in ghosts {
-            let (lo, hi) = (ghost.gap.lo, ghost.gap.hi);
-            if ghost.kind() == ANY {
-                out.extend(self.all.overlapping(lo, hi).copied());
-                continue;
-            }
-            let same = [ghost.kind(), ANY].into_iter().chain(ghost.others());
-            for kind in same.chain(kinds.sisters(ghost.kind()).iter().copied()) {
-                let shelf = self.of_kind.get(&kind);
-                out.extend(shelf.into_iter().flat_map(|shelf| shelf.overlapping(lo, hi)));
-            }
-        }
-        out.sort_by_key(|(ghost, at)| (ghost.place(), ghost.rule, *at));
-        out.dedup_by_key(|(ghost, at)| (ghost.place(), ghost.rule, *at));
-        out
-    }
-}
-
-/// If the reach of a grouping grows by the loss, nor is no longer sure that a group near the end
-/// of the file is complete, and says nothing about it.
-fn may_fall_silent(ghost: &Ghost, model: &Model) -> bool {
-    let reach = model.groups.all[ghost.gap.grouping as usize].most_reach;
-    let is_near = |lines: u32| lines <= reach + 1;
-    match (ghost.gap.left, ghost.gap.right) {
-        (None, Some(right)) => is_near(right),
-        (Some(left), None) => is_near(model.kinds.lines() - left),
-        _ => false,
-    }
-}
-
 /// How well the words of a line would be filled in.
 #[derive(Clone, Copy)]
 struct Words {
@@ -346,7 +283,8 @@ impl Words {
 pub struct Clue {
     pub gap: Gap,
     pub in_silence: bool,
-    pub counted: Option<(usize, Option<i64>)>,
+    /// What the rule itself counts, and the number that runs through all lines.
+    pub counted: [Option<(usize, Option<i64>)>; 2],
 }
 
 impl Clue {
@@ -357,13 +295,16 @@ impl Clue {
             // Between this line and the ends of the gap other lines are missing.
             (gap.left, gap.right) = (None, None);
         }
-        let counted = match (ghost.rule.family, ghost.numbers) {
+        let own = match (ghost.rule.family, ghost.numbers) {
             (Family::Number(slot), Some(numbers)) => Some((slot as usize, Some(numbers.first))),
-            _ => rhythms.counted_between(model, gap.lo, gap.hi, gone).map(|(slot, counted)| {
-                let number = if let Counted::One(number) = counted { Some(number) } else { None };
-                (slot, number)
-            }),
+            _ => None,
         };
+        let of_all = rhythms.counted_between(model, gap.lo, gap.hi, gone).map(|(slot, counted)| {
+            let number = if let Counted::One(number) = counted { Some(number) } else { None };
+            (slot, number)
+        });
+        // If both speak of the same slot, the rule has the last word: it knows which of several it is.
+        let counted = [own, of_all.filter(|all| own.is_none_or(|own| own.0 != all.0))];
         Clue { gap, in_silence: is_rhythm && ghost.nth > 1, counted }
     }
 }

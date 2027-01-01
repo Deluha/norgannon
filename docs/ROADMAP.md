@@ -17,7 +17,7 @@ If you own this project, read the table, and under each session *You will see* a
 | [x] | 1. The measuring stick | A scoreboard on which nor finds nothing and a cheat finds everything | |
 | [x] | 2. Learning | nor points at its first missing line by itself | 1 |
 | [x] | 3. The promise | nor says which lines it would miss, and is right | 2 |
-| [ ] | 4. The screen | The real tool, on your own log | 3 |
+| [x] | 4. The screen | The real tool, on your own log | 3 |
 | [ ] | 5. Good runs | Which step of a failed build never ran | 4 |
 | [ ] | 6. Tables | The rows missing from a spreadsheet export | 4 |
 | [ ] | 7. The page: the dare | A public address where a stranger removes a line, and nor already knew | 4 |
@@ -123,10 +123,10 @@ Sessions 11 to 13 were added on 31 December 2026 and change nothing in the ten b
 **Build**
 
 1. The full screen, `--why`, `--audit`, `--ignore`, `--lines`, `--json` and colour. Sections 5 and 6 of command.md belong to sessions 5 and 6.
-2. The example files in `examples/`, made by a script with a fixed seed. Start from `research/examples/`.
+2. The example files in `examples/`, made by a script with a fixed seed.
 3. The two labels, missing and unusual, checked with 30, 80 and 100 deletions of one kind.
 4. A test for every screen in command.md except those of sections 5 and 6.
-5. Law 2 in `tests/laws.rs`: no input makes nor crash, hang or print a raw control character. [engine.md](engine.md) section 13 names two shapes of file that still take too long.
+5. Law 2 in `tests/laws.rs`: no input makes nor crash, hang or print a raw control character. [engine.md](engine.md) section 13 named two shapes of file that took too long. They no longer do.
 
 **Done when**
 

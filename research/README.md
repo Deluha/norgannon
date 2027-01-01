@@ -4,7 +4,6 @@ The evidence behind the plan. **None of this is product code.** It was written t
 
 | Folder | What it shows | Replaced by |
 |---|---|---|
-| `examples/` | Writes the example files that every screen in [`docs/command.md`](../docs/command.md) uses | Session 4 |
 | `compare/` | `--like`: what good runs have and this run lacks, and the test that deletes lines from real build logs | Session 5 |
 | `tables/` | Missing rows in CSV files, and the test against the calendar | Session 6 |
 | `page/` | A working sketch of the web page, with its test in a real browser, and a test of ten ways to get a file out of it | Sessions 7 and 8 |
@@ -15,8 +14,6 @@ The evidence behind the plan. **None of this is product code.** It was written t
 **The engine.** Sessions 1 to 3 have replaced the prototype of the engine, and it was deleted. To see it: `git checkout 0c7e78b -- research/engine`. Its own `src/main.rs` says how to run it. The figures in [`docs/EVIDENCE.md`](../docs/EVIDENCE.md) section 1 are the prototype's. Those of the real engine are in [`score/results.txt`](../score/results.txt).
 
 **The recordings.** Our own logs of real programs, and the script that records such logs anew, are in [`score/files/`](../score/files/SOURCES.md).
-
-**The examples.** `python3 examples/make_examples.py FOLDER` writes nine files and checks them against known sums. To put one through the engine: `cargo run -- FOLDER/checkout.log`.
 
 **Good runs.** `python3 compare/compare.py compare/example/skipped.log --like compare/example/good*.log`. The comment at the top of `capture.sh` explains how the real build logs were recorded.
 

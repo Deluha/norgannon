@@ -5,8 +5,7 @@
 It takes each value of the first column in turn, then each value of the second. In the example
 file those are the days and the stores:
 
-    python3 ../examples/make_examples.py OUT
-    python3 check_groups.py OUT/sales.csv
+    python3 check_groups.py ../../examples/sales.csv
 """
 
 from __future__ import annotations

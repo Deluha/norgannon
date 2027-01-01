@@ -1,20 +1,26 @@
-checkout.log  2,229 lines
+checkout.log  2,229 lines, 2026-12-19 14:00:00 to 14:31:29
+
+If any one line were deleted:
+  rebuild   38%    835 lines  nor would put it back, all but the exact time
+  notice    40%    901 lines  nor would know it was gone, not all it said
+  vanish    22%    493 lines  nor would never know
+                   431 of 431  api POST /orders 201 {?}
+                     47 of 47  cache evicted {?} entries
+                     8 of 845  worker-{?} job {?} finished in {?} ms
+                   and 2 more kinds. To see every line: nor checkout.log --audit
+If every line sharing one "job {?}" were deleted, nor would notice 100% (200 of 200 tried)
+Start each line with a running number, and hardly any line could vanish.
+That catches accidents, not forgers.
 
 Missing: 5 lines
   1392  2026-12-19 14:19:16.601 worker-6 job 9128 started
-     ?  worker-6 job 9128 finished in {?} ms
-        Why: 845 of 846 lines like 1392 are followed by this one. [ch2m]
+     ?  2026-12-19 {14:19:16..14:19:25} worker-6 job 9128 finished in {?} ms
+        Why: 845 of 846 lines like 1392 are followed by this one within 9 seconds. [ch2m]
 
   1451  2026-12-19 14:20:00.160 queue depth 33
-     ?  queue depth {?}
+     ?  2026-12-19 {14:20:30..14:22:00} queue depth {?}   (4 lines)
   1608  2026-12-19 14:22:30.294 queue depth 11
-  1451  2026-12-19 14:20:00.160 queue depth 33
-     ?  queue depth {?}
-  1608  2026-12-19 14:22:30.294 queue depth 11
-  1451  2026-12-19 14:20:00.160 queue depth 33
-     ?  queue depth {?}
-  1608  2026-12-19 14:22:30.294 queue depth 11
-  1451  2026-12-19 14:20:00.160 queue depth 33
-     ?  queue depth {?}
-  1608  2026-12-19 14:22:30.294 queue depth 11
-        Why: Lines like 1451 come every 30 seconds, 57 times out of 58. [qmm6]
+        Why: lines like 1451 come every 30 seconds, 57 times out of 58. [qmm6]
+
+Not counted: 1 line that may just fall after the end of the file.
+More on one of these: nor checkout.log --why ch2m

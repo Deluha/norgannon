@@ -6,11 +6,12 @@
 //! the counts, ask the rule about all its gaps and all its guards again, and put the line back.
 
 use alloc::vec::Vec;
+use core::cell::Cell;
 
 use crate::hash::{Map, Seed};
 use crate::rules::neighbours::{Guard, Neighbours};
 use crate::rules::{Account, Accounts, Ghost, Gone, Label, Model, Rule, is_gone, price};
-use crate::settings::{MOST_COUNTED_ANEW, SPARE_GUARDS};
+use crate::settings::{MOST_ASKED_AGAIN, MOST_COUNTED_ANEW, SPARE_GUARDS};
 
 /// Whether a rule would say that a line is missing, for each rule at its limit and each of its lines.
 pub type Recount = Map<(Rule, u32), bool>;
@@ -55,6 +56,25 @@ pub fn count_anew(
     todo.dedup();
 
     let mut out: Recount = seed.map();
+    // Each of its lines costs a rule as much as all its gaps and guards together. The cheapest come
+    // first, and those for which there is no time left promise nothing.
+    let mut costs: Vec<(usize, Rule)> = Vec::with_capacity(lines.len());
+    for (rule, lines) in &lines {
+        costs.push((lines.len() * (lines.len() + gaps[&place(rule)].len()), *rule));
+    }
+    costs.sort_unstable();
+    let mut asked = 0;
+    let late = costs.iter().position(|(cost, _)| {
+        asked += cost;
+        asked > MOST_ASKED_AGAIN
+    });
+    let late = late.unwrap_or(costs.len());
+    for (_, rule) in &costs[late..] {
+        out.extend(lines[rule].iter().map(|&line| ((*rule, line), false)));
+    }
+    if late < costs.len() {
+        todo.retain(|(line, rule)| !out.contains_key(&(*rule, *line)));
+    }
     for same in todo.chunk_by(|x, y| (x.0, x.1.grouping) == (y.0, y.1.grouping)) {
         let (line, grouping) = (same[0].0, same[0].1.grouping);
         let groups: Vec<u32> = match grouping {
@@ -95,6 +115,8 @@ pub struct Evidence {
     gaps: Map<Rule, Vec<Ghost>>,
     /// Lines that each rule guards. Of very many, some spread evenly.
     lines: Map<Rule, Vec<u32>>,
+    /// How many gaps and guards were asked about so far.
+    asked: Cell<usize>,
 }
 
 impl Evidence {
@@ -132,7 +154,7 @@ impl Evidence {
         }
         let mut by_rule: Map<Rule, Vec<u32>> = seed.map();
         by_rule.extend(lines.into_iter().map(|(rule, (_, _, lines))| (rule, lines)));
-        Evidence { gaps, lines: by_rule }
+        Evidence { gaps, lines: by_rule, asked: Cell::new(0) }
     }
 
     /// Would a rule still say that lines are missing, without the lines that are `gone`? They must be
@@ -148,6 +170,9 @@ impl Evidence {
         seed: Seed,
     ) -> bool {
         let Some(lines) = self.lines.get(&rule) else { return false };
+        if self.asked.get() > MOST_ASKED_AGAIN {
+            return false;
+        }
         let table = &model.groups.all[rule.grouping as usize];
         let known = self.gaps.get(&place(&rule)).into_iter().flatten();
         let known = known.map(|ghost| (ghost.gap.group, ghost.gap.right));
@@ -165,7 +190,10 @@ impl Evidence {
         };
         let (ghosts, guards) =
             Neighbours::new(model, gone, seed).count_anew(rule, &gaps, lines, needs);
-        guards >= needs(ghosts.len() as u32)
+        let speaks = guards >= needs(ghosts.len() as u32);
+        let asked = if speaks { guards as usize } else { lines.len() };
+        self.asked.set(self.asked.get() + gaps.len() + asked);
+        speaks
     }
 }
 

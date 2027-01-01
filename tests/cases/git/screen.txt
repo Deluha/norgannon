@@ -1,1 +1,15 @@
-git.log  1,680 lines
+git.log  1,680 lines, 11:23:14 to 11:23:17
+
+If any one line were deleted:
+  rebuild   18%    299 lines  nor would put it back, all but the exact time
+  notice    47%    792 lines  nor would know it was gone, not all it said
+  vanish    35%    589 lines  nor would never know
+                   190 of 222  repository.c:143                  worktree /srv/shop/repo
+                   182 of 222  common-main.c:55                  version 2.43.0
+                    69 of 161  compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
+                   and 38 more kinds. To see every line: nor git.log --audit
+Start each line with a running number, and hardly any line could vanish.
+That catches accidents, not forgers.
+
+Nothing missing that nor can prove.
+589 lines could vanish without a trace, so this does not show that the file is complete.

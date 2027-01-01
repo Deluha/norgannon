@@ -1,16 +1,22 @@
 //! The laws of docs/code.md section 7, on made-up input. Laws 1 and 5 need the scorer's judge and
-//! its logs, so they are in score/src/laws.rs. Law 2 comes in session 4 and law 4 in session 6.
+//! its logs, so they are in score/src/laws.rs. Law 4 comes in session 6.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
 
-use norgannon::{Options, examine_with_seed};
+use norgannon::{Findings, Look, Options, examine, examine_with_seed, printable};
 use proptest::prelude::*;
+
+const LOOK: Look = Look { name: "log", again: "nor log", width: None, colour: false };
 
 /// All that nor says about a file. The seed changes the order in which equal things are stored.
 fn said(file: &[u8], seed: u64) -> String {
     let found = examine_with_seed(file, &Options::default(), seed).unwrap();
-    found.screen("log", None, false) + &found.json("log", true)
+    found.screen(&LOOK) + &found.json("log", true)
 }
 
 /// One step of a job that is written into a log: which job, which step, which user.
@@ -70,4 +76,659 @@ fn real_logs_stored_in_any_order() {
         }
     }
     assert_eq!(tried, 9);
+}
+
+// Law 2: no input makes nor crash, hang or print a raw control character.
+
+/// The name of the file is as hostile as its text.
+const NAME: &str = "a\u{1b}[2J\u{202e}\n\"b\\.log";
+
+const HOSTILE: Look = Look { name: NAME, again: NAME, width: None, colour: false };
+
+/// What may never reach a terminal. The list of src/text.rs once more, on purpose: if one of the
+/// two loses an entry, this test fails.
+fn is_hostile(c: char) -> bool {
+    const RANGES: [(u32, u32); 19] = [
+        (0x00, 0x1f),
+        (0x7f, 0x9f),
+        (0xad, 0xad),
+        (0x34f, 0x34f),
+        (0x61c, 0x61c),
+        (0x115f, 0x1160),
+        (0x17b4, 0x17b5),
+        (0x180b, 0x180f),
+        (0x200b, 0x200f),
+        (0x2028, 0x202e),
+        (0x2060, 0x206f),
+        (0x3164, 0x3164),
+        (0xfe00, 0xfe0d),
+        (0xfeff, 0xfeff),
+        (0xffa0, 0xffa0),
+        (0xfff0, 0xfffb),
+        (0x1bca0, 0x1bca3),
+        (0x1d173, 0x1d17a),
+        (0xe0000, 0xe0fff),
+    ];
+    RANGES.iter().any(|&(first, last)| (first..=last).contains(&u32::from(c)))
+}
+
+fn assert_clean(what: &str, text: &str) {
+    let bad = text.char_indices().find(|&(_, c)| is_hostile(c) && c != '\n' && c != '\t');
+    assert!(bad.is_none(), "{what} prints {bad:?}");
+}
+
+/// The screen and the evidence. Nothing else here knows how they are called.
+fn screen(found: &Findings, width: Option<usize>) -> String {
+    found.screen(&Look { width, ..HOSTILE })
+}
+
+fn why(found: &Findings, code: &str) -> Option<String> {
+    found.why(code, &HOSTILE)
+}
+
+/// The text after `"code":` each time. Inside a text of the file the quotes would be escaped.
+fn codes(json: &str) -> BTreeSet<&str> {
+    let after = json.split(r#""code":""#).skip(1);
+    after.filter_map(|rest| rest.split('"').next()).collect()
+}
+
+/// Has nor say all it can about a file, and checks every character of it. Gives the screen.
+fn say_everything(file: &[u8]) -> String {
+    assert_clean("printable", &printable(file));
+    // A name must never begin a line of its own: it could pass for something that nor says.
+    assert!(!printable(NAME.as_bytes()).contains('\n'), "the name breaks the line");
+    let found = match examine(file, &Options::default()) {
+        Ok(found) => found,
+        Err(problem) => {
+            let message = problem.message(NAME);
+            assert_clean("the message", &message);
+            assert!(!message.trim_end().contains('\n'), "the message has several lines: {message}");
+            return message;
+        }
+    };
+    let (shown, marked) = say_all_but_why(&found);
+    let codes = codes(&marked);
+    for code in &codes {
+        if let Some(why) = why(&found, code) {
+            assert_clean("why", &why);
+        }
+    }
+
+    // Once more without some of the reports.
+    let ignore: Vec<&str> = codes.iter().copied().step_by(2).chain([NAME]).collect();
+    let options = Options { ignore: &ignore, ..Options::default() };
+    let found = examine(file, &options).unwrap();
+    say_all_but_why(&found);
+    for code in ignore {
+        assert!(why(&found, code).is_none(), "{code} was to be left out");
+        found.ignored(code);
+    }
+    shown
+}
+
+/// The screen, and the JSON with marks.
+fn say_all_but_why(found: &Findings) -> (String, String) {
+    assert_clean("the narrow screen", &screen(found, Some(40)));
+    let shown = screen(found, None);
+    assert_clean("the screen", &shown);
+    let first = shown.lines().next().unwrap_or_default();
+    assert!(first.contains("b\\.log"), "the name breaks the first line: {first}");
+    assert_clean("the marks", &found.marks(&HOSTILE));
+    for marks in [false, true] {
+        let json = found.json(NAME, marks);
+        // Newlines and tabs are escaped here too.
+        let bad = json.char_indices().find(|&(_, c)| is_hostile(c));
+        assert!(bad.is_none(), "the JSON prints {bad:?}");
+        let end = after_json(json.as_bytes(), 0);
+        assert!(end == Ok(json.len()), "the JSON is broken at byte {end:?}");
+    }
+    found.missing();
+    (shown, found.json(NAME, true))
+}
+
+/// The place after the JSON value that begins here, or the place where it is broken.
+fn after_json(json: &[u8], at: usize) -> Result<usize, usize> {
+    let expect = |at: usize, byte: u8| (json.get(at) == Some(&byte)).then_some(at + 1).ok_or(at);
+    let digits = |from: usize| {
+        let count = json[from..].iter().take_while(|byte| byte.is_ascii_digit()).count();
+        if count > 0 { Ok(from + count) } else { Err(from) }
+    };
+    match json.get(at).ok_or(at)? {
+        b'{' | b'[' => {
+            // `{` and `}` are as far apart as `[` and `]`.
+            let (is_object, close) = (json[at] == b'{', json[at] + 2);
+            let mut at = at + 1;
+            if json.get(at) == Some(&close) {
+                return Ok(at + 1);
+            }
+            loop {
+                if is_object {
+                    expect(at, b'"')?;
+                    at = expect(after_json(json, at)?, b':')?;
+                }
+                at = after_json(json, at)?;
+                if json.get(at) == Some(&close) {
+                    return Ok(at + 1);
+                }
+                at = expect(at, b',')?;
+            }
+        }
+        b'"' => {
+            let mut at = at + 1;
+            loop {
+                match json.get(at).ok_or(at)? {
+                    b'"' => return Ok(at + 1),
+                    b'\\' if json.get(at + 1) == Some(&b'u') => {
+                        let four = json.get(at + 2..at + 6).ok_or(at)?;
+                        if !four.iter().all(u8::is_ascii_hexdigit) {
+                            return Err(at);
+                        }
+                        at += 6;
+                    }
+                    b'\\' => {
+                        let known = json.get(at + 1).is_some_and(|c| b"\"\\/bfnrt".contains(c));
+                        at = if known { at + 2 } else { return Err(at) };
+                    }
+                    0..=0x1f => return Err(at),
+                    _ => at += 1,
+                }
+            }
+        }
+        b'-' | b'0'..=b'9' => {
+            let first = at + usize::from(json[at] == b'-');
+            let end = digits(first)?;
+            // nor prints whole numbers only, and JSON wants no zeros before them.
+            if json[first] == b'0' && end > first + 1 { Err(at) } else { Ok(end) }
+        }
+        _ => {
+            let words = [&b"true"[..], b"false", b"null"];
+            let word = words.iter().find(|word| json[at..].starts_with(word));
+            word.map(|word| at + word.len()).ok_or(at)
+        }
+    }
+}
+
+#[test]
+fn the_json_checker_knows_json() {
+    let is_json = |text: &str| after_json(text.as_bytes(), 0) == Ok(text.len());
+    for good in ["{}", "[]", r#"{"a":[1,-20,{"b":null}],"c":"\u00e9\"é"}"#, "0", "true"] {
+        assert!(is_json(good), "{good}");
+    }
+    for bad in [
+        "",
+        "{",
+        "[1",
+        "[1,]",
+        "{1:2}",
+        r#"{"a"}"#,
+        r#"{"a":1,}"#,
+        "01",
+        "-",
+        "nul",
+        r#"""#,
+        r#""\x""#,
+        r#""\u12g4""#,
+        "\"\n\"",
+        "[1 2]",
+        "{}}",
+        "{]",
+    ] {
+        assert!(!is_json(bad), "{bad}");
+    }
+}
+
+/// Every character there is, one after the other.
+#[test]
+fn all_of_unicode() {
+    let all: String = ('\0'..=char::MAX).collect();
+    assert_clean("printable", &printable(all.as_bytes()));
+    let json = examine(b"a", &Options::default()).unwrap().json(&all, false);
+    assert_eq!(json.chars().find(|&c| is_hostile(c)), None);
+    assert_eq!(after_json(json.as_bytes(), 0), Ok(json.len()));
+}
+
+/// Everything that means something to this program or to a terminal.
+const PIECES: &[&[u8]] = &[
+    // Codes and characters that steer a terminal.
+    b"\x1b[31m",
+    b"\x1b[2J",
+    b"\x1b]0;owned\x07",
+    b"\x1b",
+    b"\x1b[",
+    b"\x9b1m",
+    b"\x08\x08",
+    b"\r",
+    b"\r\r",
+    b"\t",
+    b"\t\t",
+    b"\0",
+    b"\x7f",
+    b"\x0b\x0c",
+    "\u{9b}2J".as_bytes(),
+    "\u{85}".as_bytes(),
+    // Bytes that are not UTF-8, cut short, or too long for what they mean.
+    b"\xff\xfe",
+    b"caf\xe9",
+    b"\xe2\x82",
+    b"\xc0\x8a",
+    b"\xed\xa0\x80",
+    b"\xf4\x90\x80\x80",
+    // Characters that turn the text around or cannot be seen.
+    "\u{202e}txt".as_bytes(),
+    "\u{2066}a\u{2069}".as_bytes(),
+    "\u{200b}".as_bytes(),
+    "\u{feff}".as_bytes(),
+    "\u{2028}".as_bytes(),
+    "\u{ad}".as_bytes(),
+    "\u{3164}".as_bytes(),
+    "\u{e0041}".as_bytes(),
+    "\u{1d173}".as_bytes(),
+    "a\u{34f}b".as_bytes(),
+    "\u{fffd}".as_bytes(),
+    "\u{1f600}".as_bytes(),
+    "\u{2714}\u{fe0f}".as_bytes(),
+    // Times of many forms, at the ends of their ranges, and broken ones.
+    b"2026-12-19 14:19:16.601",
+    b"2026-12-19T14:19:16,601+14:00",
+    b"2024-02-29 23:59:60",
+    b"2026-02-29 00:00:00",
+    b"2026-02-31T12:00:00Z",
+    b"0000-01-01 00:00:00",
+    b"0000-00-00 00:00:00",
+    b"0000-02-29 00:00:00 +14:59",
+    b"9999-12-31 23:59:59.999",
+    b"9999-12-31 23:59:59 -14:59",
+    b"2026-13-01 25:61:61",
+    b"31/Dec/9999:23:59:59 +0000",
+    b"[19/Dec/2026:14:19:16",
+    b"Feb 29 23:59:60",
+    b"Feb  9 01:02:03",
+    b"Jan  1 00:00:00",
+    b"Sat Dec 19 14:19:16 2026",
+    b"99/12/31 23:59:59",
+    b"I1231 23:59:59.999999",
+    b"[1797689956.601]",
+    b"4102444799.999",
+    b"4102444799999",
+    b"978307200",
+    b"00:00",
+    b"23:59",
+    b"24:00:00",
+    b"23:59:60.99999999999999999999999",
+    // Numbers at and beyond what fits.
+    b"0",
+    b"-0",
+    b"-1",
+    b"007",
+    b"-007",
+    b"4294967295",
+    b"4294967296",
+    b"9223372036854775807",
+    b"9223372036854775808",
+    b"-9223372036854775808",
+    b"-9223372036854775809",
+    b"123456789012345678901234567890",
+    b"0.5",
+    b"-1.5",
+    b"1e999",
+    b"#1",
+    b"#9223372036854775806",
+    // What the screen itself prints, and quotes.
+    b"{?}",
+    b"{14:19:16..14:19:25}",
+    b"?",
+    b"[q7d2]",
+    b"\"code\":\"",
+    b"\\",
+    b"\\x1b",
+    b"{\"a\":[",
+    b"100%",
+    b"%s%n",
+    // What is cut in special ways.
+    b"blk_-12",
+    b"rdd_2_1",
+    b"0123abcd-0123-0123-0123-0123456789ab",
+    b"10.4.3.44:80",
+];
+
+/// One of the pieces, or one of two long ones.
+fn piece(at: usize) -> Vec<u8> {
+    match at.checked_sub(PIECES.len()) {
+        None => PIECES[at].to_vec(),
+        Some(0) => b"long".repeat(1000),
+        Some(_) => b"7 \x1bx,".repeat(500),
+    }
+}
+
+fn pieces() -> std::ops::Range<usize> {
+    0..PIECES.len() + 2
+}
+
+/// Lines of random pieces. A few of the lines come again and again.
+fn random_lines() -> impl Strategy<Value = Vec<u8>> {
+    let line = prop::collection::vec((pieces(), any::<bool>()), 0..7);
+    let lines = prop::collection::vec(line, 1..12);
+    let order = prop::collection::vec((0..12usize, 0..4u8), 1..120);
+    let zeros_are_late = any::<bool>();
+    (lines, order, zeros_are_late, any::<bool>()).prop_map(|(lines, order, late, ends)| {
+        // A zero byte is only allowed further back than this.
+        let mut file = if late { [&[b'x'; 9000][..], b"\n"].concat() } else { Vec::new() };
+        for (at, end) in order {
+            for &(at, space) in &lines[at % lines.len()] {
+                file.extend(piece(at));
+                file.extend(if space { &b" "[..] } else { b"" });
+            }
+            file.extend(if end == 0 { &b"\r\n"[..] } else { b"\n" });
+        }
+        if !ends {
+            file.pop();
+        }
+        if !late {
+            file.retain(|&byte| byte != 0);
+        }
+        file
+    })
+}
+
+/// A log with strong habits, so that nor has much to say, made of hostile words.
+#[derive(Clone, Debug)]
+struct Habits {
+    rounds: usize,
+    /// How each line begins.
+    time: u8,
+    year: &'static str,
+    /// The first running number. `None`: the lines have none.
+    count: Option<i128>,
+    /// Pieces beside the key, in the four steps, for the users and in the heartbeat.
+    words: [usize; 10],
+    /// The line, what happens to it, and a piece to do it with.
+    odd: Vec<(usize, u8, usize)>,
+}
+
+fn habits() -> impl Strategy<Value = Habits> {
+    let odd = prop::collection::vec((0..500usize, 0..10u8, pieces()), 0..14);
+    let words = prop::array::uniform10(pieces());
+    let year = prop::sample::select(vec!["0000", "2024", "9999"]);
+    let starts = [0, 995, -60, u32::MAX as i128 - 60, i64::MAX as i128 - 60, i64::MIN as i128 - 60];
+    let count = prop::option::of(prop::sample::select(starts.to_vec()));
+    (20..110usize, 0..7u8, year, count, words, odd).prop_map(
+        |(rounds, time, year, count, words, odd)| Habits { rounds, time, year, count, words, odd },
+    )
+}
+
+/// The time in one of several forms. It begins ten minutes before the new year.
+fn time(form: u8, year: &str, seconds: usize) -> String {
+    let of_day = (85_800 + seconds) % 86_400;
+    let (month, name, day) = if seconds < 600 { (12, "Dec", 31) } else { (1, "Jan", 1) };
+    let clock = format!("{:02}:{:02}:{:02}", of_day / 3600, of_day / 60 % 60, of_day % 60);
+    match form {
+        0 => String::new(),
+        1 => format!("{year}-{month:02}-{day:02} {clock}.007 "),
+        2 => format!("{name} {day:2} {clock} "),
+        3 => format!("{clock} "),
+        4 => format!("{}.5 ", 4_102_444_000 + seconds),
+        5 => format!("[{}] ", 978_307_200_000 + 1000 * seconds),
+        _ => format!("{year}-{month:02}-{day:02}T{clock}+14:59\t"),
+    }
+}
+
+fn hostile_log(habits: &Habits) -> Vec<u8> {
+    let Habits { rounds, time: form, year, count, words, odd } = habits;
+    let [key, steps @ .., ann, ben, cid, dan, beat] = words.map(piece);
+    let mut out = Vec::new();
+    let (mut seconds, mut count) = (0, *count);
+    for at in 0..5 * rounds {
+        let round = at / 5;
+        let job = (500 + round).to_string().into_bytes();
+        let user = [&ann, &ben, &cid, &dan][round * round % 7 % 4].clone();
+        // Time, key, step, user, and what comes at the end.
+        let mut parts = [
+            time(*form, year, seconds).into_bytes(),
+            [&key[..], &job].concat(),
+            steps.get(at % 5).unwrap_or(&beat).clone(),
+            user,
+            Vec::new(),
+        ];
+        if at % 5 == 4 {
+            // Between the jobs comes a line on a clock.
+            (parts[1], parts[3]) = (Vec::new(), b"beat".to_vec());
+        }
+        seconds += 2;
+        count = count.map(|count| count + 1);
+        let mut copies = 1;
+        for (_, what, with) in odd.iter().filter(|odd| odd.0 % (5 * rounds) == at) {
+            match what {
+                0..=4 => parts[usize::from(*what)] = piece(*with),
+                // The line is lost. Most reports come from this.
+                5 | 6 => copies = 0,
+                7 => copies = 2,
+                // The clock and the numbers jump.
+                8 => seconds += 40 * with,
+                _ => count = count.map(|count| count + (1 << (with % 70))),
+            }
+        }
+        for _ in 0..copies {
+            if let Some(count) = count {
+                out.extend(format!("#{count} ").into_bytes());
+            }
+            let [time, key, step, user, end] = &parts;
+            out.extend([time, &b"job "[..], key, b" ", step, b" for ", user, end, b"\n"].concat());
+        }
+    }
+    // A file with a zero byte near the start is refused, and that is tried elsewhere.
+    out.retain(|&byte| byte != 0);
+    out
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig { cases: 100, failure_persistence: None, ..<_>::default() })]
+
+    #[test]
+    fn random_bytes_do_no_harm(
+        mut file in prop::collection::vec(any::<u8>(), 0..3000),
+        zeros in any::<bool>(),
+    ) {
+        if !zeros {
+            file.retain(|&byte| byte != 0);
+        }
+        say_everything(&file);
+    }
+
+    #[test]
+    fn random_lines_do_no_harm(file in random_lines()) {
+        say_everything(&file);
+    }
+
+    #[test]
+    fn hostile_habits_do_no_harm(habits in habits()) {
+        say_everything(&hostile_log(&habits));
+    }
+}
+
+/// The tests above would be worth little if nor had nothing to say about such files.
+#[test]
+fn reports_quote_hostile_text() {
+    let words = [5, 3, 23, 16, 0, 22, 17, 19, 29, 2];
+    let odd = vec![(103, 5, 0), (201, 5, 0), (204, 5, 0), (302, 5, 0)];
+    let habits = Habits { rounds: 90, time: 1, year: "2024", count: None, words, odd };
+    let shown = say_everything(&hostile_log(&habits));
+    // In the key, which is a slot, and in the fixed words.
+    for quoted in [r"\x9b1m520", r"\u{2066}a\u{2069}", r"\x1b]0;owned\x07", r"\xff\xfe"] {
+        let is_missing = |line: &str| line.trim_start().starts_with('?') && line.contains(quoted);
+        assert!(shown.lines().any(is_missing), "{quoted} is not in a missing line:\n{shown}");
+    }
+}
+
+/// A beat is lost where the times of the other lines run backwards: the late one comes first. This
+/// once made the place for the beat end before it began, and nor crashed.
+#[test]
+fn a_silence_where_times_run_backwards() {
+    let mut file = String::new();
+    let mut count = 0;
+    let mut say = |second: usize, text: &str| {
+        count += 1;
+        let (minute, second) = (second / 60, second % 60);
+        file += &format!("2026-12-19 14:{minute:02}:{second:02} #{count} {text}\n");
+    };
+    for beat in 1..60 {
+        if beat == 30 {
+            say(10 * beat + 9, "door opened");
+            say(10 * beat - 9, "door closed");
+        } else {
+            say(10 * beat, "heartbeat ok");
+        }
+    }
+    say_everything(file.as_bytes());
+    assert_eq!(examine(file.as_bytes(), &Options::default()).unwrap().missing(), 1);
+}
+
+/// Fails if nor takes longer than this for one of the files below. A slow machine needs about a
+/// second for most of them, in a debug build.
+const LIMIT: Duration = Duration::from_secs(20);
+
+fn says_all_in_time(file: Vec<u8>) {
+    assert!((20_000..52_000).contains(&file.len()), "{} bytes", file.len());
+    let (send, receive) = mpsc::channel();
+    // A thread of its own, so that the test ends even if nor does not.
+    thread::spawn(move || send.send(say_everything(&file)));
+    match receive.recv_timeout(LIMIT) {
+        Ok(_) => {}
+        Err(mpsc::RecvTimeoutError::Timeout) => panic!("not done after {LIMIT:?}"),
+        Err(mpsc::RecvTimeoutError::Disconnected) => panic!("nor crashed"),
+    }
+}
+
+/// Numbers that look random and are the same on every run.
+fn scrambled(number: usize) -> usize {
+    (number as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15).rotate_left(29) as usize % 1_000_003
+}
+
+/// Forty columns of numbers, each of which counts on from line to line.
+/// Each number is in many of them, so every one seems to tie lines together.
+#[test]
+fn many_running_columns() {
+    let line = |row: usize| {
+        let columns = (0..40).map(|column| (1000 + column + row).to_string());
+        columns.collect::<Vec<_>>().join(" ") + "\n"
+    };
+    says_all_in_time((0..120).map(line).collect::<String>().into_bytes());
+}
+
+/// Hundreds of kinds of line in every order.
+#[test]
+fn many_kinds_that_follow_each_other() {
+    // Kinds that differ only in a word would become one. These differ in their punctuation.
+    let line = |at: usize| {
+        let kind = scrambled(at) % 400;
+        let marks = [1, 8, 64].map(|part| b"!$%&*+/="[kind / part % 8]);
+        [&marks[..], b"\n"].concat()
+    };
+    says_all_in_time((0..12_000).flat_map(line).collect());
+}
+
+/// Each position that becomes a slot makes the next one a slot.
+#[test]
+fn each_slot_opens_the_next() {
+    const DEPTH: usize = 55;
+    let mut file = "ww ".repeat(DEPTH) + "\n";
+    // Four words are one too few. The line above is the fifth, once all before it are slots.
+    for open in 0..DEPTH {
+        for word in ["aa", "bb", "cc", "dd"] {
+            file += &format!("{}{word} {}\n", "7 ".repeat(open), "ww ".repeat(DEPTH - open - 1));
+        }
+    }
+    says_all_in_time(file.into_bytes());
+}
+
+#[test]
+fn one_huge_line() {
+    let word = |at: usize| format!("{} a{at} \u{1b}[1m", scrambled(at));
+    let mut line = (0..2200).map(word).collect::<String>().into_bytes();
+    says_all_in_time(line.clone());
+    line.retain(|&byte| byte != b' ');
+    says_all_in_time(line);
+    says_all_in_time(b"word ".repeat(9000));
+}
+
+#[test]
+fn all_lines_equal() {
+    says_all_in_time(b"2026-12-19 14:19:16 job 9128 started\n".repeat(1300));
+    says_all_in_time(b"\n".repeat(50_000));
+}
+
+#[test]
+fn all_lines_different() {
+    let letters = |number: usize| -> String {
+        let digits = scrambled(number).to_string();
+        digits.bytes().map(|digit| char::from(digit - b'0' + b'a')).collect()
+    };
+    // Different in one word, in a number, and in everything.
+    let word = |at: usize| format!("user {}\n", letters(at));
+    says_all_in_time((0..4000).map(word).collect::<String>().into_bytes());
+    let number = |at: usize| format!("{} {}\n", scrambled(at), scrambled(at + 9999));
+    says_all_in_time((0..3500).map(number).collect::<String>().into_bytes());
+    let all = |at: usize| {
+        let words = (0..1 + at % 7).map(|word| letters(7 * at + word));
+        words.collect::<Vec<_>>().join(["-", " ", "/", ": ", "="][at % 5]) + "\n"
+    };
+    says_all_in_time((0..1700).map(all).collect::<String>().into_bytes());
+}
+
+/// A log of 12 jobs at once that number their blocks. The seven keys of a block come back in one line,
+/// and its last one, `ref`, in another: in just under 30 of 100 blocks, so nor does not know yet that
+/// it is a key. With one block fewer it does.
+fn blocks_on_the_edge() -> Vec<String> {
+    let mut state = 7u64;
+    let mut random = move |below: u64| {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (state >> 33) % below
+    };
+    let (mut out, mut later) = (Vec::new(), Vec::new());
+    let mut next = [0; 12].map(|_| 10 * random(9000) + 1000);
+    for block in 0..401 {
+        let job = random(12) as usize;
+        next[job] += 1;
+        let keys: Vec<String> =
+            (0..7).map(|_| (10_000_000 + random(90_000_000)).to_string()).collect();
+        let (keys, last) = (keys.join(" "), 10_000_000 + random(90_000_000));
+        let (number, block_number) = (5000 + 37 * job, next[job]);
+        out.push(format!("job {number} block {block_number} {keys} ref {last} 0 0 0 0 0"));
+        later.push(format!("with {keys} end"));
+        // 120 of 401 are too few, 120 of 400 are enough.
+        if block * 120 / 401 != (block + 1) * 120 / 401 {
+            later.push(format!("seen {last} again"));
+        }
+        for _ in 0..2 {
+            out.push(format!("seen {} again", 10_000_000 + random(90_000_000)));
+        }
+        while !later.is_empty() && random(5) < 3 {
+            out.push(later.swap_remove(random(later.len() as u64) as usize));
+        }
+    }
+    out.append(&mut later);
+    out
+}
+
+/// What nor listens to must not change with the loss of a line, or else the rule that was to miss the
+/// line is gone with it.
+#[test]
+fn a_limit_reached_by_the_loss_breaks_no_promise() {
+    let lines = blocks_on_the_edge();
+    let missing = |lines: &[String]| {
+        let file = lines.join("\n") + "\n";
+        examine(file.as_bytes(), &Options::default()).unwrap().missing()
+    };
+    let file = lines.join("\n") + "\n";
+    let marks = examine(file.as_bytes(), &Options::default()).unwrap().marks(&LOOK);
+    let marks: Vec<char> = marks.lines().filter_map(|line| line.chars().next()).collect();
+    assert_eq!(marks.len(), lines.len());
+    let before = missing(&lines);
+    let is_promised = |&at: &usize| marks[at] != 'v' && lines[at].starts_with("job");
+    let promised: Vec<usize> = (0..lines.len()).filter(is_promised).collect();
+    assert!(promised.len() > 100, "{} lines promised", promised.len());
+    for at in promised.into_iter().step_by(40) {
+        let mut without = lines.clone();
+        without.remove(at);
+        assert!(missing(&without) > before, "line {}: {}", at + 1, lines[at]);
+    }
 }

@@ -157,7 +157,7 @@ The second row is there for real accidents. Take away a tenth of the lines of on
 
 From one file nobody can tell a habit that broke from a choice made one time in ten, so the word is *unusual*. A good run settles it: see [compare.md](compare.md). The promise and the exit code count *missing* only.
 
-**Held and failed, on the screen.** `845 of 846` counts what its sentence says, not guards. *Held* is how often `T` really stood there, and the second number adds the times something else did. For "`a` is followed by `T`", that is `c(a,T)`, and every time `a` was followed by anything. For "`a` and `b`, with `T` between them", it is the times `a`, `T`, `b` stood in a row, and those plus `c(a,b)`. If a report names several kinds, or a word is left open, all lines that fit it count as `T`. With one more line of history, nor compares only two outcomes, so the sentence says no more than that: `this one came 66 times, and the group ended once`. For a clock or a counter, it is the regular steps, and all of them. The guards are fewer, 838 in this example, because 7 of those 845 lines could vanish unnoticed. The limit of 20 looks at guards and ghosts only.
+**Held and failed, on the screen.** `845 of 846` counts what its sentence says, not guards. *Held* is how often `T` really stood there, and the second number adds the times something else did. For "`a` is followed by `T`", that is `c(a,T)`, and every time `a` was followed by anything. For "`a` and `b`, with `T` between them", it is the times `a`, `T`, `b` stood in a row, and those plus `c(a,b)`. If a report names several kinds, or a word is left open, all lines that fit it count as `T`. With one more line of history, nor compares only two outcomes, so the sentence says no more than that: `this one came 66 times within 1 second, and nothing more came once`. For a clock or a counter, it is the regular steps, and all of them. The guards are fewer, 838 in this example, because 7 of those 845 lines could vanish unnoticed. The limit of 20 looks at guards and ghosts only.
 
 Both rows also need odds of 8. So when more than about a ninth of a kind is lost, nor says nothing at all. In the example log with 845 closing lines, losing 30 is missing, losing 80 is unusual, and losing 100 is silence.
 
@@ -264,7 +264,7 @@ A number that is due may be standing somewhere else. It is not missing if it is 
 - It is no key. Another counter that passes the same numbers would seem to belong to the same groups.
 - It is no such number if the same ones come again and again: at least 90% must differ, or the count falls back at most once in 100 lines.
 - No single kind may then use that number as a sequence of its own. A kind that comes in bursts would miss every number that other kinds used in between.
-- Every other rule may ask it. If exactly one number is absent where a line is missing, that is its number.
+- Every other rule may ask it. If exactly one number is absent where a line is missing, that is its number. This holds too if the rule that misses the line counts something else, such as packets.
 - Each absent number is one line. A report that names a line takes one of them, and those left over are printed alone.
 - If the numbers run on without a gap where a line is missing, print `{?}` for its number, and add to `Why`: `The line numbers have no gap here, so it was probably never written.` Nothing else in nor can tell a lost line from one that never was.
 
@@ -312,7 +312,7 @@ On the recordings every report is false, because nothing was deleted from them. 
 - A report that offers several kinds gives way to a rule of section 7 that is sure of one of them. If the jobs that send mail are numbered 4000, 4021, 4042, the counter knows that it is mail which job 4210 lacks.
 - A long gap in the numbers keeps its own report. A line that another rule names inside that gap is one of its lines, so do not count it twice. Nor does a long gap in the numbers of one kind count beside a long gap in the numbers of all lines.
 - Order reports by guards for each ghost, then odds, then line number.
-- A ghost at an uncertain start or end is not a report. It goes under "not counted".
+- A ghost at an uncertain start or end is not a report. It goes under "not counted": what a rule that says *missing* would expect there if the group were known to be whole. It counts against no rule.
 
 **Several quite different kinds may fit one gap.** In PHP's log, a request for any of three files can stand between `Accepted` and `Closing`. The most votes win, but the name is then often wrong although something really is missing. So when the winner has less than 0.9 of all votes, name the next kinds as well, until they have 0.9 together, three at most:
 
@@ -386,12 +386,23 @@ The same sum in floating point gave different bits in the browser and on the com
 
 ## 13. Size and speed
 
-The prototype, on a made-up log of one million lines and 92 MB, on one thread: 21 seconds and 1.5 GB. The target is 10 seconds and 500 MB. After session 2, with the neighbour rules only, a made-up log of one million lines and 76 MB takes 4.6 seconds and 536 MB. With all rules, the promise and the words, another one of 94 MB takes 18 seconds and 1.3 GB. What will get it there:
+The prototype, on a made-up log of one million lines and 92 MB, on one thread: 21 seconds and 1.5 GB. The target is 10 seconds and 500 MB. After session 2, with the neighbour rules only, a made-up log of one million lines and 76 MB takes 4.6 seconds and 536 MB. With all rules, the promise and the words, another one of 94 MB takes 18 seconds and 1.3 GB. What will get it there, and what keeps a strange file from taking forever:
 
 - Store values as places in the file, not as strings. Store slots in one flat list, not one list per line.
-- **Keep the best four candidates for each pair `(a, b)`**, the sum of all votes, and the sum for each group of sisters among the four. `c(a,b)` divides every candidate alike, so the winner is the same for every gap between that pair. The others are needed when a report names three kinds, and when a promise weighs the line's own kind again and has to compare it with the rest.
+- **Keep the heaviest votes for each pair `(a, b)`**, and the sum of them all. `c(a,b)` divides every candidate alike, so the winner is the same for every gap between that pair. A promise weighs a few kinds again: the line's own, its neighbours, and the sisters of the winner. All others weigh what they did. This is done where more than 32 kinds fit, and 16 votes are kept.
 - To find candidates for `(a, b)`, go through the shorter of two lists: what follows `a`, and what comes before `b`. Otherwise a file with one very common kind and thousands of rare ones takes a time that grows with the square of its length.
-- Three shapes are still slow, and only a hostile file has them. Hundreds of kinds that all follow each other: 480 KB take 11 seconds, because every pair looks at every kind. The four best candidates for each pair, as above, are the remedy. And lines in which each opened position opens the next: 720 KB take 4 seconds, because section 4 starts from the beginning each time. Look again only at what changed. And dozens of number columns that all run on together: 24 KB with 40 columns take 10 seconds, because every value seems to be a key and every line has hundreds of guards. Limit the guards that are looked at for one line.
+- **No shape of file may take forever.** These did, and the time grew with the square of the file or faster. Now it grows with the file. Only a file made to do harm has most of these shapes, but a busy log that lacks lines has the fourth:
+
+| Shape | Size | Before | Now | What helped |
+|---|---|---|---|---|
+| Two common kinds with thousands of rare ones between them | 545 KB | 8.3 s | 0.3 s | The heaviest votes are kept, as above |
+| Each opened position opens the next | 1 MB | 4.1 s | 0.1 s | Section 4 looks again only at the kinds that have just changed |
+| 40 columns of numbers that run on together | 19 KB | 7.6 s | under 0.1 s | Limits on what one line may have to say in its groups |
+| 1,600 jobs at once, 2% of the lines lost | 1.2 MB | 10 s | 0.4 s | Of all reports that do the same to a line, one stands for the others |
+| 60,000 missing heartbeats and one session that never closed | 1.5 MB | 19 s | 0.3 s | What overlaps a place is found by where it lies |
+
+- The limits are the rows of section 16 that say so. Where one is reached, nor looks at less, or promises nothing. A limit on what nor *listens to* must rest on something that no loss can change, such as the number of slots of a kind. One that rested on the groups was tried, and broke 144 of 200 promises: the loss of one line joined two columns, the limit was reached, and the rule that should have missed the line fell silent. They are far from any log we have: the largest number of rules that see one line is 21 there, and the limit is 64. The slowest shapes that we could still find take 3 to 4 seconds for each megabyte.
+- What is left: a file whose every line is guarded by dozens of rules needs about 600 bytes of memory for each byte of its own. And a report looks back for the last line with a time, one line at a time, which is slow if a long part of the file has none.
 - Merge ghosts in one sweep over their sorted places. Comparing each with every other is the same trap.
 - Sort before breaking ties, and never let the order of a hash map decide anything. The prototype broke this twice before anybody noticed, and scores moved by up to 24 points between two equal runs.
 
@@ -468,6 +479,7 @@ Counting numbers adds little here because these logs carry no running number. Wi
 | 3 and 30% | Shared keys that link two columns |
 | 200 lines or 1/50 | How near a shared key must first appear |
 | 32 | Columns with which each column that shows a key is compared. Only a hostile file has more |
+| 128 | Slots at the beginning of a line that may hold a key. Only a hostile file has more that do |
 | 5 | Groups of two lines or more that make a grouping |
 | 95% | Steps that define a grouping's reach, which is at least 3 lines |
 | 8 to 1 | Least odds at which a rule speaks |
@@ -488,6 +500,13 @@ Counting numbers adds little here because these logs carry no running number. Wi
 | 64 | Lines with the number that is due that are looked at, before it is taken for present |
 | 8 | Guards to spare below which a rule is counted again without the line |
 | 500 | Guards above which that takes too long |
+| 2 million | Gaps and guards that are asked about again in one file, for single lines and once more for whole groups. Rules that are left over promise nothing. Our logs need 100,000 |
+| 64 | Rules that see one line. If there are more, nor promises nothing for it. Our logs reach 21 |
+| 3,000 | Reports that lie over one line, before nor promises nothing for it. Our logs reach 7 |
+| 128 | Reports over one line that each do something else to what the rules say about it. With more, nor promises nothing for it |
+| 24 | Slots at the beginning of a line whose numbers are heard in each group. Those of the others are heard in the whole file only |
+| 128 | Slots of a line, times the groups in which it stands. With more, nor promises nothing for it. Our logs reach no more than 33 |
+| 32 | Groups in which the lines of a group stand on average, for that group to be tried. Our logs reach 4 |
 | 40 | Places searched on either side for a line that moved, not counting the line under test |
 | 0.9 | Least confidence for claiming a word, and least share of the votes |
 | 256 | Groups examined for what the lines of one group know about each other |

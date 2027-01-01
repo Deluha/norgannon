@@ -172,7 +172,7 @@ fn drop_stops(ghosts: &mut Vec<Ghost>, known: usize, tempo: Tempo) {
 }
 
 /// How many steps a distance is, rounded. A number may also count down.
-fn steps_in(distance: i64, step: i64) -> i64 {
+pub fn steps_in(distance: i64, step: i64) -> i64 {
     (distance + step.abs() / 2).div_euclid(step)
 }
 
@@ -379,7 +379,8 @@ impl<'m> Rhythms<'m> {
                 stream.extend(of_kind.iter().map(beat));
                 heard(kind, Family::Clock, &stream);
             }
-            for slot in 0..kinds.slots(of_kind[0].2).len() {
+            let slots = kinds.slots(of_kind[0].2).len();
+            for slot in 0..if grouping > 0 { slots.min(HEARD_SLOTS) } else { slots } {
                 // No kind has a number for itself that runs through all of them.
                 if self.counter.is_some_and(|counter| counter.slot == slot) {
                     continue;
@@ -654,7 +655,9 @@ impl<'m> Rhythms<'m> {
         let is_other = |line: &u32| !is_gone(gone, *line);
         let lo = (left..lo).rev().filter(is_other).find(|&line| at(line) <= early);
         let hi = (hi + 1..=right).filter(is_other).find(|&line| at(line) >= late);
-        Some((lo.unwrap_or(left) + 1, hi.unwrap_or(right) + 1))
+        let (lo, hi) = (lo.unwrap_or(left), hi.unwrap_or(right));
+        // Where times run backwards, the late line may come first. Then nobody can tell.
+        (lo < hi).then_some((lo + 1, hi + 1))
     }
 
     fn index(&self, model: &Model) -> &[(i64, u32)] {

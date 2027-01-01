@@ -1,12 +1,26 @@
-auth.log  1,350 lines
+auth.log  1,350 lines, 2026-12-19 14:00:00 to 21:39:08
+
+If any one line were deleted:
+  rebuild   75%  1,021 lines  nor would put it back, all but the exact time
+  notice     1%      9 lines  nor would know it was gone, not all it said
+  vanish    24%    320 lines  nor would never know
+                   312 of 312  sshd[{?}]: Failed password for root from {?} port {?}
+                     6 of 260  sshd[{?}]: Disconnected from {?} port {?}
+                      1 of 76  sshd[{?}]: Accepted publickey for jonas from {?} port {?}
+                   and 1 more kind. To see every line: nor auth.log --audit
+If every line sharing one "sshd[{?}]" were deleted, nor would notice 0% (0 of 200 tried)
+If every line sharing one "from {?}" were deleted, nor would notice 100% (200 of 200 tried)
+Start each line with a running number, and hardly any line could vanish.
+That catches accidents, not forgers.
 
 Missing: 2 lines
    882  2026-12-19 19:00:56.276 sshd[20979]: Accepted publickey for jonas from 10.4.3.44 port 31390
-     ?  sshd[20979]: session opened for user jonas
-   883  2026-12-19 19:01:24.304 sshd[21973]: Failed password for root from 203.0.113.164 port 36752
-        Why: 75 of 76 lines like 882 are followed by this one. [44wc]
+     ?  2026-12-19 {19:00:56} sshd[20979]: session opened for user jonas
+        Why: 75 of 76 lines like 882 are followed by this one within 1 second. [44wc]
 
    460  2026-12-19 16:41:12.807 sshd[20573]: session opened for user deploy
    470  2026-12-19 16:44:11.101 sshd[20573]: Disconnected from 10.4.3.18 port 48747
-     ?  sshd[20573]: session closed for user deploy
-        Why: After lines like 460 and 470, this one came 66 times, and the group ended once. [d7h2]
+     ?  2026-12-19 {16:44:11} sshd[20573]: session closed for user deploy
+        Why: after lines like 460 and 470, this one came 66 times within 1 second, and nothing more came once. [d7h2]
+
+More on one of these: nor auth.log --why 44wc

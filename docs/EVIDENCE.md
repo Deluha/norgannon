@@ -76,8 +76,14 @@ All the figures of the scoreboard are in [`score/results.txt`](../score/results.
 |---|---|
 | Were promises kept on small logs with seeds nobody had looked at? | All but 3 of about 41,900, on 520 logs of 111,934 lines (`cargo score --every small:500-539`). Whole groups there: none broken |
 | And on real logs that already lack lines? The logs of `score/files` and LogHub, cut to halves or thirds, with 1, 2, 5 or 10% of the lines taken out, or numbered and then thinned out | At first not: up to 78 of 456 promises broke in one file. After the corrections at the end of "The promise" in [engine.md](engine.md) section 6, none broke in the 13 worst of these files, with 200 to 450 deletions in each, and in 4 of them with every line deleted. Those files served to find the faults, so this flatters |
-| Does nor crash or contradict itself on hostile input? | One crash and four wrong counts in about 14,000 made-up files, now fixed. The same bytes with four different orders of storing. A larger test is due in session 4 |
+| Does nor crash or contradict itself on hostile input? | One crash and four wrong counts in about 14,000 made-up files, now fixed. The same bytes with four different orders of storing. Session 4 added law 2 to `tests/laws.rs`: hostile characters in every place, random bytes, and the slow shapes of engine.md section 13, each with a time limit. It found one more crash, where times run backwards inside a silence, now fixed |
 | One million made-up lines, 94 MB, one thread | 18 seconds and 1.3 GB, with or without `--audit --json`. Session 9 has to bring that to 10 seconds |
+
+**Promises that are still broken, found in session 4.** About 1,800 made-up logs were searched for broken promises. These were there before session 4, and are not repaired:
+
+- *The last key that links two columns.* Two columns belong together if they share three keys. If a log has exactly three, each line that holds one of them is needed for the link, and nor does not ask for that. In one log of 134 lines, 3 of 21 promises broke this way: after the loss, nor found no habits at all. With a fourth shared key none broke.
+- *The right line in the wrong place.* When several lines have the same second, or jobs take turns, nor names the lost line but puts it one gap too early or too late. That counts as broken. In the worst log, 19 of 40 did.
+- *One report takes the place of another.* In a log that lacked lines already, the loss of one more turned an unusual report into a missing one, while another missing one disappeared: 2 of 153 promises.
 
 ## 2. Comparing with good runs
 

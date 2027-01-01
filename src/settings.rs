@@ -19,6 +19,8 @@ pub const NEAR_PART: usize = 50;
 /// One key may be in very many columns. Each is compared with so many of the columns that show it
 /// next, so that a hostile file cannot take forever.
 pub const NEXT_COLUMNS: usize = 32;
+/// Only so many slots at the beginning of a line may hold a key.
+pub const KEY_SLOTS: usize = 128;
 /// So many groups of two lines or more make a grouping.
 pub const GROUPS: usize = 5;
 /// So many of 100 steps stay within the reach of a grouping, ...
@@ -38,6 +40,8 @@ pub const LEAST_GUARDS: u32 = 20;
 pub const PRICE_AGAIN: u32 = 60;
 /// Lines placed into one gap, at most.
 pub const PLACED: usize = 5;
+/// A group is not tried if its lines stand in more groups than this, on average.
+pub const MOST_GROUPS: usize = 32;
 /// Places searched on either side of a gap for a line that only moved.
 pub const MOVED: usize = 40;
 /// A rule that would have fewer guards to spare after a loss has them counted again without the line,
@@ -45,8 +49,17 @@ pub const MOVED: usize = 40;
 pub const SPARE_GUARDS: u32 = 8;
 /// ... but not if it has more than this many. Then it promises nothing.
 pub const MOST_COUNTED_ANEW: u32 = 500;
+/// Gaps and guards that are asked about again in one file, for single lines and once more for whole
+/// groups. Rules that are left over promise nothing.
+pub const MOST_ASKED_AGAIN: usize = 2_000_000;
 /// Lines in a group, on either side of a lost one, that may lose their guard with it.
 pub const KIN: usize = 2;
+/// If more rules than this would miss one line, nobody compares them all, and nothing is promised.
+pub const MOST_GUARDS: usize = 64;
+/// The same if so many lines are reported missing already where the line stands, ...
+pub const MOST_REPORTS: usize = 3000;
+/// ... or if so many of them would each do something else to what the rules say.
+pub const MOST_RIVALS: usize = 128;
 /// So many different kinds may be named in one report.
 pub const NAMES: usize = 3;
 /// The least confidence for claiming a word, and the least share of the votes, in tenths.
@@ -67,6 +80,14 @@ pub const STOPPED: i64 = 5;
 pub const CLEAR_STEPS: i64 = 6;
 /// A clock that stood still more often than this has a habit of it.
 pub const STOPS: usize = 2;
+/// Nobody can listen to very many numbers in each group of a line. So only so many slots at the
+/// beginning of a line are heard in groups, and the others in the whole file only. This must not
+/// depend on anything that the loss of a line can change, or else a promise made before the loss is
+/// broken after it.
+pub const HEARD_SLOTS: usize = 24;
+/// A line with so many slots, times the groups in which it stands, has more numbers than anybody can
+/// ask about in time. nor promises nothing for it.
+pub const MOST_NUMBERS: usize = 128;
 /// So many leading numbers are tried as one sequence through all kinds of line, ...
 pub const SHARED_NUMBERS: usize = 3;
 /// ... and so many of 100 lines must have it.

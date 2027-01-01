@@ -187,7 +187,8 @@ impl Groups {
         let n = kinds.lines();
         let is_key: Vec<bool> = kinds.values.iter().map(|value| may_be_key(value)).collect();
         let mut all = Vec::from([Grouping::whole(kinds, seed)]);
-        for (groups, lines) in linked_columns(kinds, &is_key, counted, seed) {
+        let found = linked_columns(kinds, &is_key, counted, seed);
+        for (groups, lines) in found {
             all.push(Grouping::new(groups, lines, kinds, seed));
         }
 
@@ -210,7 +211,15 @@ impl Groups {
         held.sort_unstable();
         held.dedup();
         let from = starts(held.iter().map(|x| x.0), kinds.values.len());
-        Groups { all, first_place, places, from, holders: held.into_iter().map(|x| x.1).collect() }
+        let holders = held.into_iter().map(|x| x.1).collect();
+        Groups { all, first_place, places, from, holders }
+    }
+
+    /// Does this line stand in so many groups, with so many slots, that it would take too long to ask
+    /// what each of its numbers says about it in each of its groups? The loss of a line can change the
+    /// answer, so it may only keep nor from promising, never from listening.
+    pub fn is_crowded(&self, kinds: &Kinds, line: u32) -> bool {
+        self.places(line).len() * kinds.slots(line).len() > MOST_NUMBERS
     }
 
     /// Where a line stands in each grouping but the whole file.
@@ -240,6 +249,9 @@ fn may_be_key(value: &[u8]) -> bool {
     value.len() >= KEY_LENGTH && !is_fraction(value)
 }
 
+/// The groups of one grouping, and their lines one group after the other.
+type Found = (Vec<Group>, Vec<u32>);
+
 /// Links the columns that hold the same keys, and gathers the lines of each key. A column is one
 /// slot of one kind.
 fn linked_columns(
@@ -247,7 +259,7 @@ fn linked_columns(
     is_key: &[bool],
     counted: Option<usize>,
     seed: Seed,
-) -> Vec<(Vec<Group>, Vec<u32>)> {
+) -> Vec<Found> {
     // The slots of a kind have numbers that follow each other, beginning here.
     let mut first_column = Vec::with_capacity(kinds.count());
     let mut columns = 0;
@@ -257,7 +269,7 @@ fn linked_columns(
     }
     let keys_of = |line: u32| {
         let column = first_column[kinds.of(line) as usize];
-        let slots = (column..).zip(kinds.slots(line)).enumerate();
+        let slots = (column..).zip(kinds.slots(line)).take(KEY_SLOTS).enumerate();
         let slots = slots.filter(|(slot, _)| Some(*slot) != counted).map(|(_, x)| x);
         slots.map(|(column, &value)| (value, column)).filter(|x| is_key[x.0 as usize])
     };
@@ -381,6 +393,21 @@ impl Grouping {
 
     pub fn lines(&self, group: &Group) -> &[u32] {
         &self.lines[group.from as usize..group.to as usize]
+    }
+
+    /// How many groups have two lines or more.
+    pub fn large(&self) -> u32 {
+        self.large as u32
+    }
+
+    /// The lines that share their key with another one, if it is worth speaking of: the keys tie at
+    /// least two kinds of line together, and at least half of them are seen twice. Otherwise 0.
+    pub fn tied(&self, kinds: &Kinds) -> u32 {
+        let large = self.groups.iter().filter(|group| group.to - group.from >= 2);
+        let lines = large.map(|group| group.to - group.from).sum();
+        let first = self.lines.first().map(|&line| kinds.of(line));
+        let is_one_kind = self.lines.iter().all(|&line| Some(kinds.of(line)) == first);
+        if is_one_kind || 2 * self.large < self.groups.len() { 0 } else { lines }
     }
 
     /// The lines of all groups, one group after the other.
@@ -688,25 +715,37 @@ impl Grouping {
         (lists.get(&kind).map_or(&[], |list| list), all.get(&kind).copied().unwrap_or(0))
     }
 
-    /// The kinds seen both directly after `a` and directly before `b`, sorted. Goes through the
-    /// shorter list: one very common kind and thousands of rare ones would take too long.
-    pub fn between(&self, a: Kind, b: Kind) -> impl Iterator<Item = Kind> {
-        let after = self.counts.after.get(&a).map_or(&[][..], |list| list);
-        let before = self.counts.before.get(&b).map_or(&[][..], |list| list);
+    /// What came directly after `a`, or after `z` and `a`, and what came directly before `b`. A loss
+    /// can bring any kind after three of one kind, so then `z` does not count.
+    fn lists(&self, [z, a, b]: [Kind; 3]) -> [&[Kind]; 2] {
+        let counts = &self.counts;
+        let after = match z == NONE || z == a && a == b {
+            true => counts.after.get(&a),
+            false => counts.after_two.get(&(z, a)),
+        };
+        [after, counts.before.get(&b)].map(|list| list.map_or(&[][..], |list| list))
+    }
+
+    /// The kinds seen both directly after `a` and directly before `b`, sorted. With a kind `z` before
+    /// `a`, at least those seen after both. Goes through the shorter list: one very common kind and
+    /// thousands of rare ones would take too long.
+    pub fn fitting(&self, key: [Kind; 3]) -> impl Iterator<Item = Kind> {
+        let [after, before] = self.lists(key);
         let (short, long) =
             if after.len() <= before.len() { (after, before) } else { (before, after) };
         let both = short.iter().copied().filter(|kind| long.binary_search(kind).is_ok());
         both.filter(|&kind| kind < NONE)
     }
 
-    /// Of `between(a, b)`, at least those seen directly after `z` and `a`.
-    pub fn between_after(&self, z: Kind, a: Kind, b: Kind) -> impl Iterator<Item = Kind> {
-        let after = self.counts.after_two.get(&(z, a)).map_or(&[][..], |list| list);
-        let before = self.counts.before.get(&b).map_or(&[][..], |list| list);
-        let (short, long) =
-            if after.len() <= before.len() { (after, before) } else { (before, after) };
-        let both = short.iter().copied().filter(|kind| long.binary_search(kind).is_ok());
-        both.filter(|&kind| kind < NONE)
+    /// Is this kind one of them?
+    pub fn fits(&self, key: [Kind; 3], kind: Kind) -> bool {
+        kind < NONE && self.lists(key).iter().all(|list| list.binary_search(&kind).is_ok())
+    }
+
+    /// There are no more of them than this.
+    pub fn most_between(&self, key: [Kind; 3]) -> usize {
+        let [after, before] = self.lists(key);
+        after.len().min(before.len())
     }
 
     /// How far to look for the line that belongs after `line` (side 0) or before it (side 1): as

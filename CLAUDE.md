@@ -10,6 +10,7 @@
 - `docs/predict.md`: warnings about failures, for sessions 11 to 13 only.
 - `docs/EVIDENCE.md`: what was measured, how to repeat it, and what was never tested.
 - `score/`: the scoreboard. `score/results.txt` holds the latest figures, `score/files/SOURCES.md` says where each file is from.
+- `examples/`: the invented files that the screens in the documents come from, and the script that makes them.
 - `research/`: experiments from the planning session. Read them for behaviour; do not copy the code. Delete each one when a session replaces it.
 
 ## Words
@@ -48,7 +49,7 @@
 cargo test --workspace         all tests. For one part: -p norgannon, or -p score
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all
-cargo run -- FILE              the nor command
+cargo run -- FILE              the nor command. Files to try it on are in examples/
 NOR_BLESS=1 cargo test --test screens    write the expected output anew. Then read the difference
 cargo score                    200 deletions in each file, and the limits
 cargo score --every [FILE...]  every line deleted. Rewrites score/results.txt
@@ -62,4 +63,4 @@ After a change to `src/` or `score/`: `cargo score --fetch` if it was never run 
 
 ## Now
 
-Sessions 1 to 3 are done. nor learns all the rules of `docs/engine.md`: both neighbours, one side, several lines in one gap, clocks and running numbers. It fills in the words of a missing line. It marks every line `rebuild`, `notice` or `vanish`, says why (`held_by`), and tries whole groups. Every limit in `score/results.txt` holds, and `cargo score --check` fails if one no longer does. Session 4, the screen, is next: the screen is still a plain list. `--like` answers that it is not built yet, and a CSV is read as plain lines.
+Sessions 1 to 4 are done. nor learns all the rules of `docs/engine.md`, and prints the whole screen of `docs/command.md`: what could vanish, what is missing and when it was due, what is only unusual, what may lie outside the file. `--why`, `--audit`, `--ignore`, `--json` and `--color` work. Every screen in the README and in command.md is run as a test, except those of sessions 5 and 6. Every limit in `score/results.txt` holds, and `cargo score --check` fails if one no longer does. Sessions 5 (good runs), 6 (tables) and 7 (the page) are next. `--like` answers that it is not built yet, and a CSV is read as plain lines.
