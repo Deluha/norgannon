@@ -5,10 +5,11 @@ use std::ffi::{OsStr, OsString};
 use std::fs::{self, File};
 use std::io::{self, ErrorKind, IsTerminal, Read, Write};
 use std::path::Path;
-use std::process::ExitCode;
+use std::process::{Command, ExitCode, Stdio};
+use std::time::{Duration, Instant};
 
 use lexopt::{Arg, Parser};
-use norgannon::{Options, Problem, examine, printable};
+use norgannon::{Look, Options, Problem, examine, printable};
 
 const HELP: &str = "\
 nor: grep for what isn't there
@@ -39,6 +40,9 @@ const MOST: u64 = 4 << 30;
 
 /// The start of a file, enough to refuse a compressed or a binary one without reading the rest.
 const HEAD: u64 = 8 * 1024;
+
+/// Whoever waits longer than this is told how far nor is.
+const PATIENCE: Duration = Duration::from_secs(1);
 
 const STDIN: &str = "standard input";
 
@@ -103,8 +107,23 @@ fn run() -> Result<ExitCode, String> {
     };
     let text = from_utf16(&bytes).map(String::into_bytes);
     let ignore: Vec<&str> = args.ignore.iter().map(String::as_str).collect();
-    let options = Options { ignore: &ignore, lines: args.lines, ..Options::default() };
-    let findings = examine(text.as_deref().unwrap_or(&bytes), &options).map_err(|problem| {
+    let started = Instant::now();
+    let progress = |percent| {
+        if started.elapsed() >= PATIENCE {
+            complain(&format!("\rreading... {percent}%"));
+        }
+    };
+    let options = Options {
+        ignore: &ignore,
+        lines: args.lines,
+        progress: if io::stderr().is_terminal() { Some(&progress) } else { None },
+        ..Options::default()
+    };
+    let findings = examine(text.as_deref().unwrap_or(&bytes), &options);
+    if options.progress.is_some() && started.elapsed() >= PATIENCE {
+        complain("\r                \r");
+    }
+    let findings = findings.map_err(|problem| {
         // The place in the file that the person has, not in the converted text.
         let zero = text.as_ref().and_then(|_| zero_in_utf16(&bytes));
         match (problem, zero) {
@@ -119,8 +138,10 @@ fn run() -> Result<ExitCode, String> {
             "nor: --ignore {code} did nothing: no line of this file has that code\n"
         ));
     }
+    let again = again(path.is_some().then_some(&typed), args.lines);
+    let look = Look { name: &short, again: &again, width: width(), colour: colour(&args.color) };
     if let Some(code) = &args.why {
-        let Some(evidence) = findings.why(code) else {
+        let Some(evidence) = findings.why(code, &look) else {
             let code = printable(code.as_bytes());
             return Err(format!("no report has the code {code} in this file"));
         };
@@ -130,9 +151,9 @@ fn run() -> Result<ExitCode, String> {
     if args.json {
         print(&(findings.json(&short, args.audit) + "\n"))?;
     } else if args.audit {
-        print(&findings.marks())?;
+        print(&findings.marks(&look))?;
     } else {
-        print(&findings.screen(&short, None, colour(&args.color)))?;
+        print(&findings.screen(&look))?;
     }
     Ok(ExitCode::from(u8::from(!args.audit && findings.missing() > 0)))
 }
@@ -204,6 +225,33 @@ fn colour(asked: &Color) -> bool {
             !refused && io::stdout().is_terminal()
         }
     }
+}
+
+/// The start of a command that looks at the same file again.
+fn again(path: Option<&String>, lines: bool) -> String {
+    let lines = if lines { " --lines" } else { "" };
+    match path {
+        Some(path) => format!("nor {}{lines}", shell_word(&printable(path.as_bytes()))),
+        None => format!("... | nor{lines}"),
+    }
+}
+
+/// How many characters fit into one line of the terminal. `None` if the output is no terminal, or if
+/// nobody can say. Rust's own library cannot ask the terminal, so this asks `stty`, which every
+/// Linux and macOS has.
+fn width() -> Option<usize> {
+    if !io::stdout().is_terminal() {
+        return None;
+    }
+    let number = |text: &str| text.trim().parse().ok().filter(|&width| width > 0);
+    if let Some(width) = std::env::var("COLUMNS").ok().and_then(|text| number(&text)) {
+        return Some(width);
+    }
+    let terminal = File::open("/dev/tty").ok()?;
+    let mut stty = Command::new("/bin/stty");
+    let size = stty.arg("size").stdin(terminal).stderr(Stdio::null()).output().ok()?;
+    // Rows, then columns.
+    number(std::str::from_utf8(&size.stdout).ok()?.split_whitespace().nth(1)?)
 }
 
 fn open(path: &OsStr, name: &str) -> Result<Vec<u8>, String> {

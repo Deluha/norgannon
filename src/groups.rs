@@ -383,6 +383,16 @@ impl Grouping {
         &self.lines[group.from as usize..group.to as usize]
     }
 
+    /// The lines that share their key with another one, if it is worth speaking of: the keys tie at
+    /// least two kinds of line together, and at least half of them are seen twice. Otherwise 0.
+    pub fn tied(&self, kinds: &Kinds) -> u32 {
+        let large = self.groups.iter().filter(|group| group.to - group.from >= 2);
+        let lines = large.map(|group| group.to - group.from).sum();
+        let first = self.lines.first().map(|&line| kinds.of(line));
+        let is_one_kind = self.lines.iter().all(|&line| Some(kinds.of(line)) == first);
+        if is_one_kind || 2 * self.large < self.groups.len() { 0 } else { lines }
+    }
+
     /// The lines of all groups, one group after the other.
     pub fn every_line(&self) -> &[u32] {
         &self.lines

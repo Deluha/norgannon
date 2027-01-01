@@ -172,7 +172,7 @@ fn drop_stops(ghosts: &mut Vec<Ghost>, known: usize, tempo: Tempo) {
 }
 
 /// How many steps a distance is, rounded. A number may also count down.
-fn steps_in(distance: i64, step: i64) -> i64 {
+pub fn steps_in(distance: i64, step: i64) -> i64 {
     (distance + step.abs() / 2).div_euclid(step)
 }
 

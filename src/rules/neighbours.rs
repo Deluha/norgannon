@@ -278,6 +278,35 @@ impl<'m> Neighbours<'m> {
         core::mem::take(&mut self.close)
     }
 
+    /// What would be missing if the file showed the whole of every group. A group that begins near
+    /// the start of the file, or ends near its end, may simply go on outside it. To be called last.
+    pub fn at_the_edge(&mut self) -> Vec<Ghost> {
+        let model = self.model;
+        let mut out = Vec::new();
+        for (grouping, table) in (0..).zip(&model.groups.all).skip(1) {
+            for (group, about) in (0..).zip(&table.groups) {
+                let lines = table.lines(about);
+                let sequence = table.sequence(about, &model.kinds);
+                let last = lines.len();
+                let mut asked = Vec::new();
+                if sequence[0] == NONE {
+                    let gap = self.gap(grouping, group, None, Some(lines[0]));
+                    asked.push((gap, 0, None, [NONE, START, sequence[1]]));
+                }
+                if sequence[last + 1] == NONE {
+                    let gap = self.gap(grouping, group, Some(lines[last - 1]), None);
+                    let before = last.checked_sub(2).map(|at| lines[at]);
+                    asked.push((gap, last, before, [sequence[last - 1], sequence[last], END]));
+                }
+                for (gap, at, before, ends) in asked {
+                    let found = self.judge(&gap, at, before, ends, None);
+                    out.extend(found.into_iter().flatten().map(|(_, ghost)| ghost));
+                }
+            }
+        }
+        out
+    }
+
     fn nearly(&mut self, gap: &Gap, at: usize, ends: [Kind; 3]) {
         let found = self.judge(gap, at, None, ends, None);
         self.nearly.extend(found.iter().flatten().map(|(_, ghost)| ghost.rule));

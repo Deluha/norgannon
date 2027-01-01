@@ -188,6 +188,8 @@ fn are_sisters(kinds: &Kinds, a: Kind, b: Kind) -> bool {
 pub enum Label {
     Missing,
     Unusual,
+    /// It may simply stand before the start or after the end of the file.
+    Edge,
 }
 
 /// What a rule guards and what it costs.
@@ -625,13 +627,15 @@ pub struct Placed {
 pub struct Verdict {
     pub missing: Vec<Ghost>,
     pub unusual: Vec<Ghost>,
+    pub edge: Vec<Ghost>,
 }
 
 /// Counts the ghosts of every rule, and keeps those of the rules that may speak. A gap in a rhythm
-/// is one ghost, however many lines are missing from it.
+/// is one ghost, however many lines are missing from it. Those at the edge count against no rule.
 pub fn hear(
     raw: &[Ghost],
     placed: &[Placed],
+    at_the_edge: &[Ghost],
     accounts: &mut Accounts,
     kinds: &Kinds,
     seed: Seed,
@@ -662,16 +666,22 @@ pub fn hear(
     };
     let mut missing = settled(with(Label::Missing));
     missing.extend(placed);
-    let mut unusual = with(Label::Unusual);
-    let shelf = Shelf::new(missing.iter().map(|ghost| (*ghost, 0)));
-    unusual.retain(|ghost| {
-        !shelf
-            .overlapping(ghost.gap.lo, ghost.gap.hi)
-            .any(|(x, _)| is_same_line(x, ghost) || x.is_same_gap(ghost))
-    });
-    let mut unusual = settled(unusual);
+    // What is said already is not said again.
+    let new = |said: &[Ghost], mut ghosts: Vec<Ghost>| {
+        let shelf = Shelf::new(said.iter().map(|ghost| (*ghost, 0)));
+        ghosts.retain(|ghost| {
+            !shelf
+                .overlapping(ghost.gap.lo, ghost.gap.hi)
+                .any(|(x, _)| is_same_line(x, ghost) || x.is_same_gap(ghost))
+        });
+        settled(ghosts)
+    };
+    let mut unusual = new(&missing, with(Label::Unusual));
+    let speaks = |ghost: &&Ghost| label(accounts, &ghost.rule) == Some(Label::Missing);
+    let edge = at_the_edge.iter().filter(speaks).copied().collect();
+    let edge = new(&unusual, new(&missing, edge));
     unusual.extend(stops(raw, accounts, seed));
-    Verdict { missing, unusual }
+    Verdict { missing, unusual, edge }
 }
 
 /// The long silences of clocks that stood still once or twice, and the jumps of numbers that began

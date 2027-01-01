@@ -4,6 +4,8 @@
 //! every line is read that way.
 
 use alloc::collections::BTreeMap;
+use alloc::format;
+use alloc::string::String;
 use alloc::vec::Vec;
 
 /// The form and the position are chosen from this many lines that are not empty.
@@ -30,6 +32,8 @@ pub struct Stamp {
 }
 
 pub struct Times {
+    /// How the file writes its times, one of `FORMS`.
+    form: &'static [u8],
     /// One entry for each line.
     pub stamps: Vec<Option<Stamp>>,
     /// Whole milliseconds, one for each line. A line without a time has that of the line above;
@@ -128,7 +132,145 @@ pub fn read(lines: &[&[u8]]) -> Option<Times> {
     }
     let start = ms[first];
     ms[..first].fill(start);
-    Some(Times { stamps, ms })
+    Some(Times { form: form.0, stamps, ms })
+}
+
+/// One time as the file writes it, and which part of it is the clock. That part may differ while
+/// the rest, such as the date, stays the same.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Moment {
+    pub text: String,
+    /// Hours, minutes and seconds, or the seconds since 1970. In bytes of `text`.
+    clock: (usize, usize),
+    /// Where the fraction behind the seconds ends.
+    fraction_end: usize,
+}
+
+impl Moment {
+    fn clock(&self) -> &str {
+        &self.text[self.clock.0..self.clock.1]
+    }
+
+    /// What stands before the clock and behind its fraction.
+    fn around(&self) -> [&str; 2] {
+        [&self.text[..self.clock.0], &self.text[self.fraction_end..]]
+    }
+
+    /// From this moment to another, without fractions: `2026-12-19 {14:19:16..14:19:25}`.
+    pub fn braced(&self, to: &Moment) -> String {
+        let [before, after] = self.around();
+        match (self.around() == to.around(), self.clock() == to.clock()) {
+            (true, true) => format!("{before}{{{}}}{after}", self.clock()),
+            (true, false) => format!("{before}{{{}..{}}}{after}", self.clock(), to.clock()),
+            _ => format!("{{{}..{}}}", self.whole(), to.whole()),
+        }
+    }
+
+    /// The same for the first line of the screen: `2026-12-19 14:00:00 to 14:31:29`.
+    pub fn until(&self, to: &Moment) -> String {
+        match (self.around() == to.around(), self.clock() == to.clock()) {
+            (true, true) => self.whole(),
+            (true, false) => format!("{} to {}", self.whole(), to.clock()),
+            _ => format!("{} to {}", self.whole(), to.whole()),
+        }
+    }
+
+    fn whole(&self) -> String {
+        let [before, after] = self.around();
+        format!("{before}{}{after}", self.clock())
+    }
+}
+
+impl Times {
+    /// The time of a line, moved by so many milliseconds and written in the same form.
+    pub fn moment(&self, line: &[u8], stamp: Stamp, later: i64) -> Moment {
+        let text = &line[stamp.from as usize..stamp.to as usize];
+        let text = if later == 0 { None } else { self.moved(text, later) }
+            .unwrap_or_else(|| text.to_vec());
+        let (mut clock, mut fraction_end) = ((usize::MAX, 0), 0);
+        let mut at = 0;
+        for &part in self.form {
+            let from = at;
+            at += length(part, &text[from..]);
+            match part {
+                b'h' | b'm' | b's' | b'S' | b'L' => {
+                    clock = (clock.0.min(from), at);
+                    fraction_end = at;
+                }
+                b'f' | b'p' => fraction_end = at,
+                _ => {}
+            }
+        }
+        // All of it is ASCII: no form has anything else.
+        let text = String::from_utf8_lossy(&text).into_owned();
+        Moment { text, clock, fraction_end }
+    }
+
+    /// Nothing smaller than this can be told apart.
+    pub fn unit(&self) -> i64 {
+        if self.form.iter().any(|part| b"sSL".contains(part)) { 1000 } else { MINUTE }
+    }
+
+    /// `None` where the calendar of the form ends.
+    fn moved(&self, text: &[u8], later: i64) -> Option<Vec<u8>> {
+        let found = matches(text, 0, self.form)?;
+        let has_date = found.month > 0;
+        let day =
+            if has_date { days(found.year.unwrap_or(2000), found.month, found.day) } else { 0 };
+        let now = (day * DAY + found.ms).checked_add(later)?;
+        let (year, month, date) = date(now.div_euclid(DAY));
+        let clock = now.rem_euclid(DAY);
+        if !(0..=9999).contains(&year) || !self.form.contains(&b'h') && now < 0 {
+            return None;
+        }
+        let mut out: Vec<u8> = Vec::with_capacity(text.len());
+        let mut at = 0;
+        for &part in self.form {
+            let old = &text[at..at + length(part, &text[at..])];
+            at += old.len();
+            let digits = |value: i64, width: usize| format!("{value:0width$}").into_bytes();
+            out.extend(match part {
+                b'Y' => digits(year, 4),
+                b'y' => digits(year % 100, 2),
+                b'M' => digits(month, 2),
+                b'N' => MONTHS[3 * (month as usize - 1)..][..3].to_vec(),
+                b'W' => {
+                    WEEKDAYS[3 * (now.div_euclid(DAY) + 3).rem_euclid(7) as usize..][..3].to_vec()
+                }
+                b'd' if old[0] == b' ' || date < 10 && old[0] != b'0' => {
+                    format!("{date:2}").into_bytes()
+                }
+                b'D' | b'd' => digits(date, 2),
+                b'h' => digits(clock / (60 * MINUTE), 2),
+                b'm' => digits(clock / MINUTE % 60, 2),
+                b's' => digits(clock / 1000 % 60, 2),
+                b'S' => digits(now / 1000, 10),
+                b'L' => digits(now, 13),
+                b'f' | b'p' if !old.is_empty() => {
+                    let mut fraction = digits(now.rem_euclid(1000), 3);
+                    fraction.resize(old.len() - 1, b'0');
+                    [&old[..1], &fraction].concat()
+                }
+                _ => old.to_vec(),
+            });
+        }
+        Some(out)
+    }
+}
+
+/// How many bytes a part of a form takes, at the start of a text that is known to have it there.
+fn length(part: u8, text: &[u8]) -> usize {
+    match part {
+        b'Y' => 4,
+        b'N' | b'W' => 3,
+        b'y' | b'M' | b'D' | b'd' | b'h' | b'm' | b's' => 2,
+        b'S' => 10,
+        b'L' => 13,
+        b'f' => fraction(text, b".,").1,
+        b'p' => fraction(text, b".").1,
+        b'z' => zone(text).unwrap_or_default().1,
+        _ => 1,
+    }
 }
 
 /// The place where this form stands in at least 80% of the lines. If a word and a tab both do,
@@ -364,6 +506,19 @@ impl Clock {
         self.last = Some(now);
         now
     }
+}
+
+/// The year, month and day so many days after 1 January 1970.
+fn date(day: i64) -> (i64, i64, i64) {
+    // Counted from 1 March of the year 0, in spans of 400 years that are all equally long.
+    let day = day + 719_468;
+    let (span, rest) = (day.div_euclid(146_097), day.rem_euclid(146_097));
+    let year = (rest - rest / 1460 + rest / 36_524 - rest / 146_096) / 365;
+    let rest = rest - (365 * year + year / 4 - year / 100);
+    let since_march = (5 * rest + 2) / 153;
+    let month = (since_march + 2) % 12 + 1;
+    let date = rest - (153 * since_march + 2) / 5 + 1;
+    (400 * span + year + i64::from(month <= 2), month, date)
 }
 
 /// Days from 1 January 1970 to this date. The year is counted from March, so that a leap day is
