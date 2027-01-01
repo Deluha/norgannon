@@ -49,6 +49,9 @@ pub const MOVED: usize = 40;
 pub const SPARE_GUARDS: u32 = 8;
 /// ... but not if it has more than this many. Then it promises nothing.
 pub const MOST_COUNTED_ANEW: u32 = 500;
+/// Gaps and guards that are asked about again in one file, for single lines and once more for whole
+/// groups. Rules that are left over promise nothing.
+pub const MOST_ASKED_AGAIN: usize = 2_000_000;
 /// Lines in a group, on either side of a lost one, that may lose their guard with it.
 pub const KIN: usize = 2;
 /// If more rules than this would miss one line, nobody compares them all, and nothing is promised.
