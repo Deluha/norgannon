@@ -14,6 +14,7 @@ mod hash;
 mod kinds;
 mod learn;
 mod like;
+pub mod name;
 mod rebuild;
 mod recount;
 mod report;
@@ -30,10 +31,11 @@ mod words;
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::vec::Vec;
+use core::cell::OnceCell;
 
 use learn::Learned;
 use like::{Like, Lines};
-pub use text::printable;
+pub use text::{from_utf16, is_utf16, printable};
 
 /// A good run to learn from: a complete log of the same program.
 pub struct Good<'a> {
@@ -95,6 +97,15 @@ impl Problem {
     pub fn message(&self, name: &str) -> String {
         report::problem(self, name)
     }
+
+    /// The same problem, with the place in the file that the person has. If that was UTF-16, nor
+    /// saw it converted.
+    pub fn placed_in(self, file: &[u8]) -> Problem {
+        match (self, text::zero_in_utf16(file)) {
+            (Problem::Binary { .. }, Some(at)) => Problem::Binary { at },
+            (problem, _) => problem,
+        }
+    }
 }
 
 /// What nor found out about one file.
@@ -107,6 +118,18 @@ pub struct Findings<'a> {
     like: Option<Like>,
     /// Only if it is a CSV, read as a table.
     table: Option<table::Sheet>,
+    /// Made when the first line is asked for.
+    index: OnceCell<text::Index>,
+}
+
+/// What stands on a line of a CSV.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Part {
+    Header,
+    /// A row, also one that could not be read. In a log every line is one.
+    Row,
+    /// Nothing that belongs to the table: a blank line, or a note above the header.
+    Nothing,
 }
 
 pub fn examine<'a>(file: &'a [u8], options: &Options) -> Result<Findings<'a>, Problem> {
@@ -129,6 +152,7 @@ pub fn examine_with_seed<'a>(
         }
     };
     let seed = hash::Seed(seed);
+    let index = OnceCell::new();
     if options.like.is_empty() {
         let table = if options.lines {
             None
@@ -136,10 +160,17 @@ pub fn examine_with_seed<'a>(
             table::examine(text, lines, options.ignore, &done, seed)
         };
         if table.is_some() {
-            return Ok(Findings { text, lines, learned: Learned::default(), like: None, table });
+            return Ok(Findings {
+                text,
+                lines,
+                learned: Learned::default(),
+                like: None,
+                table,
+                index,
+            });
         }
         let learned = learn::learn(text, lines, options.ignore, &done, seed);
-        return Ok(Findings { text, lines, learned, like: None, table: None });
+        return Ok(Findings { text, lines, learned, like: None, table: None, index });
     }
     let like = like::compare(text, options.like, options.ignore, &done, seed)?;
     let learned = match &like.lines {
@@ -147,7 +178,7 @@ pub fn examine_with_seed<'a>(
         None => learn::with_habits_of(options.like, text, options.ignore, &done, seed)?,
     };
     let learned = Learned { span: learn::span_of(text), ..learned };
-    Ok(Findings { text, lines, learned, like: Some(like), table: None })
+    Ok(Findings { text, lines, learned, like: Some(like), table: None, index })
 }
 
 /// Only for a test, which compares our reader with the `csv` crate. Where each record of a CSV
@@ -220,5 +251,34 @@ impl Findings<'_> {
     /// One JSON object on one line. With `marks` it also has the promise for every line.
     pub fn json(&self, name: &str, marks: bool) -> String {
         report::json(self, name, marks)
+    }
+    /// One letter for each line: r for rebuild, n for notice, v for vanish. The same as in the JSON.
+    pub fn letters(&self) -> String {
+        report::letters(self.promises()).collect()
+    }
+
+    /// What holds this line, as it stands in the JSON with marks. Lines are counted from 1. `None`
+    /// if the JSON would not say.
+    pub fn held_by(&self, line: u32) -> Option<String> {
+        report::held_by(self, line)
+    }
+
+    /// The line with this number, counted from 1, safe to print.
+    pub fn line(&self, number: u32) -> Option<String> {
+        let index = self.index.get_or_init(|| text::Index::new(self.text));
+        index.line(self.text, number).map(printable)
+    }
+
+    /// The first and the last line of what this line belongs to: in a table the record, in a log
+    /// the line alone.
+    pub fn record(&self, line: u32) -> (u32, u32, Part) {
+        let Some(sheet) = &self.table else { return (line, line, Part::Row) };
+        if let Some((first, last, part)) = sheet.record(line).filter(|_| line <= self.lines) {
+            return (first, last.min(self.lines), part);
+        }
+        let index = self.index.get_or_init(|| text::Index::new(self.text));
+        let text = index.line(self.text, line).unwrap_or_default();
+        let is_blank = text.iter().all(|&byte| byte == b'\r');
+        (line, line, if is_blank { Part::Nothing } else { Part::Row })
     }
 }

@@ -1,5 +1,5 @@
 [workspace]
-members = ["score"]
+members = ["score", "web"]
 exclude = ["research"]
 
 [package]
@@ -41,3 +41,11 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 overflow-checks = true
+
+# The engine inside the page:
+# cargo build -p page-engine --profile page --target wasm32-unknown-unknown --locked
+# 50 MB take 26 s with "z", which is too close to the 30 s that are allowed, and 15 to 18 s with "s".
+[profile.page]
+inherits = "release"
+opt-level = "s"
+strip = true

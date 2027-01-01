@@ -80,17 +80,32 @@ pub fn json(found: &Findings, name: &str, marks: bool) -> String {
     }
     if marks && found.like.is_none() {
         out.push_str(r#","held_by":["#);
-        for (line, more) in found.learned.more.iter().enumerate() {
-            out.push_str(if line == 0 { r#"{"reasons":"# } else { r#",{"reasons":"# });
-            push_list(&mut out, found.learned.reasons_of(line), |out, reason| {
-                push_reason(out, reason, &found.learned);
-            });
-            out.push_str(&format!(r#","more":{more}}}"#));
+        for line in 0..found.learned.more.len() {
+            out.push_str(if line == 0 { "" } else { "," });
+            push_held_by(&mut out, &found.learned, line);
         }
         out.push(']');
     }
     out.push('}');
     out
+}
+
+/// What holds one line, which is counted from 1, if the JSON of this file says it.
+pub fn held_by(found: &Findings, line: u32) -> Option<String> {
+    if found.table.is_some() || found.like.is_some() {
+        return None;
+    }
+    let line = (line as usize).checked_sub(1).filter(|&line| line < found.learned.more.len())?;
+    let mut out = String::new();
+    push_held_by(&mut out, &found.learned, line);
+    Some(out)
+}
+
+/// What holds one line, which is counted from 0.
+fn push_held_by(out: &mut String, learned: &Learned, line: usize) {
+    out.push_str(r#"{"reasons":"#);
+    push_list(out, learned.reasons_of(line), |out, reason| push_reason(out, reason, learned));
+    out.push_str(&format!(r#","more":{}}}"#, learned.more[line]));
 }
 
 /// Every group that was tried.
@@ -104,13 +119,17 @@ fn push_each(out: &mut String, tried: &[Tried]) {
 }
 
 /// One letter for each line.
-fn push_marks(out: &mut String, promises: &[Promise]) {
-    out.push_str(r#","marks":""#);
-    out.extend(promises.iter().map(|promise| match promise {
+pub fn letters(promises: &[Promise]) -> impl Iterator<Item = char> {
+    promises.iter().map(|promise| match promise {
         Promise::Rebuild => 'r',
         Promise::Notice => 'n',
         Promise::Vanish => 'v',
-    }));
+    })
+}
+
+fn push_marks(out: &mut String, promises: &[Promise]) {
+    out.push_str(r#","marks":""#);
+    out.extend(letters(promises));
     out.push('"');
 }
 

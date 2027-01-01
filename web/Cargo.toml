@@ -1,0 +1,14 @@
+[package]
+name = "page-engine"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+description = "nor inside the page: bytes in, text out"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+norgannon = { path = "..", default-features = false }

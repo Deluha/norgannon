@@ -15,6 +15,7 @@ use alloc::collections::BTreeSet;
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use crate::Part;
 use crate::audit::Promise;
 use crate::hash::{Map, Seed};
 use crate::whole::{TRIED, Tried};
@@ -185,9 +186,28 @@ pub struct Sheet {
     pub groupings: Vec<Grouping>,
     /// The code of what was ignored, how many were left out, and of what: rows, days or numbers.
     pub ignored: Vec<(String, u64, String)>,
+    /// The first and the last line of the header.
+    pub header: (u32, u32),
+    /// The same for each other record that stands on several lines, in the order of the file.
+    pub long: Vec<(u32, u32)>,
 }
 
 impl Sheet {
+    /// The record on this line, and its first and last line. `None` if the line must be looked at:
+    /// it is a record of its own, or blank.
+    pub fn record(&self, line: u32) -> Option<(u32, u32, Part)> {
+        let (first, last) = self.header;
+        if line < first {
+            return Some((line, line, Part::Nothing));
+        }
+        if line <= last {
+            return Some((first, last, Part::Header));
+        }
+        let at = self.long.partition_point(|record| record.1 < line);
+        let &(first, last) = self.long.get(at).filter(|record| record.0 <= line)?;
+        Some((first, last, Part::Row))
+    }
+
     /// Rows labelled missing.
     pub fn missing(&self) -> u64 {
         let missing = self.findings.iter().filter(|finding| finding.is_missing);
@@ -256,7 +276,20 @@ pub fn examine(
     known.sort();
     done(100);
     let shape = Shape::new(&found);
-    Some(Sheet { shape, findings, promises, counts, fates, groupings, ignored: known })
+    let records = table.rows.iter().chain(&table.unread).map(|span| (span.first, span.last));
+    let mut long: Vec<(u32, u32)> = records.filter(|(first, last)| first < last).collect();
+    long.sort_unstable();
+    Some(Sheet {
+        shape,
+        findings,
+        promises,
+        counts,
+        fates,
+        groupings,
+        ignored: known,
+        header: table.header_lines(),
+        long,
+    })
 }
 
 /// Deletes every row of one step, and then every row of one key, and works everything out anew.

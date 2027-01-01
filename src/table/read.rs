@@ -545,6 +545,11 @@ impl<'a> Table<'a> {
         Some(Table { separator, text, columns, rows, is_alone, unread, header: header.last, head })
     }
 
+    /// The first and the last line of the header.
+    pub fn header_lines(&self) -> (u32, u32) {
+        (self.head[0].first, self.head[0].last)
+    }
+
     /// The cells of a record once more.
     pub fn cells_of(&self, span: Span) -> Vec<Cell<'a>> {
         let mut cells = Vec::new();
