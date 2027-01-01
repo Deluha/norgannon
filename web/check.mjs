@@ -587,6 +587,53 @@ async function test(name, browser, folder) {
       check('a tap on a wide screen asks first', asks.join() === 'Remove it,Leave it', asks.join(', '));
       await page.context().close();
 
+      // Remove it takes the line that the panel speaks of, also if the keys went on from there.
+      page = await open({ viewport: { width: 1180, height: 820 }, hasTouch: true, ...still });
+      await page.locator('#rows > li > button').nth(6).tap();
+      await saying(page, 'Remove this');
+      await page.keyboard.press('ArrowDown');
+      const meant = (await see(page)).rows.find((row) => row.hasFocus).text;
+      await button(page, 'Remove it').tap();
+      await settled(page);
+      check('Remove it takes the line in focus', (await see(page)).words === REMOVED.full(meant), meant);
+      await page.context().close();
+
+      // Low windows: the words can be read, and the buttons pressed.
+      for (const viewport of [{ width: 1000, height: 600 }, { width: 1024, height: 640 }, { width: 1280, height: 400 }, { width: 844, height: 390 }]) {
+        page = await open({ viewport, ...still });
+        await onRow(page, 6);
+        await page.keyboard.press('Delete');
+        await saying(page, 'You removed');
+        await rested(page);
+        const areRead = await page.evaluate(() => [...document.querySelectorAll('#words > *')].every((el) => {
+          const { left, top, bottom } = el.getBoundingClientRect();
+          return [top + 3, bottom - 3].every((y) => el.contains(document.elementFromPoint(left + 9, y)));
+        }));
+        now = await focused(page);
+        check(`${viewport.width}x${viewport.height}: the answer, the buttons and the missing line are all in sight`,
+          areRead && now.isSeen && await page.evaluate(isInside), JSON.stringify({ areRead, ...now }));
+        await page.context().close();
+      }
+
+      // The layout changes in the middle of a second removal.
+      page = await open();
+      await click(page, 6);
+      await settled(page);
+      await click(page, 20);
+      await page.setViewportSize({ width: 820, height: 900 });
+      await saying(page, 'You removed');
+      await rested(page);
+      now = await focused(page);
+      check('a removal survives a change of layout', now.isRow && now.isSeen, JSON.stringify(now));
+      // Who reads below the record stays there.
+      await page.evaluate(() => document.querySelector('#source').scrollIntoView({ behavior: 'instant' }));
+      await rested(page);
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await rested(page);
+      const source = await page.evaluate(() => document.querySelector('#source h2').getBoundingClientRect().top);
+      check('who reads below the record stays there when the layout changes', source >= 0 && source < 800, `${source}`);
+      await page.context().close();
+
       // On a phone, with the keys only.
       page = await open({ isPhone: true, ...still });
       await onRow(page, 6);
@@ -600,6 +647,13 @@ async function test(name, browser, folder) {
       await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
       await page.keyboard.press('g');
       await saying(page, CORROW);
+      await rested(page);
+      await page.setViewportSize({ width: 390, height: 560 });
+      await until(page, () => document.activeElement.getBoundingClientRect().bottom <= document.querySelector('#say').getBoundingClientRect().top + 1);
+      now = await focused(page);
+      check('phone: a lower window still shows the missing line', now.isSeen, JSON.stringify(now));
+      await page.setViewportSize(PHONE);
+      await page.keyboard.press('g');
       await rested(page);
       now = await focused(page);
       check('phone: G from below the record brings the missing line above the sheet', now.isSeen, JSON.stringify(now));

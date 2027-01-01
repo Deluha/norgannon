@@ -5,7 +5,7 @@
 // It is one night in two copies. In the second, each opening of the door also carries a visit
 // number. Nothing here knows the engine: build.mjs asks it, and refuses a night that it is
 // wrong about.
-import { writeFileSync } from 'node:fs';
+import { realpathSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const SEED = 2;
@@ -138,7 +138,7 @@ export function files(lines) {
   };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   for (const [name, text] of Object.entries(files(night()))) {
     writeFileSync(new URL(`../score/files/${name}`, import.meta.url), text);
   }

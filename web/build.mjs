@@ -7,7 +7,7 @@
 // is no page. Then change the record, never the result. NOR=path uses another copy of the command.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { about } from './about.mjs';
@@ -104,7 +104,7 @@ async function examine(lines, numbered) {
   const name = numbered ? 'the numbered night' : 'the night';
   const all = written(lines, numbered);
   const texts = all.map((line) => line.slice(6));
-  const timed = lines.map(({ time }, at) => ({ time, text: texts[at] }));
+  const timed = lines.map(({ time }, at) => ({ at, time, text: texts[at] }));
   const without = async (isGone) => {
     const json = await ask(all.filter((_, at) => !isGone(at)));
     return ghosts(json, timed, isGone);
@@ -120,6 +120,7 @@ async function examine(lines, numbered) {
   const isOld = (ghost) => ghost.label === 'missing' && ghost.text === old.text;
   const FATES = { r: 'rebuild', n: 'notice', v: 'vanish' };
   const kinds = kindsOf(texts);
+  insist(whole.marks.length === texts.length && /^[rnv]+$/.test(whole.marks), `${name}: these are no marks: ${whole.marks}`);
   const firstOpening = lines.findIndex(({ label }) => label === 'open');
 
   const marked = await each(texts, async (text, gone) => {
@@ -147,7 +148,11 @@ async function examine(lines, numbered) {
       insist(ghost.place === gone - 1 && Math.abs(ghost.time - line.time) <= 1, `${where}: drawn after line ${ghost.place + 1}, at ${clock(ghost.time)}`);
       still = besides(still, ghost);
       line.ghost = drawn(ghost);
-      if (ghost.isDue) line.ghost.due = true;
+      if (ghost.isDue) {
+        const isOnClock = whole.held_by[gone].reasons.some(({ rule }) => rule === 'clock');
+        insist(ghost.time === line.time && isOnClock, `${where}: it was not due at ${clock(ghost.time)}`);
+        line.ghost.due = true;
+      }
     }
     const isBehind = gone === heard ? still.place === heard - 1 && still.later : still.place === heard && !still.later;
     insist(isBehind, `${where}: "${old.text}" is drawn after line ${still.place + 1}`);
@@ -155,7 +160,7 @@ async function examine(lines, numbered) {
 
     const { reasons: habits, more } = whole.held_by[gone];
     insist((habits.length > 0) === (fate !== 'vanish') && more < 20, `${where}: ${habits.length} reasons and ${more} more`);
-    for (const habit of habits) insist(isSound(habit, gone, kinds), `${where}: this reason is wrong: ${JSON.stringify(habit)}`);
+    for (const habit of habits) insist(isSound(habit, gone, { kinds, texts, lines: timed }), `${where}: this reason is wrong: ${JSON.stringify(habit)}`);
     return { ...line, ...reasons(habits, more, kinds[gone]) };
   });
 
@@ -174,7 +179,10 @@ async function examine(lines, numbered) {
       const isIts = news.length === 1 && ghost.label === 'missing' && fits(ghost, opening) && ghost.text.endsWith(`, visit ${id}`);
       const isThere = ghost.range[0] < gone[0] && ghost.range[1] > gone[0] && lines.slice(ghost.place + 1, gone[0]).every(({ visit }) => !visit)
         && (ghost.place < gone[0] || lines.slice(gone.at(-1) + 1, ghost.place + 1).every(({ visit }) => !visit));
-      insist(isIts && isThere, `${where}: nor told ${told(news)}`);
+      const left = timed.filter((_, at) => !gone.includes(at));
+      const around = [left.findLast(({ at }) => at <= ghost.place), left.find(({ at }) => at > ghost.place)];
+      const isThen = around[0].time <= ghost.time && ghost.time <= around[1].time;
+      insist(isIts && isThere && isThen, `${where}: nor told ${told(news)}`);
     }
     return { gone, news };
   });
@@ -202,18 +210,54 @@ function says(ghost, kind) {
 }
 
 /// A reason is shown to people, so it is held against the record: the lines it rests on are near and
-/// of the kinds it names, and it counts no more than there is. What comes on a clock is counted anew.
-function isSound({ rule, because, held, of, after, before }, gone, kinds) {
-  const count = (kind) => kinds.filter((other) => other === kind).length;
-  const named = [after, before].filter(Boolean);
+/// of the kinds it names, and how often the habit held is counted anew.
+function isSound(habit, gone, { kinds, texts, lines }) {
+  const { rule, because, held, of, after, before } = habit;
   const isThere = (kind) => because.some((line) => kinds[line - 1] === kind);
-  const isNear = because.every((line) => Math.abs(line - 1 - gone) <= 60)
-    && (rule === 'between' ? named.every(isThere) : named.some(isThere));
-  const isHabit = held <= of && 20 * (of - held) <= held;
+  const isNear = because.length > 0 && because.every((line) => Math.abs(line - 1 - gone) <= 60);
+  const named = { after: [after ?? before], before: [before ?? after] }[rule] ?? [after, before].filter(Boolean);
+  if (!isNear || !named.every(isThere)) return false;
   if (rule === 'clock' || rule === 'number') {
-    return isNear && named.every((kind) => kind === kinds[gone]) && held === of && of === count(kinds[gone]) - 1;
+    const all = lines.filter((_, at) => kinds[at] === kinds[gone]);
+    const what = ({ time, text }) => (rule === 'clock' ? time : Number(text.match(/\d+$/)[0]));
+    const step = Number(habit.why.match(rule === 'clock' ? / come every (\d+) minutes, / : / goes up by (\d+) /)[1]);
+    const steps = all.slice(1).map((line, at) => what(line) - what(all[at]));
+    return named.every((kind) => kind === kinds[gone]) && of === steps.length && held === steps.filter((one) => one === step).length;
   }
-  return because.length > 0 && isNear && isHabit && of <= Math.max(...named.map(count), count(kinds[gone]));
+  const [trueHeld, trueOf] = recount(habit, kinds[gone], kinds, texts);
+  return held === trueHeld && of === trueOf && 20 * (of - held) <= held;
+}
+
+/// How often a habit held, and how often it could have: [held, of]. Bells and remarks may come at any
+/// moment, so they do not count as neighbours, unless the habit names one.
+function recount({ rule, by, after, before }, kind, kinds, texts) {
+  const shared = { 'disc {?}': /disc (\d+)/, 'by {?}': / (?:by|for|after) ([A-Z]\w+)/ }[by];
+  const groups = new Map();
+  kinds.forEach((one, at) => {
+    if (/^(glass|clock): /.test(one)) return;
+    const name = shared ? texts[at].match(shared)?.[1] : 'all';
+    if (name) groups.set(name, [...(groups.get(name) ?? []), one]);
+  });
+  let [held, of] = [0, 0];
+  const count = (isHeld) => { of++; held += isHeld; };
+  for (const group of groups.values()) {
+    const ends = [null, ...group, null];
+    if (rule !== 'between') {
+      // After a line of one kind, or before it, comes this one.
+      const [beside, way] = rule === 'after' ? [after, 1] : [before, -1];
+      ends.forEach((one, at) => {
+        if (one === beside && (beside !== null || at === (way > 0 ? 0 : ends.length - 1))) count(ends[at + way] === kind);
+      });
+      continue;
+    }
+    // Between the two, whether this one is there or not.
+    for (let at = 0; at + 1 < ends.length; at++) {
+      if (ends[at] !== after) continue;
+      const isIn = ends[at + 1] === kind;
+      if (ends[at + (isIn ? 2 : 1)] === before) count(isIn);
+    }
+  }
+  return [held, of];
 }
 
 /// The name in the nearest opening of the door, from a line on.
@@ -297,6 +341,8 @@ function packed(found) {
 }
 
 async function build() {
+  // A build that stops must not leave the page before it standing.
+  rmSync(here('dist'), { recursive: true, force: true });
   insist(existsSync(NOR), `${NOR} is not there. Run cargo build --release first`);
   const lines = night();
   for (const [name, text] of Object.entries(files(lines))) {

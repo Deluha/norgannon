@@ -6,7 +6,7 @@ import { MARKS, STORY } from './story.js';
 const $ = (id) => document.getElementById(id);
 const found = JSON.parse($('found').textContent);
 const list = $('rows');
-const narrow = matchMedia('(max-width: 999px)');
+const narrow = matchMedia('(max-width: 999px), (max-height: 559px)'); // as in page.css
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const touch = matchMedia('(hover: none)');
 
@@ -17,6 +17,7 @@ let panel = 'rest';   // what is said when nobody points at a line
 let busy = false;     // a row is closing or a line is writing itself in
 let asked = [];       // questions about Corrow, the latest last
 let hasRemoved = false;
+let isAsking = false; // the buttons are Remove it and Leave it
 let rows = [];        // one element for each line of the record
 
 const clock = (minutes) =>
@@ -187,6 +188,7 @@ function say(words, small, acts, { isGhostly = false, isAloud = true } = {}) {
   $('say').classList.toggle('ghostly', isGhostly);
   $('words').replaceChildren(element('p', '', words), ...small.map((text) => element('small', '', text)));
   if (acts) {
+    isAsking = false;
     // A button that was pressed is replaced, and the focus must not get lost with it.
     const pressed = $('acts').contains(document.activeElement) ? document.activeElement.textContent : null;
     $('acts').replaceChildren(...acts.map(([text, act, className]) => {
@@ -202,6 +204,10 @@ function say(words, small, acts, { isGhostly = false, isAloud = true } = {}) {
       else focus(list.querySelector('[tabindex="0"]').parentElement);
     }
   }
+  // In a low window the buttons would cover the words, so the column moves up.
+  const column = document.querySelector('.about');
+  const hidden = $('say').getBoundingClientRect().bottom - column.getBoundingClientRect().bottom;
+  if (!narrow.matches && hidden > 0 && (panel !== 'rest' || !isAloud)) column.scrollTop += hidden + 20;
   if (isAloud) $('live').textContent = [words, ...small].join(' ');
 }
 
@@ -275,7 +281,7 @@ function unmark() {
 }
 
 /// `asks` says that a tap chose the line, so that removing it takes another.
-function preview(item, asks = narrow.matches) {
+function preview(item, asks = narrow.matches || isAsking) {
   if (busy) return;
   if (item.dataset.ghost) {
     settle({ isAloud: false });
@@ -296,6 +302,7 @@ function preview(item, asks = narrow.matches) {
   };
   const acts = [[buttons.remove, () => remove(at), 'main'], [buttons.leave, leave]];
   say(STORY.preview[edge ?? fate], small, asks ? acts : null, { isAloud: false });
+  isAsking = asks;
 }
 
 // ---- Removing ----
@@ -450,7 +457,9 @@ document.addEventListener('keydown', (event) => {
 });
 // Coming in with the Tab key is like pointing.
 list.addEventListener('focusin', (event) => {
-  if (!busy && !isMoved && event.target.matches(':focus-visible')) preview(event.target.closest('li'));
+  if (busy || isMoved || !event.target.matches(':focus-visible')) return;
+  preview(event.target.closest('li'));
+  reveal([event.target.closest('li')]);
 });
 
 /// In one column the sheet comes after the record, for the Tab key as for the eye.
@@ -458,16 +467,39 @@ function arrange() {
   if (narrow.matches) document.querySelector('main').append($('say'));
   else document.querySelector('.about').append($('say'));
 }
+// Who reads below the record stays there, whatever happens to the record above.
+const article = document.querySelector('article');
+let reading = null;
+let width = innerWidth;
+addEventListener('scroll', () => {
+  // A new layout can scroll the page too. That is not the reader's doing.
+  if (width !== innerWidth) return;
+  const isLow = article.getBoundingClientRect().top < innerHeight / 2;
+  reading = isLow ? [...article.children].findLast((part) => part.getBoundingClientRect().top < innerHeight / 2) : null;
+}, { passive: true });
 // The record moves into another scroller when a tablet is turned, and the visitor with it.
 narrow.addEventListener('change', () => {
-  const hasFocus = $('say').contains(document.activeElement);
+  const [hasFocus, read] = [$('say').contains(document.activeElement), reading];
   arrange();
+  if (busy) return; // the removal that is under way will say and show what came of it
   settle({ isAloud: false });
+  if (read) return read.scrollIntoView();
   if (hasFocus) $('acts').firstChild?.focus({ preventScroll: true });
   if (!narrow.matches) scrollTo({ top: 0, behavior: 'instant' });
   const here = list.querySelector('[data-ghost=new]') ?? list.querySelector('[tabindex="0"]').parentElement;
   if (here !== visible()[0]) reveal([here], { isMiddle: true });
 });
+// A window that gets lower must not leave the missing line under the sheet.
+addEventListener('resize', () => {
+  requestAnimationFrame(() => { width = innerWidth; });
+  const line = list.querySelector('[data-ghost=new]') ?? list.querySelector('.now');
+  const box = line?.getBoundingClientRect();
+  if (!busy && box && narrow.matches && box.top > 0 && box.bottom > frame().bottom && !reading) reveal([line]);
+});
+// The line that writes itself in is about to be shown, so no link may lead away meanwhile.
+document.addEventListener('click', (event) => {
+  if (busy && event.target.closest('a')) event.preventDefault();
+}, true);
 
 arrange();
 write();
