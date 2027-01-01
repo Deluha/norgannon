@@ -206,7 +206,7 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 | `tests/screens.rs` | Every screen in the README and in command.md, run in `examples/`, and the exact screen and JSON for each folder in `tests/cases/`, on all three systems | always |
 | `tests/like.rs` | Comparing with good runs, the traps of [compare.md](compare.md), and laws 1 to 3 for it, on made-up builds | always |
 | `tests/tables.rs` | The rules of [tables.md](tables.md), on invented tables | always |
-| `src/table/tests.rs` | Law 1 for tables: 150 invented ones close to every limit, each promised row and step deleted | always |
+| `src/table/tests.rs` | Law 1 for tables: 150 invented ones close to every limit, each promised row and step deleted. Also those in which a promise was once broken, some of them in `tests/tables/` | always |
 | `tests/laws.rs` | The laws below, on generated input, but for 1 and 5 | always |
 | `score/src/laws.rs` | Laws 1 and 5. They need the scorer's made-up logs, and its judge: a second one could be wrong unnoticed | always |
 | `cargo score` | How much nor finds, and whether its promises hold: [scoreboard.md](scoreboard.md) | after every engine change |

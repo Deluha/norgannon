@@ -239,7 +239,8 @@ fn notes(found: &Analysis) -> Vec<String> {
 
 impl Summary {
     fn new(found: &Analysis, grid: &Grid) -> Summary {
-        let name = |&column: &usize| name_of(found, column);
+        // As in the list of all columns.
+        let raw = |&column: &usize| string(&found.view.table.columns[column].name.text);
         let writer = Writer::new(found, grid);
         let last = (0..grid.steps.values.len() as u32).rev().find(|&at| grid.is_expected(at));
         let (mut irregular, mut stopped) = (Vec::new(), Vec::new());
@@ -259,8 +260,8 @@ impl Summary {
         let ends = grid.steps.values.first().zip(grid.steps.values.last());
         let ends = ends.filter(|_| grid.steps.unit != Unit::Whole);
         Summary {
-            key_names: grid.keys.columns.iter().map(name).collect(),
-            step_name: name(&grid.steps.column),
+            key_names: grid.keys.columns.iter().map(raw).collect(),
+            step_name: raw(&grid.steps.column),
             words: Words::new(found, grid),
             every: every(grid),
             one_row: grid.one_row,
@@ -348,9 +349,9 @@ struct Writer<'f, 't, 'a> {
     with_cell: Vec<u32>,
     /// The last row of each cell.
     last_with_cell: Vec<u32>,
-    /// For one step that lacks keys, and one before it that has them: for each position in the block of
-    /// the second, the nearest row further up whose key has the first step too.
-    witnesses: RefCell<(u32, u32, Vec<u32>)>,
+    /// For one step that lacks keys, and each other one that was asked: for each position in the block of
+    /// the other, the nearest row further up whose key has the first step too.
+    witnesses: RefCell<(u32, BTreeMap<u32, Vec<u32>>)>,
     /// The rows are sorted into blocks of one step, or of one key.
     is_by_step: bool,
 }
@@ -378,7 +379,7 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
         }
         let is_by_step = changes == grid.steps.values.len() && !grid.keys.columns.is_empty();
         let words = Words::new(found, grid);
-        let witnesses = RefCell::new((NONE, NONE, Vec::new()));
+        let witnesses = RefCell::new((NONE, BTreeMap::new()));
         Writer { found, grid, words, with_step, with_cell, last_with_cell, witnesses, is_by_step }
     }
 
@@ -465,34 +466,16 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
             Ok(at) if self.is_by_step => {
                 // The keys stand in the same order on most days, so look who is before this one on
                 // the day before.
-                let Some(before) = before else { return whole };
-                let (rows, steps) = (&self.found.view.rows, &self.grid.steps.ids);
-                let position = self.found.at[before as usize] as usize;
-                let day = steps[position];
-                let start = self.found.at[self.with_step[day as usize] as usize] as usize;
-                let mut known = self.witnesses.borrow_mut();
-                if (known.0, known.1) != (at as u32, day) {
-                    let mut last = NONE;
-                    let block = (start..rows.len()).take_while(|&next| steps[next] == day);
-                    let witness = |next: usize| {
-                        let before = last;
-                        let cell = u64::from(self.grid.keys.ids[next]) << 32 | at as u64;
-                        if let Ok(cell) = self.grid.cells.binary_search(&cell) {
-                            last = self.last_with_cell[cell];
-                        }
-                        before
-                    };
-                    *known = (at as u32, day, block.map(witness).collect());
-                }
-                let left = known.2[position - start];
-                if left != NONE {
+                for other in [before, after].into_iter().flatten() {
+                    let Some(left) = self.witness(key, at as u32, other) else { continue };
                     let right = spans.get(left as usize + 1).map_or(lines + 1, |x| x.first);
                     let left = spans[left as usize].last;
                     return if left < right { (left, right) } else { whole };
                 }
                 let first = self.with_step[at];
                 let position = self.found.at[first as usize] as usize;
-                let left = position.checked_sub(1).map(|at| spans[rows[at] as usize].last);
+                let left =
+                    position.checked_sub(1).map(|at| spans[self.found.view.rows[at] as usize].last);
                 // Before the first row stands the header.
                 let first = spans[first as usize].first;
                 (left.unwrap_or(first - 1), first)
@@ -508,6 +491,34 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
                 _ => whole,
             },
         }
+    }
+
+    /// On the day of the row `other`, which key stands above this one and has the step `at` too? Its last
+    /// row there.
+    fn witness(&self, key: u32, at: u32, other: u32) -> Option<u32> {
+        let steps = &self.grid.steps.ids;
+        let position = self.found.at[other as usize] as usize;
+        debug_assert_eq!(self.grid.keys.ids[position], key);
+        let day = steps[position];
+        let start = self.found.at[self.with_step[day as usize] as usize] as usize;
+        let mut known = self.witnesses.borrow_mut();
+        if known.0 != at {
+            *known = (at, BTreeMap::new());
+        }
+        let block = known.1.entry(day).or_insert_with(|| {
+            let mut last = NONE;
+            let block = (start..steps.len()).take_while(|&next| steps[next] == day);
+            let witness = |next: usize| {
+                let before = last;
+                let cell = u64::from(self.grid.keys.ids[next]) << 32 | u64::from(at);
+                if let Ok(cell) = self.grid.cells.binary_search(&cell) {
+                    last = self.last_with_cell[cell];
+                }
+                before
+            };
+            block.map(witness).collect()
+        });
+        Some(block[position - start]).filter(|&row| row != NONE)
     }
 
     fn by(&self) -> Vec<usize> {
@@ -543,11 +554,16 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
                                 Some(number_cell(self.found, block, column, lack));
                         }
                     }
-                    if at == 0 {
-                        remarks.push(format!(
-                            "Its numbers are what the total in line {line} has more than the rows above it."
-                        ));
-                    }
+                    let (key, step) = only;
+                    remarks.push(match at {
+                        0 => format!("Its numbers are what the total in line {line} has more than the rows above it."),
+                        _ => format!(
+                            "{}, {}: {}, by the total in line {line}.",
+                            self.key_named(key),
+                            string(&self.step(step)),
+                            amounts(self.found, totals, block)
+                        ),
+                    });
                 } else {
                     let count = rows_of(of_block.len() as u64);
                     let amounts = amounts(self.found, totals, block);

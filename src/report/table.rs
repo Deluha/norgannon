@@ -36,7 +36,7 @@ pub fn json(found: &Findings, sheet: &Sheet, name: &str, marks: bool) -> String 
     out.push_str(&format!(r#"}},"missing":{},"reports":"#, sheet.missing()));
     push_list(&mut out, &sheet.findings, |out, finding| push_finding(out, finding, &sheet.shape));
     out.push_str(r#","ignored":"#);
-    push_list(&mut out, &sheet.ignored, |out, (code, rows)| {
+    push_list(&mut out, &sheet.ignored, |out, (code, rows, _)| {
         out.push_str(&format!(r#"{{"code":"{code}","lines":{rows}}}"#));
     });
     push_table(&mut out, sheet);

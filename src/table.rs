@@ -58,6 +58,7 @@ fn analyse<'t, 'a>(
         let unread = unread.get_or_insert_with(|| Unread::new(&view, grid));
         // What is found in another grid is not used by whoever asks.
         let is_same = unread.by.0 == grid.keys.columns && unread.by.1 == grid.steps.column;
+        grid.raw_holes = grid.holes.len() as u64;
         let holes = core::mem::take(&mut grid.holes);
         let is_empty = |hole: &(u32, i64)| !is_same || !unread.fills(table, grid, *hole);
         grid.holes = holes.into_iter().filter(is_empty).collect();
@@ -182,8 +183,8 @@ pub struct Sheet {
     /// Why rows could vanish, and how many.
     pub fates: Vec<(Fate, u64)>,
     pub groupings: Vec<Grouping>,
-    /// The code of what was ignored, and how many rows it had.
-    pub ignored: Vec<(String, u64)>,
+    /// The code of what was ignored, how many were left out, and of what: rows, days or numbers.
+    pub ignored: Vec<(String, u64, String)>,
 }
 
 impl Sheet {
@@ -206,17 +207,17 @@ pub fn examine(
     done(30);
     let mut unread = None;
     let found = analyse(&table, (0..table.rows.len() as u32).collect(), &mut unread, seed);
-    let of_blocks = audit::holes_of_blocks(&found);
+    let claims = audit::Claims::new(&found);
     done(60);
     let numberings = Numbering::find(&found);
     let codes = tell::Codes::new(&found, &numberings);
     let is_ignored =
         |code: &Option<String>| code.as_ref().is_some_and(|code| ignore.contains(&code.as_str()));
     let watch = [!is_ignored(&codes.grid), !is_ignored(&codes.totals)];
-    let marks = audit::audit(&found, unread.as_ref(), &of_blocks, watch);
+    let marks = audit::audit(&found, unread.as_ref(), &claims, watch);
     done(70);
     let groupings = if watch[0] { groupings(&found, &mut unread, done, seed) } else { Vec::new() };
-    let findings = tell::findings(&found, &numberings, &codes, &of_blocks, lines);
+    let findings = tell::findings(&found, &numberings, &codes, &claims.holes, lines);
     let (ignored, findings): (Vec<Finding>, Vec<Finding>) =
         findings.into_iter().partition(|finding| ignore.contains(&finding.code.as_str()));
 
@@ -238,20 +239,21 @@ pub fn examine(
     }
     let mut fates: Vec<(Fate, u64)> = fates.into_iter().collect();
     fates.sort_by_key(|&(fate, count)| (u64::MAX - count, fate));
-    let mut known: Vec<(String, u64)> =
-        ignored.iter().map(|finding| (finding.code.clone(), finding.count)).collect();
+    let words = found.grid.as_ref().map(|grid| tell::Words::new(&found, grid));
+    let what = |finding: &Finding| match (finding.form, &words) {
+        (tell::Form::Stretches, Some(words)) => words.step.clone(),
+        (tell::Form::Numbers, _) => "number".into(),
+        _ => "row".into(),
+    };
+    let mut known: Vec<(String, u64, String)> =
+        ignored.iter().map(|x| (x.code.clone(), x.count, what(x))).collect();
     // A grid without a hole can be left out as well.
     for code in [&codes.grid, &codes.totals].into_iter().flatten() {
-        if ignore.contains(&code.as_str()) && !known.iter().any(|(other, _)| other == code) {
-            known.push((code.clone(), 0));
+        if ignore.contains(&code.as_str()) && !known.iter().any(|x| x.0 == *code) {
+            known.push((code.clone(), 0, "row".into()));
         }
     }
     known.sort();
-    known.dedup_by(|next, first| {
-        let is_same = next.0 == first.0;
-        first.1 += if is_same { next.1 } else { 0 };
-        is_same
-    });
     done(100);
     let shape = Shape::new(&found);
     Some(Sheet { shape, findings, promises, counts, fates, groupings, ignored: known })

@@ -156,7 +156,7 @@ impl<'t, 'a> View<'t, 'a> {
         let mut pairs: Map<u64, u32> = self.seed.map();
         // Columns with few different values need no map, which is much slower.
         let values = |nth: usize| columns.get(nth).map_or(0, |&x| self.facts[x].count.len());
-        let is_small = values(0) * values(1) <= 1 << 22;
+        let is_small = values(0) * values(1) <= 16 * self.rows.len();
         let mut table = vec![NONE; if is_small { values(0) * values(1) } else { 0 }];
         let mut keys = Keys { columns: columns.to_vec(), ids: Vec::new(), examples: Vec::new() };
         let mut number = |known: &mut u32, at: usize| {
@@ -262,8 +262,8 @@ impl<'t, 'a> View<'t, 'a> {
         if steps.is_empty() {
             return None;
         }
-        // One row for each cell is better than several, and one key column is enough. So the others
-        // are not even tried once something is found.
+        // One row for each cell is better than several, and a date with one key column is best of all.
+        // So the others are not even tried once such a grid is found.
         for one_row in [true, false] {
             let mut best: Option<Grid> = None;
             for width in [1, 2] {
@@ -276,7 +276,9 @@ impl<'t, 'a> View<'t, 'a> {
                         }
                     }
                 }
-                if one_row && best.is_some() {
+                // A date is better than a number, even with two key columns.
+                let has_date = |best: &Grid| best.steps.unit != Unit::Whole;
+                if one_row && best.as_ref().is_some_and(has_date) {
                     break;
                 }
             }
@@ -318,18 +320,18 @@ impl<'t, 'a> View<'t, 'a> {
             };
             return [1, 2].into_iter().any(|width| self.all_keys(width, SLACK).any(any));
         };
-        // A grid with one key column is taken before any with two.
+        // A date is taken before a number, and then one key column before two.
         let rank =
-            |keys: &Keys, steps: &Steps| (keys.columns.len() == 1, steps.unit != Unit::Whole);
+            |keys: &Keys, steps: &Steps| (steps.unit != Unit::Whole, keys.columns.len() == 1);
         let own = rank(&chosen.keys, &chosen.steps);
-        let widths = if own.0 { &[1][..] } else { &[1, 2] };
+        let widths = if own == (true, true) { &[1][..] } else { &[1, 2] };
         widths.iter().flat_map(|&width| self.all_keys(width, SLACK)).any(|keys| {
             let steps = steps.iter().filter(|steps| {
                 fits(&keys, steps) && rank(&keys, steps) >= own && !is_same(&keys, steps, chosen)
             });
             let mut rivals = steps
                 .filter_map(|steps| Some((rank(&keys, steps), fit(&keys, steps, true, SLACK)?)));
-            let most = chosen.holes.len() as u64 + 1;
+            let most = chosen.raw_holes + 1;
             rivals.any(|(rank, rival)| rank > own || rival.sure_holes() <= most)
         })
     }
@@ -450,6 +452,9 @@ pub struct Grid {
     /// Keys and steps without a row, where there should be one. Steps that nobody has are among them
     /// if they are few.
     pub holes: Vec<(u32, i64)>,
+    /// How many there were before rows with the wrong number of cells filled some of them. Grids are
+    /// chosen by these.
+    pub raw_holes: u64,
     /// Expected steps that two keys or more have.
     pub shared: u64,
     pub regular: u64,
@@ -489,7 +494,11 @@ impl Grid {
         // A key that only the slack makes regular has no holes that count.
         let is_sure = |key: u32| {
             let key = &self.of_key[key as usize];
-            is_regular(key.has, key.due, 0) && key.to - key.from > LEAST_STEPS as usize + 1
+            // One step less, and all those that only the rhythm demands.
+            let less = 1 + self.forced as u32;
+            is_regular(key.has.saturating_sub(less), key.due.saturating_sub(less), 0)
+                && is_regular(key.has.saturating_sub(1), key.due.saturating_sub(1), 0)
+                && key.to - key.from > LEAST_STEPS as usize + 1
         };
         let sure = self.holes.iter().filter(|hole| is_sure(hole.0));
         let all = sure.clone().count() as u64;
@@ -666,6 +675,7 @@ fn fit(keys: &Keys, steps: &Steps, one_row: bool, slack: u64) -> Option<Grid> {
         nobody: Vec::new(),
         absent: 0,
         holes: Vec::new(),
+        raw_holes: 0,
         shared: 0,
         regular: 0,
     };
@@ -737,6 +747,7 @@ fn row_by_row(keys: &Keys, steps: &Steps, slack: u64) -> Option<Grid> {
         nobody: Vec::new(),
         absent: 0,
         holes: Vec::new(),
+        raw_holes: 0,
         shared: 0,
         regular: 1,
     };

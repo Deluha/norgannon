@@ -208,10 +208,14 @@ fn are_names(cells: &[Cell]) -> bool {
         let text = cell.text.trim_ascii();
         let is_clock =
             |x: &[u8]| x[2] == b':' && [0, 1, 3, 4].iter().all(|&at| x[at].is_ascii_digit());
-        text.starts_with(b"{")
-            || text.starts_with(b"[")
-            || text.contains(&b'=')
-            || text.windows(5).any(is_clock)
+        // `[14:19:16] text`, but `[open]` is a name that some programs write so.
+        let is_bracketed =
+            text.starts_with(b"[") && text.iter().position(|&x| x == b']') != Some(text.len() - 1);
+        // `level=info`, but `open (1=yes)` is a name as well.
+        let word =
+            text.iter().take_while(|x| x.is_ascii_alphanumeric() || b"_.-".contains(x)).count();
+        let has_value = word > 0 && text.get(word) == Some(&b'=') && word + 1 < text.len();
+        text.starts_with(b"{") || is_bracketed || has_value || text.windows(5).any(is_clock)
     };
     cells.iter().enumerate().all(is_name) && !cells.iter().any(|cell| dates(cell) || is_line(cell))
 }

@@ -6,7 +6,7 @@ A log shows you what happened. It does not show you the job that started and nev
 
 It also tells you how far to trust it. Before it reports anything, it says which lines of your file could disappear without it noticing.
 
-> **nor is not finished.** It reads logs, alone or beside good runs, and CSV tables, and everything on the screens below is real: the command printed it from [`examples/checkout.log`](examples/README.md), an invented file from which five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). The web page is still to come.
+> **nor is not finished.** It reads logs, alone or beside good runs, and CSV tables, and everything on the screens below is real: the command printed it from the invented files in [`examples/`](examples/README.md). From `checkout.log`, five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). The web page is still to come.
 
 To try it, install Rust from [rustup.rs](https://rustup.rs), then `cargo install --git https://github.com/deluha/norgannon`, then `nor your.log`.
 
@@ -125,7 +125,7 @@ Missing: 4 rows
 
 - **On real tables,** the calendar knows which days are absent. In ten years of 46 weather stations in Vermont, 2,004 rows were missing from the 38 stations that are at least 90% full. nor named exactly those, and nothing else (`score/files/fetch_tables.sh OUT`, then `cargo score --calendar OUT/vermont.csv:station:date:1`).
 - **With totals,** it can say what the missing row held: the total has just so much more than the rows above it.
-- **Its limits are cliffs.** In a file with one row per day, nor names each absent day. But once more than one day in twenty is absent, it names none, because then it takes days without a row for normal.
+- **Its limits are cliffs.** In a file with one row per day, nor names each absent day. But once about one day in twenty is absent, it names none, because then it takes days without a row for normal.
 - It needs a header, and dates like `2026-12-31` or `2026-12`. If nor takes your log for a table, add `--lines`.
 
 ## In a script

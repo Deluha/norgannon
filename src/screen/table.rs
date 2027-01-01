@@ -260,8 +260,9 @@ fn tail(sheet: &Sheet) -> Vec<Row> {
         }
     }
     if !sheet.ignored.is_empty() {
-        let each = sheet.ignored.iter().map(|(code, rows)| format!("{code} ({})", rows_of(*rows)));
-        rows.push(Row::of(format!("Ignored: {}", each.collect::<Vec<_>>().join(", "))));
+        let each = sheet.ignored.iter();
+        let each = each.map(|(code, count, what)| format!("{code} ({})", count_of(*count, what)));
+        rows.push(own(&format!("Ignored: {}", each.collect::<Vec<_>>().join(", "))));
     }
     let blank = (!rows.is_empty()).then(Row::default);
     blank.into_iter().chain(rows).collect()

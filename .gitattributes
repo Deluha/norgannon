@@ -6,3 +6,4 @@ score/files/*.csv -text
 score/runs/logs/*.log -text
 examples/*.log -text
 examples/*.csv -text
+tests/tables/** -text

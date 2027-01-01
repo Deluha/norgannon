@@ -3,6 +3,7 @@
 //! Each rule of grid.rs is applied to the counts as they would be without the row. Where one row
 //! less could change which grid is found, nothing is promised.
 
+use alloc::collections::BTreeMap;
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -41,24 +42,24 @@ pub enum Fate {
 pub fn audit(
     found: &Analysis,
     unread: Option<&Unread>,
-    of_blocks: &[Vec<(u32, i64)>],
+    claims: &Claims,
     watch: [bool; 2],
 ) -> Vec<(Promise, Fate)> {
     let table = found.view.table;
     let mut out = vec![(Promise::Vanish, Fate::Total); table.rows.len()];
-    let loss = Loss::new(found, unread, of_blocks, watch);
+    let loss = Loss::new(found, unread, claims, watch);
     for (at, &row) in found.view.rows.iter().enumerate() {
         out[row as usize] = loss.of(at, row);
     }
     out
 }
 
-/// What the rows of one block have in common: the step, and the value of each key column.
+/// The keys and steps among which a row of one block must lie: what its rows have in common, and the
+/// time they span.
 struct Common {
     step: Trait,
     keys: [Trait; 2],
-    /// If there is nothing of that, as in a total for a whole week: the first and the last step. Only
-    /// if no other block has steps in between.
+    /// The first and the last step. `None` if a row has no step.
     range: Option<[u32; 2]>,
 }
 
@@ -91,21 +92,6 @@ impl Trait {
 }
 
 impl Common {
-    /// For every block of the totals.
-    fn of_all(found: &Analysis, grid: &Grid, blocks: &[Block]) -> Vec<Common> {
-        let mut all: Vec<Common> =
-            blocks.iter().map(|block| Common::of(found, grid, block)).collect();
-        let mut ranges: Vec<[u32; 2]> = all.iter().filter_map(|common| common.range).collect();
-        ranges.sort_unstable();
-        let is_apart = ranges.len() == all.len() && ranges.windows(2).all(|x| x[0][1] < x[1][0]);
-        for common in &mut all {
-            let is_needed =
-                common.step.only.is_none() && common.keys.iter().all(|x| x.only.is_none());
-            common.range = common.range.filter(|_| is_apart && is_needed);
-        }
-        all
-    }
-
     fn of(found: &Analysis, grid: &Grid, block: &Block) -> Common {
         let columns = &found.view.table.columns;
         let value = |column: Option<&usize>| match column {
@@ -124,58 +110,138 @@ impl Common {
         }
     }
 
-    /// Does this hole belong to the block?
+    /// Could this hole belong to the block?
     fn holds(&self, found: &Analysis, grid: &Grid, (key, step): (u32, i64)) -> bool {
-        let Common { step: of_step, keys, range } = self;
-        if let Some([first, last]) = range {
-            let values = &grid.steps.values;
-            return (values[*first as usize]..=values[*last as usize]).contains(&step);
-        }
-        if of_step.only.is_none() && keys.iter().all(|x| x.only.is_none()) {
-            return false;
-        }
-        let same_step = |&at: &u32| at != NONE && grid.steps.values[at as usize] == step;
+        let Some(range) = self.range else { return false };
+        let [first, last] = range.map(|at| grid.steps.values[at as usize]);
         let example = grid.keys.examples[key as usize] as usize;
         let same_key = |(column, of_key): (&usize, &Trait)| {
             let id = found.view.table.columns[*column].ids[example];
             of_key.only.is_none_or(|only| only == id)
         };
-        of_step.only.as_ref().is_none_or(same_step)
-            && grid.keys.columns.iter().zip(keys).all(same_key)
+        (first..=last).contains(&step) && grid.keys.columns.iter().zip(&self.keys).all(same_key)
+    }
+
+    fn of_keys(&self) -> [Option<u32>; 2] {
+        self.keys.map(|key| key.only)
     }
 }
 
-/// For each block of the totals, the holes that belong to it.
-pub fn holes_of_blocks(found: &Analysis) -> Vec<Vec<(u32, i64)>> {
-    let Some(totals) = &found.totals else { return Vec::new() };
-    let Some(grid) = found.grid.as_ref().filter(|grid| grid.one_row) else {
-        return vec![Vec::new(); totals.blocks.len()];
-    };
-    let mut by_step: Vec<(i64, u32)> = grid.holes.iter().map(|&(key, step)| (step, key)).collect();
-    by_step.sort_unstable();
-    let of_block = |(block, common): (&Block, &Common)| {
-        let holds = |hole: &(u32, i64)| common.holds(found, grid, *hole);
-        let steps = match (common.step.only, common.range) {
-            (Some(NONE), _) => return Vec::new(),
-            (Some(at), _) => Some([at, at]),
-            (None, range) => range,
+/// Counts blocks by what their rows have in common, to tell how many could hold the same row.
+struct Tally(BTreeMap<[Option<Option<u32>>; 2], u64>);
+
+impl Tally {
+    /// Each block is counted under what it has, and under "anything" in its place.
+    fn add(&mut self, [a, b]: [Option<u32>; 2]) {
+        for key in [[Some(a), Some(b)], [Some(a), None], [None, Some(b)], [None, None]] {
+            *self.0.entry(key).or_default() += 1;
+        }
+    }
+
+    /// Blocks that could hold a row of a block like this one.
+    fn like(&self, [a, b]: [Option<u32>; 2]) -> u64 {
+        // The same value or none. If this block has none itself, anything will do.
+        let fits = |x: Option<u32>| match x {
+            Some(_) => vec![Some(x), Some(None)],
+            None => vec![None],
         };
-        if let Some(steps) = steps {
-            let [first, last] = steps.map(|at| grid.steps.values[at as usize]);
-            let here = &by_step[by_step.partition_point(|hole| hole.0 < first)..];
-            let here = here.iter().take_while(|hole| hole.0 <= last);
-            return here.map(|&(step, key)| (key, step)).filter(holds).collect();
-        }
-        let width = grid.keys.columns.len();
-        if width > 0 && common.keys[..width].iter().all(|key| key.only.is_some()) {
-            // All rows of the block have one key.
-            let key = grid.keys.ids[found.at[block.rows[0] as usize] as usize];
-            let here = &grid.holes[grid.holes.partition_point(|hole| hole.0 < key)..];
-            return here.iter().take_while(|hole| hole.0 == key).copied().collect();
-        }
-        grid.holes.iter().copied().filter(holds).collect()
+        let pairs = fits(a).into_iter().flat_map(|a| fits(b).into_iter().map(move |b| [a, b]));
+        pairs.filter_map(|key| self.0.get(&key)).sum()
+    }
+}
+
+/// For each block, whether no other could hold the same row.
+fn are_alone(all: &[Common]) -> Vec<bool> {
+    let boxes: Vec<(usize, [u32; 2], [Option<u32>; 2])> = (all.iter().enumerate())
+        .filter_map(|(at, common)| Some((at, common.range?, common.of_keys())))
+        .collect();
+    let sorted = |by: fn(&[u32; 2]) -> u32| {
+        let mut order: Vec<usize> = (0..boxes.len()).collect();
+        order.sort_by_key(|&at| by(&boxes[at].1));
+        order
     };
-    totals.blocks.iter().zip(&Common::of_all(found, grid, &totals.blocks)).map(of_block).collect()
+    let (by_start, by_end) = (sorted(|range| range[0]), sorted(|range| range[1]));
+    // Those that begin before this one ends, less those that end before it begins.
+    let mut others = vec![0; boxes.len()];
+    let (mut begun, mut ended) = (Tally(BTreeMap::new()), Tally(BTreeMap::new()));
+    let mut next = by_start.iter().peekable();
+    for &at in &by_end {
+        while let Some(&other) = next.next_if(|&&other| boxes[other].1[0] <= boxes[at].1[1]) {
+            begun.add(boxes[other].2);
+        }
+        others[at] = begun.like(boxes[at].2);
+    }
+    let mut next = by_end.iter().peekable();
+    for &at in &by_start {
+        while let Some(&other) = next.next_if(|&&other| boxes[other].1[1] < boxes[at].1[0]) {
+            ended.add(boxes[other].2);
+        }
+        others[at] -= ended.like(boxes[at].2);
+    }
+    let mut alone = vec![false; all.len()];
+    for (block, others) in boxes.iter().zip(others) {
+        alone[block.0] = others == 1;
+    }
+    alone
+}
+
+/// What the totals have to do with the holes of the grid.
+#[derive(Default)]
+pub struct Claims {
+    /// For each block, the holes that belong to it and to no other.
+    pub holes: Vec<Vec<(u32, i64)>>,
+    /// Some hole could belong to it.
+    may_have: Vec<bool>,
+    is_alone: Vec<bool>,
+    common: Vec<Common>,
+}
+
+impl Claims {
+    pub fn new(found: &Analysis) -> Claims {
+        /// Holes that are looked at for all blocks together, before nor gives up.
+        const MOST: usize = 50_000_000;
+        let Some(totals) = &found.totals else { return Claims::default() };
+        let blocks = &totals.blocks;
+        let Some(grid) = found.grid.as_ref().filter(|grid| grid.one_row) else {
+            let none = vec![false; blocks.len()];
+            let holes = vec![Vec::new(); blocks.len()];
+            return Claims { holes, may_have: none.clone(), is_alone: none, common: Vec::new() };
+        };
+        let common: Vec<Common> =
+            blocks.iter().map(|block| Common::of(found, grid, block)).collect();
+        let is_alone = are_alone(&common);
+        let mut by_step: Vec<(i64, u32)> =
+            grid.holes.iter().map(|&(key, step)| (step, key)).collect();
+        by_step.sort_unstable();
+        let width = grid.keys.columns.len();
+        let mut work = 0;
+        let mut possible = |(block, common): (&Block, &Common)| -> Option<Vec<(u32, i64)>> {
+            let Some(range) = common.range else { return Some(Vec::new()) };
+            let holds = |hole: &(u32, i64)| common.holds(found, grid, *hole);
+            if width > 0 && common.keys[..width].iter().all(|key| key.only.is_some()) {
+                // All rows of the block have one key.
+                let key = grid.keys.ids[found.at[block.rows[0] as usize] as usize];
+                let here = &grid.holes[grid.holes.partition_point(|hole| hole.0 < key)..];
+                let here = here.iter().take_while(|hole| hole.0 == key);
+                return Some(here.copied().filter(holds).collect());
+            }
+            let [first, last] = range.map(|at| grid.steps.values[at as usize]);
+            let from = by_step.partition_point(|hole| hole.0 < first);
+            let to = by_step.partition_point(|hole| hole.0 <= last);
+            work += to - from;
+            let here = by_step[from..to].iter().map(|&(step, key)| (key, step));
+            (work <= MOST).then(|| here.filter(holds).collect())
+        };
+        let possible: Vec<_> = blocks.iter().zip(&common).map(&mut possible).collect();
+        let may_have =
+            possible.iter().map(|holes| holes.as_ref().is_none_or(|x| !x.is_empty())).collect();
+        let own = possible.into_iter().zip(blocks).zip(&is_alone).map(|((holes, block), alone)| {
+            // If the rows are too many, or of too large amounts, no missing row explains it.
+            let is_less = block.lacks.iter().flatten().any(|lack| lack.mantissa < 0);
+            holes.filter(|_| *alone && !is_less).unwrap_or_default()
+        });
+        Claims { holes: own.collect(), may_have, is_alone, common }
+    }
 }
 
 struct Loss<'f, 't, 'a> {
@@ -192,15 +258,14 @@ struct Loss<'f, 't, 'a> {
     with_step: Vec<u32>,
     /// For each row, the block it is added up in.
     block_of: Vec<u32>,
-    block_has_holes: Vec<bool>,
-    common: Vec<Common>,
+    claims: &'f Claims,
 }
 
 impl<'f, 't, 'a> Loss<'f, 't, 'a> {
     fn new(
         found: &'f Analysis<'t, 'a>,
         unread: Option<&'f Unread>,
-        of_blocks: &[Vec<(u32, i64)>],
+        claims: &'f Claims,
         [grid, totals]: [bool; 2],
     ) -> Self {
         let rows = found.view.rows.len();
@@ -227,10 +292,6 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
         for (at, block) in blocks.iter().enumerate() {
             block.rows.iter().for_each(|&row| block_of[row as usize] = at as u32);
         }
-        let common = match chosen {
-            Some(grid) => Common::of_all(found, grid, blocks),
-            None => Vec::new(),
-        };
         let enough_keys = |grid: &Grid| {
             let Keys { columns, examples, .. } = &grid.keys;
             columns.is_empty() || 3 * examples.len() < rows
@@ -249,8 +310,7 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
             beside,
             with_step,
             block_of,
-            block_has_holes: of_blocks.iter().map(|holes| !holes.is_empty()).collect(),
-            common,
+            claims,
         }
     }
 
@@ -333,6 +393,21 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
             && grid.is_expected(step)
             && self.keeps_step(grid, step)
             && is_share(grid.cells.len() as u64 - 1, rows, 995)
+            && self.keeps_others(grid, key, step)
+    }
+
+    /// With one key less at the steps between this first or last row of a key and its next one, would
+    /// each of them be as unexpected as it is now?
+    fn keeps_others(&self, grid: &Grid, key: &grid::Key, step: u32) -> bool {
+        let of_key = &grid.cells[key.from..key.to];
+        let (from, to) = match step == key.first {
+            true => (step + 1, of_key[1] as u32),
+            false => (of_key[of_key.len() - 2] as u32 + 1, step),
+        };
+        (from..to).all(|at| {
+            let (present, active) = (grid.present[at as usize], grid.active[at as usize]);
+            2 * present >= active || 2 * present < active - 1
+        })
     }
 
     /// Would the key still be judged, and have this weekday on?
@@ -417,7 +492,7 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
             }
         }
         let is_told =
-            self.watches_totals && !self.block_has_holes[at as usize] && !block.is_short();
+            self.watches_totals && !self.claims.may_have[at as usize] && !block.is_short();
         Some(differs && is_clear && is_told)
     }
 
@@ -425,20 +500,24 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
     fn is_rebuilt(&self, at: usize, row: u32) -> bool {
         let (Some(grid), Some(totals)) = (self.grid, &self.found.totals) else { return false };
         let of = self.block_of[row as usize] as usize;
-        let (block, common) = (&totals.blocks[of], &self.common[of]);
+        let (block, common) = (&totals.blocks[of], &self.claims.common[of]);
         let is_odd = |x: &Trait| x.odd == Some(row);
-        if block.rows.len() < 3 || is_odd(&common.step) || common.keys.iter().any(is_odd) {
+        if !self.claims.is_alone[of]
+            || block.rows.len() < 3
+            || is_odd(&common.step)
+            || common.keys.iter().any(is_odd)
+        {
             return false;
         }
         let of_step = grid.steps.ids[at];
-        let is_common = common.step.only.is_some() || common.keys.iter().any(|x| x.only.is_some());
+        // Without it, would the block still span its step?
         let is_within = common.range.is_some_and(|[first, last]| {
             let steps =
                 block.rows.iter().map(|&row| grid.steps.ids[self.found.at[row as usize] as usize]);
             let mut same = steps.filter(|&step| step == of_step);
             (first < of_step && of_step < last) || same.nth(1).is_some()
         });
-        if !is_common && !is_within {
+        if !is_within {
             return false;
         }
         let columns = &self.found.view.table.columns;

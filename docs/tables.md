@@ -45,7 +45,7 @@ At least 99% of a column's cells must fit its type. A decimal column is never a 
 
 **Choosing between grids that pass:** one row per cell first, then a date over a number, then fewer key columns, then the **fewest holes**, then the most rows covered.
 
-**One row per day, and no key at all.** If no grid is found, look for a date or month column that is at least 99.5% unique, with at least 95% of its distances equal and at most 5% of its steps absent. Report the absent days.
+**One row per day, and no key at all.** If no grid is found, look for a date or month column that is at least 99.5% unique, with at least 95% of its distances equal, and with at most one absent step for every 20 that are there. Report the absent days.
 
 **Nobody has the step.** If such steps are few enough to be called missing, each judged key that was active then lacks a row, and every one of these rows is counted.
 
@@ -65,7 +65,7 @@ At least 99% of a column's cells must fit its type. A decimal column is never a 
 
 Show the first hole in full, between its neighbours. List the others by key or by step, whichever takes fewer lines: `Also: 2011-01-18, hr 0 to 11   (12 rows)`. If a quarter of the keys, and at least three, are missing on one day, say so in a line of its own: `Most at once: 2012-10-29, 23 of 24 judged.`
 
-**Totals rows.** A row with a cell that says `total`, `totals`, `grand total`, `subtotal`, `sum` or `all` is taken out before looking for a grid. Judge each column by itself, with exact decimal arithmetic: its totals are real if at least five, and at least 80%, equal the sum of the block above them. Then every mismatch is evidence. With one hole in the block, the difference *is* the missing row, and nor prints its numbers. With several, it prints the combined amount. Rows belong to a block if they share its day or its shop. A total for a whole week has neither, so there the days between its first and its last count, if no other block has days among them. A grand total directly below a total has no block of its own. If a total is missing, the next one seems to have too many rows above it. The last of them add up to it, so nor can tell where the other belongs, and what it said.
+**Totals rows.** A row with a cell that says `total`, `totals`, `grand total`, `subtotal`, `sum` or `all` is taken out before looking for a grid. Judge each column by itself, with exact decimal arithmetic: its totals are real if at least five, and at least 80%, equal the sum of the block above them. Then every mismatch is evidence. With one hole in the block, the difference *is* the missing row, and nor prints its numbers. With several, it prints the combined amount. A missing row belongs to a block if it lies between the block's first and last step, and has whatever all its rows have in common: the shop, in a total for a shop. If it could belong to two blocks, it belongs to neither, and a total that lacks nothing but has too much is never explained by a missing row. A grand total directly below a total has no block of its own. If a total is missing, the next one seems to have too many rows above it. The last of them add up to it, so nor can tell where the other belongs, and what it said.
 
 **Numbering gaps.** For a whole-number column, of which the first 14 are looked at, if it is at least 99.5% unique with at least 95% of its range present, print one unusual line: `id skips 5 numbers: 10, 41, 58, 66, 71`.
 
@@ -75,11 +75,11 @@ Each row gets the same promise as a line in a log. Apply the rules above to the 
 
 - **notice:** the row has its cell to itself; its key is regular and would still be; the row lies strictly between the key's first and last; and its step would still be expected. A total that would stop adding up is also enough. A running number is not, and neither is a grid with several rows per cell: nor would only call the loss unusual, and a promise to notice means the word *missing*. The script once promised those too, and 298 of 298 such promises broke.
 - **rebuild:** the place of the row is known, its total matches now, and every column is the key, the step or a summed column.
-- **vanish:** everything else. That always includes a key's first and last row, and every row of an irregular key.
+- **vanish:** everything else. That always includes a key's first and last row, and every row of an irregular key, unless a total would give it away.
 
 **One row less can change which grid is found,** not only what is missing from it. Another choice of columns may pass a limit, or have fewer holes. So every other choice is tried once more with all limits loosened by two. If one could then win, nothing is promised about the whole table. The same holds where the first records decide whether the file is a table at all, where a column would change its type, and where a total would be believed no longer. Two columns that divide the rows in the same way, such as a shop's number and its name, are no rivals.
 
-**A total that seems to speak of another row.** nor gives the amount that is lacking to the only hole in the block. If the block has such a hole already, or could get one because a key with many holes is judged once it has a row less, a lost row would be told under a wrong name. So a total alone promises nothing there, and nothing for amounts below zero either. In a file as it stands nobody can know this: the numbers shown for a missing row are right only if it is the only one that is gone from its block.
+**A total that seems to speak of another row.** nor gives the amount that is lacking to the only hole in the block. If the block could hold such a hole already, or could get one because a key with many holes is judged once it has a row less, a lost row would be told under a wrong name. So a total alone promises nothing there, and nothing for amounts below zero either. In a file as it stands nobody can know this: the numbers shown for a missing row are right only if it is the only one that is gone from its block.
 
 The screen gives the reasons why rows could vanish, commonest first.
 
@@ -106,7 +106,7 @@ Nothing false was reported in any of these runs. A hole counts if its key is at 
 - **Invented tables,** 20 of them in five layouts, among them shops that open late, close on Sundays or all miss one day: 377 holes, 377 reported, none false (`cargo score --every shops`).
 - **Promises on tables that stand close to every limit.** In 5,500 small invented tables, 84,761 rows were promised to be noticed and 22,437 to be rebuilt, and 13,088 whole steps to be noticed. Each was deleted, and every promise was kept. An earlier version broke 11: it had forgotten how many steps only the rhythm demands once they were over their limit. To repeat it: `FROM=7000000 TABLES=5500 cargo test --release --lib a_promise_about -- --nocapture`.
 - **Totals,** four invented tables (`cargo score --every shop-totals`): see [`score/results.txt`](../score/results.txt). Every row that the audit promises to rebuild is rebuilt in every cell.
-- **Ordinary tables,** 4,999 public CSV files up to 1.5 MB: 4,407 are read as tables, 505 have a grid, and in 36 nor says that rows are missing (`cargo score --ordinary LIST`). Each of the 36 was then judged by a second agent that had not read how nor works, with the table and its description at hand. In 26 the rows are really absent, and a reader would want to know. In 9 they are absent, but perhaps were never promised. One is wrong. Counting all ten, that is 1 file in 500. The totals rule fired in none, so its evidence is invented data only.
+- **Ordinary tables,** 4,999 public CSV files up to 1.5 MB: 4,408 are read as tables, 505 have a grid, and in 36 nor says that rows are missing (`cargo score --ordinary LIST`). Each of the 36 was then judged by a second agent that had not read how nor works, with the table and its description at hand. In 26 the rows are really absent, and a reader would want to know. In 9 they are absent, but perhaps were never promised. One is wrong. Counting all ten, that is 1 file in 500. The totals rule fired in none, so its evidence is invented data only.
 
 | File | Verdict | Why |
 |---|---|---|

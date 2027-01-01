@@ -194,7 +194,7 @@ impl Findings<'_> {
     /// ignoring it did nothing.
     pub fn ignored(&self, code: &str) -> bool {
         if let Some(sheet) = &self.table {
-            return sheet.ignored.iter().any(|(known, _)| known == code);
+            return sheet.ignored.iter().any(|(known, ..)| known == code);
         }
         match self.compared() {
             Some((_, lines)) => lines.ignored.iter().any(|(known, _)| known == code),

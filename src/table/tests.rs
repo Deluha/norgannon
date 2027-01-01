@@ -281,6 +281,15 @@ fn promises_that_were_broken_once() {
     }
     all.push(("ships", ships));
 
+    // The same, but too long to be made here.
+    macro_rules! files {
+        ($($name:literal)*) => {
+            $(all.push(($name, include_str!(concat!("../../tests/tables/", $name)).into()));)*
+        };
+    }
+    files!("quarters.csv" "wrong-quarter.csv" "no-total.csv" "half-the-shops.csv");
+    files!("odd-rows.csv" "opens-late.csv" "code-and-name.csv");
+
     for (name, file) in all {
         let (tried, broken) = try_all(&file);
         assert!(broken.is_empty(), "{name}: {broken:?}");

@@ -270,12 +270,12 @@ Missing: 4 rows
 The number on the left is the line number in the file, header included. Only the first hole is shown between its neighbours. The others follow as `Also:`, one line for each key and stretch of time, or for each day if that takes fewer lines, at most ten, then `and 13 more places: nor sales.csv --why jgzn`, which lists them all. The rules are in [tables.md](tables.md).
 
 - If rows could vanish for other reasons than being the first or the last, up to three reasons stand under `vanish`, each with its number of rows.
-- Below the second line: `16 rows not read: wrong number of cells, line 5475, ...`. Without a grid the next line is `No grid found: no column has a row for nearly every step of another.`, followed by the dates that nor cannot read, if there are any.
+- Below the first line: `16 rows not read: wrong number of cells, line 5475, ...`. Without a grid the next line is `No grid found: no column has a row for nearly every step of another.`, followed by the dates that nor cannot read, if there are any.
 - `Most at once: 2012-10-29, 23 of 24 judged.` if a quarter of the keys, and at least three, lack a row at the same step.
 - Steps that nobody has, if they are too many to be called missing, are one unusual report: `Unusual: no site has a row for 240 days, in 2 stretches`, and then at most ten stretches.
 - A gap in running numbers is one line: `Unusual: id skips 5 numbers: 10, 41, 58, 66, 71`.
-- A total that does not match is a report of its own, unless one missing row explains it. Then that row is shown with its numbers.
-- At the end: keys that stopped before the last step are `Not counted`, and keys with too many holes or too few rows are `Not judged`. Both are named, five at most.
+- A total that does not match is a report of its own, unless one missing row explains it. Then that row is shown with its numbers, and for a row under `Also:` they stand in a line of their own.
+- At the end: keys that stopped before the last step are `Not counted`, and keys with too many holes or too few rows are `Not judged`. Both are named: up to six, and of more the first five and how many more.
 - There is no advice about running numbers, and `More on one of these` is left out.
 
 ## 7. When there is little to say
@@ -414,7 +414,7 @@ With `--audit --json` there is more, for the page and the scorer:
 
 **For a CSV:**
 
-- `lines` counts every line of the file, `one_line` only the rows. `vanish_kinds` is empty, and there is no `held_by`. `from` and `to` are the first and the last step of the grid, if they are dates or months. `missing` and `count` are numbers of rows. So is `lines` under `ignored`, which also counts what was only unusual.
+- `lines` counts every line of the file, `one_line` only the rows. `vanish_kinds` is empty, and there is no `held_by`. `from` and `to` are the first and the last step of the grid, if they are dates or months. `missing` and `count` are numbers of rows. So is `lines` under `ignored`, which also counts what was only unusual. For steps that nobody has, and for running numbers, all three count steps and numbers.
 - `table` has the names of the `columns`, `header` (always true), the `separator`, the number of `rows`, the lines that were `not_read`, and under `vanish` each reason why rows could vanish, with how many. `grid` is `null` or has the names of its `key` columns and its `step` column, `every` (`day`, `week`, `hour`, `minute`, `month` or `null`), `one_row` (false if several rows may share a key and a step), the number of `keys` and `steps`, the keys that are `not_judged`, and those that `stopped` before the end, each with its `last` step.
 - Each report also has `by`: the numbers, from 1, of the columns that say which row is meant, the key first and then the step. It is empty for a total that does not match.
 - Each entry of `absent` also has `cells`, one for each column: its text without quotes, or `null` if nor does not know it. `text` and `parts` are the same row as a line of the file. `time` is `null`.
@@ -451,7 +451,7 @@ Everything nor writes is plain ASCII. On a terminal, lines with text from the fi
 
 ## 12. Deciding what the file is
 
-- **CSV** if, after leaving out lines at the top that begin with `#`, at least 99 of the first 100 records split into the same two or more columns on comma, tab or semicolon, and the first record looks like names: no cell in it is a number or a date, and at most the first is empty, as in tables exported with a row number. Many logs have one comma in each line, so the first record must not look like a line of a log either: no cell of it begins with `{` or `[`, holds a time of day or an `=`, or equals the cells below it in most records but for the numbers. And a comma between the seconds and their parts, as in `14:19:16,601 INFO`, is no separator. Otherwise a log. A CSV without a header is therefore read as a log. In a file of 20 to 99 records, one may be odd as well, and in a shorter one none. There must be at least two. The first output line shows the result: `sales.csv  4,412 rows, 4 columns` or `checkout.log  2,229 lines, ...`. `--lines` reads any file as a log.
+- **CSV** if, after leaving out lines at the top that begin with `#`, at least 99 of the first 100 records split into the same two or more columns on comma, tab or semicolon, and the first record looks like names: no cell in it is a number or a date, and at most the first is empty, as in tables exported with a row number. Many logs have one comma in each line, so the first record must not look like a line of a log either: no cell of it begins with `{`, with a bracket that text follows, or with a pair such as `level=info`; none holds a time of day; and none equals the cells below it in most records but for the numbers. And a comma between the seconds and their parts, as in `14:19:16,601 INFO`, is no separator. Otherwise a log. A CSV without a header is therefore read as a log. In a file of 20 to 99 records, one may be odd as well, and in a shorter one none. There must be at least two. The first output line shows the result: `sales.csv  4,412 rows, 4 columns` or `checkout.log  2,229 lines, ...`. `--lines` reads any file as a log.
 - **No times:** use line order alone and print `no times`.
 - **Colour codes** in CI logs are removed before learning.
 - **Standard input** is read when there is no FILE and it is not a terminal. If it is a terminal, print the help on standard error and exit with 2. With `--like` it must be written as `-`, because in CI standard input is often not a terminal and guessing would hang.
