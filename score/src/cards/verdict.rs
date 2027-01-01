@@ -157,12 +157,12 @@ fn read_key(key: &str) -> Option<Key> {
     let cards = key["cards"].as_array()?.iter().enumerate().map(|(at, of)| {
         let name = text(of, "text")?;
         let word = text(of, "source")?;
-        Some(KnownCard {
+        let card = KnownCard {
             text: texts.iter().position(|text| text.0 == name)?,
             source: sources.into_iter().find(|source| source.word() == word)?,
             missing: text(of, "label")? == "missing",
-        })
-        .filter(|_| number(of, "card") == Some(at + 1))
+        };
+        (number(of, "card") == Some(at + 1)).then_some(card)
     });
     let cards = cards.collect::<Option<_>>()?;
     Some(Key { round: text(&key, "round")?, texts, cards })
