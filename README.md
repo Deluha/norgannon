@@ -105,7 +105,22 @@ If every store has a row for nearly every day, then a store without a row on one
 
 ```
 $ nor sales.csv
-sales.csv
+sales.csv  4,412 rows, 4 columns
+One row per store per day: 48 stores, 92 days, 99.9% full.
+
+If any one row were deleted:
+  rebuild    0%      0 rows  nor would put it back
+  notice    98%  4,316 rows  nor would know it was gone, not all it said
+  vanish     2%     96 rows  nor would never know: the first and the last row of each store
+If every row of one day were deleted, nor would notice 98% (90 of 92 tried)
+If every row of one store were deleted, nor would notice 0% (0 of 48 tried)
+
+Missing: 4 rows
+  1447  2026-10-01,106,336,8903.71
+     ?  2026-10-01,107,{?},{?}
+  1448  2026-10-01,108,330,11282.65
+        Why: 48 stores each have a row for nearly all 92 days: 4,412 of 4,416. [jgzn]
+        Also: store 131, 2026-11-14 to 2026-11-16   (3 rows)
 ```
 
 - **On real tables,** the calendar knows which days are absent. In ten years of 46 weather stations in Vermont, 2,004 rows were missing from the 38 stations that are at least 90% full. nor named exactly those, and nothing else (`score/files/fetch_tables.sh OUT`, then `cargo score --calendar OUT/vermont.csv:station:date:1`).
