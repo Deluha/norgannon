@@ -210,18 +210,20 @@ On the scoreboard the cheat reads a file as a table only if nor does, so both lo
 | `drift` | A habit that holds for half the file and then stops |
 | `renamed` | A real file with every word swapped for a made-up one of the same length, in the same small and capital letters. The times stay as they are. A UUID, or anything else with a digit in it, is a value and no word: its letters are swapped one by one, and hexadecimal ones for hexadecimal ones, so that it stays what it is |
 
-**Tables.** The first three are committed, the others are made at run time from fixed seeds. They stand below the logs, in a block of their own.
+**Tables.** The first five are committed, the others are made at run time from fixed seeds. They stand below the logs, in a block of their own.
 
 | Name | What it tests |
 |---|---|
 | `sales` | `examples/sales.csv`. Exactly 4 missing rows |
 | `weather` | 18 weather stations in Vermont in 2023. By the calendar, 63 rows are missing from the 16 stations that are at least 90% full |
 | `rivers` | 18 river gauges in New Jersey in 1977. Six start in the course of the year. No row is missing |
+| `bikes` | Bike hire in Washington by the hour, July to December 2012. By the calendar 40 hours are missing, 36 of them during Hurricane Sandy |
+| `gauges` | 11 river gauges in Alaska, 2021 to 2023. Four measure nothing in winter, which is 1,521 days in all: nor must not list those. By the calendar 96 days are missing from the seven gauges that are at least 90% full |
 | `shops` | 12 shops by 120 days, about 1% of the rows taken out. Five layouts, four tables of each: plain, one shop opens later, closed on Sundays, one bad day for eight shops, and a day on which nobody has a row. 377 rows are missing from all 20 together, and nothing is unusual. A shop's first and last row cannot be missed |
 | `shop-totals` | Four complete tables of 12 shops and 30 days, with a total after each day and a grand total. Nothing is missing |
 | `small-tables` | 120 tables of about 25 to 200 rows, each from its own seed. Three to nine keys, steps of six forms, one or two key columns, holes, rows that stand there twice, keys that come, go or are irregular, totals, running numbers, quotes and three separators. Here limits are near, and a promise breaks most easily. Nobody says how many rows are missing |
 
-A real table goes into `score/files/NAME.csv`, with its source in `SOURCES.md` and a line in `FILES` of `score/src/corpus/tables.rs`. `score/files/fetch_tables.sh` cuts the two that are there out of their sources anew. The third, bike hire, waits until somebody can reach UCI: see the sources below.
+A real table goes into `score/files/NAME.csv`, with its source in `SOURCES.md` and a line in `FILES` of `score/src/corpus/tables.rs`. `score/files/fetch_tables.sh` cuts the four that are there out of their sources anew. It also writes the whole tables that they are parts of, which `--calendar` can check.
 
 **Recorded by us, and complete.** [`score/files/`](../score/files/) holds five logs that real programs wrote on our machine: PostgreSQL, Redis, a second Redis that copies it, PHP's web server and git. Nothing was deleted from them. So here, and nowhere else among the real logs, a report on the untouched file is known to be false. `record.sh`, beside them, records such logs anew.
 
@@ -231,9 +233,9 @@ A real table goes into `score/files/NAME.csv`, with its source in `SOURCES.md` a
 
 | Source | Licence found on the page | Use |
 |---|---|---|
-| [UCI Bike Sharing](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset), `hour.csv` | CC BY 4.0 | 165 hours are really missing from 17,544, most of them during Hurricane Sandy or in the small hours. **Not committed yet:** in session 6 the network refused UCI, and with it the page that states the licence |
+| [UCI Bike Sharing](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset), `hour.csv` | CC BY 4.0 | 165 hours are really missing from 17,544, most of them during Hurricane Sandy or in the small hours. `bikes.csv` is the second half of 2012 |
 | [NOAA GHCN-Daily](https://registry.opendata.aws/noaa-ghcn/) | CC0; credit requested | Weather stations with real gaps, checked against the calendar. `weather.csv` is a part of it |
-| [USGS daily streamflow](https://waterservices.usgs.gov/nwis/dv/) | US public domain | 113 sites in Alaska, 28 with long seasonal gaps. nor must not print thousands of rows. **Not committed yet:** in session 6 the network refused this service. `rivers.csv` has gauges without such gaps, from a package of the USGS, and `tests/tables.rs` has invented ones with them |
+| [USGS daily streamflow](https://waterservices.usgs.gov/nwis/dv/) | US public domain | 116 gauges in Alaska in 2021 to 2023, 17 of them silent for 60 days or more at a time. nor must not print thousands of rows. `gauges.csv` has eleven of them. `rivers.csv` has gauges without such gaps, from a package of the USGS |
 | [Web Server Log Dataset](https://zenodo.org/records/20001206) | MIT, by its licence field | A real `auth.log`. **Search it for personal data before committing anything** |
 | [AttackMate Robotdog](https://zenodo.org/records/18482763) | CC BY 4.0 | A trap: 4,586 of its 6,183 serial numbers are absent, most likely filtered out on purpose |
 | [Online Shop Server Logs](https://zenodo.org/records/18895701) | CC BY 4.0 | Mostly independent requests. Near silence is right |
