@@ -166,9 +166,11 @@ struct Pairs {
 struct Near {
     /// How many groups have a line of the kind.
     groups: u32,
-    /// The groups that were looked at, with the places of the first and the last line of the kind.
-    sampled: Map<u32, (u32, u32)>,
-    tallies: Map<Kind, Tally>,
+    /// The groups that were looked at, sorted, with the places of the first and the last line of the
+    /// kind.
+    sampled: Vec<(u32, (u32, u32))>,
+    /// Sorted by their kind.
+    tallies: Vec<(Kind, Tally)>,
     /// The slots that this source may know.
     helps: Vec<bool>,
 }
@@ -397,7 +399,7 @@ impl Sources {
         for (group, mine) in
             core::iter::once((gap.group, None)).chain(mine_in.map(|(group, at)| (group, Some(at))))
         {
-            let Some(&(first, last)) = near.sampled.get(&group) else { continue };
+            let Some(&(first, last)) = find(&near.sampled, group) else { continue };
             for at in ends_of(first, last) {
                 look(group, at, row_at(group, at), None, &mut gone);
             }
@@ -431,7 +433,7 @@ impl Sources {
         let known = draft.guesses.clone();
         let mut change = Change::default();
         for (k, line) in here {
-            let Some(tally) = near.tallies.get(&k) else { continue };
+            let Some(tally) = find(&near.tallies, k) else { continue };
             for (list, all) in [(&mut change.gone, &gone), (&mut change.new, &new)] {
                 list.clear();
                 list.extend(all.iter().filter(|x| x.0 == k).map(|x| x.1));
@@ -455,7 +457,7 @@ impl Sources {
         let of_groups = || places.chunk_by(|a, b| a.0 == b.0);
         let groups = of_groups().count() as u32;
         let mask = (1u64 << level(groups)) - 1;
-        let mut sampled: Map<u32, (u32, u32)> = self.seed.map();
+        let mut sampled = Vec::new();
         let mut found: Vec<Nearest> = Vec::new();
         for of_group in of_groups() {
             let group = of_group[0].0;
@@ -466,7 +468,7 @@ impl Sources {
             }
             let lines = table.lines(about);
             let ends = (of_group[0].1, of_group[of_group.len() - 1].1);
-            sampled.insert(group, ends);
+            sampled.push((group, ends));
             for at in ends_of(ends.0, ends.1) {
                 let row = lines[at as usize];
                 self.search += 1;
@@ -483,7 +485,7 @@ impl Sources {
             }
         }
         found.order();
-        let mut tallies: Map<Kind, Tally> = self.seed.map();
+        let mut tallies = Vec::new();
         let mut helps = vec![false; model.kinds.slots(model.kinds.lines_of(kind)[0]).len()];
         for of_kind in found.chunk_by(|a, b| a.0 == b.0) {
             let examples = of_kind.iter().map(|x| x.1).collect();
@@ -494,7 +496,7 @@ impl Sources {
                     habits.iter().for_each(|habit| helps[habit.y as usize] = true);
                 }
             }
-            tallies.insert(of_kind[0].0, tally);
+            tallies.push((of_kind[0].0, tally));
         }
         Near { groups, sampled, tallies, helps }
     }
@@ -515,6 +517,11 @@ fn place_near(lines: &[u32], near: usize, line: u32) -> usize {
         step *= 2;
     }
     from + lines[from..to].partition_point(|&other| other < line)
+}
+
+/// What goes with this number in a sorted list.
+fn find<T>(all: &[(u32, T)], number: u32) -> Option<&T> {
+    all.binary_search_by_key(&number, |x| x.0).ok().map(|at| &all[at].1)
 }
 
 /// One in 2 to the power of this many groups is looked at.

@@ -10,10 +10,9 @@ use core::cmp::Ordering;
 use known::Known;
 
 use crate::groups::ANY;
-use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds, Part};
 use crate::rebuild::{Blank, Sources};
-use crate::recount::Recount;
+use crate::recount::{Recount, is_at_limit};
 use crate::rules::guards::{Guards, Packed};
 use crate::rules::neighbours::Guard;
 use crate::rules::rhythm::{Counted, Rhythms};
@@ -97,13 +96,10 @@ fn about_all(
     heard: &Heard,
     is_ignored: impl Fn(&Ghost) -> bool,
     habits: &mut Vec<Reason>,
-    seed: Seed,
 ) -> Vec<Option<About>> {
-    let &Heard { guards, accounts, recount, .. } = heard;
+    let &Heard { guards, accounts, .. } = heard;
     let mut first: Vec<(usize, Guard)> = Vec::new();
     let mut out: Vec<Option<About>> = vec![None; guards.commons()];
-    let mut at_limit: Map<Rule, bool> = seed.map();
-    at_limit.extend(recount.keys().map(|(rule, _)| (*rule, true)));
     for packed in guards.iter() {
         let at = guards.common_id(packed);
         if out[at].is_some() {
@@ -121,7 +117,7 @@ fn about_all(
             account: account.unwrap_or_default(),
             is_loud: account.is_some_and(|a| a.might_afford(rule.family)),
             is_ignored: is_ignored(ghost),
-            is_recounted: at_limit.contains_key(&rule),
+            is_recounted: account.is_some_and(|account| is_at_limit(&rule, &account)),
             gaps: *gaps,
             rivals: ghost.others().filter_map(ghosts_of).map(|a| a.ghosts).sum(),
             voice: 0,
@@ -232,7 +228,7 @@ pub fn promises(
     let seed = sources.seed;
     let &Heard { rhythms, guards, accounts, missing, held_back, recount, letters } = heard;
     let mut habits = Vec::new();
-    let about = about_all(heard, is_ignored, &mut habits, seed);
+    let about = about_all(heard, is_ignored, &mut habits);
     let about = |packed: &Packed| about[guards.common_id(packed)].as_ref();
     let mut out = vec![Promise::Vanish; model.kinds.lines() as usize];
     // So that it never has to move: while a list grows, it takes the room of two.
@@ -296,9 +292,9 @@ pub fn promises(
                 is_named && other.rule == Rule { expects: other.kind(), ..ghost.rule }
             };
             let speaks = || {
-                let is_known = about.is_recounted.then(|| recount.get(&(ghost.rule, line)));
+                let is_known = about.is_recounted.then(|| recount.get(ghost.rule, line));
                 if let Some(speaks) = is_known.flatten() {
-                    return *speaks;
+                    return speaks;
                 }
                 let more = about.rivals + guard.gaps + released().filter(is_mine).count() as u32;
                 let is_rhythm = ghost.rule.family.is_rhythm();

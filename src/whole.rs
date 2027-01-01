@@ -274,9 +274,9 @@ fn is_heard(
     ghosts.extend(nearby.iter().filter(|ghost| whole(ghost)));
     let keep = settle(&ghosts, &model.kinds, seed);
     // Asked once for each grouping, because it looks at every line that goes.
-    let mut survives: Map<u32, bool> = seed.map();
+    let mut survives: Vec<Option<bool>> = vec![None; model.groups.all.len()];
     let mut survives = |grouping: u32| {
-        *survives.entry(grouping).or_insert_with(|| {
+        *survives[grouping as usize].get_or_insert_with(|| {
             let groups = touched.iter().filter(|x| x.0 == grouping).map(|x| x.1);
             let groups: Vec<u32> = groups.collect();
             let table = &model.groups.all[grouping as usize];
