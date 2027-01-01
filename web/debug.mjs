@@ -328,8 +328,8 @@ async function test(name, browser, folder) {
       if (reasons.length && !before.isHeld) wrong.push(`line ${at + 1}: no line is shown as holding it`);
       await page.mouse.down();
       await page.mouse.up();
-      if (await page.evaluate(() => document.querySelector('#say p').innerText.startsWith('Remove this'))) console.log('LOST', at + 1, JSON.stringify(await page.evaluate(() => EV.slice(-16))));
       if (!await settled(page)) wrong.push(`line ${at + 1}: nothing came of the click`);
+      if (await page.evaluate(() => document.querySelector('#say p').innerText.startsWith('Remove this'))) console.log('LOST', at + 1, JSON.stringify(await page.evaluate(() => EV.slice(-16))));
       const now = await see(page);
       const result = judge(base, at, now);
       wrong.push(...result.wrong);
