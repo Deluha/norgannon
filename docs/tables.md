@@ -89,19 +89,22 @@ Then the two group numbers: every row of one step deleted, and every row of one 
 
 ## 5. What was measured
 
-With the real engine, in session 6. Every missing row it reports was checked against a calendar that knows nothing of nor, and then rows were really deleted. The command is `cargo score --calendar FILE:KEY:STEP:EVERY`, such as `vermont.csv:station:date:1`.
+With the real engine, in session 6, and the rows about gauges and the quarter of a year of bike hire in session 9. Every missing row it reports was checked against a calendar that knows nothing of nor, and then rows were really deleted. The command is `cargo score --calendar FILE:KEY:STEP:EVERY`, such as `vermont.csv:station:date:1`.
 
 | File | Rows | Grid | Holes in truth | Reported | More rows deleted at once, and reported | Promises kept |
 |---|---|---|---|---|---|---|
 | Weather stations, Vermont | 109,017 | station by day | 2,004 | 2,004, all true | 300 of 300 | 200 of 200 |
 | Weather stations, Australia | 39,310 | station by day | 765 | 765, all true | 300 of 300 | 200 of 200 |
 | Bike hire by the hour | 17,379 | hour by day | 165 | 165, all true | 299 of 300 | 200 of 200 |
+| Bike hire, October to December 2012 (`bikes.csv`) | 2,168 | hour by day | 40 | 40, all true | 89 of 104 | 200 of 200 |
+| River gauges, Alaska | 108,716 | gauge by day | 212 | 212, all true | 300 of 300 | 200 of 200 |
+| Six of them (`gauges.csv`) | 5,094 | gauge by day | 96 | 96, all true | 164 of 164 | 200 of 200 |
 | US elections by state | 1,097 | state by year | 2 | 2, all true | 28 of 53 | 200 of 200 |
 | Melbourne temperatures | 3,650 | one row per day | 2 | 2, all true | 0 of 182 | 200 of 200 |
 
-Nothing false was reported in any of these runs. A hole counts if its key is at least 90% full. The election file loses so many because deleting 5% of its rows pushes states under that limit.
+Nothing false was reported in any of these runs. A hole counts if its key is at least 90% full. Seventeen gauges in Alaska are silent for 60 days or more at a time, most of them every winter. Their 6,047 days without a value are in no count here, and nor does not list them. The election file loses so many because deleting 5% of its rows pushes states under that limit.
 
-`score/files/fetch_tables.sh` downloads the weather stations. The bike hire file was a copy on GitHub, the same to the byte in five repositories: the page of UCI could not be reached. So that copy was only measured, and is not in this repository. The last two are in the collections named below.
+`score/files/fetch_tables.sh` downloads the weather stations, the bike hire file and the gauges. The bike hire file of session 6 was a copy on GitHub. In session 9 UCI could be reached, and its file is the same to the byte. The last two are in the collections named below.
 
 - **Invented tables,** 20 of them in five layouts, among them shops that open late, close on Sundays or all miss one day: 377 holes, 377 reported, none false (`cargo score --every shops`).
 - **Promises on tables that stand close to every limit.** In 5,500 small invented tables, 74,516 rows were promised to be noticed and 22,437 to be rebuilt, and 13,088 whole steps to be noticed. Each was deleted, and every promise was kept. An earlier version broke 11: it had forgotten how many steps only the rhythm demands once they were over their limit. To repeat it: `FROM=7000000 TABLES=5500 cargo test --release --lib a_promise_about -- --nocapture`.

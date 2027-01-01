@@ -207,6 +207,17 @@ impl Board {
                 all.reduce(if column.high_is_bad { f64::max } else { f64::min })
             }));
         }
+        // Logs that are measured by themselves, such as those of the unseen test.
+        if five.is_empty() && shown.len() > 1 && logs().count() == 0 {
+            let all = |column: &Column| -> Vec<Option<f64>> {
+                shown.iter().map(|(_, e)| percent((column.share)(&e.counts))).collect()
+            };
+            rows.push(summary(format!("average of these {}", shown.len()), &|c| average(&all(c))));
+            rows.push(summary("worst of these".into(), &|column| {
+                let worse = if column.high_is_bad { f64::max } else { f64::min };
+                all(column).into_iter().flatten().reduce(worse)
+            }));
+        }
         layout(out, &rows);
         out.push('\n');
     }

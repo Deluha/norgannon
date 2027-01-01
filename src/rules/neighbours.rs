@@ -4,14 +4,16 @@
 //! The same sums serve for a gap and for a line that is there: each is judged as if the missing
 //! line stood in its place. That is what makes a promise hold.
 
+use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
 
+use super::guards::{Guards, Packed};
 use super::{
-    Accounts, Family, Fraction, Gap, Ghost, Gone, Model, Placed, Reasons, Rule, are_sisters,
-    is_gone,
+    Account, Accounts, Family, Fraction, Gap, Ghost, Gone, Key, Lookup, Model, Placed, Reasons,
+    Rule, are_sisters, is_gone,
 };
-use crate::groups::{END, Grouping, Hole, NONE, START};
+use crate::groups::{END, Group, Grouping, Hole, NONE, Place, START};
 use crate::hash::{Map, Seed};
 use crate::kinds::Kind;
 use crate::settings::*;
@@ -32,6 +34,16 @@ struct Spot {
 impl Spot {
     fn key(self) -> [Kind; 3] {
         [self.before, self.a, self.b]
+    }
+
+    /// The same as a key of a `Lookup`.
+    fn whole(self) -> Key {
+        self.with(NONE)
+    }
+
+    /// One more number, for a `Lookup` that holds several things about one spot.
+    fn with(self, more: u32) -> Key {
+        Key([self.grouping, self.before, self.a, self.b, more, NONE])
     }
 }
 
@@ -77,7 +89,7 @@ enum Excuse {
 }
 
 /// What a loss changes for all kinds alike.
-#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy)]
 enum Tone {
     Plain,
     /// One kind falls behind, so all others have a vote more.
@@ -203,7 +215,31 @@ impl Counted<'_> {
 
 /// How often each kind of spot has a ghost now. A rule that has found something true must not go
 /// silent because of it, so these are put back before counting what it guards.
-type Suspects = Map<Spot, u32>;
+type Suspects = Lookup;
+
+/// What a rule would say about any line with the same kinds around it, if nothing explains the gap.
+#[derive(Clone, Copy)]
+struct Saying {
+    /// The number in `Guards` of all that such guards have in common.
+    common: u32,
+    expects: Kind,
+    firm: bool,
+    /// Still firm if the line stands in another group of the grouping as well, which then changes too.
+    firm_twice: bool,
+}
+
+// So `Guard::kin` may be 0 for these rules.
+const _: () = assert!(2 * KIN < SPARE_GUARDS as usize);
+
+/// What several rules would say about one line.
+type Sayings = [Option<Saying>; 3];
+
+/// Under these the other two lists are found in `places`. A poll stands under its `Tone`.
+const FREQUENT: u32 = 10;
+const STRONGEST: u32 = 11;
+
+/// Stands for `Sayings` without any.
+const SILENCE: u32 = u32::MAX;
 
 /// What a rule would say if this line were gone, and what else the loss would change.
 #[derive(Clone, Copy)]
@@ -220,7 +256,9 @@ pub struct Guard {
     pub firm: bool,
     /// Gaps that the rule would then see.
     pub gaps: u32,
-    /// Lines beside it that the rule guards too, and perhaps not any more.
+    /// Lines beside it that a rhythm guards too, and perhaps not any more. For the other rules these are
+    /// `2 * KIN` at most, fewer than the SPARE_GUARDS that are taken from them in any case, so nobody
+    /// counts them.
     pub kin: u32,
 }
 
@@ -232,15 +270,22 @@ pub struct Neighbours<'m> {
     /// Answers already worked out, because the same neighbours come again and again.
     known: Map<(Spot, Loss, Excuse), Option<Best>>,
     /// Spots where nothing can have the odds, whichever line is lost. Most spots in a busy file are.
-    hopeless: Map<Spot, bool>,
-    /// For a spot with very many kinds: how often the most frequent one comes after `a`, and which
-    /// part of all lines of a kind stand before `b` at most.
-    best_after: Map<(u32, Kind), u64>,
-    best_before: Map<(u32, Kind), Fraction>,
+    hopeless: Lookup,
+    /// Is there nothing to say about a gap between these, however the lines around it look? 1 or 0.
+    quiet: Lookup,
+    /// What would be said about a line between the two beside it, and by the rule that looks at more of
+    /// them. The numbers of `sayings`, or SILENCE.
+    said: Lookup,
+    sayings: Vec<Sayings>,
     votes: Vec<Vote>,
-    polls: Map<(Spot, Tone), Poll>,
-    /// What came most often after a kind, or before it. Each with how often, the most frequent first.
-    frequent: Map<Spot, Vec<(u32, Kind)>>,
+    /// Where in the lists below the answer for a spot stands.
+    places: Lookup,
+    polls: Vec<Poll>,
+    /// What came most often after a kind, or before it, the most frequent first.
+    frequent: Vec<Vec<(u32, Kind)>>,
+    /// For a spot with very many kinds: how often the most frequent one comes after `a`, or which part
+    /// of all lines of a kind stand before `b` at most.
+    strongest: Vec<Fraction>,
     /// Lines placed into a gap after another one.
     placed: Vec<Placed>,
     /// Ghosts that would appear where another kind took the lead.
@@ -287,11 +332,14 @@ impl<'m> Neighbours<'m> {
             suspects: seed.map(),
             known: seed.map(),
             hopeless: seed.map(),
-            best_after: seed.map(),
-            best_before: seed.map(),
+            quiet: seed.map(),
+            said: seed.map(),
+            sayings: Vec::new(),
             votes: Vec::new(),
-            polls: seed.map(),
-            frequent: seed.map(),
+            places: seed.map(),
+            polls: Vec::new(),
+            frequent: Vec::new(),
+            strongest: Vec::new(),
             placed: Vec::new(),
             close: Vec::new(),
             nearly: Vec::new(),
@@ -304,13 +352,14 @@ impl<'m> Neighbours<'m> {
     /// To be called after `guards`.
     pub fn held_back(&mut self) -> Vec<(u32, Ghost)> {
         self.held_back.order_stably_by_key(|(line, _)| *line);
+        self.held_back.shrink_to_fit();
         core::mem::take(&mut self.held_back)
     }
 
     /// The ghosts in one gap that several lost lines have left.
     pub fn missing_in(&mut self, grouping: u32, group: u32, hole: &Hole) -> Vec<Ghost> {
         let gap = self.gap(grouping, group, hole.left, hole.right);
-        let found = self.judge(&gap, hole.at, hole.before, hole.ends, None);
+        let found = self.judge(&gap, hole.at, hole.before, hole.ends);
         let found: Vec<Ghost> = found.into_iter().flatten().map(|(_, ghost)| ghost).collect();
         self.place_more(&gap, hole.at, [hole.ends[1], hole.ends[2]], &found);
         found
@@ -328,66 +377,83 @@ impl<'m> Neighbours<'m> {
         for (grouping, table) in (0..).zip(&model.groups.all) {
             for (group, about) in (0..).zip(&table.groups) {
                 let lines = table.lines(about);
-                let sequence = table.sequence(about, &model.kinds);
+                let kind = in_order(table, about);
+                model.ask(FAMILIES.len() * (lines.len() + 1));
                 for at in 0..=lines.len() {
+                    let z = at.checked_sub(1).map_or(NONE, &kind);
+                    let ends = [z, kind(at), kind(at + 1)];
+                    if self.is_quiet(grouping, ends) {
+                        continue;
+                    }
                     let (left, right) = (at.checked_sub(1).map(|i| lines[i]), lines.get(at));
                     let gap = self.gap(grouping, group, left, right.copied());
                     let before = at.checked_sub(2).map(|i| lines[i]);
-                    let z = at.checked_sub(1).map_or(NONE, |i| sequence[i]);
-                    let ends = [z, sequence[at], sequence[at + 1]];
                     let first = out.len();
-                    for (spot, ghost) in self.judge(&gap, at, before, ends, None).iter().flatten() {
-                        *self.suspects.entry(*spot).or_default() += 1;
+                    for (spot, ghost) in self.judge(&gap, at, before, ends).iter().flatten() {
+                        *self.suspects.entry(spot.whole()).or_default() += 1;
                         out.push(*ghost);
                     }
-                    self.place_more(&gap, at, [sequence[at], sequence[at + 1]], &out[first..]);
+                    self.place_more(&gap, at, [ends[1], ends[2]], &out[first..]);
                     self.find_close(&gap, at, ends);
                 }
-                let [start, end] = table.nearly_known(about);
-                let last = lines.len();
-                if let Some(start) = start {
-                    let gap = self.gap(grouping, group, None, Some(lines[0]));
-                    self.nearly(&gap, 0, [NONE, start, sequence[1]]);
-                }
-                if let Some(end) = end {
-                    let gap = self.gap(grouping, group, Some(lines[last - 1]), None);
-                    self.nearly(&gap, last, [sequence[last - 1], sequence[last], end]);
+                for end in table.nearly_known(about).into_iter().flatten() {
+                    let found = self.judge_end(grouping, group, end);
+                    self.nearly.extend(found.iter().flatten().map(|(_, ghost)| ghost.rule));
                 }
             }
         }
+        self.quiet = Map::with_hasher(*self.quiet.hasher());
         out
+    }
+
+    /// Will no rule say anything about a gap between these kinds, whichever lines they are? So it is
+    /// nearly everywhere, because what usually follows a line does follow it.
+    fn is_quiet(&mut self, grouping: u32, [z, a, b]: [Kind; 3]) -> bool {
+        if a == NONE || b == NONE {
+            return true;
+        }
+        let key = Key([grouping, z, a, b, NONE, NONE]);
+        if let Some(known) = self.quiet.get(&key) {
+            return *known == 1;
+        }
+        let is_quiet = FAMILIES.into_iter().all(|family| {
+            // What `place_more` asks first is asked here as well.
+            let Some(spot) = spot_of(family, grouping, [z, a, b]) else { return true };
+            self.expected(family, spot, [a, b], NO_LOSS).is_none()
+                && self.second(family, spot, [a, b]).is_none()
+        });
+        self.quiet.insert(key, u32::from(is_quiet));
+        is_quiet
     }
 
     /// Where the votes for a gap are close, the loss of a line somewhere else can change which kind
     /// leads, and the rule for the other kind may then complain. And where the odds are just too low,
     /// the loss of one exception, or one more vote, can make them good enough.
     fn find_close(&mut self, gap: &Gap, at: usize, ends: [Kind; 3]) {
-        if ends[1] == NONE || ends[2] == NONE {
-            return;
-        }
         for family in FAMILIES {
-            let spot = spot_of(family, gap.grouping, ends);
-            if family == Family::BetweenAfterTwo && spot.before == NONE {
-                continue;
-            }
-            let second = match self.best(spot, NO_LOSS, Excuse::Given) {
-                None => self.best(spot, Loss { ahead: true, ..NO_LOSS }, Excuse::Eased),
-                Some(best) if best.others[0] == NONE && best.share.is_sure() => None,
-                Some(best) => {
-                    let behind = Loss { behind: best.kind, ..NO_LOSS };
-                    let second = self.best(spot, behind, Excuse::Given);
-                    second.filter(|second| second.kind != best.kind)
-                }
-            };
-            let Some(second) = second else { continue };
-            let ends = [ends[1], ends[2]];
-            if self.is_due(family, gap, second.kind, ends, NO_LOSS, self.gone)
+            let Some(spot) = spot_of(family, gap.grouping, ends) else { continue };
+            let Some(second) = self.second(family, spot, [ends[1], ends[2]]) else { continue };
+            if self.goes_on(family, gap, self.gone)
                 && self.explain(gap, at, spot, second.kind, NO_LOSS, self.gone)
                     == Reasons::default()
             {
-                self.close.push(self.ghost(family, gap, spot, &second));
+                self.close.push(self.ghost(family, *gap, spot, &second));
             }
         }
+    }
+
+    /// The kind that would then be expected.
+    fn second(&mut self, family: Family, spot: Spot, ends: [Kind; 2]) -> Option<Best> {
+        let second = match self.best(spot, NO_LOSS, Excuse::Given) {
+            None => self.best(spot, Loss { ahead: true, ..NO_LOSS }, Excuse::Eased),
+            Some(best) if best.others[0] == NONE && best.share.is_sure() => None,
+            Some(best) => {
+                let behind = Loss { behind: best.kind, ..NO_LOSS };
+                let second = self.best(spot, behind, Excuse::Given);
+                second.filter(|second| second.kind != best.kind)
+            }
+        };
+        second.filter(|second| self.is_due(family, spot.grouping, second.kind, ends, NO_LOSS))
     }
 
     /// Ghosts that appear if some gap changes hands. To be called after `missing_now`.
@@ -402,31 +468,31 @@ impl<'m> Neighbours<'m> {
         let mut out = Vec::new();
         for (grouping, table) in (0..).zip(&model.groups.all).skip(1) {
             for (group, about) in (0..).zip(&table.groups) {
-                let lines = table.lines(about);
-                let sequence = table.sequence(about, &model.kinds);
-                let last = lines.len();
-                let mut asked = Vec::new();
-                if sequence[0] == NONE {
-                    let gap = self.gap(grouping, group, None, Some(lines[0]));
-                    asked.push((gap, 0, None, [NONE, START, sequence[1]]));
-                }
-                if sequence[last + 1] == NONE {
-                    let gap = self.gap(grouping, group, Some(lines[last - 1]), None);
-                    let before = last.checked_sub(2).map(|at| lines[at]);
-                    asked.push((gap, last, before, [sequence[last - 1], sequence[last], END]));
-                }
-                for (gap, at, before, ends) in asked {
-                    let found = self.judge(&gap, at, before, ends, None);
-                    out.extend(found.into_iter().flatten().map(|(_, ghost)| ghost));
+                for (edge, end) in table.edges(about).into_iter().zip([START, END]) {
+                    if edge == NONE {
+                        let found = self.judge_end(grouping, group, end);
+                        out.extend(found.into_iter().flatten().map(|(_, ghost)| ghost));
+                    }
                 }
             }
         }
         out
     }
 
-    fn nearly(&mut self, gap: &Gap, at: usize, ends: [Kind; 3]) {
-        let found = self.judge(gap, at, None, ends, None);
-        self.nearly.extend(found.iter().flatten().map(|(_, ghost)| ghost.rule));
+    /// What the rules expect before the first line of a group, or behind its last one, if this is where
+    /// it starts or ends. `end` is START or END.
+    fn judge_end(&mut self, grouping: u32, group: u32, end: Kind) -> [Option<(Spot, Ghost)>; 4] {
+        let table = &self.model.groups.all[grouping as usize];
+        let about = &table.groups[group as usize];
+        let (lines, kind) = (table.lines(about), in_order(table, about));
+        if end == START {
+            let gap = self.gap(grouping, group, None, lines.first().copied());
+            return self.judge(&gap, 0, None, [NONE, START, kind(1)]);
+        }
+        let last = lines.len();
+        let gap = self.gap(grouping, group, lines.last().copied(), None);
+        let before = last.checked_sub(2).map(|at| lines[at]);
+        self.judge(&gap, last, before, [kind(last - 1), kind(last), END])
     }
 
     /// The rules that may see one more ghost, once for each, because a loss lets nor be sure that a
@@ -435,84 +501,205 @@ impl<'m> Neighbours<'m> {
         core::mem::take(&mut self.nearly)
     }
 
-    /// For every line, what would be said if it alone were gone. Sorted by line.
-    pub fn guards(&mut self) -> Vec<Guard> {
+    /// For every line, what would be said if it alone were gone.
+    pub fn guards(&mut self, out: &mut Guards) {
         let model = self.model;
-        let mut out = Vec::new();
-        for (grouping, table) in (0..).zip(&model.groups.all) {
-            for (group, about) in (0..).zip(&table.groups) {
-                let lines = table.lines(about);
-                if lines.len() < 2 {
-                    continue;
-                }
-                let sequence = table.sequence(about, &model.kinds);
-                // The guards of this group, each with the place of its line.
-                let first = out.len();
-                let mut places = Vec::new();
-                for (at, &line) in lines.iter().enumerate() {
-                    let left = at.checked_sub(1).map(|i| lines[i]);
-                    let gap = self.gap(grouping, group, left, lines.get(at + 1).copied());
-                    let before = at.checked_sub(2).map(|i| lines[i]);
-                    let z = at.checked_sub(1).map_or(NONE, |i| sequence[i]);
-                    // The line itself is number `at + 1`, because the sequence begins with START.
-                    let ends = [z, sequence[at], sequence[at + 2]];
-                    let next = sequence.get(at + 3).copied().unwrap_or(NONE);
-                    let found = self.judge(&gap, at, before, ends, Some((line, next)));
-                    for (_, ghost) in found.into_iter().flatten() {
-                        places.push(at);
-                        out.push(self.guard(line, ghost, ends, next));
-                    }
-                    if let [Some(&b), Some(&c)] = [lines.get(at + 1), lines.get(at + 2)] {
-                        let gap = self.gap(grouping, group, Some(b), Some(c));
-                        self.next_gap(line, &gap, at + 2, ends, next);
-                    }
-                }
-                count_kin(&mut out[first..], &places);
+        for line in 0..model.kinds.lines() {
+            let whole = Place { grouping: 0, group: 0, at: line };
+            for place in core::iter::once(whole).chain(model.groups.places(line)) {
+                self.guards_in(&place, line, out);
             }
         }
-        out.order_stably_by_key(|guard| guard.line);
-        out
+    }
+
+    /// The same for one of the groups in which the line stands.
+    fn guards_in(&mut self, place: &Place, line: u32, out: &mut Guards) {
+        let model = self.model;
+        let &Place { grouping, group, at } = place;
+        let (table, at) = (&model.groups.all[grouping as usize], at as usize);
+        let about = &table.groups[group as usize];
+        let (lines, kind) = (table.lines(about), in_order(table, about));
+        // The line itself is number `at + 1`, because START comes first.
+        let ends @ [z, a, b] = [at.checked_sub(1).map_or(NONE, &kind), kind(at), kind(at + 2)];
+        if lines.len() < 2 || a == NONE || b == NONE {
+            return;
+        }
+        model.ask(FAMILIES.len());
+        let (of, next) = (kind(at + 1), kind(at + 3));
+        let [between, after, before] = self.say_all(grouping, ends, of, None, out);
+        let [after_two, beyond, _] = self.say_all(grouping, ends, of, Some(next), out);
+        let some = |at: usize| lines.get(at).copied();
+        let gone = &[line];
+        let said = [between, after_two, after, before];
+        if said.iter().any(Option::is_some) {
+            let gap = self.gap(grouping, group, at.checked_sub(1).and_then(some), some(at + 1));
+            let before = at.checked_sub(2).filter(|_| z != START).and_then(some);
+            let mut is_new = true;
+            for (family, saying) in FAMILIES.into_iter().zip(said) {
+                let Some(saying) = saying else { continue };
+                let Some(spot) = spot_of(family, grouping, ends) else { continue };
+                let loss = Loss::new(of, spot.before, [a, b], next);
+                if self.goes_on(family, &gap, gone)
+                    && self.explain(&gap, at, spot, saying.expects, loss, gone)
+                        == Reasons::default()
+                {
+                    if core::mem::take(&mut is_new) {
+                        out.stand(self.without_end(gap), before);
+                    }
+                    let is = self.stands(line, saying, family, gap, z);
+                    out.add(line, saying.common, is);
+                }
+            }
+        }
+        if let Some(beyond) = beyond {
+            let gap = self.gap(grouping, group, some(at + 1), some(at + 2));
+            let spot = Spot { grouping, before: a, a: b, b: next };
+            let loss = Loss::new(of, z, [a, b], next);
+            if self.explain(&gap, at + 2, spot, beyond.expects, loss, gone) == Reasons::default() {
+                self.held_back.push((line, out.ghost(beyond.common, gap)));
+            }
+        }
+    }
+
+    /// What is said about a line of kind `of` by the rules that look at the lines beside it only, in the
+    /// order of their families. Or, with the line after those as well, by the rule that looks at three,
+    /// and then what that rule would expect in the next gap.
+    fn say_all(
+        &mut self,
+        grouping: u32,
+        ends: [Kind; 3],
+        of: Kind,
+        next: Option<Kind>,
+        out: &mut Guards,
+    ) -> Sayings {
+        let [z, a, b] = ends;
+        // `b` is always known, so no two of these keys are the same.
+        let key = match next {
+            None => Key([grouping, a, of, b, NONE, NONE]),
+            Some(next) => Key([grouping, z, a, of, b, next]),
+        };
+        if let Some(&known) = self.said.get(&key) {
+            return self.sayings.get(known as usize).copied().unwrap_or_default();
+        }
+        let mut ask = |family| self.say(family, grouping, ends, of, next.unwrap_or(NONE), out);
+        let said = match next {
+            None => [Family::Between, Family::After, Family::Before].map(ask),
+            Some(next) => {
+                let after_two = ask(Family::BetweenAfterTwo);
+                [after_two, self.say_beyond(grouping, ends, of, next, out), None]
+            }
+        };
+        let is_silent = said.iter().all(Option::is_none);
+        self.said.insert(key, if is_silent { SILENCE } else { self.sayings.len() as u32 });
+        if !is_silent {
+            self.sayings.push(said);
+        }
+        said
     }
 
     /// Without a line, the gap after the next one follows another pair of lines, and the rule that
     /// looks at three may expect something there: in `a a T a a T` the first `T` leaves four `a`,
     /// and `T` is expected after two of them.
-    fn next_gap(&mut self, line: u32, gap: &Gap, at: usize, [z, a, b]: [Kind; 3], next: Kind) {
-        if a == NONE || next == NONE {
-            return;
+    fn say_beyond(
+        &mut self,
+        grouping: u32,
+        [z, a, b]: [Kind; 3],
+        of: Kind,
+        next: Kind,
+        out: &mut Guards,
+    ) -> Option<Saying> {
+        // There is such a gap only if a line stands behind it, and not the end of the group.
+        if next >= NONE {
+            return None;
         }
-        let of = self.model.kinds.of(line);
-        let spot = Spot { grouping: gap.grouping, before: a, a: b, b: next };
-        let loss = Loss::new(of, z, [a, b], next);
-        let Some(best) = self.best(spot, loss, Excuse::Refused) else { return };
+        let spot = Spot { grouping, before: a, a: b, b: next };
+        let best = self.seek(spot, Loss::new(of, z, [a, b], next), Excuse::Refused)?;
         // The rule may see the same there already.
         let now = self.best(Spot { before: of, ..spot }, NO_LOSS, Excuse::Given);
-        if now.is_some_and(|now| now.kind == best.kind)
-            || self.explain(gap, at, spot, best.kind, loss, &[line]) != Reasons::default()
-        {
-            return;
+        if now.is_some_and(|now| now.kind == best.kind) {
+            return None;
         }
-        let ghost = self.ghost(Family::BetweenAfterTwo, gap, spot, &best);
-        self.held_back.push((line, ghost));
+        let ghost = self.ghost(Family::BetweenAfterTwo, NOWHERE, spot, &best);
+        let common = out.share(&ghost, 1, 0);
+        Some(Saying { common, expects: best.kind, firm: false, firm_twice: false })
     }
 
-    fn guard(&mut self, line: u32, mut ghost: Ghost, ends: [Kind; 3], next: Kind) -> Guard {
+    /// What one rule says about a line of kind `of`, if it has anything to say.
+    fn say(
+        &mut self,
+        family: Family,
+        grouping: u32,
+        ends: [Kind; 3],
+        of: Kind,
+        next: Kind,
+        out: &mut Guards,
+    ) -> Option<Saying> {
+        let spot = spot_of(family, grouping, ends)?;
+        let ends = [ends[1], ends[2]];
+        let once = Loss::new(of, spot.before, ends, next);
+        let best = self.seek(spot, once, Excuse::Given)?;
+        let expects = best.kind;
+        if !self.is_due(family, grouping, expects, ends, once) {
+            return None;
+        }
+        let mut ghost = self.ghost(family, NOWHERE, spot, &best);
+        let kinds = &self.model.kinds;
+        // The same winner, and the line is still among the names.
+        let is_same = |best: Option<Best>| {
+            best.is_some_and(|best| {
+                let is_sister = !best.share.is_sure() && are_sisters(kinds, best.kind, of);
+                let is_named = best.kind == of || best.others.contains(&of) || is_sister;
+                best.kind == expects && is_named
+            })
+        };
+        let twice = Loss { twice: true, ..once };
+        let mut firm = is_same(self.seek(spot, twice, Excuse::Given));
+        if firm && (ghost.others[0] != NONE || !ghost.is_clear()) {
+            // Where the votes are close, another of the kinds may take the lead.
+            let rivals = Loss { behind: expects, ..once };
+            firm = is_same(self.seek(spot, rivals, Excuse::Given));
+        }
+        if self.suspects.contains_key(&spot.whole()) {
+            let unexcused = self.seek(spot, once, Excuse::Refused);
+            firm &= is_same(unexcused);
+            if let Some(best) = unexcused.filter(|best| best.kind == expects) {
+                // What the report would really have. It decides which rule speaks.
+                ghost.odds = best.odds;
+            }
+        }
+        let firm_twice = firm && is_same(self.seek(spot, twice, Excuse::Placed));
+        Some(Saying { common: out.share(&ghost, 1, 0), expects, firm, firm_twice })
+    }
+
+    /// An open end of a gap reaches one line further after a loss, because one of the lines that it
+    /// counts is gone.
+    fn without_end(&self, gap: Gap) -> Gap {
+        let Gap { left, right, lo, hi, .. } = gap;
+        Gap {
+            lo: if left.is_none() { lo.saturating_sub(1) } else { lo },
+            hi: if right.is_none() { (hi + 1).min(self.model.kinds.lines() + 1) } else { hi },
+            ..gap
+        }
+    }
+
+    /// Does the guard of this very line hold, is it inside, and is it firm? `z` is the kind two lines
+    /// before it.
+    fn stands(&self, line: u32, saying: Saying, family: Family, gap: Gap, z: Kind) -> [bool; 3] {
         let model = self.model;
-        let (kinds, table) = (&model.kinds, &model.groups.all[ghost.gap.grouping as usize]);
-        let (number, Gap { lo, hi, left, right, .. }) = (line + 1, ghost.gap);
+        let (kinds, table) = (&model.kinds, &model.groups.all[gap.grouping as usize]);
+        let (number, Gap { lo, hi, left, right, .. }) = (line + 1, gap);
         let holds = lo <= number && number <= hi;
         // At the open end of a group the place may be shorter after the loss.
         let is_near = |side: usize, end: Option<u32>| {
             end.is_some_and(|end| end.abs_diff(line) < table.least_step(side, kinds.of(end), end))
         };
         // And nor must still be sure that the group really starts and ends there.
-        let family = ghost.rule.family;
         let is_sure = (kinds.lines().saturating_sub(left.unwrap_or(0) + 2) > table.most_reach
             || right.is_some()
             || family == Family::After)
             && match (left, right) {
                 (None, Some(right)) => family == Family::Before || right - 1 > table.most_reach,
-                (Some(left), _) if family == Family::BetweenAfterTwo && ends[0] == START => {
+                (Some(left), _) if family == Family::BetweenAfterTwo && z == START => {
                     left > table.most_reach
                 }
                 _ => true,
@@ -520,48 +707,9 @@ impl<'m> Neighbours<'m> {
         let inside = is_sure
             && (left.is_some() || is_near(1, right))
             && (right.is_some() || is_near(0, left));
-        // An open end reaches one line further, because one of the lines it counts is gone.
-        if left.is_none() {
-            ghost.gap.lo = lo.saturating_sub(1);
-        }
-        if right.is_none() {
-            ghost.gap.hi = (hi + 1).min(kinds.lines() + 1);
-        }
-
-        let [_, a, b] = ends;
-        let spot = spot_of(family, ghost.gap.grouping, ends);
-        let once = Loss::new(kinds.of(line), spot.before, [a, b], next);
-        let kind = kinds.of(line);
-        let expects = ghost.kind();
-        // The same winner, and the line is still among the names.
-        let is_same = |best: Option<Best>| {
-            best.is_some_and(|best| {
-                let is_sister = !best.share.is_sure() && are_sisters(kinds, best.kind, kind);
-                let is_named = best.kind == kind || best.others.contains(&kind) || is_sister;
-                best.kind == expects && is_named
-            })
-        };
-        let twice = Loss { twice: true, ..once };
-        let mut firm = is_same(self.best(spot, twice, Excuse::Given));
-        if ghost.others[0] != NONE || !ghost.is_clear() {
-            // Where the votes are close, another of the kinds may take the lead.
-            let rivals = Loss { behind: expects, ..once };
-            firm &= is_same(self.best(spot, rivals, Excuse::Given));
-        }
-        let places = model.groups.places(line).iter();
-        if places.filter(|place| place.grouping == ghost.gap.grouping).count() > 1 {
-            // Its other group changes too.
-            firm &= is_same(self.best(spot, twice, Excuse::Placed));
-        }
-        if self.suspects.contains_key(&spot) {
-            let unexcused = self.best(spot, once, Excuse::Refused);
-            firm &= is_same(unexcused);
-            if let Some(best) = unexcused.filter(|best| best.kind == expects) {
-                // What the report would really have. It decides which rule speaks.
-                ghost.odds = best.odds;
-            }
-        }
-        Guard { line, ghost, holds, inside, firm, gaps: 1, kin: 0 }
+        let stands_twice = || model.groups.places(line).in_grouping(gap.grouping).len() > 1;
+        let firm = saying.firm && (saying.firm_twice || !stands_twice());
+        [holds, inside, firm]
     }
 
     /// The place of a gap. At the end of a group it goes as far as the longest step seen beside
@@ -590,22 +738,18 @@ impl<'m> Neighbours<'m> {
     }
 
     /// What the four rules expect between `a` and `b`, the lines beside the gap.
-    /// `lost` is a line that is there but whose loss is imagined, and the kind after `b`.
     fn judge(
         &mut self,
         gap: &Gap,
         at: usize,
         before: Option<u32>,
         ends: [Kind; 3],
-        lost: Option<(u32, Kind)>,
     ) -> [Option<(Spot, Ghost)>; 4] {
-        // While a whole group is tried, no other loss is imagined.
-        let line = lost.map(|(line, _)| line);
-        let gone = line.as_ref().map_or(self.gone, core::slice::from_ref);
-        FAMILIES.map(|family| self.judge_by(family, gap, at, before, ends, lost, gone))
+        FAMILIES.map(|family| self.judge_by(family, gap, at, before, ends, None, self.gone))
     }
 
-    /// The same, by one of the rules. `gone` are all the lines that are not there, the lost one too.
+    /// The same, by one of the rules. `lost` is a line that is there but whose loss is imagined, and the
+    /// kind after `b`. `gone` are all the lines that are not there, the lost one too.
     #[allow(clippy::too_many_arguments, reason = "the same as above, and one more")]
     fn judge_by(
         &mut self,
@@ -618,23 +762,19 @@ impl<'m> Neighbours<'m> {
         gone: Gone,
     ) -> Option<(Spot, Ghost)> {
         let [z, a, b] = ends;
-        if a == NONE || b == NONE || family == Family::BetweenAfterTwo && z == NONE {
-            return None;
-        }
-        let spot = spot_of(family, gap.grouping, ends);
+        let spot = spot_of(family, gap.grouping, ends)?;
         let loss = lost.map_or(NO_LOSS, |(line, next)| {
             Loss::new(self.model.kinds.of(line), spot.before, [a, b], next)
         });
-        let best = self.best(spot, loss, Excuse::Given)?;
-        let line = lost.map(|(line, _)| line);
-        if !self.is_due(family, gap, best.kind, [a, b], loss, gone) {
+        let best = self.expected(family, spot, [a, b], loss)?;
+        if !self.goes_on(family, gap, gone) {
             return None;
         }
         let reasons = self.explain(gap, at, spot, best.kind, loss, gone);
-        if reasons != Reasons::default() && line.is_some() {
+        if reasons != Reasons::default() && lost.is_some() {
             return None;
         }
-        let mut ghost = self.ghost(family, gap, spot, &best);
+        let mut ghost = self.ghost(family, *gap, spot, &best);
         ghost.before = before.filter(|_| spot.before != NONE && z != START);
         if reasons != Reasons::default() {
             self.held_back.extend(reasons.lines().iter().map(|&line| (line, ghost)));
@@ -665,7 +805,7 @@ impl<'m> Neighbours<'m> {
             let found =
                 self.judge_by(rule.family, &gap, hole.at, hole.before, hole.ends, None, self.gone);
             if let Some((spot, ghost)) = found.filter(|(_, ghost)| ghost.rule == rule) {
-                *self.suspects.entry(spot).or_default() += 1;
+                *self.suspects.entry(spot.whole()).or_default() += 1;
                 ghosts.push(ghost);
             }
         }
@@ -682,7 +822,7 @@ impl<'m> Neighbours<'m> {
             }
             let its_place = gone.partition_point(|&other| other < line);
             gone.insert(its_place, line);
-            let places = model.groups.places(line).iter().filter(|x| x.grouping == rule.grouping);
+            let places = model.groups.places(line).in_grouping(rule.grouping);
             let whole = (rule.grouping == 0).then_some(0);
             let is_guarded = places.map(|x| x.group).chain(whole).any(|group| {
                 // Whether the group is complete is judged with this line still there.
@@ -725,39 +865,56 @@ impl<'m> Neighbours<'m> {
         self.model.explain(gap, at, [spot.a, spot.b], t, gone, &pairs)
     }
 
+    /// The kind that a rule expects between `a` and `b`, if one may be due there at all.
+    fn expected(
+        &mut self,
+        family: Family,
+        spot: Spot,
+        ends: [Kind; 2],
+        loss: Loss,
+    ) -> Option<Best> {
+        let best = self.best(spot, loss, Excuse::Given)?;
+        self.is_due(family, spot.grouping, best.kind, ends, loss).then_some(best)
+    }
+
     /// May a rule that looks at one side expect a `t` here? Not if one, or a line that differs from
-    /// it in one word only, stands on the other side already. And in the whole file nothing is due
-    /// after the last line of a kind, nor before the first: what has ended owes nothing. Where a group
-    /// begins or ends, only what other groups have begun or ended with is due.
+    /// it in one word only, stands on the other side already. Where a group begins or ends, only what
+    /// other groups have begun or ended with is due. To be asked together with `goes_on`.
     fn is_due(
         &self,
         family: Family,
-        gap: &Gap,
+        grouping: u32,
         t: Kind,
         [a, b]: [Kind; 2],
         loss: Loss,
-        gone: Gone,
     ) -> bool {
-        let (other, line, is_after) = match family {
-            Family::After => (b, gap.left, true),
-            Family::Before => (a, gap.right, false),
+        let other = match family {
+            Family::After => b,
+            Family::Before => a,
             _ => return true,
         };
-        let counted = Counted { table: &self.model.groups.all[gap.grouping as usize], loss };
+        let counted = Counted { table: &self.model.groups.all[grouping as usize], loss };
         let is_usual = match other {
             START => counted.pairs(START, t) > 0,
             END => counted.pairs(t, END) > 0,
             _ => true,
         };
-        is_usual && !self.is_alike(t, other) && self.goes_on(gap.grouping, line, is_after, gone)
+        is_usual && !self.is_alike(t, other)
     }
 
     fn is_alike(&self, t: Kind, other: Kind) -> bool {
         t == other || are_sisters(&self.model.kinds, t, other)
     }
 
-    fn goes_on(&self, grouping: u32, line: Option<u32>, is_after: bool, gone: Gone) -> bool {
-        let Some(line) = line.filter(|_| grouping == 0) else {
+    /// In the whole file nothing is due after the last line of a kind, nor before the first: what has
+    /// ended owes nothing.
+    fn goes_on(&self, family: Family, gap: &Gap, gone: Gone) -> bool {
+        let (line, is_after) = match family {
+            Family::After => (gap.left, true),
+            Family::Before => (gap.right, false),
+            _ => return true,
+        };
+        let Some(line) = line.filter(|_| gap.grouping == 0) else {
             return true;
         };
         let kinds = &self.model.kinds;
@@ -767,8 +924,8 @@ impl<'m> Neighbours<'m> {
         edge != Some(&line)
     }
 
-    fn ghost(&self, family: Family, gap: &Gap, spot: Spot, best: &Best) -> Ghost {
-        let (kinds, table) = (&self.model.kinds, &self.model.groups.all[gap.grouping as usize]);
+    fn ghost(&self, family: Family, gap: Gap, spot: Spot, best: &Best) -> Ghost {
+        let (kinds, table) = (&self.model.kinds, &self.model.groups.all[spot.grouping as usize]);
         let t = best.kind;
         // What is counted is what the report names, not only its first kind.
         let sisters = if best.share.is_sure() { &[] } else { kinds.sisters(t) };
@@ -791,8 +948,8 @@ impl<'m> Neighbours<'m> {
         };
         let beside = if a == NONE { b } else { a };
         Ghost {
-            rule: Rule { family, grouping: gap.grouping, beside, expects: t },
-            gap: *gap,
+            rule: Rule { family, grouping: spot.grouping, beside, expects: t },
+            gap,
             before: None,
             odds: best.odds,
             share: best.share,
@@ -818,20 +975,18 @@ impl<'m> Neighbours<'m> {
         let mut via: Vec<Rule> = Vec::new();
         for nth in 1..=PLACED as u32 {
             let ask = |this: &mut Self, family: Family| {
-                let (is_real, line, is_after, other) = match family {
-                    Family::After => (a_is_real, gap.left, true, b),
-                    Family::Before => (b_is_real, gap.right, false, a),
-                    _ => (a_is_real && b_is_real, None, true, NONE),
+                let is_real = match family {
+                    Family::After => a_is_real,
+                    Family::Before => b_is_real,
+                    _ => a_is_real && b_is_real,
                 };
-                let spot = spot_of(family, gap.grouping, [NONE, a, b]);
+                let spot = spot_of(family, gap.grouping, [NONE, a, b])?;
                 let excuse = if is_real { Excuse::Given } else { Excuse::Placed };
                 let best = this.best(spot, NO_LOSS, excuse)?;
-                let table = &this.model.groups.all[gap.grouping as usize];
-                let is_due = !family.is_one_sided()
-                    || !this.is_alike(best.kind, other)
-                        && (!is_real || this.goes_on(gap.grouping, line, is_after, this.gone))
-                        && (other != START || table.pairs(START, best.kind) > 0 || nth > 1)
-                        && (other != END || table.pairs(best.kind, END) > 0 || nth > 1);
+                // Further lines may be the first or the last of a group where none was so far.
+                let ends = [a, b].map(|end| if nth > 1 && end > NONE { NONE } else { end });
+                let is_due = this.is_due(family, gap.grouping, best.kind, ends, NO_LOSS)
+                    && (!is_real || this.goes_on(family, gap, this.gone));
                 is_due.then_some((family, spot, best))
             };
             let found = ask(self, Family::After)
@@ -841,7 +996,7 @@ impl<'m> Neighbours<'m> {
             if self.explain(gap, at, spot, best.kind, NO_LOSS, self.gone) != Reasons::default() {
                 return;
             }
-            let ghost = Ghost { nth, ..self.ghost(family, gap, spot, &best) };
+            let ghost = Ghost { nth, ..self.ghost(family, *gap, spot, &best) };
             // No rule says the same twice about one gap.
             let is_new = !via.contains(&ghost.rule) && known.iter().all(|x| x.rule != ghost.rule);
             if nth > 1 && is_new {
@@ -865,31 +1020,39 @@ impl<'m> Neighbours<'m> {
         if let Some(best) = self.known.get(&(spot, loss, excuse)) {
             return *best;
         }
+        let best = self.seek(spot, loss, excuse);
+        self.known.insert((spot, loss, excuse), best);
+        best
+    }
+
+    /// The same for somebody who asks only once.
+    fn seek(&mut self, spot: Spot, loss: Loss, excuse: Excuse) -> Option<Best> {
+        if self.is_hopeless(spot) {
+            return None;
+        }
+        let suspects = |this: &Self| this.suspects.get(&spot.whole()).copied().unwrap_or(0);
         let skip = match excuse {
-            Excuse::Given if loss.of != NONE => 1 + self.suspects.get(&spot).copied().unwrap_or(0),
+            Excuse::Given if loss.of != NONE => 1 + suspects(self),
             Excuse::Given | Excuse::Refused => 1,
             Excuse::Eased => 2,
             Excuse::Placed => 0,
         };
-        let best = match spot {
+        match spot {
             Spot { a: NONE, .. } | Spot { b: NONE, .. } => self.elect_beside(spot, skip, loss),
             _ => self.elect(spot, skip, loss),
-        };
-        self.known.insert((spot, loss, excuse), best);
-        best
+        }
     }
 
     /// A loss changes no count by more than two. If the best kind would fail the odds even then, no
     /// loss has to be looked at. Where the rule has ghosts now, a kind had the odds already.
     fn is_hopeless(&mut self, spot: Spot) -> bool {
-        if let Some(known) = self.hopeless.get(&spot) {
-            return *known;
+        if let Some(known) = self.hopeless.get(&spot.whole()) {
+            return *known == 1;
         }
         let Spot { grouping, before: z, a, b } = spot;
         let table = &self.model.groups.all[grouping as usize];
-        let suspects = self.suspects.get(&spot).copied().unwrap_or(0);
+        let suspects = self.suspects.get(&spot.whole()).copied().unwrap_or(0);
         let least = |against: u32| 2 * u64::from(against.saturating_sub(suspects + 3)) + 1;
-        let most = |count: u32| u64::from(count) + 3;
         let has_hope = if a == NONE || b == NONE {
             let side = if b == NONE { a } else { b };
             let (kinds, all) = table.beside(side, b == NONE);
@@ -901,7 +1064,6 @@ impl<'m> Neighbours<'m> {
         } else {
             let against = if z == NONE { table.pairs(a, b) } else { table.triples(z, a, b) };
             let ends = [a, b].into_iter().filter(|&t| t < NONE);
-            let few = |all: u32| u64::from(all.saturating_sub(3).max(1));
             let is_enough = |first: u64, Fraction(second, all): Fraction| {
                 let product = u128::from(2 * first) * u128::from(second);
                 product >= u128::from(ODDS) * u128::from(all) * u128::from(least(against))
@@ -916,22 +1078,35 @@ impl<'m> Neighbours<'m> {
             // Where very many kinds fit, take the best after `a` and the best before `b`, as if they
             // were one kind. If even that is too weak, nobody has to look at each.
             let is_open = z != NONE || table.most_between(spot.key()) <= ASKED_EACH_TIME || {
-                let first = *self.best_after.entry((grouping, a)).or_insert_with(|| {
-                    let all = table.beside(a, true).0.iter().filter(|&&t| t < NONE);
-                    all.map(|&t| most(table.pairs(a, t))).max().unwrap_or(0)
-                });
-                let second = *self.best_before.entry((grouping, b)).or_insert_with(|| {
-                    let all = table.beside(b, false).0.iter().filter(|&&t| t < NONE);
-                    let part =
-                        |&t: &Kind| Fraction(most(table.pairs(t, b)), few(table.count_of(t)));
-                    all.map(part).max_by(|x, y| x.compare(*y)).unwrap_or(Fraction(0, 1))
-                });
+                let Fraction(first, _) = self.strongest(Spot { b: NONE, ..spot });
+                let second = self.strongest(Spot { a: NONE, ..spot });
                 is_enough(first, second)
             };
             ends.clone().any(may_win) || is_open && table.fitting(spot.key()).any(may_win)
         };
-        self.hopeless.insert(spot, !has_hope);
+        self.hopeless.insert(spot.whole(), u32::from(!has_hope));
         !has_hope
+    }
+
+    /// The most votes, and a few more, that any kind has after `a`. Or the largest part of all lines of a
+    /// kind that stand before `b`.
+    fn strongest(&mut self, spot: Spot) -> Fraction {
+        let key = spot.with(STRONGEST);
+        if let Some(&at) = self.places.get(&key) {
+            return self.strongest[at as usize];
+        }
+        let Spot { grouping, a, b, .. } = spot;
+        let table = &self.model.groups.all[grouping as usize];
+        let all = table.beside(if b == NONE { a } else { b }, b == NONE).0;
+        let part = |&t: &Kind| match b {
+            NONE => Fraction(most(table.pairs(a, t)), 1),
+            _ => Fraction(most(table.pairs(t, b)), few(table.count_of(t))),
+        };
+        let all = all.iter().filter(|&&t| t < NONE).map(part);
+        let strongest = all.max_by(|x, y| x.compare(*y)).unwrap_or(Fraction(0, 1));
+        self.places.insert(key, self.strongest.len() as u32);
+        self.strongest.push(strongest);
+        strongest
     }
 
     /// The kind that nearly always comes directly after `a`, or directly before `b`. Its votes are
@@ -953,11 +1128,12 @@ impl<'m> Neighbours<'m> {
             u64::try_from(seen(t) + more).unwrap_or(0)
         };
         let all = table.beside(side, is_after).0;
+        self.model.ask(all.len().min(ASKED_EACH_TIME));
         // Whoever has the odds has more votes than all others together, so there are no ties.
         let winner = if all.len() > ASKED_EACH_TIME {
             // Without the special ones, whoever came most often has the most votes.
             let special = || loss.special(spot);
-            let frequent = self.frequent.entry(spot).or_insert_with(|| {
+            let at = *self.places.entry(spot.with(FREQUENT)).or_insert_with(|| {
                 let mut seen: Vec<(u32, Kind)> = all
                     .iter()
                     .map(|&t| {
@@ -965,9 +1141,13 @@ impl<'m> Neighbours<'m> {
                     })
                     .collect();
                 keep_first(&mut seen, KEPT_VOTES, |x, y| y.cmp(x));
-                seen
+                self.frequent.push(seen);
+                self.frequent.len() as u32 - 1
             });
-            let first = frequent.iter().map(|x| x.1).find(|&t| special().all(|other| other != t));
+            let first = self.frequent[at as usize]
+                .iter()
+                .map(|x| x.1)
+                .find(|&t| special().all(|other| other != t));
             let listed = special().filter(|t| all.binary_search(t).is_ok());
             listed.chain(first).max_by_key(|&t| (votes(t), t))?
         } else {
@@ -1016,6 +1196,7 @@ impl<'m> Neighbours<'m> {
     /// Leaves in `votes` the votes of all kinds that fit, with this loss.
     fn ask_all(&mut self, spot: Spot, loss: Loss) {
         let table = &self.model.groups.all[spot.grouping as usize];
+        self.model.ask(table.most_between(spot.key()));
         let counted = Counted { table, loss };
         let ends = [spot.a, if spot.a == spot.b { NONE } else { spot.b }];
         let ends = ends.into_iter().filter(|&t| counted.is_drawn_in(spot, t));
@@ -1030,15 +1211,18 @@ impl<'m> Neighbours<'m> {
         let model = self.model;
         let table = &model.groups.all[spot.grouping as usize];
         let plain = Counted { table, loss: loss.tone().loss() };
-        let poll = self.polls.entry((spot, loss.tone())).or_insert_with(|| {
+        let at = *self.places.entry(spot.with(loss.tone() as u32)).or_insert_with(|| {
+            model.ask(table.most_between(spot.key()));
             let mut first: Vec<Vote> =
                 table.fitting(spot.key()).filter_map(|t| plain.vote(spot, t)).collect();
             let everything = first.iter().map(|vote| u128::from(vote.weight)).sum();
             let is_cut = first.len() > KEPT_VOTES;
             keep_first(&mut first, KEPT_VOTES, |x, y| heavier(model, x, y));
             first.shrink_to_fit();
-            Poll { first, is_cut, everything }
+            self.polls.push(Poll { first, is_cut, everything });
+            self.polls.len() as u32 - 1
         });
+        let poll = &self.polls[at as usize];
         self.votes.clear();
         let special = loss.special(spot);
         let is_plain = |vote: &&Vote| special.clone().all(|t| t != vote.kind);
@@ -1151,58 +1335,89 @@ fn heavier(model: &Model, x: &Vote, y: &Vote) -> Ordering {
     weight.then_with(|| model.kinds.text(x.kind).cmp(model.kinds.text(y.kind)))
 }
 
+/// A count, and the least it can be made of, whatever one loss changes.
+fn most(count: u32) -> u64 {
+    u64::from(count) + 3
+}
+
+fn few(count: u32) -> u64 {
+    u64::from(count.saturating_sub(3).max(1))
+}
+
 /// Keeps so many of them, the first ones in this order, and sorts them.
 fn keep_first<T>(all: &mut Vec<T>, most: usize, order: impl Fn(&T, &T) -> Ordering) {
     all.order_part_by(0..most, order);
     all.truncate(most);
 }
 
-/// What a rule of this family looks at, out of the kinds before the gap and the one after it.
-fn spot_of(family: Family, grouping: u32, [z, a, b]: [Kind; 3]) -> Spot {
+/// What a rule of this family looks at, out of the kinds before the gap and the one after it. Nothing
+/// if one of them is not known.
+fn spot_of(family: Family, grouping: u32, [z, a, b]: [Kind; 3]) -> Option<Spot> {
+    if a == NONE || b == NONE || family == Family::BetweenAfterTwo && z == NONE {
+        return None;
+    }
     let (before, a, b) = match family {
         Family::BetweenAfterTwo => (z, a, b),
         Family::After => (NONE, a, NONE),
         Family::Before => (NONE, NONE, b),
         _ => (NONE, a, b),
     };
-    Spot { grouping, before, a, b }
+    Some(Spot { grouping, before, a, b })
 }
+
+/// The kinds of a group in order, between START and END, each by its number. Behind them stands NONE.
+fn in_order<'t>(table: &'t Grouping, group: &Group) -> impl Fn(usize) -> Kind + use<'t> {
+    let (kinds, [start, end]) = (table.kinds_of(group), table.edges(group));
+    move |at| match at.checked_sub(1) {
+        None => start,
+        Some(at) if at == kinds.len() => end,
+        Some(at) => kinds.get(at).copied().unwrap_or(NONE),
+    }
+}
+
+/// For what is the same in every gap.
+const NOWHERE: Gap = Gap { grouping: 0, group: 0, left: None, right: None, lo: 0, hi: 0 };
 
 /// Only a file far larger than nor reads could need more.
 fn small(number: u128) -> u64 {
     u64::try_from(number).unwrap_or(u64::MAX)
 }
 
-/// `places` holds the place in the group of each guard's line, and rises.
-fn count_kin(guards: &mut [Guard], places: &[usize]) {
-    for at in 0..guards.len() {
-        let rule = guards[at].ghost.rule;
-        let near = |other: &usize| places[*other].abs_diff(places[at]) <= KIN;
-        let earlier = (0..at).rev().take_while(near);
-        let later = (at + 1..guards.len()).take_while(near);
-        let same = earlier.chain(later).filter(|&other| {
-            places[other] != places[at] && guards[other].holds && guards[other].ghost.rule == rule
-        });
-        guards[at].kin = same.count() as u32;
-    }
-}
-
 /// Counts for each rule the lines it would speak up for.
-pub fn count_guards(guards: &[Guard], model: &Model, seed: Seed) -> Accounts {
-    let mut accounts: Accounts = seed.map();
-    for of_line in guards.chunk_by(|a, b| a.line == b.line) {
+pub fn count_guards<'g>(
+    guards: &Guards,
+    of_lines: impl Iterator<Item = &'g [Packed]>,
+    model: &Model,
+    seed: Seed,
+) -> Accounts {
+    let mut rules: Vec<Rule> = guards.rules().collect();
+    rules.order();
+    rules.dedup();
+    let number_of = guards.rules().map(|rule| rules.partition_point(|other| *other < rule));
+    let number_of: Vec<usize> = number_of.collect();
+    // For each rule its lines and the firm ones, and for both the line that was counted last, from 1.
+    let mut counted = vec![[0; 4]; rules.len()];
+    for of_line in of_lines {
         let kind = model.kinds.of(of_line[0].line);
-        // A line in two groups of one grouping may be guarded twice by one rule. It counts once.
-        let mut rules: Vec<(Rule, bool)> = (of_line.iter())
-            .filter(|guard| guard.holds && guard.ghost.names(kind, &model.kinds))
-            .map(|guard| (guard.ghost.rule, !(guard.firm && guard.inside)))
-            .collect();
-        rules.order();
-        rules.dedup_by_key(|(rule, _)| *rule);
-        for (rule, is_loose) in rules {
-            let account = accounts.entry(rule).or_default();
-            account.guards += 1;
-            account.firm += u32::from(!is_loose);
+        for guard in of_line {
+            if !guard.holds() || !guards.names(guard, kind, &model.kinds) {
+                continue;
+            }
+            // A line in two groups of one grouping may be guarded twice by one rule. It counts once.
+            let [all, firm, last, last_firm] = &mut counted[number_of[guard.common()]];
+            let line = guard.line + 1;
+            *all += u32::from(*last != line);
+            *last = line;
+            if guards.is_sure(guard) {
+                *firm += u32::from(*last_firm != line);
+                *last_firm = line;
+            }
+        }
+    }
+    let mut accounts: Accounts = seed.map();
+    for (rule, &[guards, firm, ..]) in rules.iter().zip(&counted) {
+        if guards > 0 {
+            *accounts.entry(*rule).or_default() = Account { guards, firm, ..Account::default() };
         }
     }
     accounts
@@ -1212,6 +1427,7 @@ pub fn count_guards(guards: &[Guard], model: &Model, seed: Seed) -> Accounts {
 mod tests {
     use alloc::format;
     use alloc::string::String;
+    use core::cell::Cell;
 
     use super::*;
     use crate::groups::{Files, Groups};
@@ -1239,9 +1455,9 @@ mod tests {
                 })
                 .collect();
             let lines: Vec<[&[u8]; 2]> = lines.iter().map(|x| [x.as_bytes(), b""]).collect();
-            let kinds = Kinds::find(&lines, Seed(7));
+            let kinds = Kinds::find(lines.iter().copied(), Seed(7));
             let groups = Groups::find(&kinds, None, &Files::one(kinds.lines()), Seed(7));
-            let model = Model { kinds, groups };
+            let model = Model { kinds, groups, asked: Cell::default() };
             let kinds: Vec<Kind> = (0..lines.len() as u32).map(|at| model.kinds.of(at)).collect();
             let mut rules = Neighbours::new(&model, &[], Seed(1));
             for five in kinds.windows(5) {

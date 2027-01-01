@@ -17,6 +17,7 @@ src/time.rs             finding and reading timestamps
 src/kinds.rs            kinds of line
 src/groups.rs           keys and groups
 src/rules/mod.rs        what every rule shares: who may speak, "is it really missing?", one report per line
+src/rules/guards.rs     what each rule would say about each line, packed
 src/rules/neighbours.rs what belongs between two lines, or beside one
 src/rules/rhythm.rs     clocks, and numbers that count
 src/rules/places.rs     finding quickly what overlaps a place in the file
@@ -41,6 +42,7 @@ src/report.rs           the JSON
 src/report/table.rs     the JSON for a table
 src/main.rs             the nor command: arguments, reading input, exit codes
 score/                  the scoreboard (never published)
+score/large.py          makes the four large logs of section 6, and measures the command on them
 web/record.mjs          the page's sample record, one night in two copies
 web/build.mjs           asks nor about every line of it, and writes web/dist/index.html
 web/about.mjs           where a missing line is drawn
@@ -58,6 +60,7 @@ web/file.mjs            tests a visitor's own file in them
 web/leak.mjs            tries to send a file out of the page
 web/browser.mjs         what those tests share
 web/same.mjs            compares the engine in the page with the command
+web/speed.mjs           how long the engine of the page needs for 50 MB, and how much memory
 web/install.mjs         does what the page says under Install, from this repository
 tests/                  expected screens, and laws that must always hold
 examples/               original example files used by the README and the tests
@@ -219,19 +222,29 @@ Targets, on four ordinary cores:
 | 50 MB, where the page stops at first | 6 s | 30 s |
 | 1,000,000 lines, about 92 MB | 10 s and 500 MB of memory | not accepted |
 
-Measured on 1 January 2027, on a quiet machine with four cores. The engine of the page ran in Node, as in `web/same.mjs`:
+Measured in session 9, on 1 January 2027, on four cores. *Before* is the engine of session 8 on the same machine: `million` and `postgres` minutes apart, `jobs` and `short` earlier that day, when the machine was faster. All in all it was slower than that of session 8, where the same engine took 12.5 seconds for the PostgreSQL log.
 
-| Input | Command | Page |
-|---|---|---|
-| 2,000 lines, 91 KB | under 0.1 s | 0.1 s for the engine. In the browsers of CI 0.2 to 0.3 s from the choice of the file to the whole audit |
-| 50 MB, 1,097,000 short lines of made-up jobs | 9.7 s, 1.6 GB | 29.7 s, 2.2 GB |
-| 50 MB, 470,000 lines: the PostgreSQL log of the scoreboard, over and over | 12.5 s, 1.3 GB | 35.0 s, 1.6 GB |
+| Input | Command before | Command now | Page before | Page now |
+|---|---|---|---|---|
+| 2,000 lines, 213 KB | | under 0.1 s | | |
+| `million`: 1,000,000 lines, 95 MB, jobs and requests and a clock mixed | 21.6 s, 1,661 MB | 6.1 s, 353 MB | not accepted | not accepted |
+| `jobs`: 50 MB, 1,149,000 short lines, six for each job | 12.2 s, 2,062 MB | 2.7 s, 295 MB | 44.1 s, 3,041 MB | 13.2 s, 318 MB |
+| `short`: 50 MB, 1,216,000 lines, three for each job | 12.2 s, 1,918 MB | 2.2 s, 311 MB | | 12.1 s, 321 MB |
+| `postgres`: 50 MB, 470,000 lines, the PostgreSQL log of the scoreboard over and over | 16.4 s, 1,305 MB | 3.9 s, 172 MB | 44.3 s, 1,607 MB | 13.8 s, 217 MB |
 
-**So the 50 MB targets are not met yet:** the command misses 6 s, and the page is on the edge of 30 s. Session 9 is to reach them. Memory is the other limit of the page: it has 4 GB, and one made-up log of 50 MB, with 1,179,000 lines and three lines for each job, needed more. Less memory in the engine would help both.
+**Every target is met, on one thread.** Of several runs of the final engine the slowest is given. Such a machine is shared, and the same program can take a third longer a minute later. To repeat it:
 
-The prototype takes 21 s and 1.5 GB for a million lines on one thread, using the standard hash maps and one string per value. Store slots in one flat array and values as positions in the file, and both numbers fall. Start with one thread. Add threads only if session 9 measures a missed target, and then only for steps whose results can be merged in file order.
+```
+cargo build --release
+python3 score/large.py         makes the four logs in target/large, and runs the command on them
+node web/speed.mjs             the same for the engine of the page, in Node
+```
 
-Gate CI on a count of rules evaluated, not on seconds: when the lines double, the count may grow at most 2.2 times.
+What made the difference, in this order: what a rule says about a line is worked out once for each set of neighbours, and not once for each line; a guard takes 12 bytes and not 200, because what thousands of them share is kept once; a line is cut once, and lines that look alike share the result; groups are gathered by counting and not by sorting; and nothing is kept longer than somebody asks for it. No thread was needed, so rule 3 of CLAUDE.md stands as it is.
+
+**The answers did not change.** Both versions were linked into one program, and everything they say was compared byte for byte: JSON with marks, screen, `--why`, `--like`, `--ignore`. That was done for every file of the scoreboard, and for more than 200,000 made-up or changed files. One exception is known, and nobody meets it by chance. Whether two lines are equal but for one word is decided by a 64-bit sum. Somebody can search for words whose sums agree by accident, and then lines that have nothing in common count as alike. That was so before, but with other words.
+
+**The gate.** Seconds differ from machine to machine, so CI counts questions to the rules instead: one for each rule that is asked about a gap or a line, for each kind that it weighs, and for each report that it is compared with. `tests/growth.rs` doubles the lines of six logs. The count may grow at most 2.2 times. Measured: 1.7 to 2.2. It sees only work that is counted, so a slow step that asks no rule needs a test of its own, such as `values_that_crowd_one_place` in `tests/laws.rs`.
 
 ## 7. Tests
 
@@ -243,6 +256,7 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 | `tests/tables.rs` | The rules of [tables.md](tables.md), on invented tables | always |
 | `src/table/tests.rs` | Law 1 for tables: 150 invented ones close to every limit, each promised row and step deleted. Also those in which a promise was once broken, some of them in `tests/tables/` | always |
 | `tests/laws.rs` | The laws below, on generated input, but for 1 and 5 | always |
+| `tests/growth.rs` | Twice the lines are at most 2.2 times the work: section 6 | always |
 | `score/src/laws.rs` | Laws 1 and 5. They need the scorer's made-up logs, and its judge: a second one could be wrong unnoticed | always |
 | `cargo score` | How much nor finds, and whether its promises hold: [scoreboard.md](scoreboard.md) | after every engine change |
 | `web/same.mjs` | The engine in the finished page gives the same JSON, screen, marks and reasons as the command, byte for byte | CI, and before merging page work |
@@ -275,7 +289,7 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 
 `ask` gives the JSON, the screen that **Copy the report** needs, the marks, what holds one line, one line safe to print, or the row of a table that a line belongs to. The plan had one call that gave the JSON with every mark and reason. For a file of 11 MB that is 106 MB of text, so the page asks for reasons only when somebody points at a line. One copy of the engine reads one file: for a copy without one line the page starts another. The engine calls one function of the page, `progress`.
 
-**Its size.** [page.md](page.md) section 9 allows 200 KB, packed. Built like the command it was 530 KB with gzip. What made it small, in this order of effect: `opt-level = "z"` and no names; one sort for everything (`src/sort.rs`); no `--like`; and LZMA in place of gzip, a fifth smaller, which the page unpacks itself (`web/unpack.js`, about 0.1 s). `web/build.mjs` packs it with the command `xz`. It is now 199.5 KB. **There is no room left:** whoever adds to the engine has to take something away. What was tried and left out: `wasm-opt` saves 4 KB more, but would put a foreign tool between our source and an engine that reads private logs; switching off the overflow checks saves 10 KB, but then the page could answer wrongly where the command stops.
+**Its size.** [page.md](page.md) section 9 allows 200 KB, packed. Built like the command it was 530 KB with gzip. What made it small, in this order of effect: `opt-level = "z"` and no names; one sort for everything (`src/sort.rs`); no `--like`; and LZMA in place of gzip, a fifth smaller, which the page unpacks itself (`web/unpack.js`, about 0.1 s). `web/build.mjs` packs it with the command `xz`. It is now 198.9 KB with the compiler of CI, and a newer compiler differs by a few hundred bytes. **There is hardly any room left:** whoever adds to the engine has to take something away. What is only there for good runs is switched off in one place, `Files::CAN_BE_SEVERAL` in `src/groups.rs`, and the compiler then leaves it out. What was tried and left out: `wasm-opt` saves 4 KB more, but would put a foreign tool between our source and an engine that reads private logs; switching off the overflow checks saves 10 KB, but then the page could answer wrongly where the command stops.
 
 `z` costs speed. See section 6.
 

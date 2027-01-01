@@ -3,23 +3,26 @@
 use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
+use core::cell::Cell;
 
 #[cfg(feature = "like")]
 use memchr::memrchr;
 
-use crate::audit::{self, Heard, Promise, Promises, best_known};
+use crate::audit::{self, Heard, Letters, Promise, Promises, best_known};
 use crate::groups::{ANY, Files, Groups};
 use crate::hash::{self, Map, Seed};
 use crate::kinds::{Kind, Kinds};
 use crate::rebuild::Sources;
 use crate::recount::{self, Evidence};
-use crate::rules::neighbours::{Guard, Neighbours, count_guards};
+use crate::rules::guards::Guards;
+use crate::rules::neighbours::{Neighbours, count_guards};
 use crate::rules::rhythm::Rhythms;
 use crate::rules::{
-    Family, Gap, Ghost, Label, Line, Model, Rule, Shelf, Verdict, hear, merge, price, rank,
+    Accounts, Family, Gap, Ghost, Label, Line, Model, Rule, Shelf, Verdict, hear, merge, price,
+    rank,
 };
 use crate::sort::Sort;
-use crate::tell::{Reason, Report, Said, Vanish, Writer, shared_value};
+use crate::tell::{Brief, Reason, Report, Said, Vanish, Writer, shared_values};
 use crate::text;
 use crate::time::{self, Moment};
 use crate::whole::{self, Tried};
@@ -33,10 +36,13 @@ pub struct Learned {
     /// For each line, what nor would say if it were gone.
     pub promises: Vec<Promise>,
     /// For each line at most two reasons why it would be missed, and how many more there are. The
-    /// reasons of line `i` are `reasons[first_reason[i]..first_reason[i + 1]]`.
-    pub reasons: Vec<Reason>,
+    /// reasons of line `i` are `reasons[first_reason[i]..first_reason[i + 1]]`. What many of them have in
+    /// common stands in `habits`, and the kind of each line in `kind_of`.
+    pub reasons: Vec<Brief>,
+    pub habits: Vec<Reason>,
+    pub kind_of: Vec<Kind>,
     pub first_reason: Vec<u32>,
-    pub more: Vec<u32>,
+    pub more: Vec<u8>,
     /// The text of each kind of line.
     pub kinds: Vec<String>,
     /// The shared value of each grouping, such as `job {?}`. `None` for the whole file.
@@ -59,6 +65,8 @@ pub struct Learned {
     pub large: Vec<u32>,
     /// Some rule could call a line missing. Only known if several logs were read.
     pub has_habits: bool,
+    /// How often a rule was asked.
+    pub asked: u64,
 }
 
 /// Applies the habits of good runs to a log: the runs do not repeat each other, so it makes no sense to
@@ -106,7 +114,7 @@ pub fn span_of(file: &[u8]) -> Option<(Moment, Moment)> {
     if !plain.ends_with(b"\n") {
         lines.pop();
     }
-    time::read(&lines)?.span(&lines)
+    time::Reader::new(lines.iter().copied())?.times.span(&lines)
 }
 
 /// `all` is the number of lines in the file. A colour code behind the last one counts as one more.
@@ -127,28 +135,24 @@ fn learn_from(
     seed: Seed,
 ) -> Learned {
     let plain = text::without_colour(file);
-    let mut lines: Vec<&[u8]> = text::lines(&plain).collect();
     let all = all as usize;
-    if !plain.ends_with(b"\n") {
-        // The last line may be half written. So the file is treated as if it ended before it.
-        lines.pop();
-    }
-    let files = &files.unwrap_or_else(|| Files::one(lines.len() as u32));
-    let checked = files.checked();
+    // The last line may be half written. So the file is treated as if it ended before it.
+    let end = plain.iter().rposition(|&byte| byte == b'\n').map_or(0, |end| end + 1);
+    let text = &plain[..end];
     done(1);
-    let times = time::read(&lines);
-    let parts: Vec<[&[u8]; 2]> = (lines.iter().enumerate())
-        .map(|(at, line)| match times.as_ref().and_then(|times| times.stamps[at]) {
-            Some(stamp) => [&line[..stamp.start as usize], &line[stamp.end as usize..]],
-            None => [*line, &[][..]],
-        })
-        .collect();
-    let kinds = Kinds::find(&parts, seed);
-    drop(parts);
+    let mut reader = time::Reader::new(text::lines(text));
+    let parts = text::lines(text).map(|line| match &mut reader {
+        Some(reader) => reader.cut(line),
+        None => [line, &[][..]],
+    });
+    let kinds = Kinds::find(parts, seed);
+    let times = reader.and_then(time::Reader::finish);
+    let files = &files.unwrap_or_else(|| Files::one(kinds.lines()));
+    let checked = files.checked();
     done(10);
     let mut rhythms = Rhythms::new(&kinds, times.as_ref(), files);
     let groups = Groups::find(&kinds, rhythms.counter.map(|counter| counter.slot), files, seed);
-    let mut model = Model { kinds, groups };
+    let mut model = Model { kinds, groups, asked: Cell::default() };
 
     let hash = |kind| hash::of_bytes(model.kinds.text(kind));
     let numbered = rhythms.counter.map(|_| hash::of_bytes(NUMBERED));
@@ -162,25 +166,25 @@ fn learn_from(
     let placed = rules.placed();
     let nearly = rules.nearly_seen();
     let close = rules.close();
-    let mut guards = rules.guards();
+    let mut guards = Guards::new(seed);
+    rules.guards(&mut guards);
     done(57);
     let held_back = rules.held_back();
     let at_the_edge = rules.at_the_edge();
     drop(rules);
-    let (more, more_guards) = rhythms.listen(&model);
-    raw.extend(more);
+    raw.extend(rhythms.listen(&model, &mut guards));
     let is_torn = |gap: &Gap| match (gap.left, gap.right) {
         (Some(left), Some(right)) => !files.are_together(left, right),
         _ => false,
     };
     raw.retain(|ghost| !is_torn(&ghost.gap));
     done(65);
-    guards.extend(more_guards);
-    guards.retain(|guard| !is_torn(&guard.ghost.gap));
-    guards.order_stably_by_key(|guard| guard.line);
-    let of_others = guards.split_off(guards.partition_point(|guard| guard.line < checked));
-    let guards_here = core::mem::replace(&mut guards, of_others);
-    let mut accounts = count_guards(&guards, &model, seed);
+    if files.count() > 1 {
+        guards.keep(|left, right| files.are_together(left, right));
+    }
+    guards.sort();
+    let guards_here = guards.split(checked);
+    let mut accounts = count_guards(&guards, guards.of_lines(), &model, seed);
     for rule in &nearly {
         accounts.entry(*rule).or_default().nearly += 1;
     }
@@ -192,7 +196,9 @@ fn learn_from(
     if checked > 0 {
         // Only what the good runs hold 20 times as often as not. A weaker habit of theirs is no news.
         missing.retain(|ghost| is_inside(ghost, checked, &model));
-        let holds_here = habits_that_hold(&raw, &guards_here, checked, &model, seed);
+        let here = guards_here.chunk_by(|a, b| a.line == b.line);
+        let here = count_guards(&guards, here, &model, seed);
+        let holds_here = habits_that_hold(&raw, here, checked, &model, seed);
         missing.retain(|ghost| holds_here(&ghost.rule));
         // Where a job ends, nothing but the end of its log limits the place. The good runs begin there.
         missing.iter_mut().for_each(|ghost| ghost.gap.hi = ghost.gap.hi.min(checked));
@@ -204,11 +210,14 @@ fn learn_from(
     let has_habits = accounts.iter().any(|(rule, account)| {
         u64::from(account.guards) >= price(rule.family, account.ghosts.max(1))
     });
-    let [missing, unusual, edge] = [missing, unusual, edge].map(|ghosts| merge(&ghosts, seed));
+    let [missing, unusual, edge] = [missing, unusual, edge].map(|ghosts| merge(&ghosts));
     done(68);
     let recount = recount::count_anew(&mut model, [&raw, &close], &guards, &accounts, seed);
     let evidence = Evidence::new(&model, [&raw, &close], &guards, &accounts, seed);
+    // Nobody asks for these any more, and some are long.
+    drop((raw, close, placed, at_the_edge, nearly, guards_here));
     done(69);
+    let letters = Letters::new(&model.kinds);
     let heard = Heard {
         recount: &recount,
         rhythms: &rhythms,
@@ -216,13 +225,15 @@ fn learn_from(
         accounts: &accounts,
         missing: &missing,
         held_back: &held_back,
+        letters: &letters,
     };
     let mut sources = Sources::new(&model, seed);
     let is_promised = checked == 0;
-    let Promises { all: mut promises, reasons } = match is_promised {
-        true => audit::promises(&model, &heard, is_ignored, &mut sources),
-        false => Promises { all: Vec::new(), reasons: Vec::new() },
-    };
+    let Promises { all: mut promises, reasons, habits, mut first_reason, mut more } =
+        match is_promised {
+            true => audit::promises(&model, &heard, is_ignored, &mut sources),
+            false => Promises::default(),
+        };
     done(88);
     let tried = match is_promised {
         true => whole::try_groups(&mut model, &heard, &evidence, is_ignored, seed),
@@ -230,17 +241,18 @@ fn learn_from(
     };
     done(98);
     promises.resize(all, Promise::Vanish);
+    first_reason.resize(all + 1, reasons.len() as u32);
+    more.resize(all, 0);
 
     let mut ignored: Vec<(String, u64, u64)> = Vec::new();
     for code in codes.iter().filter(|code| ignore.contains(&code.as_str())) {
         ignored.push((code.clone(), 0, 0));
     }
     ignored.order();
-    let groupings: Vec<Option<String>> =
-        (0..model.groups.all.len() as u32).map(|grouping| shared_value(&model, grouping)).collect();
-    let stamps = times.as_ref().map_or(&[][..], |times| &times.stamps);
-    let stamped = (0..).zip(stamps).filter(|x| x.1.is_some()).map(|x| x.0);
-    let stamped: Vec<u32> = stamped.collect();
+    let groupings = shared_values(&model, seed);
+    let stamped = times.as_ref().map_or(&[][..], |times| &times.stamped);
+    let stamped: Vec<u32> = (0..).zip(stamped).filter(|x| *x.1).map(|x| x.0).collect();
+    let lines: Vec<&[u8]> = text::lines(text).collect();
     let ms = times.as_ref().map_or(&[][..], |times| &times.ms);
     let has_fractions = ms.iter().any(|ms| ms % 1000 != 0);
     let writer = Writer {
@@ -290,27 +302,15 @@ fn learn_from(
     }
     let vanish = writer.vanish(&promises);
     let span = writer.whole_span();
-    let mut first_reason = Vec::with_capacity(all + 1);
-    let mut more = Vec::with_capacity(all);
-    let mut kept: Vec<Reason> = Vec::with_capacity(reasons.len());
-    let mut reasons = reasons.iter().peekable();
-    for line in 0..all as u32 {
-        first_reason.push(kept.len() as u32);
-        let mut others = 0;
-        while let Some(because) = reasons.next_if(|because| because.line == line) {
-            kept.push(Reason::new(&because.ghost, &model));
-            others = because.more;
-        }
-        more.push(others);
-    }
-    first_reason.push(kept.len() as u32);
     let kinds = (0..model.kinds.count() as Kind).map(|kind| writer.common_name(kind).text());
     let kinds = kinds.collect();
     let tied = model.groups.all.iter().map(|table| table.tied(&model.kinds)).collect();
     Learned {
         reports,
         promises,
-        reasons: kept,
+        reasons,
+        habits,
+        kind_of: (0..model.kinds.lines()).map(|line| model.kinds.of(line)).collect(),
         first_reason,
         more,
         kinds,
@@ -323,6 +323,7 @@ fn learn_from(
         is_numbered: rhythms.counter.is_some(),
         has_habits,
         ignored,
+        asked: model.asked.get(),
     }
 }
 
@@ -332,13 +333,13 @@ fn learn_from(
 /// and that is worth a word.
 fn habits_that_hold(
     raw: &[Ghost],
-    guards: &[Guard],
+    here: Accounts,
     checked: u32,
     model: &Model,
     seed: Seed,
 ) -> impl Fn(&Rule) -> bool {
     let mut balance: Map<Rule, (u32, u32)> = seed.map();
-    for (rule, account) in count_guards(guards, model, seed) {
+    for (rule, account) in here {
         balance.entry(rule).or_default().0 = account.guards;
     }
     for ghost in raw.iter().filter(|ghost| ghost.gap.lo < checked && !ghost.is_stop) {
@@ -411,8 +412,11 @@ pub fn is_stopped_clock(ghost: &Ghost) -> bool {
 }
 
 impl Learned {
-    pub fn reasons_of(&self, line: usize) -> &[Reason] {
-        &self.reasons[self.first_reason[line] as usize..self.first_reason[line + 1] as usize]
+    pub fn reasons_of(&self, line: usize) -> Vec<Reason> {
+        let [from, to] = [self.first_reason[line], self.first_reason[line + 1]];
+        let kind = |line: u32| self.kind_of[line as usize];
+        let reasons = self.reasons[from as usize..to as usize].iter();
+        reasons.map(|brief| self.habits[brief.habit as usize].at(brief, kind)).collect()
     }
 
     /// Lines labelled missing.

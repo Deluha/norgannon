@@ -864,6 +864,36 @@ fn scrambled(number: usize) -> usize {
     (number as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15).rotate_left(29) as usize % 1_000_003
 }
 
+/// Values picked so that the table in which nor looks them up wants all of them in the same small part.
+/// If it then looked for room in one cell after the other, twice the lines would take four times as
+/// long. This knows how the table works: see `Texts` in src/kinds.rs.
+#[test]
+fn values_that_crowd_one_place() {
+    let mix = |number: u64| {
+        let mut x = number.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        x = (x ^ (x >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        x = (x ^ (x >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        x ^ (x >> 31)
+    };
+    let crowds = |number: &u32| {
+        let mut short = [0; 16];
+        short[..8].copy_from_slice(number.to_string().as_bytes());
+        short[15] = 8;
+        let all = u128::from_le_bytes(short);
+        (mix(mix(all as u64) ^ (all >> 64) as u64) >> 32) % (1 << 18) < 1 << 11
+    };
+    let time = |values: &mut dyn Iterator<Item = u32>| {
+        let file: String = values.take(100_000).map(|number| format!("a {number}\n")).collect();
+        let started = std::time::Instant::now();
+        assert_eq!(examine(file.as_bytes(), &Options::default()).ok().unwrap().missing(), 0);
+        started.elapsed()
+    };
+    // The step is a prime number, so these are as scattered as the others.
+    let plain = time(&mut (10_000_000..).step_by(127));
+    let crowded = time(&mut (10_000_000..).filter(crowds));
+    assert!(crowded < 5 * plain, "{crowded:?} in place of {plain:?}");
+}
+
 /// Forty columns of numbers, each of which counts on from line to line.
 /// Each number is in many of them, so every one seems to tie lines together.
 #[test]

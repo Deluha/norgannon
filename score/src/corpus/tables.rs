@@ -9,10 +9,14 @@ use std::fs;
 
 /// Tables in score/files, each as `NAME.csv`: its name, and how many rows are missing and how many
 /// reports unusual, if somebody knows. To add one, put the file there, its source in SOURCES.md, and
-/// a line here. The calendar says how many are missing: `cargo score --calendar`. Bike hire, which
-/// docs/scoreboard.md section 5 lists as well, waits for somebody who can reach its source.
-const FILES: &[(&str, Option<(u64, u64)>)] =
-    &[("weather", Some((63, 0))), ("rivers", Some((0, 0)))];
+/// a line here. The calendar says how many are missing, for the keys that are at least
+/// 90% full: `cargo score --calendar`.
+const FILES: &[(&str, Option<(u64, u64)>)] = &[
+    ("weather", Some((63, 0))),
+    ("rivers", Some((0, 0))),
+    ("bikes", Some((40, 0))),
+    ("gauges", Some((96, 0))),
+];
 
 /// The other rows of the scoreboard that are tables.
 const MADE: [&str; 4] = ["sales", "shops", "shop-totals", "small-tables"];
