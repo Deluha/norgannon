@@ -13,10 +13,12 @@ use crate::hash::{self, Map, Seed};
 use crate::kinds::{Kind, Kinds};
 use crate::rebuild::Sources;
 use crate::recount::{self, Evidence};
-use crate::rules::neighbours::{Guard, Neighbours, count_guards};
+use crate::rules::guards::Guards;
+use crate::rules::neighbours::{Neighbours, count_guards};
 use crate::rules::rhythm::Rhythms;
 use crate::rules::{
-    Family, Gap, Ghost, Label, Line, Model, Rule, Shelf, Verdict, hear, merge, price, rank,
+    Accounts, Family, Gap, Ghost, Label, Line, Model, Rule, Shelf, Verdict, hear, merge, price,
+    rank,
 };
 use crate::sort::Sort;
 use crate::tell::{Reason, Report, Said, Vanish, Writer, shared_value};
@@ -162,25 +164,25 @@ fn learn_from(
     let placed = rules.placed();
     let nearly = rules.nearly_seen();
     let close = rules.close();
-    let mut guards = rules.guards();
+    let mut guards = Guards::new(seed);
+    rules.guards(&mut guards);
     done(57);
     let held_back = rules.held_back();
     let at_the_edge = rules.at_the_edge();
     drop(rules);
-    let (more, more_guards) = rhythms.listen(&model);
-    raw.extend(more);
+    raw.extend(rhythms.listen(&model, &mut guards));
     let is_torn = |gap: &Gap| match (gap.left, gap.right) {
         (Some(left), Some(right)) => !files.are_together(left, right),
         _ => false,
     };
     raw.retain(|ghost| !is_torn(&ghost.gap));
     done(65);
-    guards.extend(more_guards);
-    guards.retain(|guard| !is_torn(&guard.ghost.gap));
-    guards.order_stably_by_key(|guard| guard.line);
-    let of_others = guards.split_off(guards.partition_point(|guard| guard.line < checked));
-    let guards_here = core::mem::replace(&mut guards, of_others);
-    let mut accounts = count_guards(&guards, &model, seed);
+    if files.count() > 1 {
+        guards.keep(|left, right| files.are_together(left, right));
+    }
+    guards.sort();
+    let guards_here = guards.split(checked);
+    let mut accounts = count_guards(&guards, guards.of_lines(), &model, seed);
     for rule in &nearly {
         accounts.entry(*rule).or_default().nearly += 1;
     }
@@ -192,7 +194,9 @@ fn learn_from(
     if checked > 0 {
         // Only what the good runs hold 20 times as often as not. A weaker habit of theirs is no news.
         missing.retain(|ghost| is_inside(ghost, checked, &model));
-        let holds_here = habits_that_hold(&raw, &guards_here, checked, &model, seed);
+        let here = guards_here.chunk_by(|a, b| a.line == b.line);
+        let here = count_guards(&guards, here, &model, seed);
+        let holds_here = habits_that_hold(&raw, here, checked, &model, seed);
         missing.retain(|ghost| holds_here(&ghost.rule));
         // Where a job ends, nothing but the end of its log limits the place. The good runs begin there.
         missing.iter_mut().for_each(|ghost| ghost.gap.hi = ghost.gap.hi.min(checked));
@@ -219,9 +223,9 @@ fn learn_from(
     };
     let mut sources = Sources::new(&model, seed);
     let is_promised = checked == 0;
-    let Promises { all: mut promises, reasons } = match is_promised {
+    let Promises { all: mut promises, reasons, mut first_reason, mut more } = match is_promised {
         true => audit::promises(&model, &heard, is_ignored, &mut sources),
-        false => Promises { all: Vec::new(), reasons: Vec::new() },
+        false => Promises::default(),
     };
     done(88);
     let tried = match is_promised {
@@ -230,6 +234,8 @@ fn learn_from(
     };
     done(98);
     promises.resize(all, Promise::Vanish);
+    first_reason.resize(all + 1, reasons.len() as u32);
+    more.resize(all, 0);
 
     let mut ignored: Vec<(String, u64, u64)> = Vec::new();
     for code in codes.iter().filter(|code| ignore.contains(&code.as_str())) {
@@ -290,27 +296,13 @@ fn learn_from(
     }
     let vanish = writer.vanish(&promises);
     let span = writer.whole_span();
-    let mut first_reason = Vec::with_capacity(all + 1);
-    let mut more = Vec::with_capacity(all);
-    let mut kept: Vec<Reason> = Vec::with_capacity(reasons.len());
-    let mut reasons = reasons.iter().peekable();
-    for line in 0..all as u32 {
-        first_reason.push(kept.len() as u32);
-        let mut others = 0;
-        while let Some(because) = reasons.next_if(|because| because.line == line) {
-            kept.push(Reason::new(&because.ghost, &model));
-            others = because.more;
-        }
-        more.push(others);
-    }
-    first_reason.push(kept.len() as u32);
     let kinds = (0..model.kinds.count() as Kind).map(|kind| writer.common_name(kind).text());
     let kinds = kinds.collect();
     let tied = model.groups.all.iter().map(|table| table.tied(&model.kinds)).collect();
     Learned {
         reports,
         promises,
-        reasons: kept,
+        reasons,
         first_reason,
         more,
         kinds,
@@ -332,13 +324,13 @@ fn learn_from(
 /// and that is worth a word.
 fn habits_that_hold(
     raw: &[Ghost],
-    guards: &[Guard],
+    here: Accounts,
     checked: u32,
     model: &Model,
     seed: Seed,
 ) -> impl Fn(&Rule) -> bool {
     let mut balance: Map<Rule, (u32, u32)> = seed.map();
-    for (rule, account) in count_guards(guards, model, seed) {
+    for (rule, account) in here {
         balance.entry(rule).or_default().0 = account.guards;
     }
     for ghost in raw.iter().filter(|ghost| ghost.gap.lo < checked && !ghost.is_stop) {

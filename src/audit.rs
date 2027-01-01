@@ -13,6 +13,7 @@ use crate::groups::ANY;
 use crate::kinds::{Kind, Kinds, Part};
 use crate::rebuild::{Blank, Sources};
 use crate::recount::Recount;
+use crate::rules::guards::Guards;
 use crate::rules::neighbours::Guard;
 use crate::rules::rhythm::{Counted, Rhythms};
 use crate::rules::{
@@ -21,6 +22,7 @@ use crate::rules::{
 };
 use crate::settings::{KIN, MOST_GUARDS, SPARE_GUARDS, WIDEST};
 use crate::sort::Sort;
+use crate::tell::Reason;
 
 /// What nor would say if a line were gone.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -33,19 +35,15 @@ pub enum Promise {
     Rebuild,
 }
 
+#[derive(Default)]
 pub struct Promises {
     /// One for each line.
     pub all: Vec<Promise>,
-    /// At most two for each line, sorted by the line.
-    pub reasons: Vec<Because>,
-}
-
-/// A rule that would miss a line.
-pub struct Because {
-    pub line: u32,
-    pub ghost: Ghost,
-    /// How many more reasons there are for that line.
-    pub more: u32,
+    /// At most two for each line. Those of line `i` are `reasons[first_reason[i]..first_reason[i + 1]]`.
+    pub reasons: Vec<Reason>,
+    pub first_reason: Vec<u32>,
+    /// How many more reasons there are for each line.
+    pub more: Vec<u32>,
 }
 
 /// For one line, words are filled in from so many different gaps.
@@ -62,7 +60,7 @@ const REASONS: usize = 2;
 pub struct Heard<'h> {
     pub rhythms: &'h Rhythms<'h>,
     /// Sorted by line, as `held_back` is.
-    pub guards: &'h [Guard],
+    pub guards: &'h Guards,
     pub accounts: &'h Accounts,
     /// What is reported now.
     pub missing: &'h [Line],
@@ -86,12 +84,17 @@ pub fn promises(
     let mut reasons = Vec::new();
     let mut known = Known::new(missing, model, seed);
     let mut ghosts: Vec<Ghost> = Vec::new();
-    for of_line in guards.chunk_by(|a, b| a.line == b.line) {
-        let line = of_line[0].line;
+    let mut first_reason: Vec<u32> = Vec::with_capacity(out.len() + 1);
+    let mut all_more = vec![0; out.len()];
+    let mut of_line: Vec<Guard> = Vec::new();
+    for packed in guards.of_lines() {
+        let line = packed[0].line;
         // Without a line that a slot needs, the kinds would be others.
         if model.kinds.needed[line as usize] || model.groups.is_crowded(&model.kinds, line) {
             continue;
         }
+        of_line.clear();
+        of_line.extend(packed.iter().map(|guard| guards.open(guard)));
         let may = |guard: &&Guard| {
             accounts.get(&guard.ghost.rule).is_some_and(|a| a.might_afford(guard.ghost.rule.family))
         };
@@ -241,9 +244,12 @@ pub fn promises(
         out[line as usize] = promise;
         kept.order_stably_by(who_speaks);
         let more = kept.len().saturating_sub(REASONS) as u32;
-        reasons.extend(kept.iter().take(REASONS).map(|&ghost| Because { line, ghost, more }));
+        first_reason.resize(line as usize + 1, reasons.len() as u32);
+        all_more[line as usize] = more;
+        reasons.extend(kept.iter().take(REASONS).map(|ghost| Reason::new(ghost, model)));
     }
-    Promises { all: out, reasons }
+    first_reason.resize(out.len() + 1, reasons.len() as u32);
+    Promises { all: out, reasons, first_reason, more: all_more }
 }
 
 /// Of the rules that see one missing line, the one whose gap the words are taken from comes first: a

@@ -9,7 +9,8 @@ use alloc::vec::Vec;
 use core::cell::Cell;
 
 use crate::hash::{Map, Seed};
-use crate::rules::neighbours::{Guard, Neighbours};
+use crate::rules::guards::Guards;
+use crate::rules::neighbours::Neighbours;
 use crate::rules::{Account, Accounts, Ghost, Gone, Label, Model, Rule, is_gone, price};
 use crate::settings::{MOST_ASKED_AGAIN, MOST_COUNTED_ANEW, SPARE_GUARDS};
 use crate::sort::Sort;
@@ -22,7 +23,7 @@ pub type Recount = Map<(Rule, u32), bool>;
 pub fn count_anew(
     model: &mut Model,
     ghosts: [&[Ghost]; 2],
-    guards: &[Guard],
+    guards: &Guards,
     accounts: &Accounts,
     seed: Seed,
 ) -> Recount {
@@ -44,8 +45,12 @@ pub fn count_anew(
         }
     }
     let mut todo: Vec<(u32, Rule)> = Vec::new();
-    for guard in guards.iter().filter(|guard| guard.holds) {
-        let rule = guard.ghost.rule;
+    for guard in guards.iter().filter(|guard| guard.holds()) {
+        let rule = guards.rule(guard);
+        if !lines.contains_key(&rule) {
+            continue;
+        }
+        let guard = guards.open(guard);
         let is_named = guard.ghost.names(model.kinds.of(guard.line), &model.kinds);
         if let Some(lines) = lines.get_mut(&rule).filter(|_| is_named) {
             lines.push(guard.line);
@@ -125,7 +130,7 @@ impl Evidence {
     pub fn new(
         model: &Model,
         ghosts: [&[Ghost]; 2],
-        guards: &[Guard],
+        guards: &Guards,
         accounts: &Accounts,
         seed: Seed,
     ) -> Evidence {
@@ -143,8 +148,9 @@ impl Evidence {
                 lines.insert(*rule, (account.guards.div_ceil(most), 0, Vec::new()));
             }
         }
-        for guard in guards.iter().filter(|guard| guard.holds) {
-            let Some((one_of, seen, kept)) = lines.get_mut(&guard.ghost.rule) else { continue };
+        for guard in guards.iter().filter(|guard| guard.holds()) {
+            let Some((one_of, seen, kept)) = lines.get_mut(&guards.rule(guard)) else { continue };
+            let guard = guards.open(guard);
             let is_named = guard.ghost.names(model.kinds.of(guard.line), &model.kinds);
             if is_named && kept.last() != Some(&guard.line) {
                 if *seen % *one_of == 0 {

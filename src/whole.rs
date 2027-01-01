@@ -192,10 +192,8 @@ fn is_heard(
         }
     }
     for &line in gone {
-        let from = heard.guards.partition_point(|guard| guard.line < line);
-        let guards = heard.guards[from..].iter().take_while(|guard| guard.line == line);
-        let mut rules: Vec<Rule> =
-            guards.filter(|guard| guard.holds).map(|guard| guard.ghost.rule).collect();
+        let guards = heard.guards.of(line).iter().filter(|guard| guard.holds());
+        let mut rules: Vec<Rule> = guards.map(|guard| heard.guards.rule(guard)).collect();
         rules.order();
         rules.dedup();
         for rule in rules {

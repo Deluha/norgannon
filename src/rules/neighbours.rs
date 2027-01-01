@@ -7,6 +7,7 @@
 use alloc::vec::Vec;
 use core::cmp::Ordering;
 
+use super::guards::{Guards, Packed};
 use super::{
     Accounts, Family, Fraction, Gap, Ghost, Gone, Model, Placed, Reasons, Rule, are_sisters,
     is_gone,
@@ -435,10 +436,10 @@ impl<'m> Neighbours<'m> {
         core::mem::take(&mut self.nearly)
     }
 
-    /// For every line, what would be said if it alone were gone. Sorted by line.
-    pub fn guards(&mut self) -> Vec<Guard> {
+    /// For every line, what would be said if it alone were gone.
+    pub fn guards(&mut self, out: &mut Guards) {
         let model = self.model;
-        let mut out = Vec::new();
+        let mut places = Vec::new();
         for (grouping, table) in (0..).zip(&model.groups.all) {
             for (group, about) in (0..).zip(&table.groups) {
                 let lines = table.lines(about);
@@ -447,8 +448,7 @@ impl<'m> Neighbours<'m> {
                 }
                 let sequence = table.sequence(about, &model.kinds);
                 // The guards of this group, each with the place of its line.
-                let first = out.len();
-                let mut places = Vec::new();
+                places.clear();
                 for (at, &line) in lines.iter().enumerate() {
                     let left = at.checked_sub(1).map(|i| lines[i]);
                     let gap = self.gap(grouping, group, left, lines.get(at + 1).copied());
@@ -460,18 +460,16 @@ impl<'m> Neighbours<'m> {
                     let found = self.judge(&gap, at, before, ends, Some((line, next)));
                     for (_, ghost) in found.into_iter().flatten() {
                         places.push(at);
-                        out.push(self.guard(line, ghost, ends, next));
+                        out.push(&self.guard(line, ghost, ends, next));
                     }
                     if let [Some(&b), Some(&c)] = [lines.get(at + 1), lines.get(at + 2)] {
                         let gap = self.gap(grouping, group, Some(b), Some(c));
                         self.next_gap(line, &gap, at + 2, ends, next);
                     }
                 }
-                count_kin(&mut out[first..], &places);
+                out.count_kin(&places, KIN);
             }
         }
-        out.order_stably_by_key(|guard| guard.line);
-        out
     }
 
     /// Without a line, the gap after the next one follows another pair of lines, and the rule that
@@ -1173,33 +1171,28 @@ fn small(number: u128) -> u64 {
     u64::try_from(number).unwrap_or(u64::MAX)
 }
 
-/// `places` holds the place in the group of each guard's line, and rises.
-fn count_kin(guards: &mut [Guard], places: &[usize]) {
-    for at in 0..guards.len() {
-        let rule = guards[at].ghost.rule;
-        let near = |other: &usize| places[*other].abs_diff(places[at]) <= KIN;
-        let earlier = (0..at).rev().take_while(near);
-        let later = (at + 1..guards.len()).take_while(near);
-        let same = earlier.chain(later).filter(|&other| {
-            places[other] != places[at] && guards[other].holds && guards[other].ghost.rule == rule
-        });
-        guards[at].kin = same.count() as u32;
-    }
-}
-
 /// Counts for each rule the lines it would speak up for.
-pub fn count_guards(guards: &[Guard], model: &Model, seed: Seed) -> Accounts {
+pub fn count_guards<'g>(
+    guards: &Guards,
+    of_lines: impl Iterator<Item = &'g [Packed]>,
+    model: &Model,
+    seed: Seed,
+) -> Accounts {
     let mut accounts: Accounts = seed.map();
-    for of_line in guards.chunk_by(|a, b| a.line == b.line) {
+    let mut rules: Vec<(Rule, bool)> = Vec::new();
+    for of_line in of_lines {
         let kind = model.kinds.of(of_line[0].line);
         // A line in two groups of one grouping may be guarded twice by one rule. It counts once.
-        let mut rules: Vec<(Rule, bool)> = (of_line.iter())
-            .filter(|guard| guard.holds && guard.ghost.names(kind, &model.kinds))
-            .map(|guard| (guard.ghost.rule, !(guard.firm && guard.inside)))
-            .collect();
+        rules.clear();
+        rules.extend(
+            (of_line.iter())
+                .filter(|guard| guard.holds())
+                .filter(|guard| guards.open(guard).ghost.names(kind, &model.kinds))
+                .map(|guard| (guards.rule(guard), !guard.is_sure())),
+        );
         rules.order();
         rules.dedup_by_key(|(rule, _)| *rule);
-        for (rule, is_loose) in rules {
+        for &(rule, is_loose) in &rules {
             let account = accounts.entry(rule).or_default();
             account.guards += 1;
             account.firm += u32::from(!is_loose);

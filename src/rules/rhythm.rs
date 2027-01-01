@@ -4,6 +4,7 @@
 use alloc::vec::Vec;
 use core::cell::OnceCell;
 
+use super::guards::Guards;
 use super::neighbours::Guard;
 use super::{Family, Fraction, Gap, Ghost, Gone, Model, Numbers, Rule, is_gone};
 use crate::groups::{ANY, Files, NONE};
@@ -419,8 +420,8 @@ impl<'m> Rhythms<'m> {
     }
 
     /// Every ghost in the file as it is, and for every line what would be said if it were gone.
-    pub fn listen(&mut self, model: &Model) -> (Vec<Ghost>, Vec<Guard>) {
-        let (mut ghosts, mut guards) = (Vec::new(), Vec::new());
+    pub fn listen(&mut self, model: &Model, guards: &mut Guards) -> Vec<Ghost> {
+        let mut ghosts = Vec::new();
         let mut tempos = Vec::new();
         for grouping in 0..model.groups.all.len() as u32 {
             self.each_stream(model, grouping, |kind, family, stream| {
@@ -436,12 +437,12 @@ impl<'m> Rhythms<'m> {
                 tempos.push((rule, Tempo { stops, ..tempo }));
                 let first = |ghost: &&Ghost| !ghost.is_stop && ghost.nth == 1;
                 let excused = ghosts[known..].iter().filter(first).count() as u32;
-                self.guards(model, rule, tempo, stream, excused, &mut guards);
+                self.guards(model, rule, tempo, stream, excused, guards);
             });
         }
         tempos.order_stably_by_key(|(rule, _)| (rule.expects, *rule));
         self.tempos = tempos;
-        (ghosts, guards)
+        ghosts
     }
 
     /// The ghosts that every rhythm would see if several lines were gone at once.
@@ -807,7 +808,7 @@ impl<'m> Rhythms<'m> {
         tempo: Tempo,
         stream: &[Beat],
         excused: u32,
-        out: &mut Vec<Guard>,
+        out: &mut Guards,
     ) {
         let Tempo { step, regular, total, range, least, more_gaps, .. } = tempo;
         let family = rule.family;
@@ -869,7 +870,7 @@ impl<'m> Rhythms<'m> {
                 (gap.lo, gap.hi) = (before.line + 1, after.line + 1);
             }
             let holds = is_two(step) && gap.lo < line + 1 && line + 1 < gap.hi;
-            out.push(Guard {
+            out.push(&Guard {
                 line,
                 // The odds that the report would really have, without any excuse. But how often the
                 // habit held is told of the file as it stands, as for every other rule.

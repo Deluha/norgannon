@@ -1,6 +1,7 @@
 //! What every rule shares: what a rule and a ghost are, who may speak, whether a line is really
 //! missing, and one report for each missing line. docs/engine.md sections 5 to 9.
 
+pub mod guards;
 pub mod neighbours;
 pub mod places;
 pub mod rhythm;
