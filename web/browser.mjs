@@ -254,6 +254,18 @@ export async function main(test) {
     console.log(`${name} ${browser.version()}: ${verdict}, ${seconds} seconds\n`);
     failures += failed;
   }
-  server.close();
+  end(failures);
+}
+
+/// Every verdict is in. Once, in WebKit, something that the browser had left behind kept this program
+/// from ending for 20 minutes, until CI stopped it. So it waits a little, says what is left, and ends.
+function end(failures) {
   process.exitCode = failures ? 1 : 0;
+  server.close();
+  const left = () => {
+    console.log(`The tests are over, but these are left: ${process.getActiveResourcesInfo().join(', ')}`);
+    process.exit();
+  };
+  // By itself this timer keeps nothing waiting.
+  setTimeout(left, PATIENCE).unref();
 }
