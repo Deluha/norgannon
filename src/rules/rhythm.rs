@@ -780,7 +780,7 @@ impl<'m> Rhythms<'m> {
         let mut inside = left.line + 1..right.line;
         let slots = kinds.slots_between(inside.start, inside.end);
         if slots > LOOKED_THROUGH {
-            self.looked_through.set(self.looked_through.get() + slots);
+            self.looked_through.set(self.looked_through.get().saturating_add(slots));
         }
         let most = TIMES_THROUGH * kinds.slots_between(0, kinds.lines());
         if slots <= LOOKED_THROUGH || self.looked_through.get() <= most {

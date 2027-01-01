@@ -333,13 +333,13 @@ impl Groups {
     }
 }
 
+/// Takes a thing with its owner.
+type Adds<'a, T> = dyn FnMut(u32, T) + 'a;
+
 /// Puts together what belongs to the same owner, without sorting: the things of owner `i` are
 /// `things[from[i]..from[i + 1]]`, in the order in which they come. `each` is asked twice and hands
 /// over every thing with its owner, both times the same.
-pub fn gather<T: Copy + Default>(
-    owners: usize,
-    each: &dyn Fn(&mut dyn FnMut(u32, T)),
-) -> (Vec<u32>, Vec<T>) {
+pub fn gather<T: Copy + Default>(owners: usize, each: &dyn Fn(&mut Adds<T>)) -> (Vec<u32>, Vec<T>) {
     // While the things are put into their places, `from[i + 1]` is where the next one of `i` goes. In
     // the end that is where the things of `i + 1` begin.
     let mut from = vec![0u32; owners + 2];
