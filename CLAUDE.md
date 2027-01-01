@@ -12,6 +12,7 @@
 - `score/`: the scoreboard. `score/results.txt` holds the latest figures, `score/files/SOURCES.md` says where each file is from.
 - `examples/`: the invented files that the screens in the documents come from, and the script that makes them.
 - `score/runs/`: recorded builds for `--like`, and the script that records them.
+- `web/`: the page. `record.mjs` writes its sample, `build.mjs` asks nor about every line of it, `story.js` has the words, `check.mjs` is the test in a browser.
 - `research/`: experiments from the planning session. Read them for behaviour; do not copy the code. Delete each one when a session replaces it.
 
 ## Words
@@ -61,6 +62,9 @@ cargo score --line FILE:N      one deletion explained
 cargo score --like FOLDER      good runs: the trial of docs/compare.md section 5. score/runs/record.sh records a folder
 cargo score --calendar FILE:KEY:STEP:EVERY   a real table checked against the calendar
 cargo score --ordinary LIST    what nor says about many tables, for a person to read
+node web/build.mjs             the page: web/dist/index.html. Needs cargo build --release first
+node web/check.mjs             the page in Chromium. CI adds firefox and webkit. --pictures FOLDER saves screenshots
+node web/record.mjs            writes the page's sample into score/files anew, after a change to it
 cargo score --habits           good runs that do not repeat each other: quarters of service logs
 ```
 
@@ -68,8 +72,10 @@ After a change to `src/like` or `src/like.rs`, run `cargo score --like` on recor
 
 After a change to `src/table.rs` or `src/table/`, also run `FROM=9000000 TABLES=5000 cargo test --release --lib a_promise_about -- --nocapture`, with a FROM nobody has used. It takes a minute and must say `0 broken`.
 
+After a change to `src/` or `web/`, run `node web/build.mjs`. If it says that a mark is wrong, change the record in `web/record.mjs`, never the result; then follow docs/scoreboard.md section 5, "Written by our own scripts".
+
 After a change to `src/` or `score/`: `cargo score --fetch` if it was never run here, commit the change, then run `cargo score --every` and commit `score/results.txt` by itself. That way each row names a commit that exists.
 
 ## Now
 
-Sessions 1 to 6 are done. nor learns all the rules of `docs/engine.md`, and prints the whole screen of `docs/command.md`: what could vanish, what is missing and when it was due, what is only unusual, what may lie outside the file. `--like` compares a log with good runs: line by line if they repeat each other, and otherwise by their habits. `--why`, `--audit`, `--ignore`, `--json` and `--color` work with and without it. A CSV is read as a table: nor finds the grid by itself, names the missing rows, and audits every row (`docs/tables.md`). `--lines` reads it as a log. Every screen in the README and in command.md is run as a test. Every limit in `score/results.txt` holds, and `cargo score --check` fails if one no longer does. The targets of `docs/compare.md` section 7 and of `docs/tables.md` section 6 are met. Two of the three public tables are not what was planned, because the network refused UCI and the USGS: see `score/files/SOURCES.md`. Session 7 (the page) is next.
+Sessions 1 to 7 are done. nor learns all the rules of `docs/engine.md`, and prints the whole screen of `docs/command.md`: what could vanish, what is missing and when it was due, what is only unusual, what may lie outside the file. `--like` compares a log with good runs: line by line if they repeat each other, and otherwise by their habits. `--why`, `--audit`, `--ignore`, `--json` and `--color` work with and without it. A CSV is read as a table: nor finds the grid by itself, names the missing rows, and audits every row (`docs/tables.md`). `--lines` reads it as a log. Every screen in the README and in command.md is run as a test. Every limit in `score/results.txt` holds, and `cargo score --check` fails if one no longer does. The targets of `docs/compare.md` section 7 and of `docs/tables.md` section 6 are met. Two of the three public tables are not what was planned, because the network refused UCI and the USGS: see `score/files/SOURCES.md`. The page shows one invented night, removes any line of it, and says what nor had promised: CI builds it from the real command, tests it in three browsers, and publishes it from `main` to <https://deluha.github.io/norgannon/>. It cannot open a visitor's file yet, and its frame and the other locks of `docs/page.md` section 8 are missing. Session 8 (your own file) is next.

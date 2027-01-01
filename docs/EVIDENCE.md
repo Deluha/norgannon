@@ -127,7 +127,21 @@ In the example `sales.csv`, deleting every row of one day was noticed for 90 of 
 - **Whole visits.** The night has 32 visits. When every line of one visit was removed, the prototype noticed 0 of the 32. Once the visits were numbered, it noticed 31: nothing comes before the first.
 - **The duel.** In 48 of 48 levels a solver could prove, one of two fixed tricks reached the best score.
 
-`research/page` is a working sketch of the page: one night at Corrow House, 339 lines, with the prototype's own predictions. `make.sh` builds it and tests it in Chromium.
+**The page as built in session 7.** One night at Corrow House, 353 lines in two copies, with the predictions of the real engine. `node web/build.mjs` removes every line and compares; `node web/check.mjs` does the same by clicking in a browser.
+
+| Question | Answer |
+|---|---|
+| Were the marks right? | All 353, and again all 353 in the numbered copy |
+| What do they say? | 260 would be written back, 50 would be noticed, 43 would vanish |
+| Whole visits noticed | 0 of 32, and 31 of 32 once they are numbered |
+| Where does the missing line appear? | Where the line stood and with the right minute, 310 times out of 310. nor itself often names a place several lines wide; inside it, `web/about.mjs` goes by the usual distance |
+| How many other marks change when one line goes? | 5.9% on average, 48 at most |
+| How long until the missing line starts to appear? | About 0.58 s in Chromium, and at once with reduced motion |
+| How large is it? | One file, 36 KB compressed, no other request |
+
+**The prototype's night did not survive the real engine.** On its 339 lines, nor marked 61 as lost and noticed 16 of them all the same. Nearly all stood beside a bell that rang between two short steps of a visit, and there nor promises less than it does. So the night was rewritten, and no result was touched: bells keep clear of those steps, and the line about a disc says who heard it. Of 24 seeds, 23 then gave a night without a single wrong mark in either copy. In the other, 24 marks were wrong.
+
+**The sketch before it**, one night of 339 lines with the prototype's predictions. To see it: `git checkout 540c6f7 -- research/page`.
 
 | Question | Answer |
 |---|---|
@@ -180,11 +194,11 @@ Ideas nor builds on. Items marked * were checked online during planning. The oth
 - Real logs longer than 2,000 lines. The million-line runs used a made-up log.
 - Records that span several lines, such as stack traces.
 - Numbers that count down, and silences of many steps, except in small made-up files.
-- Windows, macOS, Firefox, Safari, a real phone, or a screen reader. That includes the ten ways out of the page.
+- The page on a real phone or with a real screen reader, and Safari itself: CI runs WebKit on Linux. The ten ways out of the page, anywhere but in Chromium.
 - Logs downloaded from GitHub Actions.
 - Tables that spread a date over several columns, and totals in real files: the totals rule never fired on 5,629 public tables.
 - Somebody who deletes lines cleverly, rather than at random.
-- Whether people understand the screens, or enjoy the page. No person has seen either.
+- Whether people understand the screens, or enjoy the page. Nobody was watched while using either.
 - Warnings from whole runs, one log for each. In section 9 the jobs share one file.
 
 ## 9. Warnings

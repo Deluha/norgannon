@@ -225,7 +225,7 @@ A real table goes into `score/files/NAME.csv`, with its source in `SOURCES.md` a
 
 **Recorded by us, and complete.** [`score/files/`](../score/files/) holds five logs that real programs wrote on our machine: PostgreSQL, Redis, a second Redis that copies it, PHP's web server and git. Nothing was deleted from them. So here, and nowhere else among the real logs, a report on the untouched file is known to be false. `record.sh`, beside them, records such logs anew.
 
-**Written by our own scripts.** `web/record.mjs` writes the two records of the page's sample. `examples/make_examples.py` writes the two example logs, `checkout` and `auth`. Both were run once, and the four files are in `score/files/`.
+**Written by our own scripts.** `web/record.mjs` writes the two records of the page's sample. `examples/make_examples.py` writes the two example logs, `checkout` and `auth`. Their four files are in `score/files/`. If the page's sample changes, `node web/record.mjs` writes its two anew; then correct their hashes in `score/src/corpus.rs` and run `cargo score --every corrow-plain corrow-numbered`.
 
 **Real files that may be committed.** Keep each slice under 1 MB. Record its address, retrieval date, hash, licence and credit in `score/files/SOURCES.md`. The MIT licence of this repository does not cover them.
 

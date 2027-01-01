@@ -6,7 +6,7 @@ A log shows you what happened. It does not show you the job that started and nev
 
 It also tells you how far to trust it. Before it reports anything, it says which lines of your file could disappear without it noticing.
 
-> **nor is not finished.** It reads logs, alone or beside good runs, and CSV tables, and everything on the screens below is real: the command printed it from the invented files in [`examples/`](examples/README.md). From `checkout.log`, five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). The web page is still to come.
+> **nor is not finished.** It reads logs, alone or beside good runs, and CSV tables. [The web page](https://deluha.github.io/norgannon/) lets you remove a line from a record and see that nor already knew. Everything on the screens below is real: the command printed it from the invented files in [`examples/`](examples/README.md). From `checkout.log`, five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). The page cannot open your own file yet, and there is no release.
 
 To try it, install Rust from [rustup.rs](https://rustup.rs), then `cargo install --git https://github.com/deluha/norgannon`, then `nor your.log`.
 
@@ -41,6 +41,14 @@ More on one of these: nor checkout.log --why ch2m
 ```
 
 How to read it: `1392` is a line of the file, with its number. The line marked `?` is one that is not in the file. `{?}` is a part nor cannot know. `431 of 431` means that every line of that kind could go without a trace. `[ch2m]` is a short name for the report: `nor checkout.log --why ch2m` shows the evidence, and `--ignore ch2m` switches it off.
+
+## See it for yourself
+
+**[Remove any line](https://deluha.github.io/norgannon/)** from the record of one invented night. The page has already written down whether nor will notice.
+
+![The web page. On the left: "Remove any line. I have already written down whether I will notice." On the right, a record of one night in which a removed line has been written back.](docs/pictures/page.png)
+
+No mark on it was typed by hand. When the page is built, the real command marks each line, every line is really removed, and if one mark was wrong there is no page (`node web/build.mjs`). It loads nothing from anywhere else. Opening a file of your own is still to come. That file will never leave your browser.
 
 ## Compare with good runs
 
@@ -144,14 +152,6 @@ One log is a weak witness when much goes wrong at once, as the next section says
 - **Large losses.** When a tenth of all lines of one kind go at once, it looks like a choice, not an accident. nor called it missing in 7 of 37 trials, and "unusual" in 20 more (`cargo score --every`, the first six logs above). Comparing with good runs is the better test there.
 - **A careful forger.** Somebody who knows the habits can delete around them, and somebody who can edit the file can renumber it. nor finds accidents and careless edits. It proves nothing about tampering.
 - **Things that happen once.** A line without a habit leaves no gap.
-
-## What else is planned
-
-- **A web page** where you remove a line yourself and see whether nor was right. Files you open there never leave your browser.
-
-![A sketch of the web page. On the left: "Remove any line. I have already written down whether I will notice." On the right, a record of one night in which a removed line has been written back.](docs/pictures/page-sketch.png)
-
-This sketch already works, with one made-up record. Download [`research/page/index.html`](research/page/index.html) and open it.
 
 ## The plan
 

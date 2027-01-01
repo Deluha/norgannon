@@ -20,7 +20,7 @@ If you own this project, read the table, and under each session *You will see* a
 | [x] | 4. The screen | The real tool, on your own log | 3 |
 | [x] | 5. Good runs | Which step of a failed build never ran | 4 |
 | [x] | 6. Tables | The rows missing from a spreadsheet export | 4 |
-| [ ] | 7. The page: the dare | A public address where a stranger removes a line, and nor already knew | 4 |
+| [x] | 7. The page: the dare | A public address where a stranger removes a line, and nor already knew | 4 |
 | [ ] | 8. The page: your own file | The same page opens your own log, and nothing leaves your browser | 7 |
 | [ ] | 9. The truth check | One honest table of how good it is on logs it has never seen | 5, 6, 8 |
 | [ ] | 10. Release | `cargo install norgannon` | 9 |
@@ -191,7 +191,7 @@ Sessions 11 to 13 were added on 31 December 2026 and change nothing in the ten b
 
 **You will see** the page at a public address: a record, a prediction beside every line, and a line that writes itself back after you remove it.
 
-**Read first:** [page.md](page.md) sections 1 to 4, 6, 7 and 9. Open `research/page/index.html` and use it for a minute.
+**Read first:** [page.md](page.md) sections 1 to 4, 6, 7 and 9. The sketch that came before the page is gone: [research/README.md](../research/README.md) says how to see it.
 
 **Build:** the sample record, with its marks, reasons and outcomes worked out at build time by the real engine; everything in page.md section 4; light and dark, phone and keyboard; publishing to GitHub Pages when a pull request is merged. No WebAssembly yet: the sample does not need it. No way to open a file yet: that waits for the locks of session 8.
 
