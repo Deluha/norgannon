@@ -391,15 +391,9 @@ impl<'m> Neighbours<'m> {
                     self.place_more(&gap, at, [ends[1], ends[2]], &out[first..]);
                     self.find_close(&gap, at, ends);
                 }
-                let [start, end] = table.nearly_known(about);
-                let last = lines.len();
-                if let Some(start) = start {
-                    let gap = self.gap(grouping, group, None, Some(lines[0]));
-                    self.nearly(&gap, 0, [NONE, start, kind(1)]);
-                }
-                if let Some(end) = end {
-                    let gap = self.gap(grouping, group, Some(lines[last - 1]), None);
-                    self.nearly(&gap, last, [kind(last - 1), kind(last), end]);
+                for end in table.nearly_known(about).into_iter().flatten() {
+                    let found = self.judge_end(grouping, group, end);
+                    self.nearly.extend(found.iter().flatten().map(|(_, ghost)| ghost.rule));
                 }
             }
         }
@@ -469,34 +463,31 @@ impl<'m> Neighbours<'m> {
         let mut out = Vec::new();
         for (grouping, table) in (0..).zip(&model.groups.all).skip(1) {
             for (group, about) in (0..).zip(&table.groups) {
-                let edges = table.edges(about);
-                if edges == [START, END] {
-                    continue;
-                }
-                let (lines, kind) = (table.lines(about), in_order(table, about));
-                let last = lines.len();
-                let mut asked = Vec::new();
-                if edges[0] == NONE {
-                    let gap = self.gap(grouping, group, None, Some(lines[0]));
-                    asked.push((gap, 0, None, [NONE, START, kind(1)]));
-                }
-                if edges[1] == NONE {
-                    let gap = self.gap(grouping, group, Some(lines[last - 1]), None);
-                    let before = last.checked_sub(2).map(|at| lines[at]);
-                    asked.push((gap, last, before, [kind(last - 1), kind(last), END]));
-                }
-                for (gap, at, before, ends) in asked {
-                    let found = self.judge(&gap, at, before, ends);
-                    out.extend(found.into_iter().flatten().map(|(_, ghost)| ghost));
+                for (edge, end) in table.edges(about).into_iter().zip([START, END]) {
+                    if edge == NONE {
+                        let found = self.judge_end(grouping, group, end);
+                        out.extend(found.into_iter().flatten().map(|(_, ghost)| ghost));
+                    }
                 }
             }
         }
         out
     }
 
-    fn nearly(&mut self, gap: &Gap, at: usize, ends: [Kind; 3]) {
-        let found = self.judge(gap, at, None, ends);
-        self.nearly.extend(found.iter().flatten().map(|(_, ghost)| ghost.rule));
+    /// What the rules expect before the first line of a group, or behind its last one, if this is where
+    /// it starts or ends. `end` is START or END.
+    fn judge_end(&mut self, grouping: u32, group: u32, end: Kind) -> [Option<(Spot, Ghost)>; 4] {
+        let table = &self.model.groups.all[grouping as usize];
+        let about = &table.groups[group as usize];
+        let (lines, kind) = (table.lines(about), in_order(table, about));
+        if end == START {
+            let gap = self.gap(grouping, group, None, lines.first().copied());
+            return self.judge(&gap, 0, None, [NONE, START, kind(1)]);
+        }
+        let last = lines.len();
+        let gap = self.gap(grouping, group, lines.last().copied(), None);
+        let before = last.checked_sub(2).map(|at| lines[at]);
+        self.judge(&gap, last, before, [kind(last - 1), kind(last), END])
     }
 
     /// The rules that may see one more ghost, once for each, because a loss lets nor be sure that a
