@@ -40,7 +40,9 @@ fn each_card_is_what_the_key_says() {
         assert!(planted.len() >= LEAST.max(real.len()), "{name}");
 
         let original = original(name);
-        assert_eq!(original.len(), deck.lines.len() + 2 * planted.len(), "{name}");
+        // More lines are gone than have a card, so the length of a text does not tell the mix.
+        let gone = original.len() - deck.lines.len();
+        assert!(gone > 2 * planted.len(), "{name}: {gone}");
         for card in &planted {
             let gap = gap(&deck, card.line.unwrap());
             assert!(card.place.0 <= gap && gap < card.place.1, "{name}: {card:?}, {gap}");

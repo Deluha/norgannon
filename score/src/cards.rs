@@ -27,6 +27,9 @@ const MOST: usize = 20;
 /// Files with few reports get a few more of the other two: this many, or up to two more. The number
 /// varies, so that the count of a file's cards does not tell how many of them are real.
 const LEAST: usize = 5;
+/// So many more lines are deleted that get no card, or up to six more. Or else the length of a text,
+/// with that of its original, would tell how many of its cards are not real.
+const SPARE: usize = 3;
 /// How far deleted lines are from each other and from the real reports, in lines. The first that
 /// leaves room for all of them is taken.
 const APART: [usize; 4] = [80, 40, 20, 10];
@@ -198,12 +201,13 @@ fn from_sample(engine: &dyn Engine, sample: &Sample) -> Result<Deck, String> {
     let before = intact.damage(&[])?;
     let all_real = real(&before).len();
     let each = all_real.min(MOST).max(LEAST + chance.index(3));
+    let wanted = 2 * each + SPARE + chance.index(7);
 
     let mut best: Option<Attempt> = None;
     for apart in APART {
         let attempts = in_parallel(ATTEMPTS, |n| {
             let chance = Random::named(&format!("lines for the cards of {name}, {apart}, {n}"));
-            attempt(&intact, &before, 2 * each, apart, chance)
+            attempt(&intact, &before, wanted, apart, chance)
         });
         for new in attempts {
             let Some(new) = new? else { continue };
@@ -211,7 +215,7 @@ fn from_sample(engine: &dyn Engine, sample: &Sample) -> Result<Deck, String> {
                 best = Some(new);
             }
         }
-        if best.as_ref().is_some_and(|best| best.planted.len() == 2 * each) {
+        if best.as_ref().is_some_and(|best| best.planted.len() == wanted) {
             break;
         }
     }

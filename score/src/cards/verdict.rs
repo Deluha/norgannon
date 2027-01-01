@@ -10,7 +10,8 @@ use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::path::Path;
 
-/// Of the cards whose answer is known, this share must be judged right, in percent.
+/// Of the cards whose answer is known, this share of each sort must be judged right, in percent. The
+/// two are not added up: "unknown" on every card would be right for all that were moved.
 const ENOUGH: usize = 80;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -75,7 +76,8 @@ pub fn compare(key: &str, verdicts: &str) -> Result<(String, bool), String> {
     };
     let (planted, misplaced) = (known(Source::Planted), known(Source::Misplaced));
     let both = (planted.0 + misplaced.0, planted.1 + misplaced.1);
-    let counts = both.1 > 0 && 100 * both.0 >= ENOUGH * both.1;
+    let is_enough = |(right, all): (usize, usize)| all > 0 && 100 * right >= ENOUGH * all;
+    let counts = is_enough(planted) && is_enough(misplaced);
 
     let mut out = format!("Round {}: {} cards\n\n", key.round, key.cards.len());
     out += "Cards with a known answer               judged right\n";
@@ -91,12 +93,12 @@ pub fn compare(key: &str, verdicts: &str) -> Result<(String, bool), String> {
     if !counts {
         let _ = writeln!(
             out,
-            "\nTHE ROUND DOES NOT COUNT: it takes {ENOUGH}% of both together. Throw it away.\n\
+            "\nTHE ROUND DOES NOT COUNT: it takes {ENOUGH}% of each of the two. Throw it away.\n\
              What it says about the real reports is not printed."
         );
         return Ok((out, false));
     }
-    let _ = writeln!(out, "\nThe round counts: it takes {ENOUGH}% of both together.");
+    let _ = writeln!(out, "\nThe round counts: it takes {ENOUGH}% of each of the two.");
 
     // A label at a time: the cards, and how many of them are right.
     let tally = |text: Option<usize>, missing: bool| {
@@ -170,8 +172,18 @@ fn read_key(key: &str) -> Option<Key> {
 
 /// One verdict for each card, in their order, and how many of them had no line number.
 fn read_verdicts(text: &str, key: &Key) -> Result<(Vec<Verdict>, usize), String> {
+    let plain = |line: &str| line.split('#').next().unwrap_or_default().trim().to_string();
+    let first = text.lines().map(plain).find(|line| !line.is_empty()).unwrap_or_default();
+    // Before anything else: all other mistakes may only come from this one.
+    if first.split_whitespace().ne(["round", key.round.as_str()]) {
+        return Err(format!(
+            "the verdicts must begin with the line: round {}. If they name another round, they are \
+             about other cards",
+            key.round
+        ));
+    }
     let mut found: BTreeMap<usize, Verdict> = BTreeMap::new();
-    let (mut round, mut unquoted) = (None, 0);
+    let (mut begun, mut unquoted) = (false, 0);
     for (at, line) in text.lines().enumerate() {
         let line = line.split('#').next().unwrap_or_default();
         let words: Vec<&str> =
@@ -179,8 +191,8 @@ fn read_verdicts(text: &str, key: &Key) -> Result<(Vec<Verdict>, usize), String>
         let wrong = |why: &str| Err(format!("line {} of the verdicts: {why}", at + 1));
         let (card, verdict, quoted) = match words.as_slice() {
             [] => continue,
-            ["round", id] if round.is_none() => {
-                round = Some(id.to_string());
+            ["round", _] if !begun => {
+                begun = true;
                 continue;
             }
             [card, verdict, quoted @ ..] => (*card, *verdict, quoted),
@@ -204,13 +216,6 @@ fn read_verdicts(text: &str, key: &Key) -> Result<(Vec<Verdict>, usize), String>
         if found.insert(card, verdict).is_some() {
             return wrong(&format!("card {card:03} has a verdict already"));
         }
-    }
-    if round.as_deref() != Some(key.round.as_str()) {
-        return Err(format!(
-            "the verdicts must begin with the line: round {}. If they name another round, they are \
-             about other cards",
-            key.round
-        ));
     }
     let absent = (1..=key.cards.len()).filter(|card| !found.contains_key(card));
     let absent: Vec<String> = absent.map(|card| format!("{card:03}")).collect();
