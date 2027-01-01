@@ -703,25 +703,37 @@ impl Grouping {
         (lists.get(&kind).map_or(&[], |list| list), all.get(&kind).copied().unwrap_or(0))
     }
 
-    /// The kinds seen both directly after `a` and directly before `b`, sorted. Goes through the
-    /// shorter list: one very common kind and thousands of rare ones would take too long.
-    pub fn between(&self, a: Kind, b: Kind) -> impl Iterator<Item = Kind> {
-        let after = self.counts.after.get(&a).map_or(&[][..], |list| list);
-        let before = self.counts.before.get(&b).map_or(&[][..], |list| list);
+    /// What came directly after `a`, or after `z` and `a`, and what came directly before `b`. A loss
+    /// can bring any kind after three of one kind, so then `z` does not count.
+    fn lists(&self, [z, a, b]: [Kind; 3]) -> [&[Kind]; 2] {
+        let counts = &self.counts;
+        let after = match z == NONE || z == a && a == b {
+            true => counts.after.get(&a),
+            false => counts.after_two.get(&(z, a)),
+        };
+        [after, counts.before.get(&b)].map(|list| list.map_or(&[][..], |list| list))
+    }
+
+    /// The kinds seen both directly after `a` and directly before `b`, sorted. With a kind `z` before
+    /// `a`, at least those seen after both. Goes through the shorter list: one very common kind and
+    /// thousands of rare ones would take too long.
+    pub fn fitting(&self, key: [Kind; 3]) -> impl Iterator<Item = Kind> {
+        let [after, before] = self.lists(key);
         let (short, long) =
             if after.len() <= before.len() { (after, before) } else { (before, after) };
         let both = short.iter().copied().filter(|kind| long.binary_search(kind).is_ok());
         both.filter(|&kind| kind < NONE)
     }
 
-    /// Of `between(a, b)`, at least those seen directly after `z` and `a`.
-    pub fn between_after(&self, z: Kind, a: Kind, b: Kind) -> impl Iterator<Item = Kind> {
-        let after = self.counts.after_two.get(&(z, a)).map_or(&[][..], |list| list);
-        let before = self.counts.before.get(&b).map_or(&[][..], |list| list);
-        let (short, long) =
-            if after.len() <= before.len() { (after, before) } else { (before, after) };
-        let both = short.iter().copied().filter(|kind| long.binary_search(kind).is_ok());
-        both.filter(|&kind| kind < NONE)
+    /// Is this kind one of them?
+    pub fn fits(&self, key: [Kind; 3], kind: Kind) -> bool {
+        kind < NONE && self.lists(key).iter().all(|list| list.binary_search(&kind).is_ok())
+    }
+
+    /// There are no more of them than this.
+    pub fn most_between(&self, key: [Kind; 3]) -> usize {
+        let [after, before] = self.lists(key);
+        after.len().min(before.len())
     }
 
     /// How far to look for the line that belongs after `line` (side 0) or before it (side 1): as

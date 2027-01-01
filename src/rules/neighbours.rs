@@ -5,6 +5,7 @@
 //! line stood in its place. That is what makes a promise hold.
 
 use alloc::vec::Vec;
+use core::cmp::Ordering;
 
 use super::{
     Accounts, Family, Fraction, Gap, Ghost, Gone, Model, Placed, Reasons, Rule, are_sisters,
@@ -25,6 +26,12 @@ struct Spot {
     before: Kind,
     a: Kind,
     b: Kind,
+}
+
+impl Spot {
+    fn key(self) -> [Kind; 3] {
+        [self.before, self.a, self.b]
+    }
 }
 
 /// The kind that fits best.
@@ -68,7 +75,44 @@ enum Excuse {
     Placed,
 }
 
+/// What a loss changes for all kinds alike.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum Tone {
+    Plain,
+    /// One kind falls behind, so all others have a vote more.
+    Behind,
+    Ahead,
+}
+
+impl Tone {
+    /// A loss that changes this and nothing else. END never votes.
+    fn loss(self) -> Loss {
+        match self {
+            Tone::Plain => NO_LOSS,
+            Tone::Behind => Loss { behind: END, ..NO_LOSS },
+            Tone::Ahead => Loss { ahead: true, ..NO_LOSS },
+        }
+    }
+}
+
 impl Loss {
+    fn tone(&self) -> Tone {
+        match (self.ahead, self.behind) {
+            (true, _) => Tone::Ahead,
+            (_, NONE) => Tone::Plain,
+            _ => Tone::Behind,
+        }
+    }
+
+    /// The kinds whose votes this loss changes in a way of its own, each once. At a spot that looks at
+    /// `a` and `b`, those two belong to them.
+    fn special(&self, spot: Spot) -> impl Iterator<Item = Kind> + Clone {
+        let Loss { of, around: [z, a, b, next], behind, .. } = *self;
+        let all = [spot.a, spot.b, of, z, a, b, next, behind];
+        let is_first = move |&at: &usize| all[at] != NONE && !all[..at].contains(&all[at]);
+        (0..all.len()).filter(is_first).map(move |at| all[at])
+    }
+
     fn new(of: Kind, before: Kind, [a, b]: [Kind; 2], next: Kind) -> Loss {
         // The rules that look at one or two lines do not ask what stands further away.
         let next = if before == NONE { NONE } else { next };
@@ -104,6 +148,50 @@ impl Counted<'_> {
 
     fn count_of(&self, t: Kind) -> i64 {
         i64::from(self.table.count_of(t)) - self.same(&[t], &[self.loss.of])
+    }
+
+    /// The neighbours may be candidates too, although they are not among the kinds that fit.
+    fn is_drawn_in(&self, Spot { before: z, a, b, .. }: Spot, t: Kind) -> bool {
+        if t >= NONE || t != a && t != b {
+            return false;
+        }
+        let is_known = self.table.pairs(a, t) > 0 && self.table.pairs(t, b) > 0;
+        // Three in a row can be new because of the loss only with one of its neighbours.
+        let is_listed = z == NONE || z == a && a == b || self.table.triples(z, a, t) > 0;
+        // And they may stand side by side for the first time.
+        if is_known { !is_listed } else { self.loss.of != NONE }
+    }
+
+    /// How often `t` has a vote at this spot. Twice only if the counts are being changed.
+    fn chances(&self, spot: Spot, t: Kind) -> u32 {
+        u32::from(self.table.fits(spot.key(), t)) + u32::from(self.is_drawn_in(spot, t))
+    }
+
+    /// The vote for `t` between the lines that the rule looks at, as if it stood there.
+    fn vote(&self, spot: Spot, t: Kind) -> Option<Vote> {
+        let Spot { before: z, a, b, .. } = spot;
+        let Loss { of, twice, behind, ahead, .. } = self.loss;
+        let (first, second, all) = match z {
+            NONE => (self.pairs(a, t), self.pairs(t, b), self.count_of(t)),
+            z => (self.triples(z, a, t), self.triples(a, t, b), self.pairs(a, t)),
+        };
+        let more = i64::from(!(twice && t == of));
+        let more = more - i64::from(behind == t);
+        let first = first + i64::from(ahead || behind != NONE && behind != t);
+        let second = second + i64::from(ahead);
+        let corrected = |count: i64| u64::try_from(count + more).unwrap_or(0);
+        let (first, second, all) = (corrected(first), corrected(second), corrected(all));
+        if first < 2 || second < 2 {
+            return None;
+        }
+        let product = u128::from(first) * u128::from(second);
+        Some(Vote {
+            kind: t,
+            weight: small((product << 32) / u128::from(all)),
+            count: self.count_of(t),
+            top: small(2 * product),
+            all,
+        })
     }
 
     /// How often anything followed `side`, or came before it.
@@ -145,6 +233,9 @@ pub struct Neighbours<'m> {
     /// Spots where nothing can have the odds, whichever line is lost. Most spots in a busy file are.
     hopeless: Map<Spot, bool>,
     votes: Vec<Vote>,
+    polls: Map<(Spot, Tone), Poll>,
+    /// What came most often after a kind, or before it. Each with how often, the most frequent first.
+    frequent: Map<Spot, Vec<(u32, Kind)>>,
     /// Lines placed into a gap after another one.
     placed: Vec<Placed>,
     /// Ghosts that would appear where another kind took the lead.
@@ -162,9 +253,26 @@ struct Vote {
     weight: u64,
     /// How often the kind stands in the grouping at all.
     count: i64,
+    /// The odds are `top` against `all` times what speaks against the kind.
     top: u64,
-    bottom: u64,
+    all: u64,
 }
+
+/// The votes for one spot without any loss. A loss changes the votes of a few kinds only, so nobody
+/// has to ask thousands of kinds again for each line that could go.
+struct Poll {
+    /// The heaviest votes, in order. None is special.
+    first: Vec<Vote>,
+    /// There are more than these.
+    is_cut: bool,
+    /// The sum of all weights.
+    everything: u128,
+}
+
+/// If more kinds fit a spot, their votes are kept as a poll. For fewer it is quicker to ask them all.
+const ASKED_EACH_TIME: usize = 32;
+/// The heaviest votes that a poll keeps. Up to seven of them may be special, and three are named.
+const KEPT_VOTES: usize = 16;
 
 impl<'m> Neighbours<'m> {
     pub fn new(model: &'m Model<'m>, gone: Gone<'m>, seed: Seed) -> Self {
@@ -175,6 +283,8 @@ impl<'m> Neighbours<'m> {
             known: seed.map(),
             hopeless: seed.map(),
             votes: Vec::new(),
+            polls: seed.map(),
+            frequent: seed.map(),
             placed: Vec::new(),
             close: Vec::new(),
             nearly: Vec::new(),
@@ -779,13 +889,7 @@ impl<'m> Neighbours<'m> {
         } else {
             let against = if z == NONE { table.pairs(a, b) } else { table.triples(z, a, b) };
             let ends = [a, b].into_iter().filter(|&t| t < NONE);
-            // A loss can bring any kind after three of one kind.
-            let (all, few) = match z == NONE || z == a && a == b {
-                true => (Some(table.between(a, b)), None),
-                false => (None, Some(table.between_after(z, a, b))),
-            };
-            let all = all.into_iter().flatten().chain(few.into_iter().flatten());
-            all.chain(ends).any(|t| {
+            table.fitting(spot.key()).chain(ends).any(|t| {
                 let (first, second, all) = match z {
                     NONE => (table.pairs(a, t), table.pairs(t, b), table.count_of(t)),
                     z => (table.triples(z, a, t), table.triples(a, t, b), table.pairs(a, t)),
@@ -801,7 +905,7 @@ impl<'m> Neighbours<'m> {
 
     /// The kind that nearly always comes directly after `a`, or directly before `b`. Its votes are
     /// the times it did, and all the other times speak against it.
-    fn elect_beside(&self, spot: Spot, skip: u32, loss: Loss) -> Option<Best> {
+    fn elect_beside(&mut self, spot: Spot, skip: u32, loss: Loss) -> Option<Best> {
         let kinds = &self.model.kinds;
         let table = &self.model.groups.all[spot.grouping as usize];
         let counted = Counted { table, loss };
@@ -819,7 +923,25 @@ impl<'m> Neighbours<'m> {
         };
         let all = table.beside(side, is_after).0;
         // Whoever has the odds has more votes than all others together, so there are no ties.
-        let winner = all.iter().copied().max_by_key(|&t| votes(t))?;
+        let winner = if all.len() > ASKED_EACH_TIME {
+            // Without the special ones, whoever came most often has the most votes.
+            let special = || loss.special(spot);
+            let frequent = self.frequent.entry(spot).or_insert_with(|| {
+                let mut seen: Vec<(u32, Kind)> = all
+                    .iter()
+                    .map(|&t| {
+                        (if is_after { table.pairs(side, t) } else { table.pairs(t, side) }, t)
+                    })
+                    .collect();
+                keep_first(&mut seen, KEPT_VOTES, |x, y| y.cmp(x));
+                seen
+            });
+            let first = frequent.iter().map(|x| x.1).find(|&t| special().all(|other| other != t));
+            let listed = special().filter(|t| all.binary_search(t).is_ok());
+            listed.chain(first).max_by_key(|&t| (votes(t), t))?
+        } else {
+            all.iter().copied().max_by_key(|&t| votes(t))?
+        };
         if winner >= NONE {
             return None;
         }
@@ -845,58 +967,92 @@ impl<'m> Neighbours<'m> {
     /// stood in the gap.
     fn elect(&mut self, spot: Spot, skip: u32, loss: Loss) -> Option<Best> {
         let Spot { grouping, before: z, a, b } = spot;
-        let table = &self.model.groups.all[grouping as usize];
+        let model = self.model;
+        let table = &model.groups.all[grouping as usize];
         let counted = Counted { table, loss };
-        let Loss { of, twice, behind, ahead, .. } = loss;
-        let is_lost = of != NONE;
         let against = if z == NONE { counted.pairs(a, b) } else { counted.triples(z, a, b) };
         let against = 2 * u64::try_from(against - i64::from(skip)).unwrap_or(0) + 1;
-        self.votes.clear();
-        // Side by side for the first time, the neighbours may be candidates too.
-        let known = |t: Kind| table.pairs(a, t) > 0 && table.pairs(t, b) > 0;
-        let new = [a, if a == b { NONE } else { b }].into_iter();
-        let new = new.filter(|&t| is_lost && t < NONE && !known(t));
-        // Three in a row can be new because of the loss only with one of its neighbours.
-        let (all, few) = match z == NONE || z == a && a == b {
-            true => (Some(table.between(a, b)), None),
-            false => (None, Some(table.between_after(z, a, b))),
-        };
-        let is_listed = |t: Kind| z == NONE || z == a && a == b || table.triples(z, a, t) > 0;
-        let beside = [a, if a == b { NONE } else { b }].into_iter();
-        let beside = beside.filter(|&t| t < NONE && known(t) && !is_listed(t));
-        let all = all.into_iter().flatten().chain(few.into_iter().flatten()).chain(beside);
-        for t in all.chain(new) {
-            let (first, second, all) = match z {
-                NONE => (counted.pairs(a, t), counted.pairs(t, b), counted.count_of(t)),
-                z => (counted.triples(z, a, t), counted.triples(a, t, b), counted.pairs(a, t)),
-            };
-            let more = i64::from(!(twice && t == of));
-            let more = more - i64::from(behind == t);
-            let first = first + i64::from(ahead || behind != NONE && behind != t);
-            let second = second + i64::from(ahead);
-            let corrected = |count: i64| u64::try_from(count + more).unwrap_or(0);
-            let (first, second, all) = (corrected(first), corrected(second), corrected(all));
-            if first < 2 || second < 2 {
-                continue;
-            }
-            let product = u128::from(first) * u128::from(second);
-            self.votes.push(Vote {
-                kind: t,
-                weight: small((product << 32) / u128::from(all)),
-                count: counted.count_of(t),
-                top: small(2 * product),
-                bottom: small(u128::from(all) * u128::from(against)),
-            });
+        if table.most_between(spot.key()) > ASKED_EACH_TIME
+            && let Some(everything) = self.ask_poll(spot, loss)
+            && let Some(best) = self.choose(spot, loss, against, Some(everything))
+        {
+            return best;
         }
-        let kinds = &self.model.kinds;
-        let order = |x: &Vote, y: &Vote| {
-            let weight = y.weight.cmp(&x.weight).then(y.count.cmp(&x.count));
-            weight.then_with(|| kinds.text(x.kind).cmp(kinds.text(y.kind)))
-        };
-        let winner = *self.votes.iter().min_by(|x, y| order(x, y))?;
-        let odds = Fraction(winner.top, winner.bottom);
-        if odds.compare(Fraction(ODDS, 1)).is_lt() {
+        self.votes.clear();
+        let ends = [a, if a == b { NONE } else { b }];
+        let ends = ends.into_iter().filter(|&t| counted.is_drawn_in(spot, t));
+        let all = table.fitting(spot.key()).chain(ends);
+        self.votes.extend(all.filter_map(|t| counted.vote(spot, t)));
+        self.choose(spot, loss, against, None).flatten()
+    }
+
+    /// Leaves in `votes` the heaviest votes with this loss, and gives the sum of all weights. `None`
+    /// if the poll cannot tell.
+    fn ask_poll(&mut self, spot: Spot, loss: Loss) -> Option<u64> {
+        let model = self.model;
+        let table = &model.groups.all[spot.grouping as usize];
+        let plain = Counted { table, loss: loss.tone().loss() };
+        let poll = self.polls.entry((spot, loss.tone())).or_insert_with(|| {
+            let mut first: Vec<Vote> =
+                table.fitting(spot.key()).filter_map(|t| plain.vote(spot, t)).collect();
+            let everything = first.iter().map(|vote| u128::from(vote.weight)).sum();
+            let is_cut = first.len() > KEPT_VOTES;
+            keep_first(&mut first, KEPT_VOTES, |x, y| heavier(model, x, y));
+            first.shrink_to_fit();
+            Poll { first, is_cut, everything }
+        });
+        self.votes.clear();
+        let special = loss.special(spot);
+        let is_plain = |vote: &&Vote| special.clone().all(|t| t != vote.kind);
+        self.votes.extend(poll.first.iter().filter(is_plain));
+        if poll.is_cut && self.votes.is_empty() {
             return None;
+        }
+        let last = self.votes.last().copied().filter(|_| poll.is_cut);
+
+        let counted = Counted { table, loss };
+        let mut everything = poll.everything;
+        for t in special {
+            if table.fits(spot.key(), t)
+                && let Some(vote) = plain.vote(spot, t)
+            {
+                everything -= u128::from(vote.weight);
+            }
+            match counted.chances(spot, t) {
+                0 => {}
+                1 => {
+                    let vote = counted.vote(spot, t);
+                    everything += vote.map_or(0, |vote| u128::from(vote.weight));
+                    self.votes.extend(vote);
+                }
+                _ => return None,
+            }
+        }
+        // Behind the last vote that was kept there may be others.
+        if let Some(last) = last {
+            self.votes.retain(|vote| heavier(model, vote, &last).is_le());
+        }
+        Some(small(everything))
+    }
+
+    /// Who wins with these `votes`? If only the heaviest are there, `everything` is the sum of all.
+    /// `None` if they are too few to tell.
+    fn choose(
+        &mut self,
+        spot: Spot,
+        loss: Loss,
+        against: u64,
+        everything: Option<u64>,
+    ) -> Option<Option<Best>> {
+        let model = self.model;
+        let kinds = &model.kinds;
+        let order = |x: &Vote, y: &Vote| heavier(model, x, y);
+        let Some(&winner) = self.votes.iter().min_by(|x, y| order(x, y)) else {
+            return Some(None);
+        };
+        let odds = Fraction(winner.top, small(u128::from(winner.all) * u128::from(against)));
+        if odds.compare(Fraction(ODDS, 1)).is_lt() {
+            return Some(None);
         }
         let sisters = kinds.sisters(winner.kind);
         // Only the first few are looked at one by one: the winner, its sisters, and those to name.
@@ -910,28 +1066,63 @@ impl<'m> Neighbours<'m> {
         let sum = |votes: &mut dyn Iterator<Item = &Vote>| {
             votes.fold(0u64, |sum, vote| sum.saturating_add(vote.weight))
         };
-        let theirs = sum(&mut self.votes.iter().filter(is_sister));
+        let theirs = match everything {
+            None => sum(&mut self.votes.iter().filter(is_sister)),
+            Some(_) => self.votes_of(sisters, spot, loss),
+        };
         let share = Fraction(winner.weight, winner.weight.saturating_add(theirs));
 
         // Name the next kinds as well until they have nearly all votes together. If the winner's
         // sisters have many, they are named already.
-        let everything = sum(&mut self.votes.iter());
+        let is_cut = everything.is_some();
+        let everything = everything.unwrap_or_else(|| sum(&mut self.votes.iter()));
         let with_sisters = !share.is_sure();
         let mut covered = share.0;
         if with_sisters {
             covered = share.1;
         }
-        let rest = self.votes[1..first].iter().filter(|vote| !(with_sisters && is_sister(vote)));
+        let mut rest =
+            self.votes[1..first].iter().filter(|vote| !(with_sisters && is_sister(vote)));
         let mut others = [NONE; NAMES - 1];
-        for (other, vote) in others.iter_mut().zip(rest) {
+        for other in &mut others {
             if Fraction(covered, everything).is_sure() {
                 break;
             }
+            let Some(vote) = rest.next() else {
+                if is_cut {
+                    return None;
+                }
+                break;
+            };
             *other = vote.kind;
             covered = covered.saturating_add(vote.weight);
         }
-        Some(Best { kind: winner.kind, odds, share, others })
+        Some(Some(Best { kind: winner.kind, odds, share, others }))
     }
+
+    /// The votes of the winner's sisters together.
+    fn votes_of(&self, sisters: &[Kind], spot: Spot, loss: Loss) -> u64 {
+        let table = &self.model.groups.all[spot.grouping as usize];
+        let counted = Counted { table, loss };
+        let votes = |&&t: &&Kind| counted.chances(spot, t) > 0;
+        let weight = |&t: &Kind| counted.vote(spot, t).map_or(0, |vote| vote.weight);
+        sisters.iter().filter(votes).map(weight).fold(0, u64::saturating_add)
+    }
+}
+
+/// The heavier vote comes first, then the commoner kind, then the text.
+fn heavier(model: &Model, x: &Vote, y: &Vote) -> Ordering {
+    let weight = y.weight.cmp(&x.weight).then(y.count.cmp(&x.count));
+    weight.then_with(|| model.kinds.text(x.kind).cmp(model.kinds.text(y.kind)))
+}
+
+/// Keeps so many of them, the first ones in this order, and sorts them.
+fn keep_first<T>(all: &mut Vec<T>, most: usize, order: impl Fn(&T, &T) -> Ordering) {
+    if all.len() > most {
+        all.select_nth_unstable_by(most, &order);
+        all.truncate(most);
+    }
+    all.sort_unstable_by(order);
 }
 
 /// What a rule of this family looks at, out of the kinds before the gap and the one after it.

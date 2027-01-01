@@ -389,10 +389,7 @@ impl Classes {
     /// slot opens the next, and looking at everything each time would take forever.
     fn open_words(&mut self, pieces: &[Piece], lines_like: &[u32], seed: Seed) -> Opened {
         let can_vary = |token: Token| token == SLOT || pieces[token as usize].shape == Shape::Word;
-        let mut out = Opened {
-            openings: Vec::new(),
-            needed: vec![false; lines_like.len()],
-        };
+        let mut out = Opened { openings: Vec::new(), needed: vec![false; lines_like.len()] };
         let first = cover(self.all.iter().map(|class| &*class.tokens), can_vary);
         let mut round = Round::default();
         for frame in first.chunk_by(|a, b| a.frame == b.frame) {
