@@ -4,6 +4,7 @@
 //! never changes the kinds.
 
 use alloc::boxed::Box;
+use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::hash::{Map, Seed, mix};
@@ -76,31 +77,23 @@ impl<'a> Kinds<'a> {
     /// Each line comes in two parts, before and after its time.
     pub fn find(lines: &[[&'a [u8]; 2]], seed: Seed) -> Kinds<'a> {
         let mut fixed = Fixed::new(seed);
-        let mut known: Map<Box<[Token]>, u32> = seed.map();
-        let mut skeletons: Vec<Skeleton> = Vec::new();
+        let mut classes = Classes::new(seed);
         let mut of_line = Vec::with_capacity(lines.len());
+        let mut lines_like: Vec<u32> = Vec::new();
         let (mut cut, mut tokens) = (Vec::new(), Vec::new());
         for line in lines {
             cut.clear();
             line.iter().for_each(|part| words::cut(part, &mut cut));
             tokens.clear();
             tokens.extend(cut.iter().map(|&piece| fixed.token(piece)));
-            let id = match known.get(&tokens[..]) {
-                Some(&id) => id,
-                None => {
-                    let id = skeletons.len() as u32;
-                    let tokens: Box<[Token]> = tokens.as_slice().into();
-                    known.insert(tokens.clone(), id);
-                    skeletons.push(Skeleton { tokens, lines: 0, needed: false });
-                    id
-                }
-            };
-            skeletons[id as usize].lines += 1;
+            let id = classes.find_or_add(&tokens);
+            if id as usize == lines_like.len() {
+                lines_like.push(0);
+            }
+            lines_like[id as usize] += 1;
             of_line.push(id);
         }
-        drop(known);
-        let mut openings = Vec::new();
-        while open_words(&mut skeletons, &fixed.pieces, &mut openings, seed) {}
+        let Opened { openings, needed } = classes.open_words(&fixed.pieces, &lines_like, seed);
         let mut opened_by: Map<u32, Vec<u32>> = seed.map();
         for (at, opening) in (0..).zip(&openings) {
             let Opening { words, numbers } = opening;
@@ -109,17 +102,18 @@ impl<'a> Kinds<'a> {
             }
         }
         let skeleton_of = of_line.clone();
-        let lines_like = skeletons.iter().map(|skeleton| skeleton.lines).collect();
+        let class_of = classes.of_skeletons(lines_like.len());
+        let tokens_of = |skeleton: u32| &classes.all[class_of[skeleton as usize] as usize].tokens;
 
         // Two skeletons may be cut differently and still have the same text.
         let mut kinds: Map<Vec<u8>, Kind> = seed.map();
         let mut about: Vec<About> = Vec::new();
-        let mut kind_of = Vec::with_capacity(skeletons.len());
-        for skeleton in &skeletons {
-            let text = fixed.text(&skeleton.tokens);
-            let kind = *kinds.entry(text).or_insert_with_key(|text| {
+        let mut kind_of = Vec::with_capacity(lines_like.len());
+        for skeleton in 0..lines_like.len() as u32 {
+            let tokens = tokens_of(skeleton);
+            let kind = *kinds.entry(fixed.text(tokens)).or_insert_with_key(|text| {
                 about.push(About {
-                    skeleton: skeleton.tokens.clone(),
+                    skeleton: tokens.clone(),
                     text: text.clone(),
                     lines: Vec::new(),
                     sisters: Vec::new(),
@@ -141,8 +135,8 @@ impl<'a> Kinds<'a> {
             first_slot.push(slots.len() as u32);
             cut.clear();
             line.iter().for_each(|part| words::cut(part, &mut cut));
-            let tokens = &skeletons[*skeleton as usize].tokens;
-            for (piece, _) in cut.iter().zip(tokens).filter(|(_, token)| **token == SLOT) {
+            let tokens = tokens_of(*skeleton);
+            for (piece, _) in cut.iter().zip(tokens.iter()).filter(|(_, token)| **token == SLOT) {
                 slots.push(*ids.entry(piece.text).or_insert_with(|| {
                     values.push(piece.text);
                     values.len() as Value - 1
@@ -150,7 +144,7 @@ impl<'a> Kinds<'a> {
             }
         }
         first_slot.push(slots.len() as u32);
-        let needed = of_line.iter().map(|&s| skeletons[s as usize].needed).collect();
+        let needed = of_line.iter().map(|&skeleton| needed[skeleton as usize]).collect();
         of_line.iter_mut().for_each(|id| *id = kind_of[*id as usize]);
         let slots_of = |line: u32| {
             let (from, to) = (first_slot[line as usize], first_slot[line as usize + 1]);
@@ -289,19 +283,13 @@ impl<'a> Fixed<'a> {
     }
 }
 
-/// A line with a mark in place of each slot.
-struct Skeleton {
-    tokens: Box<[Token]>,
-    lines: u32,
-    needed: bool,
-}
-
 /// The hash of a skeleton is the sum of these, so covering one position is cheap.
 fn share_of(at: usize, token: Token) -> u64 {
     mix(mix(at as u64) ^ u64::from(token))
 }
 
 /// One position of one skeleton, covered.
+#[derive(Clone, Copy)]
 struct Covered {
     /// The hash of everything else, the position included.
     frame: u64,
@@ -310,88 +298,190 @@ struct Covered {
     at: u32,
 }
 
-/// Every position that `wanted` accepts, covered. Those with the same surroundings stand together,
-/// and among them those with the same token.
+/// Every position that `wanted` accepts, covered, one after the other.
+fn cover_one(owner: u32, tokens: &[Token], wanted: impl Fn(Token) -> bool, out: &mut Vec<Covered>) {
+    let all = tokens.iter().enumerate();
+    let all = all.fold(0u64, |sum, (at, &token)| sum.wrapping_add(share_of(at, token)));
+    for (at, &token) in tokens.iter().enumerate().filter(|(_, token)| wanted(**token)) {
+        let frame = all.wrapping_sub(share_of(at, token)).wrapping_add(share_of(at, COVER));
+        out.push(Covered { frame, token, owner, at: at as u32 });
+    }
+}
+
+/// The same for all of them. Those with the same surroundings stand together, and among them those
+/// with the same token.
 fn cover<'s>(
     skeletons: impl Iterator<Item = &'s [Token]>,
     wanted: impl Fn(Token) -> bool,
 ) -> Vec<Covered> {
     let mut out = Vec::new();
     for (owner, tokens) in (0..).zip(skeletons) {
-        let all = tokens.iter().enumerate();
-        let all = all.fold(0u64, |sum, (at, &token)| sum.wrapping_add(share_of(at, token)));
-        for (at, &token) in tokens.iter().enumerate().filter(|(_, token)| wanted(**token)) {
-            let frame = all.wrapping_sub(share_of(at, token)).wrapping_add(share_of(at, COVER));
-            out.push(Covered { frame, token, owner, at: at as u32 });
-        }
+        cover_one(owner, tokens, &wanted, &mut out);
     }
     out.sort_unstable_by_key(|x| (x.frame, x.token, x.owner, x.at));
     out
 }
 
-/// Turns each position into a slot in which enough different words are seen while all else is
-/// equal. Says whether there was one. A word on a single line that could not be spared makes that
-/// line `needed`.
-fn open_words(
-    skeletons: &mut [Skeleton],
-    pieces: &[Piece],
-    openings: &mut Vec<Opening>,
-    seed: Seed,
-) -> bool {
-    // Skeletons that have become equal count once.
-    let mut classes: Map<&[Token], u32> = seed.map();
-    let mut members: Vec<Vec<u32>> = Vec::new();
-    for (id, skeleton) in (0..).zip(&*skeletons) {
-        let class = *classes.entry(&skeleton.tokens).or_insert_with(|| {
-            members.push(Vec::new());
-            members.len() as u32 - 1
-        });
-        members[class as usize].push(id);
-    }
-    drop(classes);
-    let first = |members: &Vec<u32>| &*skeletons[members[0] as usize].tokens;
-    let can_vary = |token: Token| token == SLOT || pieces[token as usize].shape == Shape::Word;
-    let covered = cover(members.iter().map(first), can_vary);
+/// Lines that look alike once their slots are marked. At first each skeleton is a class of its own.
+/// A class whose words are opened becomes another one, or joins one that is there already.
+struct Classes {
+    all: Vec<Class>,
+    ids: Map<Box<[Token]>, u32>,
+}
 
-    let mut open: Vec<(u32, u32)> = Vec::new();
-    let mut needed: Vec<u32> = Vec::new();
-    for frame in covered.chunk_by(|a, b| a.frame == b.frame) {
+struct Class {
+    tokens: Box<[Token]>,
+    /// Empty once it has become another class.
+    skeletons: Vec<u32>,
+}
+
+/// What opening the words has found out.
+struct Opened {
+    openings: Vec<Opening>,
+    /// For each skeleton, whether one of its words could not be spared.
+    needed: Vec<bool>,
+}
+
+/// What one round of opening finds.
+#[derive(Default)]
+struct Round {
+    /// A class, and a position that becomes a slot in it.
+    open: Vec<(u32, u32)>,
+    /// Classes with a word that could not be spared.
+    needed: Vec<u32>,
+}
+
+impl Classes {
+    fn new(seed: Seed) -> Classes {
+        Classes { all: Vec::new(), ids: seed.map() }
+    }
+
+    fn find_or_add(&mut self, tokens: &[Token]) -> u32 {
+        if let Some(&id) = self.ids.get(tokens) {
+            return id;
+        }
+        let id = self.all.len() as u32;
+        self.add(tokens.into(), Vec::from([id]))
+    }
+
+    fn add(&mut self, tokens: Box<[Token]>, skeletons: Vec<u32>) -> u32 {
+        let id = self.all.len() as u32;
+        self.ids.insert(tokens.clone(), id);
+        self.all.push(Class { tokens, skeletons });
+        id
+    }
+
+    /// The class of each skeleton in the end.
+    fn of_skeletons(&self, skeletons: usize) -> Vec<u32> {
+        let mut out = vec![0; skeletons];
+        for (id, class) in (0..).zip(&self.all) {
+            class.skeletons.iter().for_each(|&skeleton| out[skeleton as usize] = id);
+        }
+        out
+    }
+
+    /// Turns each position into a slot in which enough different words are seen while all else is
+    /// equal, until there is none left. A word on a single line that could not be spared makes that
+    /// line `needed`.
+    ///
+    /// A slot can make lines alike that were not, and so open another position. Only the classes that
+    /// have just changed can do so, and only they are looked at again. In a file made to do harm each
+    /// slot opens the next, and looking at everything each time would take forever.
+    fn open_words(&mut self, pieces: &[Piece], lines_like: &[u32], seed: Seed) -> Opened {
+        let can_vary = |token: Token| token == SLOT || pieces[token as usize].shape == Shape::Word;
+        let mut out = Opened {
+            openings: Vec::new(),
+            needed: vec![false; lines_like.len()],
+        };
+        let first = cover(self.all.iter().map(|class| &*class.tokens), can_vary);
+        let mut round = Round::default();
+        for frame in first.chunk_by(|a, b| a.frame == b.frame) {
+            self.look_at(frame, &mut round, &mut out.openings);
+        }
+        // The frames that a changed class has touched, with the classes that they still have.
+        let mut touched: Map<u64, Vec<Covered>> = seed.map();
+        let mut new: Vec<Covered> = Vec::new();
+        while !round.open.is_empty() {
+            for &class in &round.needed {
+                // A word that stands on two lines is there without either of them.
+                if let [only] = self.all[class as usize].skeletons[..]
+                    && lines_like[only as usize] == 1
+                {
+                    out.needed[only as usize] = true;
+                }
+            }
+            new.clear();
+            for class in self.change(&mut round.open) {
+                cover_one(class, &self.all[class as usize].tokens, can_vary, &mut new);
+            }
+            new.sort_unstable_by_key(|x| (x.frame, x.token, x.owner, x.at));
+            round = Round::default();
+            for new in new.chunk_by(|a, b| a.frame == b.frame) {
+                let frame = touched.entry(new[0].frame).or_insert_with(|| {
+                    let from = first.partition_point(|x| x.frame < new[0].frame);
+                    let same = first[from..].iter().take_while(|x| x.frame == new[0].frame);
+                    same.copied().collect()
+                });
+                frame.extend(new);
+                frame.retain(|x| !self.all[x.owner as usize].skeletons.is_empty());
+                frame.sort_unstable_by_key(|x| (x.token, x.owner));
+                self.look_at(frame, &mut round, &mut out.openings);
+            }
+        }
+        out
+    }
+
+    /// Lines that differ in one position only, sorted by what stands there: is it a slot?
+    fn look_at(&self, frame: &[Covered], round: &mut Round, openings: &mut Vec<Opening>) {
         // SLOT is the smallest token, so a number comes first.
         let has_number = frame[0].token == SLOT;
         let words = &frame[usize::from(has_number)..];
         let bonus = if has_number { NUMBER_COUNTS_AS } else { 0 };
         if words.is_empty() || words.len() + bonus < FILLERS {
-            continue;
+            return;
         }
-        open.extend(words.iter().map(|word| (word.owner, word.at)));
+        round.open.extend(words.iter().map(|word| (word.owner, word.at)));
         if words.len() <= MANY_FILLERS {
-            let like = |word: &Covered| members[word.owner as usize].clone();
+            let like = |word: &Covered| self.all[word.owner as usize].skeletons.clone();
             openings.push(Opening {
                 words: words.iter().map(like).collect(),
                 numbers: has_number.then(|| like(&frame[0])),
             });
         }
         if words.len() + bonus == FILLERS {
-            needed.extend(words.iter().map(|word| word.owner));
+            round.needed.extend(words.iter().map(|word| word.owner));
         }
         if has_number && words.len() < FILLERS {
-            needed.push(frame[0].owner);
+            round.needed.push(frame[0].owner);
         }
     }
-    for class in needed {
-        // A word that stands on two lines is there without either of them.
-        if let [only] = members[class as usize][..]
-            && skeletons[only as usize].lines == 1
-        {
-            skeletons[only as usize].needed = true;
+
+    /// Opens these positions. Gives the classes that were not there before.
+    fn change(&mut self, open: &mut [(u32, u32)]) -> Vec<u32> {
+        open.sort_unstable();
+        // None of them is there any more, so none may be joined.
+        for of_class in open.chunk_by(|a, b| a.0 == b.0) {
+            self.ids.remove(&self.all[of_class[0].0 as usize].tokens);
         }
-    }
-    for &(class, at) in &open {
-        for &id in &members[class as usize] {
-            skeletons[id as usize].tokens[at as usize] = SLOT;
+        let mut new = Vec::new();
+        for of_class in open.chunk_by(|a, b| a.0 == b.0) {
+            let old = &mut self.all[of_class[0].0 as usize];
+            let mut tokens = core::mem::take(&mut old.tokens);
+            let mut skeletons = core::mem::take(&mut old.skeletons);
+            of_class.iter().for_each(|&(_, at)| tokens[at as usize] = SLOT);
+            let Some(&same) = self.ids.get(&tokens) else {
+                new.push(self.add(tokens, skeletons));
+                continue;
+            };
+            // The shorter list goes to the longer one.
+            let known = &mut self.all[same as usize].skeletons;
+            if known.len() < skeletons.len() {
+                core::mem::swap(known, &mut skeletons);
+            }
+            known.append(&mut skeletons);
         }
+        new
     }
-    !open.is_empty()
 }
 
 fn find_sisters(kinds: &mut [About], pieces: &[Piece]) {
