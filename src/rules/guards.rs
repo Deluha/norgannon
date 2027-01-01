@@ -331,7 +331,7 @@ mod tests {
                     [Family::Before, Family::Clock, Family::BetweenAfterTwo, Family::After]
                         [at as usize % 4];
                 let rule = Rule { family, grouping: 2, beside: 1, expects: at as Kind % 7 };
-                let side = |line: u32, is: u64| (mix(at + is) % 4 > 0).then_some(line);
+                let side = |line: u32, is: u64| (!mix(at + is).is_multiple_of(4)).then_some(line);
                 let (left, right) = match family {
                     Family::Clock => (Some(line - 3), Some(line + 2)),
                     _ => (side(line - 1, 1000), side(line + 2, 2000)),

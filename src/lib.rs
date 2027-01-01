@@ -274,6 +274,12 @@ impl Findings<'_> {
         report::held_by(self, line)
     }
 
+    /// Only for a test: how often a rule was asked. 0 for a table.
+    #[doc(hidden)]
+    pub fn asked(&self) -> u64 {
+        self.learned.asked
+    }
+
     /// The line with this number, counted from 1, safe to print.
     pub fn line(&self, number: u32) -> Option<String> {
         let index = self.index.get_or_init(|| text::Index::new(self.text));

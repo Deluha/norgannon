@@ -855,7 +855,7 @@ fn around(line: &[u8], stamp: Stamp) -> [String; 2] {
 /// What the lines of a group share in each grouping, named by the characters beside it: `job {?}`,
 /// `sshd[{?}]`. The slot that holds the most keys gives the grouping its name.
 pub fn shared_values(model: &Model, seed: Seed) -> Vec<Option<String>> {
-    let Model { kinds, groups } = model;
+    let Model { kinds, groups, .. } = model;
     let mut often: Map<(u32, Kind, u32), u32> = seed.map();
     for line in 0..kinds.lines() {
         for place in groups.places(line) {

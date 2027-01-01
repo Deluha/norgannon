@@ -378,6 +378,7 @@ impl<'m> Neighbours<'m> {
             for (group, about) in (0..).zip(&table.groups) {
                 let lines = table.lines(about);
                 let kind = in_order(table, about);
+                model.ask(FAMILIES.len() * (lines.len() + 1));
                 for at in 0..=lines.len() {
                     let z = at.checked_sub(1).map_or(NONE, &kind);
                     let ends = [z, kind(at), kind(at + 1)];
@@ -523,6 +524,7 @@ impl<'m> Neighbours<'m> {
         if lines.len() < 2 || a == NONE || b == NONE {
             return;
         }
+        model.ask(FAMILIES.len());
         let (of, next) = (kind(at + 1), kind(at + 3));
         let [between, after, before] = self.say_all(grouping, ends, of, None, out);
         let [after_two, beyond, _] = self.say_all(grouping, ends, of, Some(next), out);
@@ -1129,6 +1131,7 @@ impl<'m> Neighbours<'m> {
             u64::try_from(seen(t) + more).unwrap_or(0)
         };
         let all = table.beside(side, is_after).0;
+        self.model.ask(all.len().min(ASKED_EACH_TIME));
         // Whoever has the odds has more votes than all others together, so there are no ties.
         let winner = if all.len() > ASKED_EACH_TIME {
             // Without the special ones, whoever came most often has the most votes.
@@ -1196,6 +1199,7 @@ impl<'m> Neighbours<'m> {
     /// Leaves in `votes` the votes of all kinds that fit, with this loss.
     fn ask_all(&mut self, spot: Spot, loss: Loss) {
         let table = &self.model.groups.all[spot.grouping as usize];
+        self.model.ask(table.most_between(spot.key()));
         let counted = Counted { table, loss };
         let ends = [spot.a, if spot.a == spot.b { NONE } else { spot.b }];
         let ends = ends.into_iter().filter(|&t| counted.is_drawn_in(spot, t));
@@ -1211,6 +1215,7 @@ impl<'m> Neighbours<'m> {
         let table = &model.groups.all[spot.grouping as usize];
         let plain = Counted { table, loss: loss.tone().loss() };
         let at = *self.places.entry(spot.with(loss.tone() as u32)).or_insert_with(|| {
+            model.ask(table.most_between(spot.key()));
             let mut first: Vec<Vote> =
                 table.fitting(spot.key()).filter_map(|t| plain.vote(spot, t)).collect();
             let everything = first.iter().map(|vote| u128::from(vote.weight)).sum();
@@ -1425,6 +1430,7 @@ pub fn count_guards<'g>(
 mod tests {
     use alloc::format;
     use alloc::string::String;
+    use core::cell::Cell;
 
     use super::*;
     use crate::groups::{Files, Groups};
@@ -1454,7 +1460,7 @@ mod tests {
             let lines: Vec<[&[u8]; 2]> = lines.iter().map(|x| [x.as_bytes(), b""]).collect();
             let kinds = Kinds::find(lines.iter().copied(), Seed(7));
             let groups = Groups::find(&kinds, None, &Files::one(kinds.lines()), Seed(7));
-            let model = Model { kinds, groups };
+            let model = Model { kinds, groups, asked: Cell::default() };
             let kinds: Vec<Kind> = (0..lines.len() as u32).map(|at| model.kinds.of(at)).collect();
             let mut rules = Neighbours::new(&model, &[], Seed(1));
             for five in kinds.windows(5) {

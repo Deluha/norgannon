@@ -1037,6 +1037,7 @@ impl OfKind {
 mod tests {
     use alloc::format;
     use alloc::string::{String, ToString};
+    use core::cell::Cell;
 
     use super::*;
     use crate::groups::{Grouping, Groups};
@@ -1046,7 +1047,7 @@ mod tests {
         let lines: Vec<[&[u8]; 2]> = lines.iter().map(|line| [line.as_bytes(), b""]).collect();
         let kinds = Kinds::find(lines.iter().copied(), Seed(7));
         let groups = Groups::find(&kinds, None, &crate::groups::Files::one(kinds.lines()), Seed(7));
-        Model { kinds, groups }
+        Model { kinds, groups, asked: Cell::default() }
     }
 
     fn gap(lines: &[u32], grouping: u32, group: u32, at: usize) -> Gap {

@@ -3,6 +3,7 @@
 use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
+use core::cell::Cell;
 
 #[cfg(feature = "like")]
 use memchr::memrchr;
@@ -64,6 +65,8 @@ pub struct Learned {
     pub large: Vec<u32>,
     /// Some rule could call a line missing. Only known if several logs were read.
     pub has_habits: bool,
+    /// How often a rule was asked.
+    pub asked: u64,
 }
 
 /// Applies the habits of good runs to a log: the runs do not repeat each other, so it makes no sense to
@@ -149,7 +152,7 @@ fn learn_from(
     done(10);
     let mut rhythms = Rhythms::new(&kinds, times.as_ref(), files);
     let groups = Groups::find(&kinds, rhythms.counter.map(|counter| counter.slot), files, seed);
-    let mut model = Model { kinds, groups };
+    let mut model = Model { kinds, groups, asked: Cell::default() };
 
     let hash = |kind| hash::of_bytes(model.kinds.text(kind));
     let numbered = rhythms.counter.map(|_| hash::of_bytes(NUMBERED));
@@ -320,6 +323,7 @@ fn learn_from(
         is_numbered: rhythms.counter.is_some(),
         has_habits,
         ignored,
+        asked: model.asked.get(),
     }
 }
 

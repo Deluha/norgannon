@@ -27,6 +27,10 @@ pub struct Files {
 }
 
 impl Files {
+    /// Only good runs are ever put behind another log. Said like this, the compiler leaves out of the
+    /// page all that is there for them.
+    const CAN_BE_SEVERAL: bool = cfg!(feature = "like");
+
     pub fn one(lines: u32) -> Files {
         Files { starts: Vec::from([0]), lines }
     }
@@ -39,16 +43,22 @@ impl Files {
 
     /// How many lines are checked against the habits of the others. 0 if there are no others.
     pub fn checked(&self) -> u32 {
-        self.starts.get(1).copied().unwrap_or(0)
+        if Files::CAN_BE_SEVERAL { self.starts.get(1).copied().unwrap_or(0) } else { 0 }
     }
 
     /// In which log does this line stand?
     pub fn of(&self, line: u32) -> u32 {
+        if !Files::CAN_BE_SEVERAL {
+            return 0;
+        }
         self.starts.partition_point(|&start| start <= line).saturating_sub(1) as u32
     }
 
     /// The first line of that log, and the first one behind it.
     pub fn around(&self, line: u32) -> (u32, u32) {
+        if !Files::CAN_BE_SEVERAL {
+            return (0, self.lines);
+        }
         let at = self.of(line) as usize;
         (self.starts[at], self.starts.get(at + 1).copied().unwrap_or(self.lines))
     }
@@ -396,7 +406,7 @@ impl Shown {
             first_column.push(columns);
             columns += kinds.slots(kinds.lines_of(kind)[0]).len() as u32;
         }
-        let is_key: Vec<bool> = kinds.values.iter().map(|value| may_be_key(value)).collect();
+        let is_key: Vec<bool> = kinds.values.iter().map(may_be_key).collect();
         let (from, on) = gather(kinds.values.len(), &|add| {
             for line in 0..kinds.lines() {
                 let column = first_column[kinds.of(line) as usize];

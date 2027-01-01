@@ -4,6 +4,7 @@
 
 use alloc::vec;
 use alloc::vec::Vec;
+use core::cell::Cell;
 
 use crate::groups::ANY;
 use crate::hash::{Map, Seed};
@@ -26,6 +27,8 @@ pub struct Known<'m> {
     /// which search.
     places: Vec<(u32, u32)>,
     search: u32,
+    /// How many reports were looked at, for all lines together.
+    pub asked: Cell<usize>,
 }
 
 /// What matters most about a report, close together in memory.
@@ -128,7 +131,7 @@ impl<'m> Known<'m> {
         all.finish();
         of_kind.values_mut().for_each(Marks::finish);
         let places = vec![(0, 0); classes.len()];
-        Known { missing, ghosts, rules, all, of_kind, places, search: 0 }
+        Known { missing, ghosts, rules, all, of_kind, places, search: 0, asked: Cell::new(0) }
     }
 
     /// Is nothing reported that overlaps any of these ghosts?
@@ -197,6 +200,7 @@ impl<'m> Known<'m> {
             let mut last = None;
             for mark in shelf.overlapping(lo, hi) {
                 looked_at += 1;
+                self.asked.set(self.asked.get() + 1);
                 if looked_at > MOST_REPORTS || alike.len() > MOST_RIVALS {
                     return None;
                 }
@@ -266,6 +270,7 @@ impl<'m> Known<'m> {
         let Gap { lo, hi, grouping, group, .. } = ghost.gap;
         let all = shelves.into_iter().flatten().flat_map(|shelf| shelf.overlapping(lo, hi));
         all.zip(0..).all(|(mark, looked_at)| {
+            self.asked.set(self.asked.get() + 1);
             let mut goes = || {
                 let known = silent.iter().find(|x| x.0 == mark.rule).map(|x| x.1);
                 mark.is_loose

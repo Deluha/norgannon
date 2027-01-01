@@ -8,6 +8,7 @@ pub mod rhythm;
 
 use alloc::vec;
 use alloc::vec::Vec;
+use core::cell::Cell;
 use core::cmp::Ordering;
 use core::hash::{Hash, Hasher};
 
@@ -23,6 +24,15 @@ use places::{Blocks, Ends};
 pub struct Model<'a> {
     pub kinds: Kinds<'a>,
     pub groups: Groups,
+    /// How often a rule was asked: about a gap, about a line, for each kind that it weighed, and for
+    /// each report it was compared with. A test makes sure that this grows no faster than the file.
+    pub asked: Cell<u64>,
+}
+
+impl Model<'_> {
+    pub fn ask(&self, times: usize) {
+        self.asked.set(self.asked.get().saturating_add(times as u64));
+    }
 }
 
 /// Some numbers that are looked up together: a grouping, say, and up to five kinds that follow each
@@ -323,6 +333,7 @@ impl Model<'_> {
         gone: Gone,
         pairs: &impl Fn(Kind, Kind) -> u32,
     ) -> Reasons {
+        self.ask(1);
         let reasons = self.moved(gap, at, ends, t, gone, pairs);
         match gap.grouping {
             0 => self.next_in_its_job(gap, ends, t, gone, reasons),

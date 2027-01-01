@@ -402,7 +402,7 @@ impl<'m> Rhythms<'m> {
         numbers: &mut [u32],
         mut heard: impl FnMut(Kind, Family, &[Beat]),
     ) {
-        let Model { kinds, groups } = model;
+        let Model { kinds, groups, .. } = model;
         if grouping == 0
             && let Some(Counter { slot, .. }) = self.counter
         {
@@ -532,7 +532,7 @@ impl<'m> Rhythms<'m> {
         gone: Gone,
         out: &mut Vec<Hole>,
     ) {
-        let Model { kinds, groups } = model;
+        let Model { kinds, groups, .. } = model;
         let table = &groups.all[rule.grouping as usize];
         let beat = |group: u32, line: u32| {
             let is_one = rule.expects == ANY || kinds.of(line) == rule.expects;
@@ -622,6 +622,7 @@ impl<'m> Rhythms<'m> {
         gone: Gone,
         out: &mut Vec<Ghost>,
     ) {
+        model.ask(1);
         let (before, after, step) = (stream[at - 1], stream[at], tempo.step);
         let distance = after.value - before.value;
         if !before.is_beside(&after, self.files) || fits(rule.family, distance, step, step) {
@@ -807,7 +808,7 @@ impl<'m> Rhythms<'m> {
     /// Where the number is a key, the other lines of its group only show that the group was there.
     /// They say nothing about the line that is looked for. Does `line` have the number otherwise?
     fn is_loose(&self, model: &Model, tied: Option<u32>, line: u32, number: i64) -> bool {
-        let Model { kinds, groups } = model;
+        let Model { kinds, groups, .. } = model;
         let is_key =
             |value: Value| groups.places(line).keys().any(|x| Some(x.0) == tied && x.1 == value);
         let mut values = kinds.slots(line).iter();
@@ -878,6 +879,7 @@ impl<'m> Rhythms<'m> {
             is_sure &= self.counter.is_none_or(|counter| counter.is_firm);
         }
         let lost = Tempo { regular: regular.saturating_sub(2), ..tempo };
+        model.ask(stream.len());
         for at in 2..stream.len() {
             let [before, beat, after] = [stream[at - 2], stream[at - 1], stream[at]];
             let twice = after.value - before.value;

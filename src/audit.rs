@@ -382,6 +382,7 @@ pub fn promises(
     }
     first_reason.resize(out.len() + 1, reasons.len() as u32);
     reasons.shrink_to_fit();
+    model.ask(known.asked.get());
     Promises { all: out, reasons, habits, first_reason, more: all_more }
 }
 
