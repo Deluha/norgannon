@@ -417,6 +417,7 @@ impl<'m> Rhythms<'m> {
         here.iter().for_each(|&kind| numbers[kind as usize] = NONE);
 
         let (mut heard_lines, mut stream): (Vec<(u32, u32)>, Vec<Beat>) = Default::default();
+        let mut values: Vec<Value> = Vec::new();
         for (&kind, ends) in here.iter().zip(from.windows(2)) {
             // A line that is alone in its group has no rhythm with any other.
             let of_kind = lines[ends[0] as usize..ends[1] as usize].chunk_by(|x, y| x.0 == y.0);
@@ -432,16 +433,21 @@ impl<'m> Rhythms<'m> {
                 heard(kind, Family::Clock, &stream);
             }
             let slots = kinds.slots(heard_lines[0].1).len();
-            for slot in 0..if grouping > 0 { slots.min(HEARD_SLOTS) } else { slots } {
+            let slots = if grouping > 0 { slots.min(HEARD_SLOTS) } else { slots };
+            // The lines lie far apart in memory, so each is visited once and not for every slot.
+            values.clear();
+            heard_lines.iter().for_each(|x| values.extend(&kinds.slots(x.1)[..slots]));
+            for slot in 0..slots {
                 // No kind has a number for itself that runs through all of them.
                 if self.counter.is_some_and(|counter| counter.slot == slot) {
                     continue;
                 }
                 stream.clear();
-                let beat = |&(group, line): &(u32, u32)| {
-                    Some(Beat { group, line, value: self.number_at(kinds, line, slot)? })
+                let in_slot = values.iter().skip(slot).step_by(slots);
+                let beat = |(&(group, line), &value): (&(u32, u32), &Value)| {
+                    Some(Beat { group, line, value: self.number_of(kinds, value)? })
                 };
-                stream.extend(heard_lines.iter().filter_map(beat));
+                stream.extend(heard_lines.iter().zip(in_slot).filter_map(beat));
                 heard(kind, Family::Number(slot as u32), &stream);
             }
         }
