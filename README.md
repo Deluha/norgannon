@@ -6,7 +6,7 @@ A log shows you what happened. It does not show you the job that started and nev
 
 It also tells you how far to trust it. Before it reports anything, it says which lines of your file could disappear without it noticing.
 
-> **nor is not finished.** It reads logs, and everything on the screen below is real: the command printed it from [`examples/checkout.log`](examples/README.md), an invented file from which five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). Comparing with good runs, CSV tables and the web page are still to come.
+> **nor is not finished.** It reads logs, alone or beside good runs, and everything on the screens below is real: the command printed it from [`examples/checkout.log`](examples/README.md), an invented file from which five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). CSV tables and the web page are still to come.
 
 To try it, install Rust from [rustup.rs](https://rustup.rs), then `cargo install --git https://github.com/deluha/norgannon`, then `nor your.log`.
 
@@ -42,6 +42,38 @@ More on one of these: nor checkout.log --why ch2m
 
 How to read it: `1392` is a line of the file, with its number. The line marked `?` is one that is not in the file. `{?}` is a part nor cannot know. `431 of 431` means that every line of that kind could go without a trace. `[ch2m]` is a short name for the report: `nor checkout.log --why ch2m` shows the evidence, and `--ignore ch2m` switches it off.
 
+## Compare with good runs
+
+A build fails because a step never ran. Most tools show what is new in the failed log. `--like` shows what is absent, and where it belonged:
+
+```
+$ nor bad.log --like good-1.log good-2.log
+bad.log  18 lines, compared with 2 good runs
+The good runs share 100% of their lines.
+25 lines are in every good run. nor would notice if any of them went missing.
+
+Missing: 1 line
+     5  test  Migrate  applied 0041_refunds (89 ms)
+     ?  test  Migrate  applied 0042_ledger ({?})
+        Why: both good runs have this line, first at good-1.log:6. [rw6s]
+
+Stopped early: 9 lines that end every good run never came
+    15  test  Test  PASS orders lists orders (14 ms)
+     ?  test  Test  PASS ledger posts entry ({?})
+     ?  test  Test  PASS ledger balances to zero ({?})
+     ?  ... 6 more ...
+     ?  test  Deploy  staging is live
+
+Changed: 1 line
+        test  Install  added 812 -> 815 packages in {?}
+```
+
+The migration in the first report is the cause, and the line was never in the failed log. Give it two or more good runs: with one, anything that happens once is listed too, and nothing fails the check. nor finds out by itself whether the good runs repeat each other. If they do not, as in the log of a service, it compares habits instead of lines and calls everything *unusual*.
+
+We recorded builds of sixteen public projects, and deleted lines from them (`cargo score --like`, [`docs/compare.md`](docs/compare.md) section 5). With two good runs, nor showed all 8,241 deleted lines that it had called required, and named the step that was left out 15 times out of 15. It reported something in 4 of 90 complete runs. One of the sixteen was not counted, because its log holds a zero byte and nor refuses such files. These are projects we developed against, so expect a few more false reports on yours.
+
+The nearest other tool is [logfold](https://github.com/AndreyKilanov/logfold). It is better at showing what is *new* in a failed run. With the right options it names absent lines as well, but not where they belonged, and they do not fail its check.
+
 ## Does it work?
 
 nor was tested on the files we developed against: public sample logs, 2,000 lines each. Expect less on yours. Every line was deleted in turn, everything was learned again from the damaged file, and the result was compared with what had been promised beforehand.
@@ -75,18 +107,17 @@ All of these figures come from `cargo score --every`, which writes them into [`s
 nor --json app.log | jq -e '.missing == 0 and .audit.one_line.vanish < 100'
 ```
 
-One log is a weak witness when much goes wrong at once, as the next section says. So a check should rather compare with good runs, once `--like` is built.
+One log is a weak witness when much goes wrong at once, as the next section says. So a check should rather compare with good runs: `nor build.log --like good-1.log good-2.log` ends with 1 if something is missing.
 
 ## What it cannot see
 
 - **Whole stories.** Lines of one session vouch for each other. Delete all of them, and no witness is left. In the SSH log, nor notices 94 of 100 single lines but only 37 of 100 whole sessions and addresses (`cargo score --every`). The jobs in the screen above are an exception, because they are numbered in order.
-- **Large losses.** When a tenth of all lines of one kind go at once, it looks like a choice, not an accident. nor called it missing in 7 of 37 trials, and "unusual" in 20 more (`cargo score --every`, the first six logs above). Comparing with a good run is the better test there.
+- **Large losses.** When a tenth of all lines of one kind go at once, it looks like a choice, not an accident. nor called it missing in 7 of 37 trials, and "unusual" in 20 more (`cargo score --every`, the first six logs above). Comparing with good runs is the better test there.
 - **A careful forger.** Somebody who knows the habits can delete around them, and somebody who can edit the file can renumber it. nor finds accidents and careless edits. It proves nothing about tampering.
 - **Things that happen once.** A line without a habit leaves no gap.
 
 ## What else is planned
 
-- **`nor bad.log --like good.log`** compares a failed run with good ones and says what never happened: the step that was skipped, the test that did not run.
 - **CSV files.** If every shop has a row for every day, nor finds the shop and the day without one.
 - **A web page** where you remove a line yourself and see whether nor was right. Files you open there never leave your browser.
 

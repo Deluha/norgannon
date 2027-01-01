@@ -101,7 +101,8 @@ Eight public projects were built from scratch, four to six clean runs each, with
 | lz4 (make) | 251 | 92.4% | 100% | 30 |
 
 - 450 single removals per cell. With two good runs, 126 clean checks over 42 different runs gave no false report.
-- That table comes from a first script. The one in `research/compare` replaced it, and its results are in [compare.md](compare.md) section 5. It also hides short commit hashes, reads GitHub's own log format, and asks the good runs whether they repeat each other.
+- That table comes from a first script. A second one replaced it. It also hid short commit hashes, read GitHub's own log format, and asked the good runs whether they repeat each other. With two good runs it gave no false report in 126 clean checks of 42 different runs, and showed 627 of 630 deleted lines. To see it: `git checkout a1ac7cc -- research/compare`.
+- Session 5 built the feature and repeated the trial on sixteen projects, with two reviews that looked for faults. Those results are in [compare.md](compare.md) section 5.
 - The first script asked instead how much of the checked log was familiar, and gave up below 80%. With 500 lines of stack trace in a broken run, that share fell as low as 14%.
 - What to compare matters most. Hiding every number and ignoring counts noticed 43% of removals on click. Keeping names and counting copies noticed 100%.
 - Independent check: 629 of 630 removed lines named, 1,326 of 1,351 lines in runs of three or ten.
@@ -156,7 +157,7 @@ The same night was then written from twelve seeds, two copies each: 8,412 remova
 ## 6. What already exists
 
 - **[NegaLog](https://github.com/ccollicutt/negalog)** has the same aim, "find the logs that should exist but don't". Its user writes every rule. It has no learning and no audit.
-- **[logfold](https://github.com/AndreyKilanov/logfold)** is the nearest neighbour of `--like`. See [compare.md](compare.md) section 6.
+- **[logfold](https://github.com/AndreyKilanov/logfold)** is the nearest neighbour of `--like`. We ran it on the same defects: [compare.md](compare.md) section 6.
 - **[Epok](https://dev.to/epok/silent-failures-the-bug-that-wont-page-you-52pl)** learns when each service usually logs and raises an alert when one goes quiet. It watches live services, not a file.
 - Commercial log products have features for "what changed". None was found that says, for one file and with no setup, which lines are missing or which could vanish unnoticed. That is an absence of findings after several searches, not proof.
 - **AbsenceBench** ([arXiv 2506.11440](https://arxiv.org/abs/2506.11440)) shows language models doing badly at spotting what was removed. Its models see both the original and the damaged text, a task plain `diff` solves. So it supports one sentence only: models are unreliable even at the easier version.

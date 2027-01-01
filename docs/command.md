@@ -233,6 +233,8 @@ The rules behind this screen are in [compare.md](compare.md).
 - Several places that speak of one file are one block. It begins with `34 lines from 17 places, about tests/test_chain.py`.
 - Nothing missing: `Nothing missing. Every line that is in every good run is here too.` If only numbers changed: `Nothing missing. Some lines have other numbers.`
 - `--why CODE` prints every line of that block, and the line of the checked log on either side.
+- With one good run, the third line is `25 lines are in the good run. If any of them went missing, nor would call that unusual.`
+- If all that is missing was ignored: `Nothing missing, apart from what was ignored.`
 - `--audit` marks each line of the checked log as before. With one good run every mark is `vanish`, because nor then never says *missing*.
 
 If the good runs do not repeat each other, nor compares habits. The second line of the screen says so, everything found is *unusual*, and the blocks look as in section 2:
@@ -241,7 +243,7 @@ If the good runs do not repeat each other, nor compares habits. The second line 
 The good runs share only 46% of their lines, so nor compared habits, not lines.
 ```
 
-With one good run it begins `These two logs share only 46% of their lines`. Nothing is promised then, so there is no audit, `--audit` marks every line `vanish`, and the exit code is 0.
+With one good run it begins `These two logs share only 46% of their lines`. Nothing is promised then, so there is no audit. Without a finding it says `Nothing unusual.` and `That does not show that the file is complete.`, or that nor found no habits in the good runs, or that the checked log is too short. `--audit` marks every line `vanish`, and the exit code is 0.
 
 ## 6. A table with missing rows
 
@@ -323,6 +325,7 @@ nor: logs is a folder. nor checks one file at a time.
 nor: unknown option --lik. See nor --help
 nor: no report has the code q7d9 in this file
 nor: bad.log shares only 4% of its lines with the good runs. It looks like a log of something else.
+nor: good-1.log.gz is compressed. Unpack it first: gunzip -k good-1.log.gz
 nor: only the file to check can be a pipe: command | nor - --like good.log
 ```
 
@@ -418,6 +421,8 @@ A code names a kind of missing line, not a report number, so it stays the same w
 | A log | The fixed words of the kind |
 | `--like` | The name of the block's title line, as defined in [compare.md](compare.md) section 1. `Stopped early` has no code |
 | A table | The names of the grid's key and step columns. All holes of one grid share a code |
+
+With `--like`, `--ignore CODE` leaves out that one line and no other. If it gave a block its name, the rest of the block is still told, under the name of its next line: those lines may be new. To be rid of a whole false block, take a good run that lacks it too.
 
 `nor app.log --ignore qmm6` removes that kind from the reports and also from the audit, because nor no longer watches it. The screen ends with `Ignored: qmm6 (4 lines)`, or `(1 silence)`. If no kind of line in the file has the code, say so on standard error and leave the exit code alone. Teams keep the flag in their CI file, beside a comment that says why.
 

@@ -11,6 +11,7 @@
 - `docs/EVIDENCE.md`: what was measured, how to repeat it, and what was never tested.
 - `score/`: the scoreboard. `score/results.txt` holds the latest figures, `score/files/SOURCES.md` says where each file is from.
 - `examples/`: the invented files that the screens in the documents come from, and the script that makes them.
+- `score/runs/`: recorded builds for `--like`, and the script that records them.
 - `research/`: experiments from the planning session. Read them for behaviour; do not copy the code. Delete each one when a session replaces it.
 
 ## Words
@@ -57,10 +58,14 @@ cargo score --check            what CI runs: is score/results.txt still true, an
 cargo test -p score laws       law 1 and law 5. Prints the lists of known exceptions anew if they changed
 cargo score --fetch            download LogHub into score/fetched, once for each new machine
 cargo score --line FILE:N      one deletion explained
+cargo score --like FOLDER      good runs: the trial of docs/compare.md section 5. score/runs/record.sh records a folder
+cargo score --habits           good runs that do not repeat each other: quarters of service logs
 ```
+
+After a change to `src/like` or `src/like.rs`, run `cargo score --like` on recorded builds as well.
 
 After a change to `src/` or `score/`: `cargo score --fetch` if it was never run here, commit the change, then run `cargo score --every` and commit `score/results.txt` by itself. That way each row names a commit that exists.
 
 ## Now
 
-Sessions 1 to 4 are done. nor learns all the rules of `docs/engine.md`, and prints the whole screen of `docs/command.md`: what could vanish, what is missing and when it was due, what is only unusual, what may lie outside the file. `--why`, `--audit`, `--ignore`, `--json` and `--color` work. Every screen in the README and in command.md is run as a test, except those of sessions 5 and 6. Every limit in `score/results.txt` holds, and `cargo score --check` fails if one no longer does. Sessions 5 (good runs), 6 (tables) and 7 (the page) are next. `--like` answers that it is not built yet, and a CSV is read as plain lines.
+Sessions 1 to 5 are done. nor learns all the rules of `docs/engine.md`, and prints the whole screen of `docs/command.md`: what could vanish, what is missing and when it was due, what is only unusual, what may lie outside the file. `--like` compares a log with good runs: line by line if they repeat each other, and otherwise by their habits. `--why`, `--audit`, `--ignore`, `--json` and `--color` work with and without it. Every screen in the README and in command.md is run as a test, except that of session 6. Every limit in `score/results.txt` holds, and `cargo score --check` fails if one no longer does. The targets of `docs/compare.md` section 7 are met. Sessions 6 (tables) and 7 (the page) are next. A CSV is read as plain lines.

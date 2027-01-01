@@ -112,5 +112,5 @@ fn every_screen_in_the_documents() {
             fs::write(here(document), out).unwrap();
         }
     }
-    assert_eq!(tried, 10);
+    assert_eq!(tried, 11);
 }
