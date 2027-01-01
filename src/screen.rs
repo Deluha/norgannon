@@ -321,14 +321,15 @@ fn reports(found: &Findings, look: &Look, room: usize) -> Vec<Row> {
         let first = rows.len();
         let mut is_titled = false;
         for (at, report) in of_label.iter().enumerate() {
-            let block = file.block(report, look);
             // The others need a row each, and three for what stands around them.
             let others = (count - shown - 1).min(BRIEF);
             let others = if others > 0 { others + 3 } else { 0 };
-            let fits = rows.len() + 1 + block.len() + others <= room;
-            is_full = shown == 0 || is_full && shown < BLOCKS && fits;
+            let block = (is_full && shown < BLOCKS).then(|| file.block(report, look));
+            let fits = |block: &Vec<Row>| rows.len() + 1 + block.len() + others <= room;
+            let block = block.filter(|block| shown == 0 || fits(block));
+            is_full = block.is_some();
             shown += 1;
-            if is_full {
+            if let Some(block) = block {
                 if rows.len() > first {
                     rows.push(Row::default());
                 }

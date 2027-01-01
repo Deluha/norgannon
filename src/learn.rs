@@ -132,7 +132,11 @@ pub fn learn(file: &[u8], ignore: &[&str], done: &dyn Fn(u32), seed: Seed) -> Le
     ignored.sort_unstable();
     let groupings: Vec<Option<String>> =
         (0..model.groups.all.len() as u32).map(|grouping| shared_value(&model, grouping)).collect();
+    let stamps = times.as_ref().map_or(&[][..], |times| &times.stamps);
+    let stamped = (0..).zip(stamps).filter(|x| x.1.is_some()).map(|x| x.0);
+    let stamped: Vec<u32> = stamped.collect();
     let writer = Writer {
+        stamped: &stamped,
         model: &model,
         rhythms: &rhythms,
         lines: &lines,

@@ -191,6 +191,8 @@ pub struct Writer<'w, 'a> {
     pub rhythms: &'w Rhythms<'w>,
     pub lines: &'w [&'a [u8]],
     pub times: Option<&'w Times>,
+    /// The lines that have a time of their own.
+    pub stamped: &'w [u32],
     pub codes: &'w [String],
     /// How the screen calls what each grouping shares.
     pub groupings: &'w [Option<String>],
@@ -397,9 +399,9 @@ impl Writer<'_, '_> {
     fn moment(&self, (line, later): After) -> Option<Moment> {
         let times = self.times?;
         // A line without a time has the time of the line above it.
-        let stamp = |at: usize| Some((at, times.stamps[at]?));
-        let (at, stamp) = (0..=line as usize).rev().find_map(stamp)?;
-        Some(times.moment(self.lines[at], stamp, later))
+        let stamped = self.stamped.partition_point(|&other| other <= line);
+        let at = self.stamped[stamped.checked_sub(1)?] as usize;
+        Some(times.moment(self.lines[at], times.stamps[at]?, later))
     }
 
     /// The line after which the missing one most likely stood, judging by the usual distance.
