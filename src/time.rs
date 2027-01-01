@@ -4,12 +4,13 @@
 //! every line is read that way. Only the milliseconds are kept: where the time stands in a line is
 //! seldom asked again, and then read again.
 
-use alloc::collections::BTreeMap;
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use memchr::memchr_iter;
+
+use crate::sort::Sort;
 
 /// The form and the position are chosen from this many lines that are not empty.
 const SAMPLE: usize = 1000;
@@ -323,7 +324,7 @@ fn length(part: u8, text: &[u8]) -> usize {
 /// The place where this form stands in at least 80% of the lines. If a word and a tab both do,
 /// the one with more lines, and at a tie the word.
 fn usual_place(lines: &[&[u8]], form: &(&[u8], Beside)) -> Option<Place> {
-    let mut places: BTreeMap<Place, usize> = BTreeMap::new();
+    let mut places: Vec<Place> = Vec::new();
     let mut without = 0;
     for line in lines {
         let Some(found) = search(line, 0, line.len(), form) else {
@@ -337,15 +338,20 @@ fn usual_place(lines: &[&[u8]], form: &(&[u8], Beside)) -> Option<Place> {
         // The time may begin inside a word, which then does not count as one before it.
         let begun = before.split(u8::is_ascii_whitespace).rev().skip(1);
         let words = begun.filter(|word| !word.is_empty()).count();
-        *places.entry(Place::Word(words)).or_default() += 1;
+        places.push(Place::Word(words));
         if before.strip_suffix(b"[").unwrap_or(before).last() == Some(&b'\t') {
             let tabs = before.iter().filter(|&&byte| byte == b'\t').count();
-            *places.entry(Place::Tab(tabs)).or_default() += 1;
+            places.push(Place::Tab(tabs));
         }
     }
-    let most = *places.values().max()?;
-    let (&place, _) = places.iter().find(|&(_, &count)| count == most)?;
-    (most * 5 >= lines.len() * 4).then_some(place)
+    places.order();
+    let mut most: &[Place] = &[];
+    for same in places.chunk_by(|a, b| a == b) {
+        if same.len() > most.len() {
+            most = same;
+        }
+    }
+    most.first().filter(|_| most.len() * 5 >= lines.len() * 4).copied()
 }
 
 /// Where a time at this place may begin: from the first byte up to the second.

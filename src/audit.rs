@@ -331,7 +331,8 @@ impl<'k, 'a> Reader<'k, 'a> {
     pub fn new(line: u32, model: &'k Model<'a>, rhythms: &Rhythms) -> Self {
         let kinds = &model.kinds;
         let kind = kinds.of(line);
-        let in_slots = kinds.slots(line).iter().map(|&value| letters(kinds.values[value as usize]));
+        let in_slots =
+            kinds.slots(line).iter().map(|&value| letters(&kinds.values[value as usize]));
         let letters = fixed_letters(kinds, kind, false) + in_slots.sum::<usize>();
         Reader { kinds, line, kind, letters, is_numbered: rhythms.is_known_by_number(kinds, line) }
     }
@@ -392,7 +393,7 @@ impl<'k, 'a> Reader<'k, 'a> {
         for (is_right, &value) in sources.check(model, blank).zip(slots) {
             words.is_whole &= is_right == Some(true);
             if is_right == Some(true) {
-                words.letters += letters(self.kinds.values[value as usize]);
+                words.letters += letters(&self.kinds.values[value as usize]);
             }
         }
         words

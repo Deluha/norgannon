@@ -20,9 +20,23 @@ pub struct Piece<'a> {
 
 const UUID: usize = 36;
 
-fn in_word(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b'-') || byte >= 128
-}
+/// What each byte is: a digit, another part of a word, or neither.
+const DIGIT: u8 = 1;
+const LETTER: u8 = 2;
+const CLASS: [u8; 256] = {
+    let mut all = [0; 256];
+    let mut at = 0;
+    while at < all.len() {
+        let byte = at as u8;
+        if byte.is_ascii_digit() {
+            all[at] = DIGIT;
+        } else if byte.is_ascii_alphabetic() || matches!(byte, b'_' | b'.' | b'-' | 128..) {
+            all[at] = LETTER;
+        }
+        at += 1;
+    }
+    all
+};
 
 fn has_digit(text: &[u8]) -> bool {
     text.iter().any(u8::is_ascii_digit)
@@ -54,14 +68,29 @@ fn is_uuid(text: &[u8]) -> bool {
 
 /// Adds the pieces of `text` to `out`. Joined, they are the text again.
 pub fn cut<'a>(text: &'a [u8], out: &mut Vec<Piece<'a>>) {
-    for run in text.chunk_by(|&a, &b| in_word(a) == in_word(b)) {
-        if !in_word(run[0]) {
+    let mut rest = text;
+    while let Some(&first) = rest.first() {
+        let is_mark = CLASS[usize::from(first)] == 0;
+        let mut seen = 0;
+        let is_over = |&byte: &u8| {
+            let class = CLASS[usize::from(byte)];
+            seen |= class;
+            (class == 0) != is_mark
+        };
+        let end = rest.iter().position(is_over).unwrap_or(rest.len());
+        let (run, next) = rest.split_at(end);
+        rest = next;
+        if is_mark {
             out.push(Piece { text: run, shape: Shape::Mark });
             continue;
         }
         // Dots at the end of a word are punctuation.
         let end = run.iter().rposition(|&byte| byte != b'.').map_or(1, |last| last + 1);
-        cut_word(&run[..end], out);
+        match seen {
+            DIGIT => out.push(Piece { text: run, shape: Shape::Value }),
+            LETTER => out.push(Piece { text: &run[..end], shape: Shape::Word }),
+            _ => cut_word(&run[..end], out),
+        }
         if end < run.len() {
             out.push(Piece { text: &run[end..], shape: Shape::Mark });
         }
@@ -69,13 +98,9 @@ pub fn cut<'a>(text: &'a [u8], out: &mut Vec<Piece<'a>>) {
 }
 
 /// `req-<uuid>` becomes a prefix and a UUID, `rdd_2_1` becomes its three parts, and `blk_-12` the
-/// word `blk` and the number `-12`.
+/// word `blk` and the number `-12`. The word has a digit in it.
 fn cut_word<'a>(word: &'a [u8], out: &mut Vec<Piece<'a>>) {
     let value = |text| Piece { text, shape: Shape::Value };
-    if !has_digit(word) {
-        out.push(Piece { text: word, shape: Shape::Word });
-        return;
-    }
     if number(word).is_some() || is_uuid(word) {
         out.push(value(word));
         return;

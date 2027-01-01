@@ -32,11 +32,13 @@ impl Mixer {
 }
 
 impl Hasher for Mixer {
+    /// Only the last step is a thorough one. The others lose nothing either.
     fn write(&mut self, bytes: &[u8]) {
-        let (words, rest) = bytes.as_chunks();
-        words.iter().for_each(|&word| self.add(u64::from_le_bytes(word)));
-        let rest = rest.iter().fold(rest.len() as u64, |sum, &byte| sum << 8 | u64::from(byte));
-        self.add(rest);
+        let last = in_words(bytes, |word| {
+            self.0 = (self.0 ^ word).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            self.0 ^= self.0 >> 32;
+        });
+        self.add(last);
     }
 
     fn write_u32(&mut self, number: u32) {
@@ -65,10 +67,18 @@ pub fn mix(number: u64) -> u64 {
     x ^ (x >> 31)
 }
 
+/// Hands on eight bytes at a time. Gives those that are left, with their number in front.
+fn in_words(bytes: &[u8], mut each: impl FnMut(u64)) -> u64 {
+    let (words, rest) = bytes.as_chunks();
+    words.iter().for_each(|&word| each(u64::from_le_bytes(word)));
+    rest.iter().fold(rest.len() as u64, |sum, &byte| sum << 8 | u64::from(byte))
+}
+
 /// The hash of some bytes, always without a seed, for what is printed.
 pub fn of_bytes(bytes: &[u8]) -> u64 {
     let mut mixer = Mixer(0);
-    mixer.write(bytes);
+    let last = in_words(bytes, |word| mixer.add(word));
+    mixer.add(last);
     mixer.finish()
 }
 

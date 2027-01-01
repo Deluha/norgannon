@@ -567,7 +567,7 @@ impl Writer<'_, '_> {
         name: &Name,
     ) -> Option<(usize, Vec<u8>)> {
         let kinds = &self.model.kinds;
-        let like = kinds.values[*kinds.slots(ghost.gap.left?).get(slot)? as usize];
+        let like = &kinds.values[*kinds.slots(ghost.gap.left?).get(slot)? as usize];
         let piece = if ghost.kind() == ANY {
             name.pieces.iter().position(|piece| matches!(piece, Piece::Value(_)))?
         } else {
@@ -609,7 +609,7 @@ impl Writer<'_, '_> {
             [mark] if is_mark(mark) => pieces.push(text(mark)),
             _ => pieces.push(Piece::Unknown),
         }
-        let like = kinds.values[kinds.slots(witness)[slot] as usize];
+        let like = &kinds.values[kinds.slots(witness)[slot] as usize];
         let number = pieces.len();
         pieces.push(Piece::Value(written(numbers.first, like)));
         pieces.extend(parts.get(at + 1).filter(|part| is_mark(part)).map(text));
@@ -776,7 +776,7 @@ impl Writer<'_, '_> {
     fn same_in(&self, absent: &Absent) -> Vec<String> {
         let kinds = &self.model.kinds;
         let words = |line: u32| -> Vec<&[u8]> {
-            kinds.slots(line - 1).iter().map(|&value| kinds.values[value as usize]).collect()
+            kinds.slots(line - 1).iter().map(|&value| &kinds.values[value as usize]).collect()
         };
         let witnesses: Vec<_> = absent.reason.because().map(words).collect();
         let pieces = &absent.name.pieces;
@@ -854,7 +854,7 @@ pub fn shared_value(model: &Model, grouping: u32) -> Option<String> {
     };
     let before: String = parts[..at].iter().map(text).collect();
     let after: String = parts[at + 1..].iter().map(text).collect();
-    let such = || string(kinds.values[table.groups[0].key as usize]);
+    let such = || string(&kinds.values[table.groups[0].key as usize]);
     Some(slot_name(&before, &after, false).unwrap_or_else(|| format!("value, such as {}", such())))
 }
 

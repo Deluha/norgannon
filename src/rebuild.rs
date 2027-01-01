@@ -270,7 +270,7 @@ impl Sources {
         let words = blank.mine.map_or(&[][..], |line| model.kinds.slots(line));
         self.draft.iter().enumerate().map(move |(slot, guess)| {
             let guess = guess.as_ref()?;
-            let word = words.get(slot).map(|&value| model.kinds.values[value as usize]);
+            let word = words.get(slot).map(|&value| &model.kinds.values[value as usize]);
             Some(match guess.word {
                 Word::Seen(value) => words.get(slot) == Some(&value),
                 number => word == Some(Text::new(number, model).as_bytes()),
@@ -469,7 +469,7 @@ impl Sources {
             let group = of_group[0].0;
             let about = &table.groups[group as usize];
             // Chosen by the key, so that a loss elsewhere does not change the choice.
-            if hash::of_bytes(model.kinds.values[about.key as usize]) & mask != 0 {
+            if hash::of_bytes(&model.kinds.values[about.key as usize]) & mask != 0 {
                 continue;
             }
             let lines = table.lines(about);
@@ -573,7 +573,7 @@ fn width(model: &Model, numbers: &[i64], beside: [Option<u32>; 2], slot: usize) 
     let values = beside.into_iter().flatten().map(|line| model.kinds.slots(line)[slot]);
     let mut values = values.filter(|&value| numbers[value as usize] != NO_NUMBER);
     let wide = values.find_map(|value| {
-        let text = model.kinds.values[value as usize];
+        let text = &model.kinds.values[value as usize];
         text.starts_with(b"0").then_some(text.len())
     });
     wide.unwrap_or(0)
@@ -588,9 +588,9 @@ enum Text<'a> {
 impl<'a> Text<'a> {
     const LONGEST: usize = 24;
 
-    fn new(word: Word, model: &Model<'a>) -> Text<'a> {
+    fn new(word: Word, model: &'a Model) -> Text<'a> {
         let (number, width) = match word {
-            Word::Seen(value) => return Text::Seen(model.kinds.values[value as usize]),
+            Word::Seen(value) => return Text::Seen(&model.kinds.values[value as usize]),
             Word::Number(number, width) => (number, width),
         };
         let sign = usize::from(number < 0);
