@@ -13,6 +13,7 @@ mod groups;
 mod hash;
 mod kinds;
 mod learn;
+mod like;
 mod rebuild;
 mod recount;
 mod report;
@@ -25,9 +26,11 @@ mod time;
 mod whole;
 mod words;
 
+use alloc::boxed::Box;
 use alloc::string::String;
 
 use learn::Learned;
+use like::{Like, Lines};
 pub use text::printable;
 
 /// A good run to learn from: a complete log of the same program.
@@ -73,10 +76,20 @@ pub enum Problem {
     TooLong {
         limit: u32,
     },
+    /// It shares hardly a line with the good runs, although they repeat each other.
+    Unlike {
+        percent: u32,
+    },
+    /// The fault lies with a good run, the first of which is 0.
+    Good {
+        at: usize,
+        problem: Box<Problem>,
+    },
 }
 
 impl Problem {
-    /// The sentence shown to a person, starting with the name of the file.
+    /// The sentence shown to a person, starting with the name of the file. For a fault in a good run
+    /// that is the name of the good run.
     pub fn message(&self, name: &str) -> String {
         report::problem(self, name)
     }
@@ -86,7 +99,10 @@ impl Problem {
 pub struct Findings<'a> {
     text: &'a [u8],
     lines: u32,
+    /// What was learned from the file itself, or from good runs that do not repeat each other.
     learned: Learned,
+    /// Only if it was compared with good runs.
+    like: Option<Like>,
 }
 
 pub fn examine<'a>(file: &'a [u8], options: &Options) -> Result<Findings<'a>, Problem> {
@@ -108,20 +124,49 @@ pub fn examine_with_seed<'a>(
             progress(percent);
         }
     };
-    let learned = learn::learn(text, lines, options.ignore, &done, hash::Seed(seed));
-    Ok(Findings { text, lines, learned })
+    let seed = hash::Seed(seed);
+    if options.like.is_empty() {
+        let learned = learn::learn(text, lines, options.ignore, &done, seed);
+        return Ok(Findings { text, lines, learned, like: None });
+    }
+    let like = like::compare(text, options.like, options.ignore, &done, seed)?;
+    let learned = match &like.lines {
+        Some(_) => Learned::default(),
+        None => learn::with_habits_of(options.like, text, options.ignore, &done, seed)?,
+    };
+    let learned = Learned { span: learn::span_of(text), ..learned };
+    Ok(Findings { text, lines, learned, like: Some(like) })
 }
 
 impl Findings<'_> {
+    /// What came of comparing lines, if that made sense.
+    fn compared(&self) -> Option<(&Like, &Lines)> {
+        let like = self.like.as_ref()?;
+        Some((like, like.lines.as_ref()?))
+    }
+
+    /// For each line, what nor would say if it were gone.
+    fn promises(&self) -> &[audit::Promise] {
+        self.compared().map_or(&self.learned.promises, |(_, lines)| &lines.promises)
+    }
+
     /// Lines labelled missing. More than 0 means exit code 1.
     pub fn missing(&self) -> u64 {
-        self.learned.missing()
+        match self.compared() {
+            // One good run cannot tell always from once.
+            Some((like, lines)) if like.runs > 1 => lines.missing() + lines.stopped(),
+            Some(_) => 0,
+            None => self.learned.missing(),
+        }
     }
 
     /// Whether some kind of line in this file has this code, which was to be ignored. If not,
     /// ignoring it did nothing.
     pub fn ignored(&self, code: &str) -> bool {
-        self.learned.ignored.iter().any(|(known, ..)| known == code)
+        match self.compared() {
+            Some((_, lines)) => lines.ignored.iter().any(|(known, _)| known == code),
+            None => self.learned.ignored.iter().any(|(known, ..)| known == code),
+        }
     }
 
     /// The report for a person.

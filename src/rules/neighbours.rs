@@ -1240,7 +1240,7 @@ mod tests {
                 .collect();
             let lines: Vec<[&[u8]; 2]> = lines.iter().map(|x| [x.as_bytes(), b""]).collect();
             let kinds = Kinds::find(&lines, Seed(7));
-            let groups = Groups::find(&kinds, None, Seed(7));
+            let groups = Groups::find(&kinds, None, 0, Seed(7));
             let model = Model { kinds, groups };
             let kinds: Vec<Kind> = (0..lines.len() as u32).map(|at| model.kinds.of(at)).collect();
             let mut rules = Neighbours::new(&model, &[], Seed(1));

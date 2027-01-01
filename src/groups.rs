@@ -30,7 +30,7 @@ pub struct Grouping {
     pub groups: Vec<Group>,
     lines: Vec<u32>,
     /// Nearly all steps inside a group are at most this many lines long. 0 for the whole file.
-    reach: u32,
+    pub reach: u32,
     /// What may be left of the reach when a line goes and takes its steps with it.
     least_reach: u32,
     /// What the reach may grow to if the lost steps were short ones.
@@ -183,13 +183,14 @@ pub struct Groups {
 impl Groups {
     /// `counted` is the slot with the number that runs through all lines, if there is one. It ties
     /// nothing together: another counter may only happen to pass the same numbers.
-    pub fn find(kinds: &Kinds, counted: Option<usize>, seed: Seed) -> Groups {
+    /// If the first lines are `checked` against good runs, those are the others.
+    pub fn find(kinds: &Kinds, counted: Option<usize>, checked: u32, seed: Seed) -> Groups {
         let n = kinds.lines();
         let is_key: Vec<bool> = kinds.values.iter().map(|value| may_be_key(value)).collect();
-        let mut all = Vec::from([Grouping::whole(kinds, seed)]);
+        let mut all = Vec::from([Grouping::whole(kinds, checked, seed)]);
         let found = linked_columns(kinds, &is_key, counted, seed);
         for (groups, lines) in found {
-            all.push(Grouping::new(groups, lines, kinds, seed));
+            all.push(Grouping::new(groups, lines, kinds, checked, seed));
         }
 
         let mut found: Vec<(u32, Place)> = Vec::new();
@@ -348,20 +349,26 @@ fn root(parent: &mut [u32], mut at: u32) -> u32 {
 
 impl Grouping {
     /// The whole file as one group.
-    fn whole(kinds: &Kinds, seed: Seed) -> Grouping {
+    fn whole(kinds: &Kinds, checked: u32, seed: Seed) -> Grouping {
         let n = kinds.lines();
         let all = Group { key: Value::MAX, from: 0, to: n };
         // The only line of a file may be half written. Then there is nothing to learn from.
         let groups = if n > 0 { Vec::from([all]) } else { Vec::new() };
         let mut table = Grouping::empty(groups, (0..n).collect(), seed);
-        table.count(kinds);
+        table.count(kinds, checked);
         table
     }
 
-    fn new(groups: Vec<Group>, lines: Vec<u32>, kinds: &Kinds, seed: Seed) -> Grouping {
+    fn new(
+        groups: Vec<Group>,
+        lines: Vec<u32>,
+        kinds: &Kinds,
+        checked: u32,
+        seed: Seed,
+    ) -> Grouping {
         let mut table = Grouping::empty(groups, lines, seed);
         table.measure_steps(kinds);
-        table.count(kinds);
+        table.count(kinds, checked);
         table
     }
 
@@ -662,20 +669,42 @@ impl Grouping {
         [is_nearly(steps[0]).then_some(START), is_nearly(steps[1]).then_some(END)]
     }
 
-    fn count(&mut self, kinds: &Kinds) {
-        for at in 0..self.groups.len() {
-            let sequence = self.sequence(&self.groups[at], kinds);
-            let counts = &mut self.counts;
-            for &kind in &sequence[1..sequence.len() - 1] {
-                *counts.of.entry(kind).or_default() += 1;
+    /// Counts what follows what. Of the first lines, those `checked` against good runs, each pair counts
+    /// once, and only if the good runs do not have it: a log that lacks many lines must not turn that
+    /// into a habit. A rule leaves out one pair for the gap that it looks at, so it must find one.
+    fn count(&mut self, kinds: &Kinds, checked: u32) {
+        for is_checked in [false, true] {
+            if is_checked && checked == 0 {
+                break;
             }
-            for pair in sequence.windows(2).filter(|pair| !pair.contains(&NONE)) {
-                *counts.pairs.entry((pair[0], pair[1])).or_default() += 1;
-                *counts.followed.entry(pair[0]).or_default() += 1;
-                *counts.preceded.entry(pair[1]).or_default() += 1;
-            }
-            for three in sequence.windows(3).filter(|three| !three.contains(&NONE)) {
-                *counts.triples.entry((three[0], three[1], three[2])).or_default() += 1;
+            for at in 0..self.groups.len() {
+                let group = &self.groups[at];
+                let sequence = self.sequence(group, kinds);
+                let lines = &self.lines[group.from as usize..group.to as usize];
+                // Is this the turn of what begins at this place of the sequence?
+                let is_due = |at: usize| (lines[at.max(1) - 1] < checked) == is_checked;
+                let counts = &mut self.counts;
+                // What was not seen before counts, or everything in a good run.
+                let add = |count: &mut u32| {
+                    let is_added = !is_checked || *count == 0;
+                    *count += u32::from(is_added);
+                    is_added
+                };
+                for (at, &kind) in sequence.iter().enumerate().take(sequence.len() - 1).skip(1) {
+                    if is_due(at) {
+                        add(counts.of.entry(kind).or_default());
+                    }
+                }
+                let known = |at: usize, some: &[Kind]| is_due(at) && !some.contains(&NONE);
+                for (_, pair) in sequence.windows(2).enumerate().filter(|(at, x)| known(*at, x)) {
+                    if add(counts.pairs.entry((pair[0], pair[1])).or_default()) {
+                        *counts.followed.entry(pair[0]).or_default() += 1;
+                        *counts.preceded.entry(pair[1]).or_default() += 1;
+                    }
+                }
+                for (_, three) in sequence.windows(3).enumerate().filter(|(at, x)| known(*at, x)) {
+                    add(counts.triples.entry((three[0], three[1], three[2])).or_default());
+                }
             }
         }
         let mut pairs: Vec<(Kind, Kind)> = self.counts.pairs.keys().copied().collect();

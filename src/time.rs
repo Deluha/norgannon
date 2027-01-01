@@ -8,6 +8,8 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use memchr::memchr_iter;
+
 /// The form and the position are chosen from this many lines that are not empty.
 const SAMPLE: usize = 1000;
 /// A time begins within this many bytes of the start of its line.
@@ -76,6 +78,8 @@ const FORMS: [(&[u8], Beside); 14] = [
     (b"h:m:sf", Beside::Gap),
     (b"h:m", Beside::Start),
 ];
+/// Of these, the ones that are so clear that one line alone is enough to know them.
+const CLEAR: [usize; 8] = [0, 1, 2, 3, 4, 5, 6, 12];
 const MONTHS: &[u8] = b"JanFebMarAprMayJunJulAugSepOctNovDec";
 const WEEKDAYS: &[u8] = b"MonTueWedThuFriSatSun";
 
@@ -182,6 +186,14 @@ impl Moment {
 }
 
 impl Times {
+    /// The first and the last time in the file.
+    pub fn span(&self, lines: &[&[u8]]) -> Option<(Moment, Moment)> {
+        let moment = |at: usize| Some(self.moment(lines[at], self.stamps[at]?, 0));
+        let first = (0..lines.len()).find_map(moment)?;
+        let last = (0..lines.len()).rev().find_map(moment)?;
+        Some((first, last))
+    }
+
     /// The time of a line, moved by so many milliseconds and written in the same form.
     pub fn moment(&self, line: &[u8], stamp: Stamp, later: i64) -> Moment {
         let text = &line[stamp.from as usize..stamp.to as usize];
@@ -325,6 +337,37 @@ fn word_at(line: &[u8], place: Place) -> Option<(usize, usize)> {
             Some((at, at + 1))
         }
     }
+}
+
+/// What to cut out of a line that begins with a time, asked of this line alone. Up to two words, each
+/// with a tab behind it, may stand before it: GitHub writes the job and the step there.
+pub fn leading(line: &[u8]) -> Option<(usize, usize)> {
+    let tabs = memchr_iter(b'\t', line).map(|tab| tab + 1).take(2);
+    core::iter::once(0).chain(tabs).find_map(|at| {
+        let from = at + usize::from(line.get(at) == Some(&b'['));
+        let found = clear(line, from)?;
+        let stamp = stamp(line, &found);
+        Some((stamp.start as usize, stamp.end as usize))
+    })
+}
+
+/// The end of the time that begins at exactly this byte, asked of this line alone.
+pub fn end_of_time(line: &[u8], from: usize) -> Option<usize> {
+    clear(line, from).map(|found| found.to)
+}
+
+fn clear(line: &[u8], from: usize) -> Option<Found> {
+    let first = line.get(from).filter(|byte| byte.is_ascii_digit() || byte.is_ascii_uppercase())?;
+    let is_name = first.is_ascii_uppercase();
+    if u32::try_from(line.len()).is_err() {
+        return None;
+    }
+    CLEAR.iter().map(|&form| &FORMS[form]).find_map(|(form, beside)| {
+        if matches!(form[0], b'W' | b'N') != is_name || !is_free_before(&line[..from], *beside) {
+            return None;
+        }
+        matches(line, from, form).filter(|found| is_free_after(&line[found.to..], *beside))
+    })
 }
 
 /// The first time that begins at `from` or later, and before `to`.

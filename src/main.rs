@@ -85,11 +85,11 @@ fn run() -> Result<ExitCode, String> {
         Ask::Print(text) => return print(text).map(|()| ExitCode::SUCCESS),
         Ask::Check(args) => args,
     };
-    if !args.like.is_empty() {
-        return Err(match args.file {
-            None => "no file to check. Put it first: nor bad.log --like good.log".into(),
-            Some(_) => "--like is not built yet".into(),
-        });
+    if !args.like.is_empty() && args.file.is_none() {
+        return Err("no file to check. Put it first: nor bad.log --like good.log".into());
+    }
+    if args.like.iter().any(|good| good == "-") {
+        return Err("only the file to check can be a pipe: command | nor - --like good.log".into());
     }
     let path = args.file.as_deref().filter(|file| *file != "-");
     if args.file.is_none() && io::stdin().is_terminal() {
@@ -106,6 +106,8 @@ fn run() -> Result<ExitCode, String> {
         None => (read(io::stdin().lock(), STDIN, 0, MOST)?, STDIN.into(), STDIN.into()),
     };
     let text = from_utf16(&bytes).map(String::into_bytes);
+    let good = args.like.iter().map(Good::read).collect::<Result<Vec<Good>, _>>()?;
+    let like: Vec<norgannon::Good> = good.iter().map(Good::as_seen).collect();
     let ignore: Vec<&str> = args.ignore.iter().map(String::as_str).collect();
     let started = Instant::now();
     let progress = |percent| {
@@ -116,19 +118,22 @@ fn run() -> Result<ExitCode, String> {
     let options = Options {
         ignore: &ignore,
         lines: args.lines,
+        like: &like,
         progress: if io::stderr().is_terminal() { Some(&progress) } else { None },
-        ..Options::default()
     };
     let findings = examine(text.as_deref().unwrap_or(&bytes), &options);
     if options.progress.is_some() && started.elapsed() >= PATIENCE {
         complain("\r                \r");
     }
     let findings = findings.map_err(|problem| {
+        let (problem, bytes, name) = match problem {
+            Problem::Good { at, problem } => (*problem, &good[at].bytes, &good[at].name),
+            problem => (problem, &bytes, &typed),
+        };
         // The place in the file that the person has, not in the converted text.
-        let zero = text.as_ref().and_then(|_| zero_in_utf16(&bytes));
-        match (problem, zero) {
-            (Problem::Binary { .. }, Some(at)) => Problem::Binary { at }.message(&typed),
-            (problem, _) => problem.message(&typed),
+        match (problem, zero_in_utf16(bytes).filter(|_| is_utf16(bytes))) {
+            (Problem::Binary { .. }, Some(at)) => Problem::Binary { at }.message(name),
+            (problem, _) => problem.message(name),
         }
     })?;
 
@@ -138,7 +143,7 @@ fn run() -> Result<ExitCode, String> {
             "nor: --ignore {code} did nothing: no line of this file has that code\n"
         ));
     }
-    let again = again(path.is_some().then_some(&typed), args.lines);
+    let again = again(path.is_some().then_some(&typed), &good, args.lines);
     let look = Look { name: &short, again: &again, width: width(), colour: colour(&args.color) };
     if let Some(code) = &args.why {
         let Some(evidence) = findings.why(code, &look) else {
@@ -228,13 +233,43 @@ fn colour(asked: &Color) -> bool {
 }
 
 /// The start of a command that looks at the same file again.
-fn again(path: Option<&String>, lines: bool) -> String {
-    let lines = if lines { " --lines" } else { "" };
-    match path {
-        // Typed in again, an escaped character would be another name.
-        Some(path) if printable(path.as_bytes()) != *path => format!("nor FILE{lines}"),
-        Some(path) => format!("nor {}{lines}", shell_word(path)),
-        None => format!("... | nor{lines}"),
+fn again(path: Option<&String>, good: &[Good], lines: bool) -> String {
+    // Typed in again, an escaped character would be another name.
+    let is_plain = |name: &String| printable(name.as_bytes()) == *name;
+    let mut command = match path {
+        Some(path) if is_plain(path) => format!("nor {}", shell_word(path)),
+        Some(_) => "nor FILE".into(),
+        None if good.is_empty() => "... | nor".into(),
+        None => "... | nor -".into(),
+    };
+    if !good.is_empty() {
+        command += " --like";
+        match good.iter().all(|run| is_plain(&run.name)) {
+            true => good.iter().for_each(|run| command += &format!(" {}", shell_word(&run.name))),
+            false => command += " GOOD...",
+        }
+    }
+    if lines { command + " --lines" } else { command }
+}
+
+/// A good run, as it was read.
+struct Good {
+    name: String,
+    bytes: Vec<u8>,
+    /// Only if it was UTF-16.
+    text: Option<Vec<u8>>,
+}
+
+impl Good {
+    fn read(path: &OsString) -> Result<Good, String> {
+        let name = shown(path);
+        let bytes = open(path, &name)?;
+        let text = from_utf16(&bytes).map(String::into_bytes);
+        Ok(Good { name, bytes, text })
+    }
+
+    fn as_seen(&self) -> norgannon::Good<'_> {
+        norgannon::Good { name: &self.name, bytes: self.text.as_deref().unwrap_or(&self.bytes) }
     }
 }
 

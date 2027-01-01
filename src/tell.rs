@@ -786,11 +786,7 @@ impl Writer<'_, '_> {
 
     /// The first and the last time in the file.
     pub fn whole_span(&self) -> Option<(Moment, Moment)> {
-        let times = self.times?;
-        let moment = |at: usize| Some(times.moment(self.lines[at], times.stamps[at]?, 0));
-        let first = (0..self.lines.len()).find_map(moment)?;
-        let last = (0..self.lines.len()).rev().find_map(moment)?;
-        Some((first, last))
+        self.times?.span(self.lines)
     }
 }
 

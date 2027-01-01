@@ -4,6 +4,8 @@ use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
 
+use memchr::memrchr;
+
 use crate::audit::{self, Heard, Promise, Promises, best_known};
 use crate::groups::{ANY, Groups};
 use crate::hash::{self, Seed};
@@ -12,13 +14,15 @@ use crate::rebuild::Sources;
 use crate::recount::{self, Evidence};
 use crate::rules::neighbours::{Neighbours, count_guards};
 use crate::rules::rhythm::Rhythms;
-use crate::rules::{Family, Ghost, Label, Line, Model, Shelf, Verdict, hear, merge, rank};
+use crate::rules::{Family, Gap, Ghost, Label, Line, Model, Shelf, Verdict, hear, merge, rank};
 use crate::tell::{Reason, Report, Said, Vanish, Writer, shared_value};
 use crate::text;
 use crate::time::{self, Moment};
 use crate::whole::{self, Tried};
+use crate::{Good, Problem};
 
 /// Everything is ready to be printed.
+#[derive(Default)]
 pub struct Learned {
     pub reports: Vec<Report>,
     /// For each line, what nor would say if it were gone.
@@ -50,10 +54,65 @@ pub struct Learned {
     pub large: Vec<u32>,
 }
 
+/// Applies the habits of good runs to a log: the runs do not repeat each other, so it makes no sense to
+/// compare their lines. Everything found is only unusual. Nothing is promised. docs/compare.md
+/// section 2.
+pub fn with_habits_of(
+    good: &[Good],
+    file: &[u8],
+    ignore: &[&str],
+    done: &dyn Fn(u32),
+    seed: Seed,
+) -> Result<Learned, Problem> {
+    // The checked log comes first, so that its lines keep their numbers.
+    let mut joined: Vec<u8> = Vec::new();
+    for text in core::iter::once(file).chain(good.iter().map(|run| run.bytes)) {
+        // A last line that may be half written is left out.
+        let text = text.strip_prefix(b"\xef\xbb\xbf").unwrap_or(text);
+        joined.extend(&text[..memrchr(b'\n', text).map_or(0, |end| end + 1)]);
+        if joined.is_empty() {
+            return Ok(Learned { promises: vec![Promise::Vanish], ..Learned::default() });
+        }
+    }
+    let all = text::count(&joined, u32::MAX)?;
+    let checked = text::count(&file[..memrchr(b'\n', file).map_or(0, |end| end + 1)], all)?;
+    let mut learned = learn_from(&joined, all, checked, ignore, done, seed);
+    for report in &mut learned.reports {
+        report.label = Label::Unusual;
+    }
+    // Nothing is promised, and the good runs are not spoken of.
+    learned.promises = vec![Promise::Vanish; checked as usize];
+    learned.vanish.clear();
+    Ok(learned)
+}
+
+/// The first and the last time in a log.
+pub fn span_of(file: &[u8]) -> Option<(Moment, Moment)> {
+    let plain = text::without_colour(file);
+    let mut lines: Vec<&[u8]> = text::lines(&plain).collect();
+    if !plain.ends_with(b"\n") {
+        lines.pop();
+    }
+    time::read(&lines)?.span(&lines)
+}
+
 /// `all` is the number of lines in the file. A colour code behind the last one counts as one more.
 /// `done` is told from time to time how much of the work is behind, in percent. The shares were
 /// measured on a log of a million lines.
 pub fn learn(file: &[u8], all: u32, ignore: &[&str], done: &dyn Fn(u32), seed: Seed) -> Learned {
+    learn_from(file, all, 0, ignore, done, seed)
+}
+
+/// If the first lines are a log to be `checked`, the habits are learned from the others, and only what
+/// is missing from the first ones is told.
+fn learn_from(
+    file: &[u8],
+    all: u32,
+    checked: u32,
+    ignore: &[&str],
+    done: &dyn Fn(u32),
+    seed: Seed,
+) -> Learned {
     let plain = text::without_colour(file);
     let mut lines: Vec<&[u8]> = text::lines(&plain).collect();
     let all = all as usize;
@@ -73,7 +132,7 @@ pub fn learn(file: &[u8], all: u32, ignore: &[&str], done: &dyn Fn(u32), seed: S
     drop(parts);
     done(10);
     let mut rhythms = Rhythms::new(&kinds, times.as_ref());
-    let groups = Groups::find(&kinds, rhythms.counter.map(|counter| counter.slot), seed);
+    let groups = Groups::find(&kinds, rhythms.counter.map(|counter| counter.slot), checked, seed);
     let mut model = Model { kinds, groups };
 
     let hash = |kind| hash::of_bytes(model.kinds.text(kind));
@@ -97,6 +156,7 @@ pub fn learn(file: &[u8], all: u32, ignore: &[&str], done: &dyn Fn(u32), seed: S
     raw.extend(more);
     done(65);
     guards.extend(more_guards);
+    guards.retain(|guard| guard.line >= checked);
     guards.sort_by_key(|guard| guard.line);
     let mut accounts = count_guards(&guards, &model, seed);
     for rule in &nearly {
@@ -105,8 +165,16 @@ pub fn learn(file: &[u8], all: u32, ignore: &[&str], done: &dyn Fn(u32), seed: S
     for ghost in &close {
         accounts.entry(ghost.rule).or_default().close += 1;
     }
-    let Verdict { missing, unusual, edge } =
-        hear(&raw, &placed, &at_the_edge, &mut accounts, &model.kinds, seed);
+    let Verdict { mut missing, mut unusual, mut edge } =
+        hear(&raw, &placed, &at_the_edge, &mut accounts, &model.kinds, checked, seed);
+    if checked > 0 {
+        // Only what the good runs hold 20 times as often as not. A weaker habit of theirs is no news.
+        missing.retain(|ghost| is_inside(ghost, checked, &model));
+        // Where a job ends, nothing but the end of its log limits the place. The good runs begin there.
+        missing.iter_mut().for_each(|ghost| ghost.gap.hi = ghost.gap.hi.min(checked));
+        unusual.clear();
+        edge.clear();
+    }
     let [missing, unusual, edge] = [missing, unusual, edge].map(|ghosts| merge(&ghosts, seed));
     done(68);
     let recount = recount::count_anew(&mut model, [&raw, &close], &guards, &accounts, seed);
@@ -121,10 +189,16 @@ pub fn learn(file: &[u8], all: u32, ignore: &[&str], done: &dyn Fn(u32), seed: S
         held_back: &held_back,
     };
     let mut sources = Sources::new(&model, seed);
-    let Promises { all: mut promises, reasons } =
-        audit::promises(&model, &heard, is_ignored, &mut sources);
+    let is_promised = checked == 0;
+    let Promises { all: mut promises, reasons } = match is_promised {
+        true => audit::promises(&model, &heard, is_ignored, &mut sources),
+        false => Promises { all: Vec::new(), reasons: Vec::new() },
+    };
     done(88);
-    let tried = whole::try_groups(&mut model, &heard, &evidence, is_ignored, seed);
+    let tried = match is_promised {
+        true => whole::try_groups(&mut model, &heard, &evidence, is_ignored, seed),
+        false => Vec::new(),
+    };
     done(98);
     promises.resize(all, Promise::Vanish);
 
@@ -222,6 +296,22 @@ pub fn learn(file: &[u8], all: u32, ignore: &[&str], done: &dyn Fn(u32), seed: S
     }
 }
 
+/// Does this line belong into the log that is checked, and does the reasoning rest on its lines only?
+/// What is due near its end may simply have come later.
+fn is_inside(ghost: &Ghost, checked: u32, model: &Model) -> bool {
+    let Gap { grouping, left, right, .. } = ghost.gap;
+    let reach = model.groups.all[grouping as usize].reach;
+    let is_over = |last: u32| checked - last > reach && grouping > 0;
+    let is_in = match (left, right) {
+        (_, Some(right)) => right < checked,
+        (Some(left), None) => left < checked && is_over(left),
+        (None, None) => false,
+    };
+    is_in
+        && ghost.gap.lo < checked
+        && Reason::new(ghost, model).because().all(|line| line <= checked)
+}
+
 /// Where every line has a number, a long gap in the numbers tells of all lines that are missing. A long
 /// gap in the numbers of one kind of line, in the same place, would count some of them again.
 fn drop_nested(ghosts: &mut Vec<Said>) {
@@ -244,7 +334,7 @@ pub fn code_of(codes: &[String], kind: Kind) -> &str {
 
 /// A short name for each kind, made from its fixed words only, so it stays the same while the file
 /// grows. If two kinds have the same one, both get a longer one.
-fn codes(hashes: impl Iterator<Item = u64>) -> Vec<String> {
+pub fn codes(hashes: impl Iterator<Item = u64>) -> Vec<String> {
     const LETTERS: &[u8; 27] = b"23456789bcdfghjkmnpqrstvwxz";
     let long: Vec<String> = hashes
         .map(|mut hash| {

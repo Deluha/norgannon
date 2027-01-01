@@ -46,6 +46,7 @@ impl Folder {
     }
 }
 
+#[allow(dead_code, reason = "not every test file uses it")]
 pub fn good(out: &str) -> Ran {
     (0, out.into(), String::new())
 }

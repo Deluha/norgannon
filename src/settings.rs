@@ -104,3 +104,11 @@ pub const FEW_EXAMPLES: usize = 24;
 pub const TRIED_SLOTS: usize = 32;
 /// The widest place, in lines, for a line that nor promises to rebuild.
 pub const WIDEST: u32 = 50;
+
+/// Good runs repeat each other if any two of them share so much of their lines. Then lines are
+/// compared, and otherwise habits. docs/compare.md section 2.
+pub const REPEATS_PERCENT: u64 = 80;
+/// If the checked log shares less with every good run, it is a log of something else.
+pub const SAME_JOB_PERCENT: u64 = 20;
+/// A file that so many missing lines speak of, and no other line, joins the places where they are.
+pub const MENTIONS: usize = 3;

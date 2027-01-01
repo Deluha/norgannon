@@ -8,6 +8,7 @@ mod fakes;
 #[cfg(test)]
 mod laws;
 mod measure;
+mod runs;
 mod trial;
 
 use board::{Board, Entry};
@@ -26,6 +27,9 @@ cargo score --check            measure again all that needs no download, and com
                                with score/results.txt. Every limit in there must hold
 cargo score --fetch            download the files that may not be committed
 cargo score --line FILE:N      delete one line and explain what came of it
+cargo score --like FOLDER      compare recorded builds with each other, and with lines deleted from
+                               them. score/runs/record.sh records such a folder. With --every,
+                               each line is deleted, and not only 100 of each run
 
 FILE is a name from the scoreboard, small:300-340 for small logs with other seeds, or the path
 of a log. Without one, all are measured. A line may also be asked for as small/chain-3:17.";
@@ -41,6 +45,12 @@ fn main() -> ExitCode {
         ["--fetch"] => corpus::fetch().map(|()| true),
         ["--check"] => check(),
         ["--line", which] => explain(which),
+        ["--like", folder] => {
+            runs::run(folder.as_ref(), runs::Effort { single: 100, several: 10, traces: 3 })
+        }
+        ["--like", folder, "--every"] => {
+            runs::run(folder.as_ref(), runs::Effort { single: usize::MAX, several: 20, traces: 3 })
+        }
         ["--every", files @ ..] if no_flags(files) => every(files),
         files if no_flags(files) => quick(files),
         _ => Err(format!("this cannot be read: {}\n\n{HELP}", words.join(" "))),

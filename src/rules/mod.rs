@@ -627,16 +627,19 @@ pub struct Verdict {
 }
 
 /// Counts the ghosts of every rule, and keeps those of the rules that may speak. A gap in a rhythm
-/// is one ghost, however many lines are missing from it. Those at the edge count against no rule.
+/// is one ghost, however many lines are missing from it. Those at the edge count against no rule, and
+/// neither do those among the first lines, if the habits are those of good runs behind them.
 pub fn hear(
     raw: &[Ghost],
     placed: &[Placed],
     at_the_edge: &[Ghost],
     accounts: &mut Accounts,
     kinds: &Kinds,
+    checked: u32,
     seed: Seed,
 ) -> Verdict {
-    for ghost in raw.iter().filter(|ghost| ghost.nth == 1 && !ghost.is_stop) {
+    let counts = |ghost: &&Ghost| ghost.nth == 1 && !ghost.is_stop && ghost.gap.lo >= checked;
+    for ghost in raw.iter().filter(counts) {
         accounts.entry(ghost.rule).or_default().ghosts += 1;
     }
     let label = |accounts: &Accounts, rule: &Rule| accounts.get(rule)?.label(rule.family);
@@ -646,7 +649,7 @@ pub fn hear(
     };
     // A rule is first judged by what it says by itself.
     let placed: Vec<&Placed> = placed.iter().filter(|one| speaks(accounts, one)).collect();
-    for one in &placed {
+    for one in placed.iter().filter(|one| one.ghost.gap.lo >= checked) {
         accounts.entry(one.ghost.rule).or_default().ghosts += 1;
     }
     let placed = placed.into_iter().filter(|one| speaks(accounts, one)).map(|one| one.ghost);
