@@ -431,7 +431,7 @@ impl<'m> Rhythms<'m> {
                 for at in 1..stream.len() {
                     self.silence(model, rule, tempo, (stream, at), &[], &mut ghosts);
                 }
-                self.end(model, rule, tempo, stream, &mut ghosts);
+                self.end(rule, tempo, stream, &mut ghosts);
                 recognise_stops(&mut ghosts, known, tempo.step, model.kinds.lines());
                 let stops = ghosts[known..].iter().filter(|ghost| ghost.is_stop).count();
                 tempos.push((rule, Tempo { stops, ..tempo }));
@@ -634,12 +634,15 @@ impl<'m> Rhythms<'m> {
 
     /// A clock that is not heard any more long before the file ends has probably stopped. Only in
     /// the whole file: a job may end.
-    fn end(&self, model: &Model, rule: Rule, tempo: Tempo, stream: &[Beat], out: &mut Vec<Ghost>) {
-        let (Some(ms), Some(last)) = (self.ms, stream.last()) else { return };
+    fn end(&self, rule: Rule, tempo: Tempo, stream: &[Beat], out: &mut Vec<Ghost>) {
+        // Of several logs, only the one that is checked.
+        let last = stream.iter().rev().find(|beat| beat.file == 0);
+        let (Some(ms), Some(last)) = (self.ms, last) else { return };
         if rule.family != Family::Clock || rule.grouping != 0 {
             return;
         }
-        let silent = ms[ms.len() - 1] - last.value;
+        let end = self.files.around(last.line).1;
+        let silent = ms[end as usize - 1] - last.value;
         let other = tempo.total - tempo.regular;
         if steps_in(silent, tempo.step) > LONGEST_SILENCE
             && odds(tempo.regular, other).reaches(ODDS)
@@ -650,7 +653,7 @@ impl<'m> Rhythms<'m> {
                 left: Some(last.line),
                 right: None,
                 lo: last.line + 1,
-                hi: model.kinds.lines() + 1,
+                hi: end + 1,
             };
             out.push(Ghost { is_stop: true, ..self.ghost(rule, tempo, other, gap) });
         }

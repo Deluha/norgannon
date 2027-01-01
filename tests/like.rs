@@ -451,6 +451,13 @@ fn the_place_of_lines_with_other_numbers() {
     let ran = said("numbers-at-the-end", &[&good[0], &good[1]], &bad);
     assert_says(&ran, 1, &["Missing: 1 line\n    49  before\n     ?  uploading\n"]);
 
+    // The last line may say the same as an earlier one.
+    let run = |first: &str, lost: &str| after_build(&[first, "packing", lost, "ran 12 tests"]);
+    let good = [run("ran 12 tests", "upload"), run("ran 11 tests", "upload")];
+    let bad = without(&good[1], |line| line == "upload");
+    let ran = said("said-before", &[&good[0], &good[1]], &bad);
+    assert_says(&ran, 1, &["Missing: 1 line\n    50  packing\n     ?  upload\n"]);
+
     let good = after_build(&["running 36 tests", "first passes", "second passes"]);
     let ran = said("stopped-after-change", &[&good, &good], &after_build(&["running 30 tests"]));
     let block =
@@ -547,6 +554,64 @@ fn another_day_may_have_other_habits() {
             "and 98 more like this: ",
         ],
     );
+}
+
+/// Words of a good run are no words of this one: its host, its process, its count of blocks.
+#[test]
+fn nothing_is_taken_from_a_good_run() {
+    let run = |host: &str, pid: usize, first: usize, gone: &[usize]| -> Vec<String> {
+        let blocks = (0..60).filter(|at| !gone.contains(at)).flat_map(|at| {
+            let time = |second: usize| format!("2026-12-09 08:{at:02}:{second:02}");
+            [
+                format!("{} block {} of {pid} begins", time(1), first + at),
+                format!(
+                    "{} {host} wrote block {} of {pid} with {} bytes",
+                    time(2),
+                    first + at,
+                    7 * at * at % 97
+                ),
+                format!("{} block {} of {pid} ends", time(3), first + at),
+            ]
+        });
+        blocks.collect()
+    };
+    let good = [run("beta", 222, 501, &[]), run("gamma", 333, 901, &[])];
+    let mut bad = run("alpha", 111, 1, &[]);
+    bad.remove(3 * 30 + 1);
+    let one = said("words-one", &[&good[0]], &bad).1;
+    let two = said("words-two", &[&good[0], &good[1]], &bad).1;
+    let none = without(&bad, |line| line.contains("wrote"));
+    let none = said("words-none", &[&good[0], &good[1]], &none).1;
+    for said in [one, two, none] {
+        let missing: Vec<&str> = said.lines().filter(|line| line.contains(" ?  ")).collect();
+        assert!(!missing.is_empty(), "{said}");
+        for word in ["beta", "gamma", "222", "333", "block 0 ", "block 500", "block 900"] {
+            assert!(missing.iter().all(|line| !line.contains(word)), "{word} in\n{said}");
+        }
+    }
+}
+
+#[test]
+fn a_clock_that_stops_for_good() {
+    let day = |day: usize, last: usize| -> Vec<String> {
+        let beat = |at: usize| {
+            let time = format!("2026-12-{day:02} {:02}:{:02}", at / 360, at / 6 % 60);
+            let work = format!("{time}:{} request {} of day {day}", at % 6 * 10 + 3, at * at % 977);
+            let beat = format!("{time}:{}0 heartbeat of day {day} ok", at % 6);
+            if at < last { vec![beat, work] } else { vec![work] }
+        };
+        (0..600).flat_map(beat).collect()
+    };
+    let good = [day(1, 600), day(2, 600)];
+    let ran = said("stopped-clock", &[&good[0], &good[1]], &day(3, 200));
+    assert_says(&ran, 0, &["and 1 silence\n", "(silent for 67 minutes)", "401 other lines were"]);
+}
+
+/// A list of numbers was read again from each of them: a line of 160 KB took a minute.
+#[test]
+fn a_long_list_of_numbers() {
+    let good = after_build(&[&vec!["123"; 200_000].join(","), "the end"]);
+    assert_says(&said("list", &[&good, &good], &good), 0, &["Nothing missing. Every"]);
 }
 
 /// What is rare in the good runs is no habit, even if it never failed there.

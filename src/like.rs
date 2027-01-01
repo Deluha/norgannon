@@ -405,7 +405,14 @@ struct Gathering<'g> {
 }
 
 impl<'g> Gathering<'g> {
-    fn new(first: &'g Run, bad: &Run, required: &Required, lack: &'g Lack, seed: Seed) -> Self {
+    fn new(
+        first: &'g Run,
+        bad: &Run,
+        required: &Required,
+        lack: &'g Lack,
+        words: &Words,
+        seed: Seed,
+    ) -> Self {
         let keys: Vec<Option<Key>> = first.lines.iter().map(|line| required.key(line)).collect();
         // Line by line, by name. Then what is left is matched by its shape, where that is all that is
         // required, and last the lines whose numbers changed.
@@ -435,8 +442,19 @@ impl<'g> Gathering<'g> {
         for &(old, new) in &lack.changed {
             let old = keys[old].and_then(|key| open.get_mut(&key)?.pop());
             if let Some(old) = old {
+                is_used[new] = true;
                 spot[old] = Some(bad.lines[new].number);
             }
+        }
+        // A last line such as `ran 12 tests` may have said that earlier too, in one of the runs. So what
+        // is left on both sides is matched whatever its numbers. This is about places only.
+        let mut others: Map<Id, Vec<usize>> = seed.map();
+        for (at, line) in bad.lines.iter().enumerate().rev().filter(|x| !is_used[x.0]) {
+            others.entry(words.loose(line.name)).or_default().push(at);
+        }
+        for (spot, line) in spot.iter_mut().zip(&first.lines).filter(|(spot, _)| spot.is_none()) {
+            let other = others.get_mut(&words.loose(line.name)).and_then(Vec::pop);
+            *spot = other.map(|at| bad.lines[at].number);
         }
         Gathering { first, lack, keys, spot }
     }
@@ -655,7 +673,8 @@ fn differences(good: &[Run], words: &Words, seed: Seed) -> u64 {
             good.iter().enumerate().filter(|(other, _)| *other != at).map(|x| x.1).collect();
         let required = Required::new(&others, seed);
         let lack = lack(&others, run, &required, words, seed);
-        let (stopped, found) = Gathering::new(others[0], run, &required, &lack, seed).gather(seed);
+        let (stopped, found) =
+            Gathering::new(others[0], run, &required, &lack, words, seed).gather(seed);
         found.len() as u64 + u64::from(stopped.is_some())
     });
     each.sum()
@@ -806,7 +825,7 @@ pub fn compare(
             lack.gone.remove(&key);
         }
     }
-    let gathering = Gathering::new(first, &bad, &required, &lack, seed);
+    let gathering = Gathering::new(first, &bad, &required, &lack, &words, seed);
     let (stopped, found) = gathering.gather(seed);
     done(75);
 

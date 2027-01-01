@@ -51,6 +51,10 @@ impl Files {
         (self.starts[at], self.starts.get(at + 1).copied().unwrap_or(self.lines))
     }
 
+    pub fn count(&self) -> u32 {
+        self.starts.len() as u32
+    }
+
     pub fn are_together(&self, a: u32, b: u32) -> bool {
         self.of(a) == self.of(b)
     }

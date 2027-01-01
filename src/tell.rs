@@ -411,7 +411,7 @@ impl Writer<'_, '_> {
         let mut to = Some((hi - 1, 0)).filter(|x| (x.0 as usize) < self.lines.len());
         if ghost.is_stop && right.is_none() {
             // Not heard until the file ends.
-            to = (self.lines.len() as u32).checked_sub(1).map(|last| (last, 0));
+            to = self.end_of(ghost).checked_sub(1).map(|last| (last, 0));
         }
         let longest = self.distance(ghost, distances).and_then(|distance| distance.longest);
         if let Some(longest) = longest {
@@ -463,7 +463,7 @@ impl Writer<'_, '_> {
     fn remark(&self, ghost: &Ghost) -> Option<String> {
         let Gap { lo, hi, left, right, .. } = ghost.gap;
         if is_stopped_clock(ghost) {
-            let last = right.unwrap_or(self.lines.len() as u32);
+            let last = right.unwrap_or(self.end_of(ghost));
             let others = last - left.map_or(0, |left| left + 1);
             return Some(match others {
                 0 if right.is_some() => {
@@ -482,10 +482,34 @@ impl Writer<'_, '_> {
         }
     }
 
+    /// Does the log that is asked about have a line of this kind?
+    fn is_here(&self, kind: Kind) -> bool {
+        let first = self.model.kinds.lines_of(kind)[0];
+        self.model.groups.files.of(first) == 0
+    }
+
+    /// A kind that one good run alone has may hold a word of that run, such as the name of its host. But
+    /// what all of several good runs say is the word of the program.
+    fn is_common(&self, kind: Kind) -> bool {
+        let (files, lines) = (&self.model.groups.files, self.model.kinds.lines_of(kind));
+        let stands_in = |file: u32| {
+            let at = lines.partition_point(|&line| files.of(line) < file);
+            lines.get(at).is_some_and(|&line| files.of(line) == file)
+        };
+        stands_in(0) || files.count() > 2 && (1..files.count()).all(stands_in)
+    }
+
+    /// How many lines stand before the end of the log in which the gap is.
+    fn end_of(&self, ghost: &Ghost) -> u32 {
+        let beside = ghost.gap.left.or(ghost.gap.right);
+        let end = |line| self.model.groups.files.around(line).1;
+        beside.map_or(self.lines.len() as u32, end)
+    }
+
     /// How long a clock that stopped was not heard.
     fn silence(&self, ghost: &Ghost) -> i64 {
         let Some(times) = self.times else { return 0 };
-        let last = self.lines.len() - 1;
+        let last = self.end_of(ghost) as usize - 1;
         let at = |line: Option<u32>| times.ms[line.map_or(last, |line| line as usize)];
         at(ghost.gap.right) - at(ghost.gap.left)
     }
@@ -507,7 +531,7 @@ impl Writer<'_, '_> {
         };
         let mut own = match (ghost.kind(), ghost.numbers) {
             (ANY, Some(numbers)) => self.numbered(ghost, numbers),
-            (kind, _) => name(kind, !ghost.is_clear()),
+            (kind, _) => name(kind, !ghost.is_clear() || !self.is_common(kind)),
         };
         if let (Family::Number(slot), Some(numbers)) = (ghost.rule.family, ghost.numbers) {
             own.number = self.number(ghost, slot as usize, numbers, &own);
@@ -669,7 +693,9 @@ impl Writer<'_, '_> {
     pub fn common_name(&self, kind: Kind) -> Name {
         let kinds = &self.model.kinds;
         let slots = 0..kinds.slots(kinds.lines_of(kind)[0]).len();
-        let word = |slot| kinds.only_value(kind, slot, 0).map(<[u8]>::to_vec);
+        let word = |slot| {
+            kinds.only_value(kind, slot, 0).filter(|_| self.is_here(kind)).map(<[u8]>::to_vec)
+        };
         self.name(kind, false, &slots.map(word).collect::<Vec<_>>())
     }
 

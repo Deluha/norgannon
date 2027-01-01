@@ -193,6 +193,7 @@ fn learn_from(
         missing.iter_mut().for_each(|ghost| ghost.gap.hi = ghost.gap.hi.min(checked));
         // But a clock that stops is never more than unusual.
         unusual.retain(|ghost| ghost.is_stop && is_inside(ghost, checked, &model));
+        unusual.iter_mut().for_each(|ghost| ghost.gap.hi = ghost.gap.hi.min(checked + 1));
         edge.clear();
     }
     let has_habits = accounts.iter().any(|(rule, account)| {

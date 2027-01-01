@@ -426,6 +426,9 @@ fn percentage(text: &[u8]) -> Option<usize> {
     (text.get(length) == Some(&b'%')).then_some(length + 1)
 }
 
+/// More groups of three digits than this are no number.
+const GROUPS: usize = 6;
+
 /// Digits, perhaps in threes with commas, perhaps with a fraction.
 fn number(text: &[u8]) -> Option<usize> {
     let digits = |from: usize| text[from..].iter().take_while(|byte| byte.is_ascii_digit()).count();
@@ -433,7 +436,11 @@ fn number(text: &[u8]) -> Option<usize> {
     if end == 0 {
         return None;
     }
-    while text.get(end) == Some(&b',') && digits(end + 1) == 3 {
+    // A long list of such numbers must not be read to its end again from each of them.
+    for _ in 0..GROUPS {
+        if text.get(end) != Some(&b',') || digits(end + 1) != 3 {
+            break;
+        }
         end += 4;
     }
     if text.get(end) == Some(&b'.') && digits(end + 1) > 0 {
