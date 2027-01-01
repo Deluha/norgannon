@@ -547,6 +547,35 @@ mod tests {
         assert_eq!(found(&lines), ["25 {?} at {?}"]);
     }
 
+    /// The first word of `start` can be opened at once, and each slot makes the next five lines alike.
+    #[test]
+    fn each_slot_opens_the_next() {
+        const LONG: usize = 40;
+        let word = |at: usize, which: char| format!("{}{which}", "xyz".repeat(at % 7 + 1));
+        let end = |from: usize| (from..LONG).map(|at| format!(" {}", word(at, 'e')));
+        let mut lines = vec![end(0).collect::<String>()];
+        for at in 0..LONG {
+            for which in ['a', 'b', 'c', 'd'] {
+                let start = " 1".repeat(at);
+                lines.push(format!(
+                    "{start} {}{}",
+                    word(at, which),
+                    end(at + 1).collect::<String>()
+                ));
+            }
+        }
+        let mut lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+        let expected = [format!("{} {}", lines.len(), " {?}".repeat(LONG))];
+        assert_eq!(found(&lines), expected);
+        lines.reverse();
+        assert_eq!(found(&lines), expected);
+        // Without one of the words nothing opens from there on.
+        lines.retain(|line| {
+            *line != format!("{} {}{}", " 1".repeat(20), word(20, 'a'), end(21).collect::<String>())
+        });
+        assert!(found(&lines).len() > 1);
+    }
+
     #[test]
     fn a_line_that_could_not_be_spared() {
         let needed = |lines: &[&str]| {

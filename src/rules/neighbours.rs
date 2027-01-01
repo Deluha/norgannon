@@ -1003,12 +1003,19 @@ impl<'m> Neighbours<'m> {
         {
             return best;
         }
-        self.votes.clear();
-        let ends = [a, if a == b { NONE } else { b }];
+        self.ask_all(spot, loss);
+        self.choose(spot, loss, against, None).flatten()
+    }
+
+    /// Leaves in `votes` the votes of all kinds that fit, with this loss.
+    fn ask_all(&mut self, spot: Spot, loss: Loss) {
+        let table = &self.model.groups.all[spot.grouping as usize];
+        let counted = Counted { table, loss };
+        let ends = [spot.a, if spot.a == spot.b { NONE } else { spot.b }];
         let ends = ends.into_iter().filter(|&t| counted.is_drawn_in(spot, t));
         let all = table.fitting(spot.key()).chain(ends);
+        self.votes.clear();
         self.votes.extend(all.filter_map(|t| counted.vote(spot, t)));
-        self.choose(spot, loss, against, None).flatten()
     }
 
     /// Leaves in `votes` the heaviest votes with this loss, and gives the sum of all weights. `None`
@@ -1199,4 +1206,73 @@ pub fn count_guards(guards: &[Guard], model: &Model, seed: Seed) -> Accounts {
         }
     }
     accounts
+}
+
+#[cfg(test)]
+mod tests {
+    use alloc::format;
+    use alloc::string::String;
+
+    use super::*;
+    use crate::groups::Groups;
+    use crate::hash::mix;
+    use crate::kinds::Kinds;
+
+    /// A poll must give the same answer as asking every kind, for every line that could go.
+    #[test]
+    fn a_poll_says_the_same() {
+        let (mut told, mut unsure) = (0, 0);
+        for log in 0..12 {
+            let chance = |at: u64, n: u64| mix(at * 64 + log) % n;
+            let letter = |x: u64| char::from(b'a' + (x % 26) as u8);
+            // No five of them differ in one word only.
+            let name = |x: u64| {
+                let [a, b, c] = [x, x * 7 + 3, x * 11 + 5].map(letter);
+                format!("{a}{} {b}{b} {c}c", letter(x / 26))
+            };
+            let (common, rare) = (1 + log % 3, 40 + 20 * (log % 4));
+            let lines: Vec<String> = (0..1200)
+                .map(|at| match at % 3 {
+                    1 if chance(at, 100) < 60 => name(200),
+                    1 => name(300 + chance(at + 5000, rare)),
+                    side => name(100 * side + chance(at, common)),
+                })
+                .collect();
+            let lines: Vec<[&[u8]; 2]> = lines.iter().map(|x| [x.as_bytes(), b""]).collect();
+            let kinds = Kinds::find(&lines, Seed(7));
+            let groups = Groups::find(&kinds, None, Seed(7));
+            let model = Model { kinds, groups };
+            let kinds: Vec<Kind> = (0..lines.len() as u32).map(|at| model.kinds.of(at)).collect();
+            let mut rules = Neighbours::new(&model, &[], Seed(1));
+            for five in kinds.windows(5) {
+                let [z, a, of, b, next] = *five else { unreachable!() };
+                let plain = Loss::new(of, NONE, [a, b], NONE);
+                let before = Loss::new(of, z, [a, b], next);
+                for (spot, loss) in [
+                    (Spot { grouping: 0, before: NONE, a, b }, plain),
+                    (Spot { grouping: 0, before: NONE, a, b }, Loss { behind: of, ..plain }),
+                    (Spot { grouping: 0, before: NONE, a, b }, Loss { twice: true, ..plain }),
+                    (Spot { grouping: 0, before: NONE, a, b }, Loss { ahead: true, ..NO_LOSS }),
+                    (Spot { grouping: 0, before: NONE, a: of, b }, NO_LOSS),
+                    (Spot { grouping: 0, before: z, a, b }, before),
+                ] {
+                    rules.ask_all(spot, loss);
+                    let expected = rules.choose(spot, loss, 1, None).flatten();
+                    let shown = |best: Option<Best>| {
+                        best.map(|x| (x.kind, x.odds.0, x.odds.1, x.share.0, x.share.1, x.others))
+                    };
+                    let all = rules.ask_poll(spot, loss);
+                    match all.and_then(|all| rules.choose(spot, loss, 1, Some(all))) {
+                        Some(best) => {
+                            assert_eq!(shown(best), shown(expected));
+                            told += usize::from(best.is_some());
+                        }
+                        None => unsure += 1,
+                    }
+                }
+            }
+        }
+        // Nearly always the poll can tell.
+        assert!(told > 20_000 && unsure < told / 100, "{told} {unsure}");
+    }
 }
