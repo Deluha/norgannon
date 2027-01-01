@@ -44,16 +44,19 @@ pub struct Learned {
     /// Every line has a number already, and they run on.
     pub is_numbered: bool,
     /// The codes to be left out that some kind of line in the file has, each with the lines that
-    /// were left out for it.
-    pub ignored: Vec<(String, u64)>,
+    /// were left out for it, and the silences.
+    pub ignored: Vec<(String, u64, u64)>,
+    /// For each grouping, how many groups of two lines or more it has.
+    pub large: Vec<u32>,
 }
 
+/// `all` is the number of lines in the file. A colour code behind the last one counts as one more.
 /// `done` is told from time to time how much of the work is behind, in percent. The shares were
 /// measured on a log of a million lines.
-pub fn learn(file: &[u8], ignore: &[&str], done: &dyn Fn(u32), seed: Seed) -> Learned {
+pub fn learn(file: &[u8], all: u32, ignore: &[&str], done: &dyn Fn(u32), seed: Seed) -> Learned {
     let plain = text::without_colour(file);
     let mut lines: Vec<&[u8]> = text::lines(&plain).collect();
-    let all = lines.len();
+    let all = all as usize;
     if !plain.ends_with(b"\n") {
         // The last line may be half written. So the file is treated as if it ended before it.
         lines.pop();
@@ -125,9 +128,9 @@ pub fn learn(file: &[u8], ignore: &[&str], done: &dyn Fn(u32), seed: Seed) -> Le
     done(98);
     promises.resize(all, Promise::Vanish);
 
-    let mut ignored: Vec<(String, u64)> = Vec::new();
+    let mut ignored: Vec<(String, u64, u64)> = Vec::new();
     for code in codes.iter().filter(|code| ignore.contains(&code.as_str())) {
-        ignored.push((code.clone(), 0));
+        ignored.push((code.clone(), 0, 0));
     }
     ignored.sort_unstable();
     let groupings: Vec<Option<String>> =
@@ -135,7 +138,10 @@ pub fn learn(file: &[u8], ignore: &[&str], done: &dyn Fn(u32), seed: Seed) -> Le
     let stamps = times.as_ref().map_or(&[][..], |times| &times.stamps);
     let stamped = (0..).zip(stamps).filter(|x| x.1.is_some()).map(|x| x.0);
     let stamped: Vec<u32> = stamped.collect();
+    let ms = times.as_ref().map_or(&[][..], |times| &times.ms);
+    let has_fractions = ms.iter().any(|ms| ms % 1000 != 0);
     let writer = Writer {
+        unit: times.as_ref().filter(|_| !has_fractions).map_or(0, |times| times.unit()),
         stamped: &stamped,
         model: &model,
         rhythms: &rhythms,
@@ -159,10 +165,20 @@ pub fn learn(file: &[u8], ignore: &[&str], done: &dyn Fn(u32), seed: Seed) -> Le
             (ghost, known, &line.ghosts[..])
         };
         let mut ghosts: Vec<Said> = lines.iter().map(with_all).collect();
+        // A line inside a long gap is counted with the gap.
+        let long = ghosts.iter().filter(|x| x.0.is_long()).map(|x| (x.0, 0));
+        let long = Shelf::new(long);
         for (ghost, ..) in ghosts.iter().filter(|x| label != Label::Edge && is_ignored(&x.0)) {
+            let mut around = long.overlapping(ghost.gap.lo, ghost.gap.hi);
+            let is_inside =
+                !ghost.is_long() && around.any(|(x, _)| [ANY, ghost.kind()].contains(&x.kind()));
             let code = code_of(&codes, ghost.kind());
             if let Ok(at) = ignored.binary_search_by(|x| x.0.as_str().cmp(code)) {
-                ignored[at].1 += ghost.numbers.map_or(1, |numbers| u64::from(numbers.lines));
+                if is_stopped_clock(ghost) {
+                    ignored[at].2 += 1;
+                } else if !is_inside {
+                    ignored[at].1 += ghost.numbers.map_or(1, |numbers| u64::from(numbers.lines));
+                }
             }
         }
         ghosts.retain(|x| !is_ignored(&x.0));
@@ -197,6 +213,7 @@ pub fn learn(file: &[u8], ignore: &[&str], done: &dyn Fn(u32), seed: Seed) -> Le
         kinds,
         groupings,
         tied,
+        large: model.groups.all.iter().map(|table| table.large()).collect(),
         tried,
         vanish,
         span,

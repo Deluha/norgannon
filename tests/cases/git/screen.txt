@@ -8,7 +8,7 @@ If any one line were deleted:
                    182 of 222  common-main.c:55                  version 2.43.0
                     69 of 161  compat/linux/procinfo.c:170       cmd_ancestry git.sh <- timeout <- bash
                    and 38 more kinds. To see every line: nor git.log --audit
-Start each line with a running number, and only the first and last could vanish.
+Start each line with a running number, and hardly any line could vanish.
 That catches accidents, not forgers.
 
 Nothing missing that nor can prove.

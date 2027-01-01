@@ -2,6 +2,7 @@
 //! docs/command.md sections 2 to 4 and 7.
 
 use alloc::borrow::ToOwned;
+use alloc::collections::BTreeMap;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
@@ -23,6 +24,8 @@ const TALL: usize = 70;
 /// Kinds of line that are named under `vanish`, and groupings that are spoken of.
 const KINDS: usize = 3;
 const GROUPINGS: usize = 2;
+/// Groups that were tried, at most.
+const TRIED: u64 = crate::whole::TRIED as u64;
 /// In a shorter file no rule can promise anything: it must guard more than 20 lines, and the first
 /// and the last line never count.
 const TOO_FEW: u32 = 23;
@@ -175,6 +178,9 @@ pub fn screen(found: &Findings, look: &Look) -> String {
             _ if found.lines < TOO_FEW => format!(
                 "Nothing to report. {lines} lines are too few to learn from; any of them could vanish."
             ),
+            _ if !learned.ignored.is_empty() => "Nothing to report. Apart from what was ignored, \
+                nor found no habits in this file, so any line could vanish."
+                .to_owned(),
             _ => "Nothing to report. nor found no habits in this file, so any line could vanish."
                 .to_owned(),
         }));
@@ -244,20 +250,20 @@ fn audit(found: &Findings, look: &Look) -> Vec<Row> {
         rows.push(Row::of(format!("{:column$}and {more}. To see every line: {again} --audit", "")));
     }
 
-    let mut groupings: Vec<usize> = (0..learned.tied.len())
-        .filter(|&at| learned.tied[at] > 0 && at > 0 && !learned.tried[at - 1].is_empty())
-        .collect();
-    groupings.sort_by_key(|&at| (u32::MAX - learned.tied[at], at));
-    let mut named: Vec<&str> = Vec::new();
-    for at in groupings {
-        let Some(by) = learned.groupings[at].as_deref() else { continue };
-        if named.contains(&by) || named.len() == GROUPINGS {
-            continue;
+    // Sessions of different users may be groupings of their own. Those with one name are spoken of
+    // together.
+    let mut named: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
+    for (at, by) in learned.groupings.iter().enumerate() {
+        let is_worth = learned.tied[at] > 0 && at > 0 && !learned.tried[at - 1].is_empty();
+        if let Some(by) = by.as_deref().filter(|_| is_worth) {
+            named.entry(by).or_default().push(at);
         }
-        named.push(by);
-        let tried = &learned.tried[at - 1];
-        let noticed = tried.iter().filter(|group| group.noticed).count() as u64;
-        let all = tried.len() as u64;
+    }
+    let mut named: Vec<(&str, Vec<usize>)> = named.into_iter().collect();
+    let size = |all: &[usize]| all.iter().map(|&at| u64::from(learned.tied[at])).sum::<u64>();
+    named.sort_by_key(|(_, all)| (u64::MAX - size(all), all[0]));
+    for (by, all) in named.into_iter().take(GROUPINGS) {
+        let (noticed, all) = tried_of(found, &all);
         let [share, _] = percentages([noticed, all - noticed]);
         let by = printable(by.as_bytes());
         // `value, such as 9128` is a part of the sentence.
@@ -272,28 +278,58 @@ fn audit(found: &Findings, look: &Look) -> Vec<Row> {
     let [.., vanish] = counts;
     if 20 * vanish > u64::from(found.lines) && found.lines >= TOO_FEW && !learned.is_numbered {
         rows.push(Row::of(
-            "Start each line with a running number, and only the first and last could vanish.",
+            "Start each line with a running number, and hardly any line could vanish.",
         ));
         rows.push(Row::of("That catches accidents, not forgers."));
     }
     rows
 }
 
+/// Of the groups in several groupings, how many would be noticed, and how many were tried. Each
+/// grouping was tried by itself. Of all together not more are counted than of one, and from each as
+/// many as its size demands.
+fn tried_of(found: &Findings, groupings: &[usize]) -> (u64, u64) {
+    let learned = &found.learned;
+    let size = |at: &usize| u64::from(learned.large[*at]);
+    let whole: u64 = groupings.iter().map(size).sum();
+    let share = |passed: u64| if whole > TRIED { TRIED * passed / whole } else { passed };
+    let (mut passed, mut noticed, mut all) = (0, 0, 0);
+    for at in groupings {
+        let tried = &learned.tried[at - 1];
+        let wanted = share(passed + size(at)) - share(passed);
+        passed += size(at);
+        let wanted = (wanted as usize).min(tried.len());
+        // Spread evenly.
+        let chosen = (0..wanted).map(|nth| &tried[nth * tried.len() / wanted]);
+        noticed += chosen.filter(|group| group.noticed).count() as u64;
+        all += wanted as u64;
+    }
+    (noticed, all)
+}
+
 /// Whole percentages that add up to 100. What is not quite none or all is never shown as such.
 fn percentages<const N: usize>(counts: [u64; N]) -> [String; N] {
-    let all = counts.iter().sum::<u64>().max(1);
+    let all = counts.iter().sum::<u64>();
     // Half a percent would be rounded up, but is called under 1% as well.
     let is_small = |count: u64| count > 0 && 200 * count <= all;
-    let is_plain = |&at: &usize| !is_small(counts[at]);
-    let mut shares = counts.map(|count| 100 * count / all);
-    // The largest remainders get what rounding down has left.
-    let mut order: Vec<usize> = (0..N).filter(is_plain).collect();
+    let mut shares = counts.map(|count| if is_small(count) { 0 } else { 100 * count / all.max(1) });
+    // The largest remainders get what rounding down has left. What is rounded up to 1 has had its.
+    let mut order: Vec<usize> = (0..N).filter(|&at| shares[at] > 0).collect();
     order.sort_by_key(|&at| (u64::MAX - 100 * counts[at] % all, at));
-    let given: u64 = (0..N).filter(is_plain).map(|at| shares[at]).sum();
+    for at in 0..N {
+        if counts[at] > 0 && shares[at] == 0 && !is_small(counts[at]) {
+            shares[at] = 1;
+        }
+    }
+    let given: u64 = shares.iter().sum();
     for &at in order.iter().take(100usize.saturating_sub(given as usize)) {
         shares[at] += 1;
     }
+    if let Some(most) = (0..N).max_by_key(|&at| shares[at]) {
+        shares[most] -= given.saturating_sub(100);
+    }
     core::array::from_fn(|at| match counts[at] {
+        0 => "0%".into(),
         count if is_small(count) => "under 1%".into(),
         count if count < all && 200 * (all - count) <= all => "over 99%".into(),
         count if count < all => format!("{}%", shares[at].min(99)),
@@ -307,6 +343,7 @@ fn reports(found: &Findings, look: &Look, room: usize) -> Vec<Row> {
     let all = &found.learned.reports;
     let of_label = |label: Label| all.iter().filter(move |report| report.label == label);
     let count = of_label(Label::Missing).count() + of_label(Label::Unusual).count();
+    let is_any_unusual = of_label(Label::Unusual).next().is_some();
     let mut rows: Vec<Row> = Vec::new();
     let (mut shown, mut brief, mut is_full) = (0, 0, true);
     for (label, title) in [(Label::Missing, "Missing"), (Label::Unusual, "Unusual")] {
@@ -322,8 +359,11 @@ fn reports(found: &Findings, look: &Look, room: usize) -> Vec<Row> {
         let mut is_titled = false;
         for (at, report) in of_label.iter().enumerate() {
             // The others need a row each, and three for what stands around them.
+            // And two more if those with another label are still to come.
             let others = (count - shown - 1).min(BRIEF);
-            let others = if others > 0 { others + 3 } else { 0 };
+            let has_later = label == Label::Missing && is_any_unusual;
+            let later = if has_later { 5 } else { 3 };
+            let others = if others > 0 { others + later } else { 0 };
             let block = (is_full && shown < BLOCKS).then(|| file.block(report, look));
             let fits = |block: &Vec<Row>| rows.len() + 1 + block.len() + others <= room;
             let block = block.filter(|block| shown == 0 || fits(block));
@@ -360,6 +400,10 @@ fn reports(found: &Findings, look: &Look, room: usize) -> Vec<Row> {
 fn title_of(title: &str, reports: &[&Report]) -> String {
     let lines: u64 = reports.iter().map(|report| report.count).sum();
     let silences = reports.iter().filter(|report| report.silent.is_some()).count() as u64;
+    format!("{title}: {}", lines_and(lines, silences))
+}
+
+fn lines_and(lines: u64, silences: u64) -> String {
     let mut counted = Vec::new();
     if lines > 0 || silences == 0 {
         counted.push(lines_of(lines));
@@ -367,7 +411,7 @@ fn title_of(title: &str, reports: &[&Report]) -> String {
     if silences > 0 {
         counted.push(count_of(silences, "silence"));
     }
-    format!("{title}: {}", counted.join(" and "))
+    counted.join(" and ")
 }
 
 /// What was not counted, what to do next, and what was left out.
@@ -394,7 +438,8 @@ fn tail(found: &Findings, look: &Look) -> Vec<Row> {
     }
     if !learned.ignored.is_empty() {
         let each = learned.ignored.iter();
-        let each = each.map(|(code, lines)| format!("{code} ({})", lines_of(*lines)));
+        let each = each
+            .map(|(code, lines, silences)| format!("{code} ({})", lines_and(*lines, *silences)));
         rows.push(format!("Ignored: {}", each.collect::<Vec<_>>().join(", ")));
     }
     let blank = (!rows.is_empty()).then(Row::default);
@@ -410,20 +455,34 @@ pub fn why(found: &Findings, code: &str, look: &Look) -> Option<String> {
     let first = of_code().next()?;
     let file = Numbered::new(found);
     let mut rows =
-        vec![Row::of(format!("{code}  {}", printable(first.title.as_bytes()))), Row::default()];
+        vec![Row::of(format!("{code}  {}", printable(first.title.as_bytes()))).cut_before("")];
+    rows.push(Row::default());
     for (name, text) in &first.evidence {
-        rows.push(Row::of(format!("{name:<20}{}", printable(text.as_bytes()))));
+        let row = Row::of(format!("{name:<20}{}", printable(text.as_bytes())));
+        // These quote a line of the file.
+        let is_line = ["Expected after", "and then", "Expected before"].contains(name);
+        rows.push(if is_line { row.cut_before("") } else { row });
     }
     for (label, title) in [(Label::Missing, "Missing"), (Label::Unusual, "Unusual")] {
         let reports: Vec<&Report> = of_code().filter(|report| report.label == label).collect();
         if !reports.is_empty() {
-            rows.extend([Row::default(), Row::of(title_of(title, &reports))]);
+            let mut title = title_of(title, &reports);
+            let listed: usize = reports.iter().map(|report| report.absent.len()).sum();
+            if reports.iter().all(|report| report.count == 0 && report.silent.is_none()) {
+                // `Missing: 0 lines` above a list would be odd.
+                let listed = lines_of(listed as u64);
+                title = format!("Counted with a long gap in the numbers: {listed}");
+            }
+            rows.extend([Row::default(), Row::of(title)]);
         }
-        for (at, fold) in reports.iter().flat_map(|report| folds(&report.absent)).enumerate() {
+        let folds = reports
+            .iter()
+            .flat_map(|report| folds(&report.absent).map(move |fold| (fold, report.silent)));
+        for (at, (fold, silent)) in folds.enumerate() {
             if at > 0 {
                 rows.push(Row::default());
             }
-            rows.extend(file.with_neighbours(fold, first, reports[0].silent));
+            rows.extend(file.with_neighbours(fold, first, silent));
         }
     }
     let edge = of_code().filter(|report| report.label == Label::Edge);
@@ -531,7 +590,7 @@ impl<'a> Numbered<'a> {
 
     /// The missing lines between those that they were judged by.
     fn place(&self, fold: &[Absent], silent: Option<i64>) -> Vec<Row> {
-        let (before, after) = fold[0].reason.around();
+        let (before, after) = fold[0].around();
         let mut rows: Vec<Row> =
             before.into_iter().filter(|&line| line > 0).map(|line| self.line(line)).collect();
         rows.extend(self.missing(fold, silent));
@@ -542,7 +601,7 @@ impl<'a> Numbered<'a> {
     /// The same for `--why`: each missing line by itself, and the next lines of the file.
     fn with_neighbours(&self, fold: &[Absent], first: &Report, silent: Option<i64>) -> Vec<Row> {
         let reason = &fold[0].reason;
-        let ([second, left], right) = reason.around();
+        let ([second, left], right) = fold[0].around();
         let last = self.lines.len() as u32;
         let (mut before, mut after) = (vec![second], Vec::new());
         match (left, right) {
@@ -698,6 +757,10 @@ mod tests {
             ([1, 1, 998], ["under 1%", "under 1%", "over 99%"]),
             ([4, 4, 992], ["under 1%", "under 1%", "99%"]),
             ([1, 1, 1], ["34%", "33%", "33%"]),
+            ([149, 149, 2], ["50%", "49%", "1%"]),
+            ([373, 3, 104], ["78%", "1%", "21%"]),
+            ([585, 688, 7], ["45%", "54%", "1%"]),
+            ([65, 65, 9870], ["1%", "1%", "98%"]),
             ([504, 492, 4], ["51%", "49%", "under 1%"]),
         ];
         for (counts, expected) in cases {

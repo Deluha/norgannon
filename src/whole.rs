@@ -14,7 +14,7 @@ use crate::rules::neighbours::Neighbours;
 use crate::rules::{Account, Ghost, Label, Model, Placed, Rule, Shelf, is_same_line, settle};
 
 /// Groups tried in each grouping.
-const TRIED: usize = 200;
+pub const TRIED: usize = 200;
 
 /// One group whose loss was tried.
 pub struct Tried {

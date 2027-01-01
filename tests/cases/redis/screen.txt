@@ -9,7 +9,7 @@ If any one line were deleted:
                      16 of 16  16374:M * Background saving started by pid {?}
                    and 19 more kinds. To see every line: nor redis.log --audit
 If every line sharing one "pid {?}" were deleted, nor would notice 0% (0 of 16 tried)
-Start each line with a running number, and only the first and last could vanish.
+Start each line with a running number, and hardly any line could vanish.
 That catches accidents, not forgers.
 
 Missing: 2 lines

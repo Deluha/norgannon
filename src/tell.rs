@@ -1,6 +1,6 @@
 //! From missing lines to reports: their words, their times, and the sentence that says why.
 
-use alloc::collections::BTreeMap;
+use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -34,8 +34,12 @@ pub struct Reason {
     /// The line before the left one, the left and the right one, counted from 1. 0 for one that the
     /// rule does not rest on.
     lines: [u32; 3],
-    /// Another line is missing beside this one, so a line elsewhere stands for it here.
+    /// Another line is missing beside this one, and the rule looks at both sides.
     is_beside_another: bool,
+    /// What it stands beside is missing too. The line named here is another one like that.
+    is_example: bool,
+    /// The number is one that runs through all lines, whatever their kind.
+    is_on_every_line: bool,
 }
 
 pub struct Vanish {
@@ -82,6 +86,19 @@ pub struct Absent {
     pub remark: Option<String>,
     /// The gap between two lines of one group that it is missing from.
     pub gap: Gap,
+}
+
+impl Absent {
+    /// The lines to be shown before the missing one, and the one behind it: those that the reason
+    /// rests on, unless it only names an example.
+    pub fn around(&self) -> ([u32; 2], u32) {
+        if self.reason.is_example {
+            let number = |line: Option<u32>| line.map_or(0, |line| line + 1);
+            return ([0, number(self.gap.left)], number(self.gap.right));
+        }
+        let [before, left, right] = self.reason.lines;
+        ([before, left], right)
+    }
 }
 
 #[derive(Default)]
@@ -139,10 +156,17 @@ impl Reason {
             of: ghost.of,
             step: ghost.step,
             lines,
-            is_beside_another: ghost.nth > 1 && !rule.family.is_rhythm(),
+            is_beside_another: ghost.nth > 1 && rule.family.is_between(),
+            is_example: false,
+            is_on_every_line: ghost.kind() == ANY,
         };
-        if reason.is_beside_another && rule.family.is_one_sided() && rule.beside < ANY {
-            // What it stands beside is missing too, or may be. Any other line of that kind will do.
+        let side = match rule.family {
+            Family::After => reason.after,
+            Family::Before => reason.before,
+            _ => rule.beside,
+        };
+        if ghost.nth > 1 && rule.family.is_one_sided() && rule.beside < ANY && side != rule.beside {
+            reason.is_example = true;
             let same = model.kinds.lines_of(rule.beside);
             let near = same.partition_point(|&line| line < gap.lo).saturating_sub(1);
             let line = same[near] + 1;
@@ -154,11 +178,6 @@ impl Reason {
     /// The lines it rests on, counted from 1.
     pub fn because(&self) -> impl Iterator<Item = u32> {
         self.lines.into_iter().filter(|&line| line > 0)
-    }
-
-    /// Those that stand before the missing line, and the one behind it.
-    pub fn around(&self) -> ([u32; 2], u32) {
-        ([self.lines[0], self.lines[1]], self.lines[2])
     }
 
     /// The name of its rule in the JSON.
@@ -191,6 +210,8 @@ pub struct Writer<'w, 'a> {
     pub rhythms: &'w Rhythms<'w>,
     pub lines: &'w [&'a [u8]],
     pub times: Option<&'w Times>,
+    /// The smallest step that the times show, or 0 if they have fractions of a second.
+    pub unit: i64,
     /// The lines that have a time of their own.
     pub stamped: &'w [u32],
     pub codes: &'w [String],
@@ -310,7 +331,12 @@ impl Writer<'_, '_> {
         distances: &mut Map<Pair, Option<Distance>>,
     ) -> Option<Distance> {
         let Ghost { gap, rule, .. } = ghost;
-        if rule.family.is_rhythm() || ghost.nth > 1 {
+        let has_side = match rule.family {
+            Family::After => gap.left.is_some(),
+            Family::Before => gap.right.is_some(),
+            _ => !rule.family.is_rhythm(),
+        };
+        if !has_side || ghost.nth > 1 {
             return None;
         }
         let kinds = &self.model.kinds;
@@ -327,7 +353,7 @@ impl Writer<'_, '_> {
         names.dedup();
         let table = &self.model.groups.all[gap.grouping as usize];
         let mut steps: Vec<u32> = Vec::new();
-        let mut longest = 0;
+        let (mut longest, mut is_backwards) = (self.unit, false);
         for &line in names.iter().flat_map(|&kind| kinds.lines_of(kind)) {
             let mut look = |group: u32, at: usize| {
                 let lines = table.lines(&table.groups[group as usize]);
@@ -337,7 +363,9 @@ impl Writer<'_, '_> {
                 steps.push(line.abs_diff(other));
                 if let Some(times) = self.times {
                     let ms = times.ms[line as usize] - times.ms[other as usize];
-                    longest = longest.max(if is_after { ms } else { -ms });
+                    let ms = if is_after { ms } else { -ms };
+                    is_backwards |= ms < 0;
+                    longest = longest.max(ms);
                 }
             };
             if gap.grouping == 0 {
@@ -350,7 +378,8 @@ impl Writer<'_, '_> {
         }
         let middle = steps.len() / 2;
         let found = (!steps.is_empty()).then(|| Distance {
-            longest: self.times.map(|_| longest),
+            // Two clocks that disagree say nothing about a delay.
+            longest: self.times.filter(|_| !is_backwards).map(|_| longest),
             usual: *steps.select_nth_unstable(middle).1,
         });
         distances.insert(pair, found);
@@ -485,7 +514,6 @@ impl Writer<'_, '_> {
         let time = span.and_then(|[from, to]| Some((self.moment(from)?, self.moment(to)?)));
         let reason = Reason::new(quoted, self.model);
         let longest = self.distance(quoted, distances).and_then(|distance| distance.longest);
-        let within = longest.zip(self.times).map(|(ms, times)| ms.max(times.unit()));
         Absent {
             name: own,
             or: others,
@@ -495,7 +523,7 @@ impl Writer<'_, '_> {
             likely: self.likely(ghost, self.span(ghost, distances), distances),
             lines,
             reason,
-            why: why(&reason, self.groupings, within),
+            why: why(&reason, self.groupings, longest),
             remark: self.remark(ghost),
             gap: quoted.gap,
         }
@@ -648,7 +676,7 @@ impl Writer<'_, '_> {
         let kinds = &self.model.kinds;
         let line = |number: u32| self.common_name(kinds.of(number - 1)).text();
         let shared = self.groupings[absent.reason.grouping as usize].as_deref();
-        let shared = || format!("of the lines sharing one {}", shared.unwrap_or("value"));
+        let shared = || format!("of such lines that share one {}", shared.unwrap_or("value"));
         let mut rows = Vec::new();
         match (family, lines) {
             (Family::Clock, _) => rows.push(("Expected every", every(step))),
@@ -694,12 +722,7 @@ impl Writer<'_, '_> {
         rows.push(("Held", format!("{held} of {of} times")));
         if let Some(longest) = distance.and_then(|distance| distance.longest) {
             // A file with fractions of a second says more.
-            let ms = self.times.map_or(&[][..], |times| &times.ms);
-            let has_fractions = ms.iter().any(|ms| ms % 1000 != 0);
-            let longest = match self.times.filter(|_| !has_fractions) {
-                Some(times) => at_most(longest.max(times.unit())),
-                None => exactly(longest),
-            };
+            let longest = if self.unit > 0 { at_most(longest) } else { exactly(longest) };
             rows.push(("Delay", format!("{longest} at most")));
         }
         let mut unknown = Vec::new();
@@ -720,23 +743,20 @@ impl Writer<'_, '_> {
     /// The values that the missing line has in common with every line that the reason rests on.
     fn same_in(&self, absent: &Absent) -> Vec<String> {
         let kinds = &self.model.kinds;
-        let has = |line: u32, word: &[u8]| {
-            kinds.slots(line - 1).iter().any(|&value| kinds.values[value as usize] == word)
+        let words = |line: u32| -> BTreeSet<&[u8]> {
+            kinds.slots(line - 1).iter().map(|&value| kinds.values[value as usize]).collect()
         };
+        let witnesses: Vec<_> = absent.reason.because().map(words).collect();
         let pieces = &absent.name.pieces;
+        let mut known = BTreeSet::new();
         let mut out: Vec<String> = Vec::new();
         for (at, piece) in pieces.iter().enumerate() {
             let Piece::Value(word) = piece else { continue };
-            if absent.reason.because().all(|line| has(line, word)) {
-                let text = |piece: &Piece| match piece {
-                    Piece::Fixed(text) => string(text),
-                    _ => String::from("\n"),
-                };
-                let before: String = pieces[..at].iter().map(text).collect();
-                let after = pieces.get(at + 1).map(text).unwrap_or_default();
+            if witnesses.iter().all(|words| words.contains(&word[..])) {
+                let (before, after) = beside(pieces, at);
                 let name = slot_name(&before, &after, rhythm::number(word).is_some());
                 let name = name.unwrap_or_else(|| string(word));
-                if !out.contains(&name) {
+                if known.insert(name.clone()) {
                     out.push(name);
                 }
             }
@@ -815,7 +835,7 @@ pub fn shared_value(model: &Model, grouping: u32) -> Option<String> {
 fn slot_name(before: &str, after: &str, is_number: bool) -> Option<String> {
     // Back to the start of the word before it, which may touch it or not.
     let word = before.trim_end_matches(' ').rfind(char::is_whitespace);
-    let word = before[word.map_or(0, |at| at + 1)..].trim_start();
+    let word = before[word.unwrap_or(0)..].trim_start();
     let plain = word.trim_end_matches(|c: char| !c.is_alphanumeric());
     if is_number && !plain.is_empty() && plain.chars().all(char::is_alphabetic) {
         return Some(format!("the {plain} number"));
@@ -834,14 +854,22 @@ fn slot_name(before: &str, after: &str, is_number: bool) -> Option<String> {
     Some(format!("{word}{{?}}{}", close.map(String::from).unwrap_or_default()))
 }
 
+/// The fixed text that touches a piece on either side. A slot behind it is a line break.
+fn beside(pieces: &[Piece], at: usize) -> (String, String) {
+    let text = |at: Option<usize>| match at.and_then(|at| pieces.get(at)) {
+        Some(Piece::Fixed(text)) => string(text),
+        _ => String::new(),
+    };
+    let mut after = text(Some(at + 1));
+    if at + 2 < pieces.len() {
+        after.push('\n');
+    }
+    (text(at.checked_sub(1)), after)
+}
+
 /// A part that is not known, with the word beside it: `{?} ms` at the end of a line, `port {?}`.
 fn unknown_name(pieces: &[Piece], at: usize) -> String {
-    let text = |piece: &Piece| match piece {
-        Piece::Fixed(text) => string(text),
-        _ => String::from("\n"),
-    };
-    let before: String = pieces[..at].iter().map(text).collect();
-    let after: String = pieces[at + 1..].iter().map(text).collect();
+    let (before, after) = beside(pieces, at);
     let unit = after.trim_start_matches(' ');
     if !unit.is_empty() && !unit.contains(char::is_whitespace) && after != unit {
         return format!("{{?}} {unit}");
@@ -927,7 +955,10 @@ fn every(step: i64) -> String {
         let count = (step + unit / 2) / unit;
         count > 0 && (step - count * unit).abs() * 50 <= step
     };
-    let (unit, name) = UNITS.into_iter().find(|unit| fits(unit.0)).unwrap_or(UNITS[2]);
+    let Some((unit, name)) = UNITS.into_iter().find(|unit| fits(unit.0)) else {
+        let tenths = (step + 50) / 100;
+        return format!("{}.{} seconds", thousands((tenths / 10).unsigned_abs()), tenths % 10);
+    };
     match (step + unit / 2) / unit {
         1 => name.into(),
         count => counted(count, name),
@@ -960,12 +991,12 @@ pub fn why(reason: &Reason, groupings: &[Option<String>], within: Option<i64>) -
         }
         (Family::After, ..) => {
             return format!(
-                "{held_times} of {of_times} times, this one is the first line sharing one {shared}."
+                "{held_times} of {of_times} times, lines of this sort that share one {shared} begin with this one."
             );
         }
         (Family::Before, ..) => {
             return format!(
-                "{held_times} of {of_times} times, this one is the last line sharing one {shared}."
+                "{held_times} of {of_times} times, lines of this sort that share one {shared} end with this one."
             );
         }
         (Family::Clock, ..) => {
@@ -976,6 +1007,12 @@ pub fn why(reason: &Reason, groupings: &[Option<String>], within: Option<i64>) -
         }
         (Family::Number(_), ..) => {
             let way = if step > 0 { "up" } else { "down" };
+            if reason.is_on_every_line {
+                return format!(
+                    "the number on every line goes {way} by {}, {held_times} times out of {of_times}.",
+                    thousands(step.unsigned_abs())
+                );
+            }
             return format!(
                 "the number goes {way} by {} after lines like {left}, {held_times} times out of {of_times}.",
                 thousands(step.unsigned_abs())
@@ -1052,7 +1089,7 @@ mod tests {
             "5 minutes",
             "hour",
             "second",
-            "2 seconds",
+            "2.4 seconds",
         ];
         assert_eq!(steps.map(every), expected);
     }
@@ -1064,6 +1101,9 @@ mod tests {
         assert_eq!(name("worker-", " job").as_deref(), Some("worker-{?}"));
         assert_eq!(name("sshd[", "]: x").as_deref(), Some("sshd[{?}]"));
         assert_eq!(name("\n ", " x"), None);
+        // Spaces that are longer than one byte.
+        assert_eq!(name("dur\u{e9}e\u{a0}: ", "").as_deref(), Some(": {?}"));
+        assert_eq!(name("\u{3000}", ""), None);
         assert_eq!(name("", ""), None);
         assert_eq!(slot_name("worker-", "", true).as_deref(), Some("the worker number"));
         assert_eq!(

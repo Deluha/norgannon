@@ -10,7 +10,7 @@ If any one line were deleted:
                    and 46 more kinds. To see every line: nor corrow-numbered.log --audit
 If every line sharing one "by {?}" were deleted, nor would notice 97% (32 of 33 tried)
 If every line sharing one "disc {?}" were deleted, nor would notice 0% (0 of 45 tried)
-Start each line with a running number, and only the first and last could vanish.
+Start each line with a running number, and hardly any line could vanish.
 That catches accidents, not forgers.
 
 Missing: 1 line

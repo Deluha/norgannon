@@ -23,7 +23,7 @@ If any one line were deleted:
                      8 of 845  worker-{?} job {?} finished in {?} ms
                    and 2 more kinds. To see every line: nor checkout.log --audit
 If every line sharing one "job {?}" were deleted, nor would notice 100% (200 of 200 tried)
-Start each line with a running number, and only the first and last could vanish.
+Start each line with a running number, and hardly any line could vanish.
 That catches accidents, not forgers.
 
 Missing: 5 lines

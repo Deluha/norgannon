@@ -383,6 +383,11 @@ impl Grouping {
         &self.lines[group.from as usize..group.to as usize]
     }
 
+    /// How many groups have two lines or more.
+    pub fn large(&self) -> u32 {
+        self.large as u32
+    }
+
     /// The lines that share their key with another one, if it is worth speaking of: the keys tie at
     /// least two kinds of line together, and at least half of them are seen twice. Otherwise 0.
     pub fn tied(&self, kinds: &Kinds) -> u32 {

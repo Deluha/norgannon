@@ -750,3 +750,158 @@ fn running_numbers_are_shown_from_the_first_to_the_last() {
     let out = dir.nor(&["app.log"]).1;
     assert!(out.contains("\n     ?  #1234 to #1237 {?}   (4 lines)\n"), "{out}");
 }
+
+/// `(time in seconds, text)`, written in the order of the times.
+fn timed(mut events: Vec<(f64, String)>) -> String {
+    events.sort_by(|x, y| x.0.total_cmp(&y.0));
+    let line = |(at, text): (f64, String)| {
+        let ms = (at * 1000.0).round() as u64;
+        let (hour, minute, second) = (ms / 3_600_000, ms / 60_000 % 60, ms / 1000 % 60);
+        format!("2026-12-19 {hour:02}:{minute:02}:{second:02}.{:03} {text}\n", ms % 1000)
+    };
+    events.into_iter().map(line).collect()
+}
+
+/// Sixty sessions, 70 seconds apart. Session 10 is short and lacks its second line, and session 40
+/// lacks the first two.
+#[test]
+fn the_time_is_not_taken_from_a_pair_that_the_rule_never_saw() {
+    let dir = folder("the_time_is_not_taken_from_a_pair");
+    let mut events = Vec::new();
+    for n in 0..60usize {
+        let start = 70.0 * n as f64;
+        let end = if n == 10 { 2.0 } else { 20.0 + (n * 7 % 40) as f64 };
+        for (step, (after, text)) in [(0.0, "accepted"), (0.3, "opened"), (end, "closed")]
+            .into_iter()
+            .enumerate()
+        {
+            if !(n == 10 && step == 1 || n == 40 && step < 2) {
+                events.push((start + after, format!("sshd[{}]: {text}", 20_000 + 3 * n)));
+            }
+        }
+    }
+    dir.put("app.log", timed(events));
+    let out = dir.nor(&["app.log"]).1;
+    // The first line was written at 46:40, and the second right after it. Both rest on the end of
+    // their own session, not of another.
+    let missing = out.lines().filter(|line| line.contains("?  ") && line.contains("sshd[20120]"));
+    assert_eq!(missing.count(), 2, "{out}");
+    for line in out.lines().filter(|x| x.contains("?  ") && x.contains("sshd[20120]")) {
+        let (_, times) = line.split_once('{').unwrap();
+        assert!(&times[..8] <= "00:46:40" && &times[10..18] >= "00:46:40", "{out}");
+    }
+    assert!(!out.contains("sshd[20117]"), "{out}");
+}
+
+/// Two users have sessions of their own, and both are counted in one sentence.
+#[test]
+fn groupings_with_one_name_are_counted_together() {
+    let dir = folder("groupings_with_one_name");
+    let mut events = Vec::new();
+    for n in 0..150usize {
+        let user = if n % 2 == 0 { "ann" } else { "bob" };
+        for (step, text) in ["accepted key for", "opened for", "closed for"].iter().enumerate() {
+            let at = 20.0 * n as f64 + step as f64;
+            events.push((at, format!("sshd[{}]: {text} {user}", 20_000 + 3 * n + n % 3)));
+        }
+    }
+    dir.put("app.log", timed(events));
+    let out = dir.nor(&["app.log"]).1;
+    assert_eq!(out.matches("If every line sharing one").count(), 1, "{out}");
+    // All but the first and the last.
+    assert!(out.contains(" of 148 tried)"), "{out}");
+}
+
+/// Each of two silences has its own length in the evidence, and none of them counts as a line.
+#[test]
+fn a_clock_that_stopped_twice() {
+    let dir = folder("a_clock_that_stopped_twice");
+    dir.put("app.log", beats(&[(100, 630), (250, 7230)]));
+    let (code, screen, _) = dir.nor(&["app.log"]);
+    assert_eq!(code, 0);
+    assert!(screen.contains("\nUnusual: 2 silences\n"), "{screen}");
+    let name = code_in(&screen);
+    let why = dir.nor(&["app.log", "--why", name]).1;
+    for out in [&screen, &why] {
+        assert!(out.contains("(silent for 11 minutes)"), "{out}");
+        assert!(out.contains("(silent for 2 hours)"), "{out}");
+    }
+    let out = dir.nor(&["app.log", "--ignore", name]).1;
+    assert!(out.ends_with(&format!("\nIgnored: {name} (2 silences)\n")), "{out}");
+    assert!(out.contains("Apart from what was ignored, nor found no habits"), "{out}");
+}
+
+/// CI tools often end with the code that takes the colour back.
+#[test]
+fn a_colour_code_behind_the_last_line() {
+    let dir = folder("a_colour_code_behind_the_last_line");
+    dir.put("app.log", jobs(60, &[122]).join("\n") + "\n\x1b[0m");
+    let (_, out, _) = dir.nor(&["app.log"]);
+    assert!(out.starts_with("app.log  240 lines") && out.contains("      5 lines  nor"), "{out}");
+    let (_, marks, _) = dir.nor(&["app.log", "--audit"]);
+    assert!(marks.ends_with("\nvanish     240  \\x1b[0m\n"), "{marks}");
+    let (_, json, _) = dir.nor(&["app.log", "--audit", "--json"]);
+    let marks = json.split(r#""marks":""#).nth(1).unwrap().split('"').next().unwrap();
+    assert_eq!(marks.len(), 240);
+}
+
+/// The clock of one machine is behind that of the other. Then a delay says nothing.
+#[test]
+fn clocks_that_disagree() {
+    let dir = folder("clocks_that_disagree");
+    let mut out = String::new();
+    for n in 0..60usize {
+        let line = |at: usize, text: &str| {
+            format!("2026-12-19 {:02}:{:02}:{:02} {text}\n", at / 3600, at / 60 % 60, at % 60)
+        };
+        let (at, job) = (100 + 40 * n + n * 7 % 20, 7000 + 7 * n);
+        if n != 30 {
+            out += &line(at, &format!("request {job} begins"));
+        }
+        out += &line(at - 30, &format!("request {job} works"));
+        out += &line(at + 1, &format!("request {job} ends"));
+    }
+    dir.put("app.log", out);
+    let out = dir.nor(&["app.log"]).1;
+    assert!(out.contains("request 7210 begins") && !out.contains("within"), "{out}");
+}
+
+/// Words after a space that takes more than one byte, as before a colon in French.
+#[test]
+fn spaces_of_more_than_one_byte() {
+    let dir = folder("spaces_of_more_than_one_byte");
+    for space in ["\u{a0}: ", "\u{3000}", "\u{2003}x"] {
+        let lines = jobs(60, &[122]).join("\n").replace("job ", &format!("travail{space}")) + "\n";
+        dir.put("app.log", lines);
+        let (code, out, _) = dir.nor(&["app.log"]);
+        assert_eq!(code, 1, "{out}");
+        assert_eq!(dir.nor(&["app.log", "--why", code_in(&out)]).0, 0);
+    }
+}
+
+/// The blocks are as tall as they can be, and the last kind is only unusual.
+#[test]
+fn eight_tall_blocks_fit_into_seventy_lines() {
+    let dir = folder("eight_tall_blocks");
+    let steps = ["sent mail", "wrote page", "made backup copy"];
+    let mut lines = Vec::new();
+    for round in 0..180usize {
+        for (sort, name) in
+            ["alpha", "bravo", "copper", "delta", "echo", "fox", "golf", "hotel"].iter().enumerate()
+        {
+            let number = 10_000 + 71 * (8 * round + sort) + round * round % 11;
+            let is_short = if sort < 7 { [60, 90].contains(&round) } else { round % 11 == 5 };
+            lines.push(format!("{name} {number} started"));
+            lines.push(format!("{name} {number} loaded"));
+            if !is_short {
+                let step = steps[(round * 7919 + sort) % 1009 % 3];
+                lines.push(format!("{name} {number} {step} for {name}"));
+            }
+            lines.push(format!("{name} {number} finished"));
+        }
+    }
+    dir.put("app.log", lines.join("\n") + "\n");
+    let out = dir.nor(&["app.log"]).1;
+    assert!(out.contains("          or ") && out.contains("One line for each"), "{out}");
+    assert!(out.lines().count() <= 70, "{} lines\n{out}", out.lines().count());
+}

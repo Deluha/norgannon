@@ -59,7 +59,7 @@ pub fn json(found: &Findings, name: &str, marks: bool) -> String {
     out.push_str(&format!(r#"}},"missing":{},"reports":"#, found.missing()));
     push_list(&mut out, reports, push_report);
     out.push_str(r#","ignored":"#);
-    push_list(&mut out, ignored, |out, (code, lines)| {
+    push_list(&mut out, ignored, |out, (code, lines, _)| {
         out.push_str(&format!(r#"{{"code":"{code}","lines":{lines}}}"#));
     });
     if marks {

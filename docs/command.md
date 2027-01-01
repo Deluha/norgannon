@@ -47,7 +47,7 @@ If any one line were deleted:
                      8 of 845  worker-{?} job {?} finished in {?} ms
                    and 2 more kinds. To see every line: nor checkout.log --audit
 If every line sharing one "job {?}" were deleted, nor would notice 100% (200 of 200 tried)
-Start each line with a running number, and only the first and last could vanish.
+Start each line with a running number, and hardly any line could vanish.
 That catches accidents, not forgers.
 
 Missing: 5 lines
@@ -74,7 +74,7 @@ The order never changes: the file, the audit, what is missing, what is unusual, 
 - Never round to 0% or 100%. Print `under 1%` and `over 99%`, unless it is exactly none or all. Half a percent counts as under 1%.
 - Under `vanish`, at most three kinds of line, commonest first, then `and 12 more kinds. To see every line: nor FILE --audit`.
 - Then one sentence for each of the two largest kinds of group: what happens if every line sharing one job, session or address is deleted. Try every group up to 200, otherwise 200 spread evenly, and say how many were tried. This number is often 0%, and hiding it would mislead the reader who needs it most.
-- Use only groups worth naming: the key ties at least two kinds of line together, and at least half of its values are seen twice. Otherwise the screen talks about lines that share a duration. The largest are those with the most lines in groups of two or more.
+- Use only groups worth naming: the key ties at least two kinds of line together, and at least half of its values are seen twice. Otherwise the screen talks about lines that share a duration. Groups with the same name are counted together: each user's sessions may be a kind of group of their own. The largest are those with the most lines in groups of two or more.
 - When more than 5% of lines could vanish, one piece of advice, as above. Leave it out if the lines are numbered already, and below 23 lines: a rule must guard more than 20 lines to promise anything, and the first and last never count. Say *start each line*, because nor looks for the number near the beginning.
 - Every line is audited, at any size. Only the group test may sample.
 
@@ -85,8 +85,8 @@ The order never changes: the file, the audit, what is missing, what is unusual, 
 3. Braces hold whatever nor cannot know: `{?}` for a word or for the rest of a line, as in `#1234 {?}`, `{14:19:16..14:19:25}` for a time. The time runs from the line before the gap to the line after it, but no further than the longest delay ever seen. For lines due on a clock it runs from the first moment to the last. If both ends fall in the same second, print it once. The time stands where the file writes it, and the date outside the braces if it is the same at both ends.
 4. Several missing lines of one kind in one place fold into one, with `(4 lines)`. A long gap in running numbers is one report too: `?  #1234 to #1533 {?}   (300 lines)`. If another rule names some of those lines, they are printed as well but counted once. For a clock that stopped, show the last beat, the next one, and the length of the silence between them. Section 2.1 has an example.
 5. Several rules pointing at the same missing line make one report. Quote the rule with the narrowest time. The `place` in the JSON stays that of the rule with the best odds, because the promise rests on it.
-6. `Why` is one sentence in a fixed shape, and it points at a line number the reader can check: followed by, comes after, every N seconds, numbers run in order, every X has a row for every Y, all N good runs have this line. Where the time is known, it says `within 9 seconds`: no such line ever took longer. That is rounded up. Some end with a second sentence. A stopped clock: `Nothing else was written meanwhile, so the program may have been stopped.` or, if there are other lines in the silence, `122 other lines were written meanwhile.` A line whose neighbours are numbered without a gap: `The line numbers have no gap here, so it was probably never written.`
-7. One full block per code, then `and 13 more like this: nor FILE --why ch2m`. After eight blocks, one line per code, which stands where a real line has its number; after twenty of those, a count. The first block is always whole. Fewer than eight are if the screen would otherwise pass 70 lines. So the screen has a greatest height, whatever the file, and one with up to eight kinds of report never has more than 70 lines. Tables list their other holes differently: see section 6.
+6. `Why` is one sentence in a fixed shape, and it points at a line number the reader can check: followed by, comes after, every N seconds, numbers run in order, every X has a row for every Y, all N good runs have this line. Where the time is known, it says `within 9 seconds`: no such line ever took longer. That is rounded up. If the clocks of two lines disagree, so that the later one has the earlier time, no delay is given. Some end with a second sentence. A stopped clock: `Nothing else was written meanwhile, so the program may have been stopped.` or, if there are other lines in the silence, `122 other lines were written meanwhile.` A line whose neighbours are numbered without a gap: `The line numbers have no gap here, so it was probably never written.`
+7. One full block per code, or per silence, then `and 13 more like this: nor FILE --why ch2m`. After eight blocks, one line per code, which stands where a real line has its number; after twenty of those, a count. The first block is always whole. Fewer than eight are if the screen would otherwise pass 70 lines. So the screen has a greatest height, whatever the file, and one with up to eight kinds of report never has more than 70 lines. Tables list their other holes differently: see section 6.
 8. Groups are named by the characters beside the shared value: `job {?}`, `sshd[{?}]`. If there are none: `lines sharing one value, such as 9128`.
 
 **Labels**
@@ -163,7 +163,7 @@ If any one line were deleted:
                    and 1 more kind. To see every line: nor auth.log --audit
 If every line sharing one "sshd[{?}]" were deleted, nor would notice 0% (0 of 200 tried)
 If every line sharing one "from {?}" were deleted, nor would notice 100% (200 of 200 tried)
-Start each line with a running number, and only the first and last could vanish.
+Start each line with a running number, and hardly any line could vanish.
 That catches accidents, not forgers.
 
 Missing: 2 lines
@@ -374,7 +374,7 @@ Positions count from 0. For a pipe, the name is `standard input`. The words are 
 | `time` | The earliest and the latest moment, or `null`. For a line that was due on a clock, both are the moment when it was due |
 | `place` | The line belongs after the first number and before the second. 0 is the start of the file; `lines` + 1 is its end |
 | `likely` | The line it most likely followed, judging by the usual distance from its nearest witness. The page draws it there |
-| `ignored` | One entry for each code given with `--ignore` that names a kind of line in the file: `{"code": "qmm6", "lines": 4}`, with the missing lines left out for it |
+| `ignored` | One entry for each code given with `--ignore` that names a kind of line in the file: `{"code": "qmm6", "lines": 4}`, with the missing lines left out for it. A silence counts for none, nor does a line that a long gap in the numbers has counted |
 | `like` | Only with `--like`: `{"runs": 2, "shared_percent": 100, "required": 25, "stopped_early": 9, "changed": [{"from": "added 812 packages in 12s", "to": "added 815 packages in 15s"}]}` |
 | `table` | Only for a CSV: `columns`, whether the first row is a `header`, and the grid if there is one: its key columns, step column, step, and the keys that were not judged |
 
@@ -398,7 +398,7 @@ A code names a kind of missing line, not a report number, so it stays the same w
 | `--like` | The name of the block's title line, as defined in [compare.md](compare.md) section 1. `Stopped early` has no code |
 | A table | The names of the grid's key and step columns. All holes of one grid share a code |
 
-`nor app.log --ignore qmm6` removes that kind from the reports and also from the audit, because nor no longer watches it. The screen ends with `Ignored: qmm6 (4 lines)`. If no kind of line in the file has the code, say so on standard error and leave the exit code alone. Teams keep the flag in their CI file, beside a comment that says why.
+`nor app.log --ignore qmm6` removes that kind from the reports and also from the audit, because nor no longer watches it. The screen ends with `Ignored: qmm6 (4 lines)`, or `(1 silence)`. If no kind of line in the file has the code, say so on standard error and leave the exit code alone. Teams keep the flag in their CI file, beside a comment that says why.
 
 ## 11. Colour and width
 

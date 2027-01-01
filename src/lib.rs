@@ -108,7 +108,7 @@ pub fn examine_with_seed<'a>(
             progress(percent);
         }
     };
-    let learned = learn::learn(text, options.ignore, &done, hash::Seed(seed));
+    let learned = learn::learn(text, lines, options.ignore, &done, hash::Seed(seed));
     Ok(Findings { text, lines, learned })
 }
 
@@ -121,7 +121,7 @@ impl Findings<'_> {
     /// Whether some kind of line in this file has this code, which was to be ignored. If not,
     /// ignoring it did nothing.
     pub fn ignored(&self, code: &str) -> bool {
-        self.learned.ignored.iter().any(|(known, _)| known == code)
+        self.learned.ignored.iter().any(|(known, ..)| known == code)
     }
 
     /// The report for a person.
