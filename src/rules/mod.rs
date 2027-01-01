@@ -453,9 +453,8 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     drop_neighbours(ghosts, &mut keep);
     let mut order: Vec<usize> = (0..ghosts.len()).filter(is_between).collect();
     // Nearly always they all name one kind, and no other.
-    let is_agreed = |&at: &usize| {
-        ghosts[at].others[0] == NONE && ghosts[at].kind() == ghosts[order[0]].kind()
-    };
+    let is_agreed =
+        |&at: &usize| ghosts[at].others[0] == NONE && ghosts[at].kind() == ghosts[order[0]].kind();
     if order.iter().all(is_agreed) {
         return keep;
     }
@@ -480,7 +479,9 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
         let [left, right] = [left, right].map(|line| line.unwrap_or(NO_LINE));
         let place = Key([grouping, group, left, right, 0, 0]);
         let any = |kept: &Blocks, kind: Kind, is_rival: &dyn Fn(&Ghost) -> bool| {
-            kept.near(kind, lo, hi).map(|at| &ghosts[at]).any(|other| ghost.overlaps(other) && is_rival(other))
+            kept.near(kind, lo, hi)
+                .map(|at| &ghosts[at])
+                .any(|other| ghost.overlaps(other) && is_rival(other))
         };
         let is_foreign = |other: &Ghost| ghost.gap.grouping != other.gap.grouping;
         let is_foreign = |other: &Ghost| is_foreign(other) && other.kind() != ghost.kind();
@@ -745,14 +746,14 @@ pub fn hear(
 /// The long silences of clocks that stood still once or twice, and the jumps of numbers that began
 /// anew. More often than that it is a habit.
 fn stops(raw: &[Ghost], accounts: &Accounts, seed: Seed) -> Vec<Ghost> {
-    let mut often: Map<Rule, usize> = seed.map();
+    let mut often: Accounts = seed.map();
     for ghost in raw.iter().filter(|ghost| ghost.is_stop) {
-        *often.entry(ghost.rule).or_default() += 1;
+        often.entry(ghost.rule).or_default().ghosts += 1;
     }
     let is_rare = |ghost: &&Ghost| {
         let account = accounts.get(&ghost.rule).filter(|account| account.guards >= LEAST_GUARDS);
         ghost.is_stop
-            && often[&ghost.rule] <= STOPS
+            && often[&ghost.rule].ghosts as usize <= STOPS
             && account.is_some_and(|account| account.label(ghost.rule.family).is_some())
     };
     raw.iter().filter(is_rare).copied().collect()

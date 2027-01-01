@@ -10,8 +10,8 @@ use core::cmp::Ordering;
 
 use super::guards::{Guards, Packed};
 use super::{
-    Account, Accounts, Family, Fraction, Gap, Ghost, Gone, Key, Lookup, Model, Placed, Reasons, Rule,
-    are_sisters, is_gone,
+    Account, Accounts, Family, Fraction, Gap, Ghost, Gone, Key, Lookup, Model, Placed, Reasons,
+    Rule, are_sisters, is_gone,
 };
 use crate::groups::{END, Group, Grouping, Hole, NONE, Place, START};
 use crate::hash::{Map, Seed};
@@ -349,6 +349,7 @@ impl<'m> Neighbours<'m> {
     /// To be called after `guards`.
     pub fn held_back(&mut self) -> Vec<(u32, Ghost)> {
         self.held_back.order_stably_by_key(|(line, _)| *line);
+        self.held_back.shrink_to_fit();
         core::mem::take(&mut self.held_back)
     }
 
@@ -515,8 +516,7 @@ impl<'m> Neighbours<'m> {
         let about = &table.groups[group as usize];
         let (lines, kind) = (table.lines(about), in_order(table, about));
         // The line itself is number `at + 1`, because START comes first.
-        let ends @ [z, a, b] =
-            [at.checked_sub(1).map_or(NONE, &kind), kind(at), kind(at + 2)];
+        let ends @ [z, a, b] = [at.checked_sub(1).map_or(NONE, &kind), kind(at), kind(at + 2)];
         if lines.len() < 2 || a == NONE || b == NONE {
             return;
         }
@@ -1141,7 +1141,10 @@ impl<'m> Neighbours<'m> {
                 self.frequent.push(seen);
                 self.frequent.len() as u32 - 1
             });
-            let first = self.frequent[at as usize].iter().map(|x| x.1).find(|&t| special().all(|other| other != t));
+            let first = self.frequent[at as usize]
+                .iter()
+                .map(|x| x.1)
+                .find(|&t| special().all(|other| other != t));
             let listed = special().filter(|t| all.binary_search(t).is_ok());
             listed.chain(first).max_by_key(|&t| (votes(t), t))?
         } else {
