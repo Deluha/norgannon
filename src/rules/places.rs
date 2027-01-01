@@ -92,8 +92,11 @@ mod tests {
         for (count, wide) in [(0, 9), (1, 9), (70, 3), (5000, 40), (9000, 3)] {
             let place = |at: u64| {
                 let lo = mix(at) % 20_000;
-                let width =
-                    if mix(at + 7) % 50 == 0 { mix(at + 9) % 20_000 } else { mix(at) % wide };
+                let width = if mix(at + 7).is_multiple_of(50) {
+                    mix(at + 9) % 20_000
+                } else {
+                    mix(at) % wide
+                };
                 (lo as u32, (lo + width + 1) as u32)
             };
             let mut places: Vec<(u32, u32)> = (0..count).map(place).collect();
