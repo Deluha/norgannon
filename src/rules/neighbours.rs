@@ -7,11 +7,10 @@
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
-use core::hash::{Hash, Hasher};
 
-use super::guards::{Guards, NO_LINE, Packed};
+use super::guards::{Guards, Packed};
 use super::{
-    Account, Accounts, Family, Fraction, Gap, Ghost, Gone, Model, Placed, Reasons, Rule,
+    Account, Accounts, Family, Fraction, Gap, Ghost, Gone, Key, Lookup, Model, Placed, Reasons, Rule,
     are_sisters, is_gone,
 };
 use crate::groups::{END, Group, Grouping, Hole, NONE, Place, START};
@@ -44,30 +43,9 @@ impl Spot {
 
     /// One more number, for a `Lookup` that holds several things about one spot.
     fn with(self, more: u32) -> Key {
-        Key::new(self.grouping, [self.before, self.a, self.b, more, NONE])
+        Key([self.grouping, self.before, self.a, self.b, more, NONE])
     }
 }
-
-/// A grouping, and up to five kinds that follow each other in it.
-#[derive(Clone, Copy, PartialEq, Eq)]
-struct Key([u32; 6]);
-
-impl Key {
-    fn new(grouping: u32, [a, b, c, d, e]: [Kind; 5]) -> Key {
-        Key([grouping, a, b, c, d, e])
-    }
-}
-
-impl Hash for Key {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        // Two at a time, because this is asked for every line.
-        let (twos, _) = self.0.as_chunks::<2>();
-        twos.iter().for_each(|[x, y]| state.write_u64(u64::from(*x) << 32 | u64::from(*y)));
-    }
-}
-
-/// A number for each of those.
-type Lookup = Map<Key, u32>;
 
 /// The kind that fits best.
 #[derive(Clone, Copy)]
@@ -292,10 +270,9 @@ pub struct Neighbours<'m> {
     hopeless: Lookup,
     /// Is there nothing to say about a gap between these, however the lines around it look? 1 or 0.
     quiet: Lookup,
-    /// What would be said about a line between the two beside it, and by a rule that looks at more of
+    /// What would be said about a line between the two beside it, and by the rule that looks at more of
     /// them. The numbers of `sayings`, or SILENCE.
-    near: Lookup,
-    far: Lookup,
+    said: Lookup,
     sayings: Vec<Sayings>,
     votes: Vec<Vote>,
     /// Where in the lists below the answer for a spot stands.
@@ -353,8 +330,7 @@ impl<'m> Neighbours<'m> {
             known: seed.map(),
             hopeless: seed.map(),
             quiet: seed.map(),
-            near: seed.map(),
-            far: seed.map(),
+            said: seed.map(),
             sayings: Vec::new(),
             votes: Vec::new(),
             places: seed.map(),
@@ -437,7 +413,7 @@ impl<'m> Neighbours<'m> {
         if a == NONE || b == NONE {
             return true;
         }
-        let key = Key::new(grouping, [z, a, b, NONE, NONE]);
+        let key = Key([grouping, z, a, b, NONE, NONE]);
         if let Some(known) = self.quiet.get(&key) {
             return *known == 1;
         }
@@ -554,8 +530,8 @@ impl<'m> Neighbours<'m> {
             return;
         }
         let (of, next) = (kind(at + 1), kind(at + 3));
-        let [between, after, before] = self.say_near(grouping, ends, of, out);
-        let [after_two, beyond, _] = self.say_far(grouping, ends, of, next, out);
+        let [between, after, before] = self.say_all(grouping, ends, of, None, out);
+        let [after_two, beyond, _] = self.say_all(grouping, ends, of, Some(next), out);
         let some = |at: usize| lines.get(at).copied();
         let gone = &[line];
         let said = [between, after_two, after, before];
@@ -589,53 +565,40 @@ impl<'m> Neighbours<'m> {
         }
     }
 
-    /// What the rules say that look at the lines beside this one only: by both, by the one before, by
-    /// the one after.
-    fn say_near(
-        &mut self,
-        grouping: u32,
-        [_, a, b]: [Kind; 3],
-        of: Kind,
-        out: &mut Guards,
-    ) -> Sayings {
-        let key = Key::new(grouping, [a, of, b, NONE, NONE]);
-        if let Some(&known) = self.near.get(&key) {
-            return self.sayings.get(known as usize).copied().unwrap_or_default();
-        }
-        let said = [Family::Between, Family::After, Family::Before]
-            .map(|family| self.say(family, grouping, [NONE, a, b], of, NONE, out));
-        let number = self.keep(said);
-        self.near.insert(key, number);
-        said
-    }
-
-    /// What the rule says that looks at three lines, and what it would expect in the next gap.
-    fn say_far(
+    /// What is said about a line of kind `of` by the rules that look at the lines beside it only, in the
+    /// order of their families. Or, with the line after those as well, by the rule that looks at three,
+    /// and then what that rule would expect in the next gap.
+    fn say_all(
         &mut self,
         grouping: u32,
         ends: [Kind; 3],
         of: Kind,
-        next: Kind,
+        next: Option<Kind>,
         out: &mut Guards,
     ) -> Sayings {
         let [z, a, b] = ends;
-        let key = Key::new(grouping, [z, a, of, b, next]);
-        if let Some(&known) = self.far.get(&key) {
+        // `b` is always known, so no two of these keys are the same.
+        let key = match next {
+            None => Key([grouping, a, of, b, NONE, NONE]),
+            Some(next) => Key([grouping, z, a, of, b, next]),
+        };
+        if let Some(&known) = self.said.get(&key) {
             return self.sayings.get(known as usize).copied().unwrap_or_default();
         }
-        let after_two = self.say(Family::BetweenAfterTwo, grouping, ends, of, next, out);
-        let said = [after_two, self.say_beyond(grouping, ends, of, next, out), None];
-        let number = self.keep(said);
-        self.far.insert(key, number);
-        said
-    }
-
-    fn keep(&mut self, said: Sayings) -> u32 {
-        if said.iter().all(Option::is_none) {
-            return SILENCE;
+        let mut ask = |family| self.say(family, grouping, ends, of, next.unwrap_or(NONE), out);
+        let said = match next {
+            None => [Family::Between, Family::After, Family::Before].map(ask),
+            Some(next) => {
+                let after_two = ask(Family::BetweenAfterTwo);
+                [after_two, self.say_beyond(grouping, ends, of, next, out), None]
+            }
+        };
+        let is_silent = said.iter().all(Option::is_none);
+        self.said.insert(key, if is_silent { SILENCE } else { self.sayings.len() as u32 });
+        if !is_silent {
+            self.sayings.push(said);
         }
-        self.sayings.push(said);
-        self.sayings.len() as u32 - 1
+        said
     }
 
     /// Without a line, the gap after the next one follows another pair of lines, and the rule that
@@ -1019,20 +982,18 @@ impl<'m> Neighbours<'m> {
         let mut via: Vec<Rule> = Vec::new();
         for nth in 1..=PLACED as u32 {
             let ask = |this: &mut Self, family: Family| {
-                let (is_real, other) = match family {
-                    Family::After => (a_is_real, b),
-                    Family::Before => (b_is_real, a),
-                    _ => (a_is_real && b_is_real, NONE),
+                let is_real = match family {
+                    Family::After => a_is_real,
+                    Family::Before => b_is_real,
+                    _ => a_is_real && b_is_real,
                 };
                 let spot = spot_of(family, gap.grouping, [NONE, a, b])?;
                 let excuse = if is_real { Excuse::Given } else { Excuse::Placed };
                 let best = this.best(spot, NO_LOSS, excuse)?;
-                let table = &this.model.groups.all[gap.grouping as usize];
-                let is_due = !family.is_one_sided()
-                    || !this.is_alike(best.kind, other)
-                        && (!is_real || this.goes_on(family, gap, this.gone))
-                        && (other != START || table.pairs(START, best.kind) > 0 || nth > 1)
-                        && (other != END || table.pairs(best.kind, END) > 0 || nth > 1);
+                // Further lines may be the first or the last of a group where none was so far.
+                let ends = [a, b].map(|end| if nth > 1 && end > NONE { NONE } else { end });
+                let is_due = this.is_due(family, gap.grouping, best.kind, ends, NO_LOSS)
+                    && (!is_real || this.goes_on(family, gap, this.gone));
                 is_due.then_some((family, spot, best))
             };
             let found = ask(self, Family::After)
@@ -1435,8 +1396,8 @@ pub fn count_guards<'g>(
     rules.dedup();
     let number_of = guards.rules().map(|rule| rules.partition_point(|other| *other < rule));
     let number_of: Vec<usize> = number_of.collect();
-    // For each rule also the line that it has counted last, and whether as a firm one.
-    let mut counted = vec![(Account::default(), NO_LINE, false); rules.len()];
+    // For each rule its lines and the firm ones, and for both the line that was counted last, from 1.
+    let mut counted = vec![[0; 4]; rules.len()];
     for of_line in of_lines {
         let kind = model.kinds.of(of_line[0].line);
         for guard in of_line {
@@ -1444,21 +1405,20 @@ pub fn count_guards<'g>(
                 continue;
             }
             // A line in two groups of one grouping may be guarded twice by one rule. It counts once.
-            let (account, last, is_firm) = &mut counted[number_of[guard.common()]];
-            if *last != guard.line {
-                (*last, *is_firm) = (guard.line, false);
-                account.guards += 1;
-            }
-            if guards.is_sure(guard) && !*is_firm {
-                *is_firm = true;
-                account.firm += 1;
+            let [all, firm, last, last_firm] = &mut counted[number_of[guard.common()]];
+            let line = guard.line + 1;
+            *all += u32::from(*last != line);
+            *last = line;
+            if guards.is_sure(guard) {
+                *firm += u32::from(*last_firm != line);
+                *last_firm = line;
             }
         }
     }
     let mut accounts: Accounts = seed.map();
-    for (rule, (account, ..)) in rules.into_iter().zip(counted) {
-        if account.guards > 0 {
-            *accounts.entry(rule).or_default() = account;
+    for (rule, &[guards, firm, ..]) in rules.iter().zip(&counted) {
+        if guards > 0 {
+            *accounts.entry(*rule).or_default() = Account { guards, firm, ..Account::default() };
         }
     }
     accounts

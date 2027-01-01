@@ -9,12 +9,14 @@ pub mod rhythm;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
+use core::hash::{Hash, Hasher};
 
 use crate::groups::{ANY, END, Files, Groups, NONE, START};
 use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds};
 use crate::settings::*;
 use crate::sort::Sort;
+use guards::NO_LINE;
 use places::{Blocks, Ends};
 
 /// All that was learned from the file.
@@ -22,6 +24,22 @@ pub struct Model<'a> {
     pub kinds: Kinds<'a>,
     pub groups: Groups,
 }
+
+/// Some numbers that are looked up together: a grouping, say, and up to five kinds that follow each
+/// other in it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct Key(pub [u32; 6]);
+
+impl Hash for Key {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        // Two at a time, because this is asked for every line.
+        let (twos, _) = self.0.as_chunks::<2>();
+        twos.iter().for_each(|[x, y]| state.write_u64(u64::from(*x) << 32 | u64::from(*y)));
+    }
+}
+
+/// A number for each of those.
+pub type Lookup = Map<Key, u32>;
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Family {
@@ -431,17 +449,16 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
         return keep;
     }
     let is_between = |&at: &usize| ghosts[at].takes_turns();
-    drop_neighbours(ghosts, &mut keep, seed);
+    drop_neighbours(ghosts, &mut keep);
     let mut order: Vec<usize> = (0..ghosts.len()).filter(is_between).collect();
     order.order_stably_by(|&x, &y| turn(&ghosts[x], &ghosts[y]));
-    let mut in_gap: Map<Gap, Kind> = seed.map();
+    let mut in_gap: Lookup = seed.map();
     // The ghosts that stay, by their kind, and by the other kinds that they offer.
-    let mut leading: Map<Kind, Blocks> = seed.map();
-    let mut offering: Map<Kind, Blocks> = seed.map();
-    let mut sure: Map<Kind, Blocks> = seed.map();
-    let insert = |blocks: &mut Map<Kind, Blocks>, kind: Kind, at: usize| {
+    let (mut leading, mut offering) = (Blocks::default(), Blocks::default());
+    let mut sure = Blocks::default();
+    let insert = |blocks: &mut Blocks, kind: Kind, at: usize| {
         let Gap { lo, hi, .. } = ghosts[at].gap;
-        blocks.entry(kind).or_default().insert(lo, hi, at);
+        blocks.insert(kind, lo, hi, at);
     };
     for at in (0..ghosts.len()).filter(|at| !is_between(at)) {
         let ghost = &ghosts[at];
@@ -451,11 +468,11 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     }
     for at in order {
         let ghost = &ghosts[at];
-        let place = Gap { lo: 0, hi: 0, ..ghost.gap };
-        let any = |kept: &Map<Kind, Blocks>, kind: Kind, is_rival: &dyn Fn(&Ghost) -> bool| {
-            let kept = kept.get(&kind).into_iter();
-            let kept = kept.flat_map(|kept| kept.near(ghost.gap.lo, ghost.gap.hi));
-            kept.map(|at| &ghosts[at]).any(|other| ghost.overlaps(other) && is_rival(other))
+        let Gap { grouping, group, left, right, lo, hi } = ghost.gap;
+        let [left, right] = [left, right].map(|line| line.unwrap_or(NO_LINE));
+        let place = Key([grouping, group, left, right, 0, 0]);
+        let any = |kept: &Blocks, kind: Kind, is_rival: &dyn Fn(&Ghost) -> bool| {
+            kept.near(kind, lo, hi).map(|at| &ghosts[at]).any(|other| ghost.overlaps(other) && is_rival(other))
         };
         let is_foreign = |other: &Ghost| ghost.gap.grouping != other.gap.grouping;
         let is_foreign = |other: &Ghost| is_foreign(other) && other.kind() != ghost.kind();
@@ -489,32 +506,37 @@ pub fn turn(x: &Ghost, y: &Ghost) -> Ordering {
 
 /// In a group, `T` may be expected directly after `a`, and also after the line that follows `a`. That
 /// is one missing line. A rule that looks at one side gives way to a better one in the gap beside it.
-fn drop_neighbours(ghosts: &[Ghost], keep: &mut [bool], seed: Seed) {
+fn drop_neighbours(ghosts: &[Ghost], keep: &mut [bool]) {
     let is_near =
         |ghost: &Ghost| ghost.gap.grouping > 0 && ghost.nth == 1 && !ghost.rule.family.is_rhythm();
-    let mut beside: Map<(u32, u32, Kind, u32, bool), Vec<usize>> = seed.map();
+    // Each with the gap that it lies beside: the line between the two, and on which side it is.
+    let mut beside: Vec<[u32; 6]> = Vec::new();
     let ends = |ghost: &Ghost| [(ghost.gap.left, false), (ghost.gap.right, true)];
-    let key = |ghost: &Ghost, line: u32, is_right: bool| {
-        (ghost.gap.grouping, ghost.gap.group, ghost.kind(), line, is_right)
+    let key = |ghost: &Ghost, line: u32, is_right: bool, at: usize| {
+        let Gap { grouping, group, .. } = ghost.gap;
+        [grouping, group, ghost.kind(), line, u32::from(is_right), at as u32]
     };
     for (at, ghost) in ghosts.iter().enumerate().filter(|(_, ghost)| is_near(ghost)) {
         for (line, is_right) in ends(ghost) {
-            if let Some(line) = line {
-                beside.entry(key(ghost, line, is_right)).or_default().push(at);
-            }
+            beside.extend(line.map(|line| key(ghost, line, is_right, at)));
         }
     }
+    beside.order();
     for (at, ghost) in ghosts.iter().enumerate() {
         if !is_near(ghost) || !ghost.rule.family.is_one_sided() {
             continue;
         }
         // The gap that ends where this one begins, and the other way round.
-        let others = ends(ghost)
-            .into_iter()
-            .filter_map(|(line, is_right)| beside.get(&key(ghost, line?, !is_right)));
-        keep[at] = !others.flatten().map(|&other| &ghosts[other]).any(|other| {
-            other.rule.family.is_between()
-                || other.rule.family != ghost.rule.family && other.odds.compare(ghost.odds).is_gt()
+        keep[at] = !ends(ghost).into_iter().any(|(line, is_right)| {
+            let Some(line) = line else { return false };
+            let first = key(ghost, line, !is_right, 0);
+            let from = beside.partition_point(|other| *other < first);
+            let others = beside[from..].iter().take_while(|other| other[..5] == first[..5]);
+            others.map(|other| &ghosts[other[5] as usize]).any(|other| {
+                other.rule.family.is_between()
+                    || other.rule.family != ghost.rule.family
+                        && other.odds.compare(ghost.odds).is_gt()
+            })
         });
     }
 }
@@ -585,18 +607,17 @@ impl Line {
 /// Ghosts of one kind in places that overlap are one missing line, unless one rule or one grouping
 /// tells them apart. A number that is absent belongs to a line that another rule names there, if
 /// that line has none yet.
-pub fn merge(ghosts: &[Ghost], seed: Seed) -> Vec<Line> {
+pub fn merge(ghosts: &[Ghost]) -> Vec<Line> {
     let mut ghosts: Vec<&Ghost> = ghosts.iter().collect();
     // Those that know a group come before those that only know the whole file.
     let is_last = |ghost: &Ghost| (ghost.kind() == ANY, !ghost.is_long(), ghost.gap.grouping == 0);
     ghosts.order_stably_by(|x, y| is_last(x).cmp(&is_last(y)).then_with(|| who_speaks(x, y)));
     let mut lines: Vec<Line> = Vec::new();
     // Under ANY stand all lines.
-    let mut of_kind: Map<Kind, Blocks> = seed.map();
+    let mut of_kind = Blocks::default();
     for ghost in ghosts {
         let Gap { lo, hi, .. } = ghost.gap;
-        let known = of_kind.get(&ghost.kind()).into_iter().flat_map(|known| known.near(lo, hi));
-        let known = known.filter(|&at| lines[at].accepts(ghost));
+        let known = of_kind.near(ghost.kind(), lo, hi).filter(|&at| lines[at].accepts(ghost));
         // A number goes to the line that has the least room for another.
         let found = match ghost.kind() {
             ANY => known.min_by_key(|&at| (lines[at].ghosts[0].gap.hi, at)),
@@ -608,9 +629,9 @@ pub fn merge(ghosts: &[Ghost], seed: Seed) -> Vec<Line> {
             None => lines.push(Line { ghosts: Vec::from([*ghost]) }),
         }
         // A line that takes in another ghost may be found by either.
-        of_kind.entry(ANY).or_default().insert(lo, hi, at);
+        of_kind.insert(ANY, lo, hi, at);
         if ghost.kind() != ANY {
-            of_kind.entry(ghost.kind()).or_default().insert(lo, hi, at);
+            of_kind.insert(ghost.kind(), lo, hi, at);
         }
     }
     lines.iter_mut().for_each(|line| line.ghosts.order_stably_by(who_speaks));

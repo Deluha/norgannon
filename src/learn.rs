@@ -208,7 +208,7 @@ fn learn_from(
     let has_habits = accounts.iter().any(|(rule, account)| {
         u64::from(account.guards) >= price(rule.family, account.ghosts.max(1))
     });
-    let [missing, unusual, edge] = [missing, unusual, edge].map(|ghosts| merge(&ghosts, seed));
+    let [missing, unusual, edge] = [missing, unusual, edge].map(|ghosts| merge(&ghosts));
     done(68);
     let recount = recount::count_anew(&mut model, [&raw, &close], &guards, &accounts, seed);
     let evidence = Evidence::new(&model, [&raw, &close], &guards, &accounts, seed);

@@ -1,15 +1,17 @@
 //! Finding quickly what overlaps a place. Places may be as wide as the file, and there may be
 //! hundreds of thousands of them.
 
-use alloc::collections::BTreeMap;
+use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
 
-/// Places that come one at a time, each with a number. Each lies in the smallest block that holds it
-/// whole, and blocks have the sizes 1, 2, 4, 8 and so on.
+use crate::kinds::Kind;
+
+/// Places that come one at a time, each with a kind and a number. Each lies in the smallest block that
+/// holds it whole, and blocks have the sizes 1, 2, 4, 8 and so on.
 #[derive(Default)]
 pub struct Blocks {
-    /// By the size of the block, as a power of two, and its number among those of that size.
-    blocks: BTreeMap<(u32, u32), Vec<usize>>,
+    /// By the kind, the size of the block, as a power of two, and its number among those of that size.
+    blocks: BTreeSet<[u32; 4]>,
     /// One bit for each size that there is.
     sizes: u64,
 }
@@ -19,22 +21,22 @@ impl Blocks {
         line.checked_shr(size).unwrap_or(0)
     }
 
-    pub fn insert(&mut self, lo: u32, hi: u32, number: usize) {
+    pub fn insert(&mut self, kind: Kind, lo: u32, hi: u32, number: usize) {
         let last = hi.max(lo + 1) - 1;
         let size = 32 - (lo ^ last).leading_zeros();
         self.sizes |= 1 << size;
-        self.blocks.entry((size, Blocks::number(lo, size))).or_default().push(number);
+        self.blocks.insert([kind, size, Blocks::number(lo, size), number as u32]);
     }
 
-    /// At least the numbers of all that overlap this place, in no order.
-    pub fn near(&self, lo: u32, hi: u32) -> impl Iterator<Item = usize> {
+    /// At least the numbers of all of this kind that overlap this place, in no order.
+    pub fn near(&self, kind: Kind, lo: u32, hi: u32) -> impl Iterator<Item = usize> {
         let last = hi.max(lo + 1) - 1;
         let sizes = (0..=32).filter(|size| self.sizes & 1 << size != 0);
         let blocks = sizes.flat_map(move |size| {
-            let number = |line: u32| (size, Blocks::number(line, size));
-            self.blocks.range(number(lo)..=number(last))
+            let block = |line: u32, number: u32| [kind, size, Blocks::number(line, size), number];
+            self.blocks.range(block(lo, 0)..=block(last, u32::MAX))
         });
-        blocks.flat_map(|(_, numbers)| numbers).copied()
+        blocks.map(|block| block[3] as usize)
     }
 }
 
@@ -104,14 +106,15 @@ mod tests {
             let ends = Ends::new(places.iter().map(|x| x.1).collect());
             let mut blocks = Blocks::default();
             for (at, &(lo, hi)) in places.iter().enumerate() {
-                blocks.insert(lo, hi, at);
+                blocks.insert(7, lo, hi, at);
+                blocks.insert(8, lo + 1, hi + 1, at);
             }
             for (lo, hi) in (0..300).map(|at| place(at + 100_000)).chain([(0, u32::MAX)]) {
                 let overlaps = |at: &usize| places[*at].0 < hi && lo < places[*at].1;
                 let expected: Vec<usize> = (0..places.len()).filter(overlaps).collect();
                 let to = places.partition_point(|x| x.0 < hi);
                 assert_eq!(ends.after(lo, to).collect::<Vec<_>>(), expected);
-                let mut near: Vec<usize> = blocks.near(lo, hi).filter(overlaps).collect();
+                let mut near: Vec<usize> = blocks.near(7, lo, hi).filter(overlaps).collect();
                 near.sort_unstable();
                 assert_eq!(near, expected);
             }
