@@ -869,11 +869,12 @@ pub fn shared_values(model: &Model, seed: Seed) -> Vec<Option<String>> {
         let best = &mut commonest[grouping as usize];
         *best = (*best).max(Some((*count, Reverse((kind, slot)))));
     }
-    let name = |(table, best): (&Grouping, Option<(u32, Reverse<(Kind, u32)>)>)| {
-        let (kind, slot) = best?.1.0;
+    let all = groups.all.iter().zip(commonest);
+    all.map(|(table, best)| {
+        let (_, Reverse((kind, slot))) = best?;
         shared_name(model, table, kind, slot as usize)
-    };
-    groups.all.iter().zip(commonest).map(name).collect()
+    })
+    .collect()
 }
 
 /// What the lines of a grouping share, by the name of this slot of a kind.
