@@ -25,9 +25,11 @@ use read::{Decimal, Table, Unit};
 use tell::{Finding, Numbering, Shape};
 use totals::{Block, Totals};
 
-/// For the groups of a whole table everything is worked out anew, each time from so many cells at
-/// most. Of a large table fewer groups are tried.
-const WORK: u64 = 1_500_000_000;
+/// Every row of one day deleted: for that everything is worked out anew. That is done so many times
+/// that about so many cells are looked at, but at least a few times. A try of one choice of columns
+/// costs as much as so many cells of each row.
+const WORK: u64 = 1_000_000_000;
+const CHOICE: u64 = 3;
 const LEAST_TRIED: u64 = 4;
 
 /// What nor found in some rows of a table.
@@ -231,22 +233,26 @@ fn groupings(found: &Analysis, unread: &Unread, done: &dyn Fn(u32), seed: Seed) 
     let keys = (grid.keys.ids.iter().copied(), grid.keys.examples.len());
     let of_steps = groups(steps.0, steps.1);
     let of_keys = groups(keys.0, keys.1);
-    let cells = (table.rows.len() * table.columns.len()) as u64;
-    let most = (WORK / (cells * u64::from(found.view.tries()).max(1) * 40).max(1)) as usize;
-    let most = most.clamp(LEAST_TRIED as usize, TRIED);
+    // A try goes through every cell, and through every row some times for each choice of columns.
+    let choices = found.view.tries(grid.keys.columns.len());
+    let once = table.rows.len() as u64 * (table.columns.len() as u64 + CHOICE * choices);
+    let most = (WORK / once.max(1)).clamp(LEAST_TRIED, TRIED as u64) as usize;
     let mut out = Vec::new();
-    for (by, word, all, start) in [
-        (words.step_name.clone(), words.step.clone(), of_steps, 70),
-        (words.key.clone(), words.key.clone(), of_keys, 85),
+    for (is_steps, by, word, all, start) in [
+        (true, words.step_name.clone(), words.step.clone(), of_steps, 70),
+        (false, words.key.clone(), words.key.clone(), of_keys, 85),
     ] {
-        let tries = all.len().min(most);
+        // Nothing has to be worked out for keys.
+        let tries = all.len().min(if is_steps { most } else { TRIED });
         let mut tried = Vec::new();
         for at in 0..tries {
             let gone = &all[at * all.len() / tries];
             let rows: Vec<u32> = gone.iter().map(|&at| found.view.rows[at as usize]).collect();
             tried.push(Tried {
                 lines: rows.iter().map(|&row| table.rows[row as usize].first - 1).collect(),
-                noticed: is_noticed(found, grid, unread, &rows, seed),
+                // Without a single row a key has no first and no last, so nobody can say that it is
+                // missing.
+                noticed: is_steps && is_noticed(found, grid, unread, &rows, seed),
             });
             done(start + (15 * at / tries) as u32);
         }

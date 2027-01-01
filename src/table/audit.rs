@@ -310,7 +310,7 @@ impl<'f, 't, 'a> Loss<'f, 't, 'a> {
             && grid.is_steady
             && is_share(equal, grid.gaps - 1, grid::steady_share(grid.steps.unit))
             && grid.base > 5
-            && grid::are_few(grid.forced + 1, grid.base - 1)
+            && grid::are_few(grid.weak + 1, grid.base - 1)
     }
 
     /// The same for a file with one row per step: the step would be one that nobody has.

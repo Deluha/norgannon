@@ -203,6 +203,9 @@ fn a_promise_about_a_row_is_kept() {
         grids += u64::from(look(&file).is_some_and(|sheet| sheet.shape.grid.is_some()));
         if !broken.is_empty() {
             bad += broken.len();
+            if count == 1 {
+                println!("{file}");
+            }
             eprintln!("table {seed}: {} broken, such as {}", broken.len(), broken[0]);
         }
     }

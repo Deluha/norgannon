@@ -238,11 +238,12 @@ impl<'t, 'a> View<'t, 'a> {
         })
     }
 
-    /// How many choices of keys and steps are tried, about.
-    pub fn tries(&self) -> u32 {
-        let keys = self.roles.iter().filter(|role| role.is_key).count().min(COLUMNS) as u32;
-        let steps = self.roles.iter().filter(|role| role.is_step).count().min(2 * COLUMNS) as u32;
-        (keys * (keys + 1) / 2) * steps
+    /// How many choices of so many key columns and a step are tried, about.
+    pub fn tries(&self, width: usize) -> u64 {
+        let keys = self.roles.iter().filter(|role| role.is_key).count().min(COLUMNS) as u64;
+        let steps = self.roles.iter().filter(|role| role.is_step).count().min(2 * COLUMNS) as u64;
+        // With two columns, each was tried alone before.
+        steps * if width == 1 { keys } else { keys * (keys + 1) / 2 }
     }
 
     /// The best grid, if there is one.
@@ -420,6 +421,8 @@ pub struct Grid {
     pub is_forced: Vec<bool>,
     pub base: u64,
     pub forced: u64,
+    /// Steps that only the rhythm demands. If they are too many, none of them is expected.
+    pub weak: u64,
     /// The usual distance between steps, how many distances are equal to it, and how many there are.
     pub size: i64,
     pub equal: u64,
@@ -538,19 +541,44 @@ fn rhythm(steps: &[i64]) -> (i64, u64, u64) {
     most.map_or((1, 0, 0), |(count, size)| (size, count, gaps.len() as u64))
 }
 
+/// How many different pairs there are. Most choices of columns fail here, so it must be quick.
+fn count_pairs<'p>(
+    pairs: impl Iterator<Item = (&'p u32, &'p u32)>,
+    keys: usize,
+    steps: usize,
+) -> u64 {
+    // One bit for each possible pair, unless that would take much more room than the pairs.
+    if keys.saturating_mul(steps) <= 1 << 26 {
+        let mut seen = vec![0u64; keys * steps / 64 + 1];
+        let mut count = 0;
+        for (&key, &step) in pairs {
+            let at = key as usize * steps + step as usize;
+            let bit = 1 << (at % 64);
+            count += u64::from(seen[at / 64] & bit == 0);
+            seen[at / 64] |= bit;
+        }
+        return count;
+    }
+    let mut all: Vec<u64> = pairs.map(|(&key, &step)| cell(key, step)).collect();
+    all.sort_unstable();
+    all.dedup();
+    all.len() as u64
+}
+
 /// Tries one choice of key and step columns. `slack` is added to every count that must be large
 /// enough, to find out what might pass with one row less.
 fn fit(keys: &Keys, steps: &Steps, slack: u64) -> Option<Grid> {
     let all = keys.ids.len() as u64;
-    let pairs = keys.ids.iter().zip(&steps.ids).filter(|(_, step)| **step != NONE);
-    let mut cells: Vec<u64> = pairs.map(|(&key, &step)| cell(key, step)).collect();
-    cells.sort_unstable();
-    let copies: Vec<u32> = cells.chunk_by(|a, b| a == b).map(|run| run.len() as u32).collect();
-    cells.dedup();
-    let one_row = is_share(cells.len() as u64 + slack, all, 995);
+    let pairs = || keys.ids.iter().zip(&steps.ids).filter(|(_, step)| **step != NONE);
+    let different = count_pairs(pairs(), keys.examples.len(), steps.values.len());
+    let one_row = is_share(different + slack, all, 995);
     if !one_row && (steps.unit == Unit::Whole || slack > 0) {
         return None;
     }
+    let mut cells: Vec<u64> = pairs().map(|(&key, &step)| cell(key, step)).collect();
+    cells.sort_unstable();
+    let copies: Vec<u32> = cells.chunk_by(|a, b| a == b).map(|run| run.len() as u32).collect();
+    cells.dedup();
 
     let mut of_key = vec![Key::default(); keys.examples.len()];
     let mut from = 0;
@@ -597,6 +625,7 @@ fn fit(keys: &Keys, steps: &Steps, slack: u64) -> Option<Grid> {
         base: is_base.iter().filter(|is| **is).count() as u64,
         is_base,
         forced: 0,
+        weak: 0,
         size: 1,
         equal: 0,
         gaps: 0,
@@ -666,6 +695,7 @@ fn row_by_row(keys: &Keys, steps: &Steps, slack: u64) -> Option<Grid> {
         is_forced: vec![false; n],
         base: n as u64,
         forced: 0,
+        weak: 0,
         size: 1,
         equal: 0,
         gaps: 0,
@@ -724,6 +754,7 @@ impl Grid {
                 }
             }
         }
+        self.weak = forced.len() as u64;
         if self.steps.is_calendar && are_few(forced.len() as u64, self.base) {
             self.forced = forced.len() as u64;
             forced.into_iter().for_each(|at| self.is_forced[at] = true);

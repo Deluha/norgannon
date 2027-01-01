@@ -7,6 +7,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
+use core::cmp::Reverse;
 
 use crate::hash::of_bytes;
 use crate::learn;
@@ -541,7 +542,7 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
         let mut of_step: BTreeMap<i64, u64> = BTreeMap::new();
         self.grid.holes.iter().for_each(|hole| *of_step.entry(hole.1).or_default() += 1);
         let (step, most) =
-            of_step.into_iter().max_by_key(|&(step, count)| (count, i64::MAX - step))?;
+            of_step.into_iter().max_by_key(|&(step, count)| (count, Reverse(step)))?;
         let is_many = most >= 3 && 4 * most >= self.grid.regular;
         let step = string(&self.step(step));
         is_many.then(|| {
@@ -610,7 +611,7 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
         let parts: Vec<String> = match numbers {
             Some(mut numbers) => {
                 numbers.sort_unstable();
-                let runs = numbers.chunk_by(|a, b| a + 1 == *b);
+                let runs = numbers.chunk_by(|a, b| a.checked_add(1) == Some(*b));
                 runs.map(|run| match run {
                     [one] => one.to_string(),
                     [one, two] => format!("{one}, {two}"),
