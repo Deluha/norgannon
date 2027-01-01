@@ -298,13 +298,8 @@ impl<'m> Rhythms<'m> {
             tempos: Vec::new(),
             repeated: Vec::new(),
         };
-        rhythms.counter = rhythms.find_counter(kinds);
-        if let Some(Counter { slot, .. }) = rhythms.counter {
-            let mut all: Vec<i64> =
-                rhythms.shared(kinds, slot).iter().map(|beat| beat.value).collect();
-            all.order();
-            let twice = all.chunk_by(|a, b| a == b).filter(|same| same.len() > 1);
-            rhythms.repeated = twice.map(|same| same[0]).collect();
+        if let Some((counter, repeated)) = rhythms.find_counter(kinds) {
+            (rhythms.counter, rhythms.repeated) = (Some(counter), repeated);
         }
         rhythms
     }
@@ -346,7 +341,8 @@ impl<'m> Rhythms<'m> {
             && (before.all(says_nothing) || after.all(says_nothing))
     }
 
-    fn find_counter(&self, kinds: &Kinds) -> Option<Counter> {
+    /// The counter, and the numbers that come more than once.
+    fn find_counter(&self, kinds: &Kinds) -> Option<(Counter, Vec<i64>)> {
         let lines = u64::from(kinds.lines());
         (0..SHARED_NUMBERS).find_map(|slot| {
             let is_common = |has: u64, lines: u64| 100 * has >= SHARED_BY_PERCENT * lines;
@@ -360,10 +356,15 @@ impl<'m> Rhythms<'m> {
                 Tempo::find(Family::Number(0), &stream, self.files)?;
             // Numbers that come again and again count something else. A count may begin anew a few
             // times.
-            let mut different: Vec<i64> = stream.iter().map(|beat| beat.value).collect();
-            different.order();
-            different.dedup();
-            let different = different.len() as u64;
+            let mut numbers: Vec<i64> = stream.iter().map(|beat| beat.value).collect();
+            numbers.order();
+            let (mut different, mut repeated) = (0, Vec::new());
+            for same in numbers.chunk_by(|a, b| a == b) {
+                different += 1;
+                if same.len() > 1 {
+                    repeated.push(same[0]);
+                }
+            }
             let is_back = |&one: &i64| one.signum() != step.signum();
             let back = steps(&stream, self.files).filter(is_back).count() as u64;
             let runs_on = |different: u64, back: u64, has: u64| {
@@ -376,7 +377,7 @@ impl<'m> Rhythms<'m> {
             let is_firm = is_common(has.saturating_sub(1), lines.saturating_sub(1))
                 && runs_on(different.saturating_sub(1), back + 1, has.saturating_sub(1))
                 && odds(regular.saturating_sub(2), total - regular + 1).reaches(ODDS);
-            is_steady.then_some(Counter { slot, step, is_firm })
+            is_steady.then_some((Counter { slot, step, is_firm }, repeated))
         })
     }
 
@@ -945,9 +946,8 @@ impl<'m> Rhythms<'m> {
         }
         let last = model.kinds.lines();
         let numbers = |from: u32, to: u32| {
-            let lines =
-                (from..=to.min(last)).filter(move |&line| line > 0 && !is_gone(gone, line - 1));
-            lines.filter_map(move |line| self.number_at(&model.kinds, line - 1, slot))
+            let lines = (from.max(1) - 1..to.min(last)).filter(move |&line| !is_gone(gone, line));
+            lines.filter_map(move |line| self.number_at(&model.kinds, line, slot))
         };
         let mut before = None;
         let mut absent = Vec::new();

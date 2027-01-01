@@ -507,6 +507,11 @@ fn root(parent: &mut [u32], mut at: u32) -> u32 {
     at
 }
 
+fn tidy(list: &mut Vec<usize>) {
+    list.order();
+    list.dedup();
+}
+
 impl Grouping {
     /// The whole file as one group.
     fn whole(kinds: &Kinds, files: &Files, seed: Seed) -> Grouping {
@@ -685,10 +690,8 @@ impl Grouping {
             threes.extend((at.saturating_sub(2)..=at).filter(|&from| from + 1 < end));
         }
         let counts = &mut self.counts;
-        for list in [&mut twos, &mut threes] {
-            list.order();
-            list.dedup();
-        }
+        tidy(&mut twos);
+        tidy(&mut threes);
         for at in twos.drain(..) {
             counts.add_pair([kind(old, at), kind(old, at + 1)], -1, undo);
         }
@@ -737,10 +740,8 @@ impl Grouping {
             threes.push(last);
             threes.extend(before(last));
         }
-        for list in [&mut twos, &mut threes] {
-            list.order();
-            list.dedup();
-        }
+        tidy(&mut twos);
+        tidy(&mut threes);
         for at in twos {
             if let Some(next) = after(at) {
                 counts.add_pair([kind(new, at), kind(new, next)], 1, undo);
