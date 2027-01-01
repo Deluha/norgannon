@@ -8,6 +8,7 @@ use alloc::vec::Vec;
 use crate::groups::ANY;
 use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds};
+use crate::rules::places::Ends;
 use crate::rules::{Gap, Ghost, Line, Model, Rule, turn};
 use crate::settings::{MOST_GUARDS, MOST_REPORTS, NAMES};
 
@@ -55,29 +56,17 @@ type Alike = (u32, u128, Option<u32>);
 /// Sorted by their place.
 struct Marks {
     sorted: Vec<Mark>,
-    /// For each `BLOCK` of them, the furthest end in it, and in it and all before it.
-    ends: Vec<(u32, u32)>,
+    ends: Ends,
 }
-
-const BLOCK: usize = 64;
 
 impl Marks {
     fn new(sorted: Vec<Mark>) -> Marks {
-        let mut furthest = 0;
-        let ends = sorted.chunks(BLOCK).map(|block| {
-            let end = block.iter().map(|mark| mark.hi).max().unwrap_or(0);
-            furthest = end.max(furthest);
-            (end, furthest)
-        });
-        Marks { ends: ends.collect(), sorted }
+        Marks { ends: Ends::new(sorted.iter().map(|mark| mark.hi).collect()), sorted }
     }
 
     fn overlapping(&self, lo: u32, hi: u32) -> impl Iterator<Item = &Mark> {
         let end = self.sorted.partition_point(|mark| mark.lo < hi);
-        let first = self.ends.partition_point(|&(_, furthest)| furthest <= lo);
-        let blocks = self.sorted[..end].chunks(BLOCK).zip(&self.ends).skip(first);
-        let near = blocks.filter(move |(_, (end, _))| *end > lo).flat_map(|(block, _)| block);
-        near.filter(move |mark| mark.hi > lo)
+        self.ends.after(lo, end).map(|at| &self.sorted[at])
     }
 }
 
