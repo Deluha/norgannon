@@ -84,8 +84,9 @@ pub fn promises(
     let mut ghosts: Vec<Ghost> = Vec::new();
     for of_line in guards.chunk_by(|a, b| a.line == b.line) {
         let line = of_line[0].line;
-        // Without a line that a slot needs, the kinds would be others.
-        if model.kinds.needed[line as usize] {
+        // Without a line that a slot needs, the kinds would be others. And nobody has listened to all
+        // that a crowded one has to say.
+        if model.kinds.needed[line as usize] || model.groups.is_crowded(&model.kinds, line) {
             continue;
         }
         let may = |guard: &&Guard| {

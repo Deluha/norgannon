@@ -12,6 +12,7 @@ use crate::hash::{Map, Seed};
 use crate::recount::Evidence;
 use crate::rules::neighbours::Neighbours;
 use crate::rules::{Account, Ghost, Label, Model, Placed, Rule, Shelf, is_same_line, settle};
+use crate::settings::MOST_GROUPS;
 
 /// Groups tried in each grouping.
 pub const TRIED: usize = 200;
@@ -71,7 +72,12 @@ fn is_noticed(
     is_ignored: &impl Fn(&Ghost) -> bool,
     seed: Seed,
 ) -> bool {
-    if !model.kinds.stay_without(gone) {
+    // The lines are taken out of every group in which they stand.
+    let places: usize = gone.iter().map(|&line| model.groups.places(line).len()).sum();
+    if places > MOST_GROUPS * gone.len()
+        || gone.iter().any(|&line| model.groups.is_crowded(&model.kinds, line))
+        || !model.kinds.stay_without(gone)
+    {
         return false;
     }
     // The groups that lose lines.
