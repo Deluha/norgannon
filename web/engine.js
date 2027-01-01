@@ -42,19 +42,18 @@ function engine(port) {
     return left;
   }
 
-  async function start({ start: file, code, size, name, lines, gone }) {
-    let made;
+  function start({ start: file, code, size, name, lines, gone }) {
     try {
       if (size) {
         code = unpack(new Uint8Array(code), size).buffer;
         tell('unpacked', { code });
       }
       const progress = (percent) => tell('progress', { percent });
-      made = await WebAssembly.instantiate(code, { env: { progress } });
+      // Not WebAssembly.instantiate: in a worker of WebKit its promise was never kept, once in 80 times.
+      nor = new WebAssembly.Instance(new WebAssembly.Module(code), { env: { progress } }).exports;
     } catch (error) {
       return tell('without', { error: String(error) });
     }
-    nor = made.instance.exports;
     let bytes = new Uint8Array(file);
     if (gone) bytes = cut(bytes, gone);
     const called = new TextEncoder().encode(name);
@@ -75,9 +74,9 @@ function engine(port) {
     return { line, first, last, sort, text: text.slice(0, TOO_LONG), cut: Math.max(text.length - TOO_LONG, 0) };
   };
 
-  port.onmessage = async ({ data }) => {
+  port.onmessage = ({ data }) => {
     try {
-      if (data.start) await start(data);
+      if (data.start) start(data);
       else if (data.rows) tell('rows', { id: data.id, rows: data.rows.map(row) });
       else tell('why', { id: data.id, why: ask(3, data.why) });
     } catch (error) {

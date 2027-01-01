@@ -19,4 +19,4 @@ jobs:
       - if: always()
         run: node web/debug.mjs
       - if: always()
-        run: ONLY=removing node web/file.mjs firefox | grep -v "^ok"
+        run: ONLY=removingMore,removingLogs,removingTables node web/file.mjs firefox | grep -v "^ok"

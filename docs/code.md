@@ -219,6 +219,16 @@ Targets, on four ordinary cores:
 | 50 MB, where the page stops at first | 6 s | 30 s |
 | 1,000,000 lines, about 92 MB | 10 s and 500 MB of memory | not accepted |
 
+Measured on 1 January 2027, on a quiet machine with four cores. The engine of the page ran in Node, as in `web/same.mjs`:
+
+| Input | Command | Page |
+|---|---|---|
+| 2,000 lines, 91 KB | under 0.1 s | 0.1 s for the engine. In the browsers of CI 0.3 to 0.5 s from the choice of the file to the whole audit |
+| 50 MB, 1,097,000 short lines of made-up jobs | 9.7 s, 1.6 GB | 29.7 s, 2.2 GB |
+| 50 MB, 470,000 lines: the PostgreSQL log of the scoreboard, over and over | 12.5 s, 1.3 GB | 35.0 s, 1.6 GB |
+
+**So the 50 MB targets are not met yet:** the command misses 6 s, and the page is on the edge of 30 s. Session 9 is to reach them. Memory is the other limit of the page: it has 4 GB, and one made-up log of 50 MB, with 1,179,000 lines and three lines for each job, needed more. Less memory in the engine would help both.
+
 The prototype takes 21 s and 1.5 GB for a million lines on one thread, using the standard hash maps and one string per value. Store slots in one flat array and values as positions in the file, and both numbers fall. Start with one thread. Add threads only if session 9 measures a missed target, and then only for steps whose results can be merged in file order.
 
 Gate CI on a count of rules evaluated, not on seconds: when the lines double, the count may grow at most 2.2 times.
