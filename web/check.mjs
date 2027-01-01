@@ -380,6 +380,21 @@ async function test(name, browser, folder) {
       check('arrow keys and Enter work at once, as the page says', (await see(page)).words === REMOVED.empty(), (await see(page)).words);
       await page.context().close();
 
+      // Who scrolls away, goes to another window and comes back finds the record where it was.
+      page = await open(still);
+      await onRow(page, 6);
+      await page.keyboard.press('ArrowDown');
+      const scrolled = await page.evaluate(() => {
+        const record_ = document.querySelector('#record');
+        record_.scrollTop = 3000;
+        const row = document.activeElement;
+        window.dispatchEvent(new Event('blur'));
+        row.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+        return [record_.scrollTop, document.hasFocus()];
+      });
+      check('a window that comes back to the front scrolls nothing', scrolled[0] === 3000, scrolled.join());
+      await page.context().close();
+
       // Keys while a line writes itself in.
       page = await open();
       await onRow(page, 6);

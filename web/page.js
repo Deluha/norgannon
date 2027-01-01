@@ -502,9 +502,15 @@ document.addEventListener('keydown', (event) => {
   else if (event.key.toLowerCase() === 'g') nextMissing();
   else if (event.key === 'Escape' && !busy) view.leave();
 });
+// A browser says again what has the focus when its window comes back to the front. That is nobody's
+// choice, and the record must stay where it was scrolled to.
+let left = null;
+addEventListener('blur', (event) => { if (event.target === window) left = document.activeElement; });
 // Coming in with the Tab key is like pointing.
 list.addEventListener('focusin', (event) => {
-  if (busy || isMoved || !event.target.matches(':focus-visible')) return;
+  const isBack = event.target === left;
+  left = null;
+  if (isBack || busy || isMoved || !event.target.matches(':focus-visible')) return;
   view.preview(event.target.closest('li'));
   reveal([event.target.closest('li')]);
 });
