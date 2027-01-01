@@ -80,9 +80,10 @@ pub const STOPPED: i64 = 5;
 pub const CLEAR_STEPS: i64 = 6;
 /// A clock that stood still more often than this has a habit of it.
 pub const STOPS: usize = 2;
-/// A line with more slots than this has more numbers than anybody can listen to in each of its groups.
-/// Then they are heard in the whole file only. It must not depend on anything that the loss of a line
-/// can change, or else a promise made before the loss is broken after it.
+/// Nobody can listen to very many numbers in each group of a line. So only so many slots at the
+/// beginning of a line are heard in groups, and the others in the whole file only. This must not
+/// depend on anything that the loss of a line can change, or else a promise made before the loss is
+/// broken after it.
 pub const HEARD_SLOTS: usize = 24;
 /// A line with so many slots, times the groups in which it stands, has more numbers than anybody can
 /// ask about in time. nor promises nothing for it.

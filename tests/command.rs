@@ -211,6 +211,61 @@ fn suggested_commands() {
     assert!(out.contains("\nMore on one of these: ... | nor --why "), "{out}");
 }
 
+/// Typed in again as it is printed, such a name would be another one.
+#[cfg(unix)]
+#[test]
+fn no_command_for_a_name_that_cannot_be_typed() {
+    let dir = folder("no_command_for_a_name");
+    dir.put("e\x1b[31m.log", jobs(60, &[122]).join("\n") + "\n");
+    let (_, out, _) = dir.nor(&["e\x1b[31m.log"]);
+    assert!(out.contains("\nMore on one of these: nor FILE --why "), "{out}");
+}
+
+/// Every line has a number, and the packets have one more of their own. The line before the gap would
+/// have the next number after that of the last packet, but another line has it already.
+#[test]
+fn a_missing_line_gets_the_number_that_is_absent() {
+    let dir = folder("a_missing_line_gets_the_number");
+    let (mut lines, mut packet) = (Vec::new(), 500);
+    for n in 1..=230 {
+        if n % 9 == 8 {
+            lines.push(format!("#{n} cache ok"));
+        } else {
+            lines.push(format!("#{n} packet #{packet} received"));
+            packet += 1;
+        }
+    }
+    let gone = lines.remove(107);
+    assert_eq!(lines[106], "#107 cache ok");
+    dir.put("app.log", lines.join("\n") + "\n");
+    let (exit, out, _) = dir.nor(&["app.log"]);
+    assert_eq!(exit, 1, "{out}");
+    assert!(out.contains(&format!("\n     ?  {gone}\n")), "{gone}\n{out}");
+}
+
+/// More numbers than are listened to in each group: the first ones still are.
+#[test]
+fn a_wide_line_is_still_heard_in_its_group() {
+    let dir = folder("a_wide_line");
+    let (mut lines, mut next) = (Vec::new(), [0; 6]);
+    for n in 0..300usize {
+        let job = (n * n + n / 7) % 6;
+        next[job] += 1;
+        let sizes: Vec<String> =
+            (0..26).map(|at| ((n + 3) * (at + 11) * 7919 % 97).to_string()).collect();
+        let block = 10_000 * (job + 1) + next[job];
+        lines.push(format!("job {} block {block} sizes {}", 5000 + 37 * job, sizes.join(" ")));
+        if n % 3 == 0 {
+            lines.push("all quiet".to_string());
+        }
+    }
+    lines.remove(200);
+    dir.put("app.log", lines.join("\n") + "\n");
+    let (exit, out, _) = dir.nor(&["app.log"]);
+    assert_eq!(exit, 1, "{out}");
+    assert!(out.contains("Missing: 1 line\n"), "{out}");
+}
+
 #[test]
 fn an_audit_never_fails() {
     let dir = folder("an_audit_never_fails");

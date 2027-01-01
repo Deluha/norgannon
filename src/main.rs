@@ -231,7 +231,9 @@ fn colour(asked: &Color) -> bool {
 fn again(path: Option<&String>, lines: bool) -> String {
     let lines = if lines { " --lines" } else { "" };
     match path {
-        Some(path) => format!("nor {}{lines}", shell_word(&printable(path.as_bytes()))),
+        // Typed in again, an escaped character would be another name.
+        Some(path) if printable(path.as_bytes()) != *path => format!("nor FILE{lines}"),
+        Some(path) => format!("nor {}{lines}", shell_word(path)),
         None => format!("... | nor{lines}"),
     }
 }

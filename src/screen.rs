@@ -360,7 +360,7 @@ fn reports(found: &Findings, look: &Look, room: usize) -> Vec<Row> {
         for (at, report) in of_label.iter().enumerate() {
             // The others need a row each, and three for what stands around them.
             // And two more if those with another label are still to come.
-            let others = (count - shown - 1).min(BRIEF);
+            let others = (count - shown - 1).min(BRIEF + 1);
             let has_later = label == Label::Missing && is_any_unusual;
             let later = if has_later { 5 } else { 3 };
             let others = if others > 0 { others + later } else { 0 };
@@ -472,6 +472,16 @@ pub fn why(found: &Findings, code: &str, look: &Look) -> Option<String> {
                 // `Missing: 0 lines` above a list would be odd.
                 let listed = lines_of(listed as u64);
                 title = format!("Counted with a long gap in the numbers: {listed}");
+            } else {
+                // A silence is no line at all.
+                let lines = reports.iter().filter(|report| report.silent.is_none());
+                let elsewhere: u64 = lines
+                    .map(|report| (report.absent.len() as u64).saturating_sub(report.count))
+                    .sum();
+                if elsewhere > 0 {
+                    let elsewhere = lines_of(elsewhere);
+                    title += &format!(", and {elsewhere} counted with a long gap in the numbers");
+                }
             }
             rows.extend([Row::default(), Row::of(title)]);
         }

@@ -283,7 +283,8 @@ impl Words {
 pub struct Clue {
     pub gap: Gap,
     pub in_silence: bool,
-    pub counted: Option<(usize, Option<i64>)>,
+    /// What the rule itself counts, and the number that runs through all lines.
+    pub counted: [Option<(usize, Option<i64>)>; 2],
 }
 
 impl Clue {
@@ -294,13 +295,16 @@ impl Clue {
             // Between this line and the ends of the gap other lines are missing.
             (gap.left, gap.right) = (None, None);
         }
-        let counted = match (ghost.rule.family, ghost.numbers) {
+        let own = match (ghost.rule.family, ghost.numbers) {
             (Family::Number(slot), Some(numbers)) => Some((slot as usize, Some(numbers.first))),
-            _ => rhythms.counted_between(model, gap.lo, gap.hi, gone).map(|(slot, counted)| {
-                let number = if let Counted::One(number) = counted { Some(number) } else { None };
-                (slot, number)
-            }),
+            _ => None,
         };
+        let of_all = rhythms.counted_between(model, gap.lo, gap.hi, gone).map(|(slot, counted)| {
+            let number = if let Counted::One(number) = counted { Some(number) } else { None };
+            (slot, number)
+        });
+        // If both speak of the same slot, the rule has the last word: it knows which of several it is.
+        let counted = [own, of_all.filter(|all| own.is_none_or(|own| own.0 != all.0))];
         Clue { gap, in_silence: is_rhythm && ghost.nth > 1, counted }
     }
 }

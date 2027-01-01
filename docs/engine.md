@@ -264,7 +264,7 @@ A number that is due may be standing somewhere else. It is not missing if it is 
 - It is no key. Another counter that passes the same numbers would seem to belong to the same groups.
 - It is no such number if the same ones come again and again: at least 90% must differ, or the count falls back at most once in 100 lines.
 - No single kind may then use that number as a sequence of its own. A kind that comes in bursts would miss every number that other kinds used in between.
-- Every other rule may ask it. If exactly one number is absent where a line is missing, that is its number.
+- Every other rule may ask it. If exactly one number is absent where a line is missing, that is its number. This holds too if the rule that misses the line counts something else, such as packets.
 - Each absent number is one line. A report that names a line takes one of them, and those left over are printed alone.
 - If the numbers run on without a gap where a line is missing, print `{?}` for its number, and add to `Why`: `The line numbers have no gap here, so it was probably never written.` Nothing else in nor can tell a lost line from one that never was.
 
@@ -504,7 +504,7 @@ Counting numbers adds little here because these logs carry no running number. Wi
 | 64 | Rules that see one line. If there are more, nor promises nothing for it. Our logs reach 21 |
 | 3,000 | Reports that lie over one line, before nor promises nothing for it. Our logs reach 7 |
 | 128 | Reports over one line that each do something else to what the rules say about it. With more, nor promises nothing for it |
-| 24 | Slots of a line. With more, its numbers are heard in the whole file only, and not once more in each group |
+| 24 | Slots at the beginning of a line whose numbers are heard in each group. Those of the others are heard in the whole file only |
 | 128 | Slots of a line, times the groups in which it stands. With more, nor promises nothing for it. Our logs reach no more than 33 |
 | 32 | Groups in which the lines of a group stand on average, for that group to be tried. Our logs reach 4 |
 | 40 | Places searched on either side for a line that moved, not counting the line under test |

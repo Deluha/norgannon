@@ -379,10 +379,8 @@ impl<'m> Rhythms<'m> {
                 stream.extend(of_kind.iter().map(beat));
                 heard(kind, Family::Clock, &stream);
             }
-            if grouping > 0 && kinds.slots(of_kind[0].2).len() > HEARD_SLOTS {
-                continue;
-            }
-            for slot in 0..kinds.slots(of_kind[0].2).len() {
+            let slots = kinds.slots(of_kind[0].2).len();
+            for slot in 0..if grouping > 0 { slots.min(HEARD_SLOTS) } else { slots } {
                 // No kind has a number for itself that runs through all of them.
                 if self.counter.is_some_and(|counter| counter.slot == slot) {
                     continue;
