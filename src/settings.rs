@@ -34,11 +34,52 @@ pub const PRICE: u32 = 20;
 pub const LOW_PRICE: u32 = 5;
 /// ... and so many in all: unusual.
 pub const LEAST_GUARDS: u32 = 20;
+/// Rules that look at one side only need so many guards for each ghost after the first.
+pub const PRICE_AGAIN: u32 = 60;
+/// Lines placed into one gap, at most.
+pub const PLACED: usize = 5;
 /// Places searched on either side of a gap for a line that only moved.
 pub const MOVED: usize = 40;
+/// A rule that would have fewer guards to spare after a loss has them counted again without the line,
+/// ...
+pub const SPARE_GUARDS: u32 = 8;
+/// ... but not if it has more than this many. Then it promises nothing.
+pub const MOST_COUNTED_ANEW: u32 = 500;
 /// Lines in a group, on either side of a lost one, that may lose their guard with it.
 pub const KIN: usize = 2;
 /// So many different kinds may be named in one report.
 pub const NAMES: usize = 3;
 /// The least confidence for claiming a word, and the least share of the votes, in tenths.
 pub const SURE_TENTHS: u64 = 9;
+
+/// So many regular steps make a rhythm.
+pub const REGULAR_STEPS: u32 = 5;
+/// The usual step of the fastest clock listened to, in milliseconds.
+pub const FASTEST_CLOCK: i64 = 2000;
+/// A step of a clock may be off by a tenth, or by so many milliseconds.
+pub const CLOCK_SLACK: i64 = 1000;
+/// The longest silence, in steps, in which each missing line has its own report.
+pub const LONGEST_SILENCE: i64 = 50;
+/// A clock that comes back out of step after so many steps has stood still.
+pub const STOPPED: i64 = 5;
+/// A usual step is so many times as long as it may be off, or else a stop is taken for lost lines too
+/// often. Then every silence of `STOPPED` steps is a stop.
+pub const CLEAR_STEPS: i64 = 6;
+/// A clock that stood still more often than this has a habit of it.
+pub const STOPS: usize = 2;
+/// So many leading numbers are tried as one sequence through all kinds of line, ...
+pub const SHARED_NUMBERS: usize = 3;
+/// ... and so many of 100 lines must have it.
+pub const SHARED_BY_PERCENT: u64 = 90;
+/// Lines of a rhythm, on either side of a gap, where a number may stand out of order.
+pub const NEAR_BY: usize = 8;
+
+/// So many groups at most are examined for what the lines of a group know about each other.
+pub const SAMPLED_GROUPS: u32 = 256;
+/// Up to so many examples are kept and counted anew each time. Of more, only what most of them have
+/// in common is kept.
+pub const FEW_EXAMPLES: usize = 24;
+/// So many slots of a line are compared with those of another line.
+pub const TRIED_SLOTS: usize = 32;
+/// The widest place, in lines, for a line that nor promises to rebuild.
+pub const WIDEST: u32 = 50;

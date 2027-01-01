@@ -2,12 +2,13 @@
 //! missing, and one report for each missing line. docs/engine.md sections 5 to 9.
 
 pub mod neighbours;
+pub mod rhythm;
 
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
 
-use crate::groups::{END, Groups, NONE, START};
+use crate::groups::{ANY, END, Groups, NONE, START};
 use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds};
 use crate::settings::*;
@@ -24,9 +25,34 @@ pub enum Family {
     Between,
     /// The same, after one particular kind before `a`.
     BetweenAfterTwo,
+    /// The line nearly always comes directly after `a`.
+    After,
+    /// It nearly always comes directly before `b`.
+    Before,
+    /// It returns at a constant interval.
+    Clock,
+    /// The number in this slot moves by a constant step.
+    Number(u32),
 }
 
-/// A habit: this family, in this grouping, expects a line of kind `expects` beside `beside`.
+impl Family {
+    /// Rules that know both neighbours of a gap.
+    pub fn is_between(self) -> bool {
+        matches!(self, Family::Between | Family::BetweenAfterTwo)
+    }
+
+    /// Rules that know one of them.
+    pub fn is_one_sided(self) -> bool {
+        matches!(self, Family::After | Family::Before)
+    }
+
+    pub fn is_rhythm(self) -> bool {
+        matches!(self, Family::Clock | Family::Number(_))
+    }
+}
+
+/// A habit: this family, in this grouping, expects a line of kind `expects` beside `beside`. That is
+/// NONE for a rhythm, and `expects` is ANY for a number that runs through all kinds of line.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct Rule {
     pub family: Family,
@@ -40,6 +66,10 @@ pub struct Rule {
 pub struct Fraction(pub u64, pub u64);
 
 impl Fraction {
+    pub fn reaches(self, least: u64) -> bool {
+        self.compare(Fraction(least, 1)).is_ge()
+    }
+
     pub fn compare(self, other: Fraction) -> Ordering {
         let product = |a: u64, b: u64| u128::from(a) * u128::from(b);
         product(self.0, other.1).cmp(&product(other.0, self.1))
@@ -63,6 +93,16 @@ pub struct Gap {
     pub hi: u32,
 }
 
+/// The numbers that are absent, in one slot. More than one only in a long gap.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Numbers {
+    pub slot: u32,
+    pub first: i64,
+    pub last: i64,
+    /// How many lines are missing.
+    pub lines: u32,
+}
+
 /// A line that should be there and is not. Or, for a line that is there, what would be said if it
 /// were gone.
 #[derive(Clone, Copy, Debug)]
@@ -77,6 +117,14 @@ pub struct Ghost {
     pub share: Fraction,
     /// Quite different kinds that may be missing in its place, or NONE.
     pub others: [Kind; NAMES - 1],
+    /// 1 for the first line missing from a gap, 2 for the second, and so on.
+    pub nth: u32,
+    pub numbers: Option<Numbers>,
+    /// The usual step of a rhythm.
+    pub step: i64,
+    /// More likely a program that stopped, or a count that began anew, than lines that were lost. It
+    /// is only ever unusual, and does not count against its rule.
+    pub is_stop: bool,
     /// How often such a line stood there, and that plus how often none did.
     pub held: u32,
     pub of: u32,
@@ -92,13 +140,20 @@ impl Ghost {
         self.share.is_sure()
     }
 
+    /// Does it stand for many lines at once?
+    pub fn is_long(&self) -> bool {
+        self.numbers.is_some_and(|numbers| numbers.lines > 1)
+    }
+
     pub fn others(&self) -> impl Iterator<Item = Kind> {
         self.others.into_iter().take_while(|&kind| kind != NONE)
     }
 
     /// Would a reader recognise a line of this kind?
     pub fn names(&self, kind: Kind, kinds: &Kinds) -> bool {
-        self.kind() == kind
+        // A rule that knows only a number guards only lines that have it.
+        self.kind() == ANY
+            || self.kind() == kind
             || self.others().any(|other| other == kind)
             || !self.is_clear() && are_sisters(kinds, self.kind(), kind)
     }
@@ -112,16 +167,16 @@ impl Ghost {
         self.gap.grouping == other.gap.grouping && self.gap.group != other.gap.group
     }
 
-    fn is_same_gap(&self, other: &Ghost) -> bool {
+    pub fn is_same_gap(&self, other: &Ghost) -> bool {
         let gap =
             |ghost: &Ghost| (ghost.gap.grouping, ghost.gap.group, ghost.gap.left, ghost.gap.right);
         gap(self) == gap(other)
     }
 
     /// Something that decides every tie.
-    pub fn place(&self) -> (u32, u32, Kind, u32, u32, Family) {
+    pub fn place(&self) -> (u32, u32, Kind, u32, u32, u32, Family) {
         let Gap { lo, hi, grouping, group, .. } = self.gap;
-        (lo, hi, self.kind(), grouping, group, self.rule.family)
+        (lo, hi, self.kind(), grouping, group, self.nth, self.rule.family)
     }
 }
 
@@ -144,14 +199,29 @@ pub struct Account {
     pub firm: u32,
     /// Gaps that it complains about now.
     pub ghosts: u32,
+    /// Gaps at the edge of the file that it may complain about after a loss.
+    pub nearly: u32,
+    /// Gaps that another rule sees now, but only just.
+    pub close: u32,
+}
+
+/// The guards that so many ghosts of a rule cost. One side is weaker evidence, so it pays more.
+pub fn price(family: Family, ghosts: u32) -> u64 {
+    let (ghosts, each) = (u64::from(ghosts), u64::from(PRICE));
+    match ghosts.checked_sub(1) {
+        Some(more) if family.is_one_sided() => each + more * u64::from(PRICE_AGAIN),
+        _ => ghosts * each,
+    }
 }
 
 impl Account {
-    pub fn label(&self) -> Option<Label> {
-        let price = |each: u32| u64::from(self.ghosts) * u64::from(each);
-        if self.guards > 0 && u64::from(self.guards) >= price(PRICE) {
+    pub fn label(&self, family: Family) -> Option<Label> {
+        let (guards, price) = (u64::from(self.guards), price(family, self.ghosts));
+        if guards > 0 && guards >= price {
             Some(Label::Missing)
-        } else if self.guards >= LEAST_GUARDS && u64::from(self.guards) >= price(LOW_PRICE) {
+        } else if self.guards >= LEAST_GUARDS
+            && u64::from(PRICE) * guards >= u64::from(LOW_PRICE) * price
+        {
             Some(Label::Unusual)
         } else {
             None
@@ -160,81 +230,124 @@ impl Account {
 
     /// Would the rule still say missing with so many more ghosts, and after losing so many guards
     /// beside the line that is lost? If unsure, no.
-    pub fn affords(&self, more_ghosts: u32, fewer_guards: u32) -> bool {
-        let ghosts = u64::from(self.ghosts) + u64::from(more_ghosts);
-        u64::from(self.firm) > ghosts * u64::from(PRICE) + u64::from(fewer_guards)
+    pub fn affords(&self, family: Family, more_ghosts: u32, fewer_guards: u32) -> bool {
+        let price =
+            price(family, (self.ghosts + self.nearly + self.close).saturating_add(more_ghosts));
+        u64::from(self.firm) > price + u64::from(fewer_guards)
     }
 
     /// If unsure, yes.
-    pub fn might_afford(&self) -> bool {
-        u64::from(self.guards) > (u64::from(self.ghosts) + 1) * u64::from(PRICE)
+    pub fn might_afford(&self, family: Family) -> bool {
+        u64::from(self.guards) >= price(family, self.ghosts + 1)
     }
 }
 
 pub type Accounts = Map<Rule, Account>;
 
-/// The lines that explain why nothing is missing in a gap.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Reason {
-    Nothing,
-    /// This line alone. Without it the gap would be a ghost.
-    Only(u32),
-    Several,
+/// The lines that explain why nothing is missing in a gap: the first few of them. Without any one of
+/// them the gap may be a ghost, because one line can be the reason why another looks like one.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
+pub struct Reasons {
+    lines: [u32; Reasons::MOST],
+    count: usize,
 }
 
-impl Reason {
-    fn and(self, line: u32) -> Reason {
-        match self {
-            Reason::Nothing => Reason::Only(line),
-            Reason::Only(known) if known == line => self,
-            _ => Reason::Several,
+impl Reasons {
+    const MOST: usize = 4;
+
+    fn and(mut self, line: u32) -> Reasons {
+        if self.count < Reasons::MOST && !self.lines().contains(&line) {
+            self.lines[self.count] = line;
+            self.count += 1;
         }
+        self
+    }
+
+    pub fn lines(&self) -> &[u32] {
+        &self.lines[..self.count]
     }
 }
 
-/// The line under test, which is still in the file but is read as if it were gone.
-type Mine = Option<u32>;
+/// The lines under test, sorted. They are still in the file but are read as if they were gone.
+pub type Gone<'g> = &'g [u32];
+
+pub fn is_gone(gone: Gone, line: u32) -> bool {
+    match gone {
+        [] => false,
+        [only] => *only == line,
+        _ => gone.binary_search(&line).is_ok(),
+    }
+}
 
 impl Model<'_> {
     /// Is there a simpler reason why no line of kind `t` stands in this gap, between an `a` and a
     /// `b`? `at` is the place of the gap in its group.
-    fn explain(&self, gap: &Gap, at: usize, ends: [Kind; 2], t: Kind, mine: Mine) -> Reason {
-        let reason = self.moved(gap, at, ends, t, mine);
+    ///
+    /// A rule that looks at one side only is judged on that side. The kind on the other is NONE.
+    /// `pairs` counts what follows what as it is without the line under test.
+    fn explain(
+        &self,
+        gap: &Gap,
+        at: usize,
+        ends: [Kind; 2],
+        t: Kind,
+        gone: Gone,
+        pairs: &impl Fn(Kind, Kind) -> u32,
+    ) -> Reasons {
+        let reasons = self.moved(gap, at, ends, t, gone, pairs);
         match gap.grouping {
-            _ if reason == Reason::Several => reason,
-            0 => self.next_in_its_job(gap, t, mine).fold(reason, Reason::and),
-            _ => self.variants(gap, t, mine).fold(reason, Reason::and),
+            0 => self.next_in_its_job(gap, ends, t, gone).fold(reasons, Reasons::and),
+            _ => self.variants(gap, t, gone).take(Reasons::MOST).fold(reasons, Reasons::and),
         }
     }
 
     /// The lines of kind `t` near the gap that stand where they do not belong: neither after an
     /// `a` nor before a `b`, and after something that they follow less than half as often as `a`.
-    fn moved(&self, gap: &Gap, at: usize, [a, b]: [Kind; 2], t: Kind, mine: Mine) -> Reason {
+    fn moved(
+        &self,
+        gap: &Gap,
+        at: usize,
+        [a, b]: [Kind; 2],
+        t: Kind,
+        gone: Gone,
+        pairs: &impl Fn(Kind, Kind) -> u32,
+    ) -> Reasons {
         let table = &self.groups.all[gap.grouping as usize];
         let group = table.lines(&table.groups[gap.group as usize]);
-        // The line under test stands at `at`. It is not one of the places to search.
-        let end = (at + usize::from(mine.is_some()) + MOVED).min(group.len());
-        let kind_at = |i: usize| Some(group[i]).filter(|&x| Some(x) != mine);
-        let kind_at = |i: usize| kind_at(i).map(|line| self.kinds.of(line));
+        let stays = |&line: &u32| !is_gone(gone, line);
+        let kind_of = |line: &u32| self.kinds.of(*line);
         let is_astray = |&i: &usize| {
-            let previous = (0..i).rev().find_map(kind_at).unwrap_or(START);
-            let next = (i + 1..group.len()).find_map(kind_at).unwrap_or(END);
-            let is_rarer = 2 * u64::from(table.pairs(previous, t)) < u64::from(table.pairs(a, t));
-            previous != a && next != b && is_rarer
+            let previous = group[..i].iter().rev().find(|line| stays(line)).map_or(START, kind_of);
+            let next = group[i + 1..].iter().find(|line| stays(line)).map_or(END, kind_of);
+            let is_rarer = |x: u32, y: u32| 2 * u64::from(x) < u64::from(y);
+            match a {
+                NONE => next != b && is_rarer(pairs(t, next), pairs(t, b)),
+                _ => previous != a && next != b && is_rarer(pairs(previous, t), pairs(a, t)),
+            }
         };
-        let all = (at.saturating_sub(MOVED)..end).filter(|&i| kind_at(i) == Some(t));
-        all.filter(is_astray).map(|i| group[i]).take(2).fold(Reason::Nothing, Reason::and)
+        // The lines under test are not among the places to search.
+        let before = (0..at).rev().filter(|&i| stays(&group[i])).take(MOVED);
+        let after = (at..group.len()).filter(|&i| stays(&group[i])).take(MOVED);
+        let all = before.chain(after).filter(|&i| kind_of(&group[i]) == t);
+        let astray = all.filter(is_astray).map(|i| group[i]).take(Reasons::MOST);
+        astray.fold(Reasons::default(), Reasons::and)
     }
 
     /// In the whole file the lines of several jobs mix. The missing line may simply be the next one
     /// in a job of the line before the gap, or the one before in a job of the line after it.
-    fn next_in_its_job(&self, gap: &Gap, t: Kind, mine: Mine) -> impl Iterator<Item = u32> {
+    fn next_in_its_job<'g>(
+        &'g self,
+        gap: &Gap,
+        [a, b]: [Kind; 2],
+        t: Kind,
+        gone: Gone<'g>,
+    ) -> impl Iterator<Item = u32> + 'g {
         let beside = move |line: u32, forward: bool| {
             self.groups.places(line).iter().filter_map(move |place| {
                 let table = &self.groups.all[place.grouping as usize];
                 let group = table.lines(&table.groups[place.group as usize]);
                 let (earlier, later) = group.split_at(place.at as usize);
-                let is_other = |other: &&u32| Some(**other) != mine;
+                let is_other = |other: &&u32| !is_gone(gone, **other);
                 let next = match forward {
                     true => later[1..].iter().find(is_other),
                     false => earlier.iter().rev().find(is_other),
@@ -242,13 +355,20 @@ impl Model<'_> {
                 next.copied().filter(|&next| self.kinds.of(next) == t)
             })
         };
-        let after = gap.left.into_iter().flat_map(move |line| beside(line, true));
-        after.chain(gap.right.into_iter().flat_map(move |line| beside(line, false)))
+        let left = gap.left.filter(|_| a != NONE).into_iter();
+        let right = gap.right.filter(|_| b != NONE).into_iter();
+        let after = left.flat_map(move |line| beside(line, true));
+        after.chain(right.flat_map(move |line| beside(line, false)))
     }
 
     /// Lines in the gap that have the same key and differ from `t` in one word. Their kind may be
     /// too rare to belong to any group.
-    fn variants(&self, gap: &Gap, t: Kind, mine: Mine) -> impl Iterator<Item = u32> {
+    fn variants<'g>(
+        &'g self,
+        gap: &Gap,
+        t: Kind,
+        gone: Gone<'g>,
+    ) -> impl Iterator<Item = u32> + 'g {
         let key = self.groups.all[gap.grouping as usize].groups[gap.group as usize].key;
         let holders = match self.kinds.sisters(t) {
             [] => &[],
@@ -259,7 +379,7 @@ impl Model<'_> {
         let from = holders.partition_point(|&line| line < lo);
         let inside = holders[from..].iter().copied().take_while(move |&line| line + 1 < hi);
         inside.filter(move |&line| {
-            Some(line) != mine && are_sisters(&self.kinds, t, self.kinds.of(line))
+            !is_gone(gone, line) && are_sisters(&self.kinds, t, self.kinds.of(line))
         })
     }
 }
@@ -284,13 +404,19 @@ fn stretches<'g>(ghosts: impl Iterator<Item = &'g Ghost>) -> Vec<u32> {
 /// groupings see sisters in places that overlap, or kinds that one of the two reports offers both.
 /// The clearest vote stays, then the rule that knows more, then the better odds. Says which ghosts
 /// stay.
+///
+/// Only the rules that look at both neighbours are settled among themselves. But one that offers
+/// several kinds gives way to any other rule that is sure of one of them: a counter that misses the
+/// number of a job knows better which of its lines is gone.
 pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     let mut keep = vec![true; ghosts.len()];
     if ghosts.len() < 2 {
         return keep;
     }
     let knows = |x: &Ghost| (x.gap.grouping > 0, x.rule.family == Family::BetweenAfterTwo);
-    let mut order: Vec<usize> = (0..ghosts.len()).collect();
+    let is_between = |&at: &usize| ghosts[at].rule.family.is_between() && ghosts[at].nth == 1;
+    drop_neighbours(ghosts, &mut keep, seed);
+    let mut order: Vec<usize> = (0..ghosts.len()).filter(is_between).collect();
     order.sort_by(|&x, &y| {
         let (x, y) = (&ghosts[x], &ghosts[y]);
         let vote = y.share.compare(x.share).then_with(|| knows(y).cmp(&knows(x)));
@@ -301,6 +427,13 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     // The ghosts that stay, by their kind, and by the other kinds that they offer.
     let mut leading: Map<(Kind, u32), Vec<usize>> = seed.map();
     let mut offering: Map<(Kind, u32), Vec<usize>> = seed.map();
+    let mut sure: Map<(Kind, u32), Vec<usize>> = seed.map();
+    for at in (0..ghosts.len()).filter(|at| !is_between(at)) {
+        let ghost = &ghosts[at];
+        if ghost.nth == 1 && ghost.is_clear() {
+            sure.entry((ghost.kind(), stretch[at])).or_default().push(at);
+        }
+    }
     for at in order {
         let (ghost, stretch) = (&ghosts[at], stretch[at]);
         let place = Gap { lo: 0, hi: 0, ..ghost.gap };
@@ -314,7 +447,11 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
         let is_beaten = in_gap.get(&place).is_some_and(|&kind| kind != ghost.kind())
             || sisters.any(|&kind| any(&leading, kind, &|other| !ghost.has_another_key(other)))
             || ghost.others().any(|kind| any(&leading, kind, &is_foreign))
-            || any(&offering, ghost.kind(), &is_foreign);
+            || any(&offering, ghost.kind(), &is_foreign)
+            || ghost.others[0] != NONE
+                && core::iter::once(ghost.kind())
+                    .chain(ghost.others())
+                    .any(|kind| any(&sure, kind, &|other| !ghost.has_another_key(other)));
         keep[at] = !is_beaten;
         if !is_beaten {
             in_gap.insert(place, ghost.kind());
@@ -327,11 +464,47 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     keep
 }
 
-/// Which of two ghosts of the same line is reported: one that is sure of its every fixed word, then
-/// the one with the better odds. It comes first.
+/// In a group, `T` may be expected directly after `a`, and also after the line that follows `a`. That
+/// is one missing line. A rule that looks at one side gives way to a better one in the gap beside it.
+fn drop_neighbours(ghosts: &[Ghost], keep: &mut [bool], seed: Seed) {
+    let is_near =
+        |ghost: &Ghost| ghost.gap.grouping > 0 && ghost.nth == 1 && !ghost.rule.family.is_rhythm();
+    let mut beside: Map<(u32, u32, Kind, u32, bool), Vec<usize>> = seed.map();
+    let ends = |ghost: &Ghost| [(ghost.gap.left, false), (ghost.gap.right, true)];
+    let key = |ghost: &Ghost, line: u32, is_right: bool| {
+        (ghost.gap.grouping, ghost.gap.group, ghost.kind(), line, is_right)
+    };
+    for (at, ghost) in ghosts.iter().enumerate().filter(|(_, ghost)| is_near(ghost)) {
+        for (line, is_right) in ends(ghost) {
+            if let Some(line) = line {
+                beside.entry(key(ghost, line, is_right)).or_default().push(at);
+            }
+        }
+    }
+    for (at, ghost) in ghosts.iter().enumerate() {
+        if !is_near(ghost) || !ghost.rule.family.is_one_sided() {
+            continue;
+        }
+        // The gap that ends where this one begins, and the other way round.
+        let others = ends(ghost)
+            .into_iter()
+            .filter_map(|(line, is_right)| beside.get(&key(ghost, line?, !is_right)));
+        keep[at] = !others.flatten().map(|&other| &ghosts[other]).any(|other| {
+            other.rule.family.is_between()
+                || other.rule.family != ghost.rule.family && other.odds.compare(ghost.odds).is_gt()
+        });
+    }
+}
+
+/// Which of two ghosts of the same line is reported. One that stands for many lines comes first, and
+/// last one that knows a number only. Between them one that is sure of its every fixed word, then the
+/// one with the better odds.
 pub fn who_speaks(x: &Ghost, y: &Ghost) -> Ordering {
-    let clear = y.is_clear().cmp(&x.is_clear());
-    clear.then_with(|| y.odds.compare(x.odds)).then_with(|| x.place().cmp(&y.place()))
+    let is_many = |ghost: &Ghost| ghost.is_long() && ghost.kind() != ANY;
+    let order = is_many(y).cmp(&is_many(x));
+    let order = order.then_with(|| (x.kind() == ANY).cmp(&(y.kind() == ANY)));
+    let order = order.then_with(|| y.is_clear().cmp(&x.is_clear()));
+    order.then_with(|| y.odds.compare(x.odds)).then_with(|| x.place().cmp(&y.place()))
 }
 
 /// Ghosts that stand for one missing line. The first is reported whole: narrowing its place to the
@@ -343,37 +516,109 @@ pub struct Line {
 impl Line {
     /// Can this ghost stand for the same line? It must agree with every other one: a report on a
     /// whole day at one address must not swallow the lines that two sessions of that day lack.
+    ///
+    /// One exception. In the whole file, a rule about the line before the gap and a rule about the line
+    /// after it may name two different places, because other jobs write in between. Each of them says
+    /// the same as a rule that knows the job and rests on the same line.
     pub fn accepts(&self, ghost: &Ghost) -> bool {
-        self.ghosts.iter().all(|other| is_same_line(ghost, other))
+        self.ghosts.iter().any(|job| is_tied(ghost, job))
+            || self.ghosts.iter().all(|other| is_same_line(ghost, other))
+    }
+}
+
+/// Does a rule of the whole file say the same as one that knows the job, because both rest on the
+/// same line?
+pub fn is_tied(ghost: &Ghost, job: &Ghost) -> bool {
+    let knows_job = job.gap.grouping > 0 && !job.rule.family.is_rhythm();
+    if ghost.gap.grouping != 0 || !knows_job || !is_same_line(ghost, job) {
+        return false;
+    }
+    let is_same = |x: Option<u32>, y: Option<u32>| x.is_some() && x == y;
+    let left = is_same(ghost.gap.left, job.gap.left);
+    let right = is_same(ghost.gap.right, job.gap.right);
+    match ghost.rule.family {
+        Family::After => left,
+        Family::Before => right,
+        Family::Between | Family::BetweenAfterTwo => left || right,
+        _ => false,
+    }
+}
+
+impl Line {
+    /// Might it take in this ghost if the others were shared out in another way? The numbers that
+    /// are absent go to the lines with room for one, and one more changes who gets which.
+    pub fn may_accept(&self, ghost: &Ghost) -> bool {
+        if ghost.kind() != ANY {
+            return self.accepts(ghost);
+        }
+        let mut named = self.ghosts.iter().filter(|other| other.kind() != ANY).peekable();
+        match named.peek() {
+            Some(_) => named.all(|other| is_same_line(ghost, other)),
+            None => self.accepts(ghost),
+        }
     }
 }
 
 /// Ghosts of one kind in places that overlap are one missing line, unless one rule or one grouping
-/// tells them apart.
+/// tells them apart. A number that is absent belongs to a line that another rule names there, if
+/// that line has none yet.
 pub fn merge(ghosts: &[Ghost], seed: Seed) -> Vec<Line> {
     let mut ghosts: Vec<&Ghost> = ghosts.iter().collect();
-    ghosts.sort_by(|x, y| who_speaks(x, y));
+    // Those that know a group come before those that only know the whole file.
+    let is_last = |ghost: &Ghost| (ghost.kind() == ANY, !ghost.is_long(), ghost.gap.grouping == 0);
+    ghosts.sort_by(|x, y| is_last(x).cmp(&is_last(y)).then_with(|| who_speaks(x, y)));
     let stretch = stretches(ghosts.iter().copied());
     let mut lines: Vec<Line> = Vec::new();
     let mut of_kind: Map<(Kind, u32), Vec<usize>> = seed.map();
     for (ghost, stretch) in ghosts.into_iter().zip(stretch) {
-        let known = of_kind.entry((ghost.kind(), stretch)).or_default();
-        match known.iter().find(|&&at| lines[at].accepts(ghost)) {
+        let same = [(ghost.kind(), stretch), (ANY, stretch)].map(|key| of_kind.get(&key));
+        // Under ANY stand all lines of the stretch.
+        let known = if ghost.kind() == ANY { same[1] } else { same[0] };
+        let mut known = known.into_iter().flatten().filter(|&&at| lines[at].accepts(ghost));
+        // A number goes to the line that has the least room for another.
+        let found = match ghost.kind() {
+            ANY => known.min_by_key(|&&at| (lines[at].ghosts[0].gap.hi, at)),
+            _ => known.next(),
+        };
+        match found {
             Some(&at) => lines[at].ghosts.push(*ghost),
             None => {
-                known.push(lines.len());
+                of_kind.entry((ANY, stretch)).or_default().push(lines.len());
+                if ghost.kind() != ANY {
+                    of_kind.entry((ghost.kind(), stretch)).or_default().push(lines.len());
+                }
                 lines.push(Line { ghosts: Vec::from([*ghost]) });
             }
         }
     }
+    lines.iter_mut().for_each(|line| line.ghosts.sort_by(who_speaks));
     lines
 }
 
 pub fn is_same_line(x: &Ghost, y: &Ghost) -> bool {
-    let place = |ghost: &Ghost| (ghost.gap.left, ghost.gap.right);
-    let is_apart =
-        x.gap.grouping == y.gap.grouping && (x.gap.group != y.gap.group || place(x) != place(y));
-    x.kind() == y.kind() && x.overlaps(y) && !is_apart
+    let knows_kind = x.kind() != ANY && y.kind() != ANY;
+    if !x.overlaps(y) || knows_kind && x.kind() != y.kind() || x.has_another_key(y) {
+        return false;
+    }
+    if !knows_kind && (x.is_long() || y.is_long()) {
+        return false;
+    }
+    if x.rule == y.rule {
+        return x.is_same_gap(y) && x.nth == y.nth;
+    }
+    // Two rules in one group that look at different gaps, unless one follows a rhythm: its gap lies
+    // between two beats.
+    x.gap.grouping != y.gap.grouping
+        || x.is_same_gap(y)
+        || x.rule.family.is_rhythm()
+        || y.rule.family.is_rhythm()
+}
+
+/// A line placed into a gap in which another was placed first. It counts only if all the rules that
+/// led to it may speak.
+pub struct Placed {
+    pub ghost: Ghost,
+    pub via: Vec<Rule>,
 }
 
 /// What nor has to say about the file as it is.
@@ -382,20 +627,41 @@ pub struct Verdict {
     pub unusual: Vec<Ghost>,
 }
 
-/// Counts the ghosts of every rule, and keeps those of the rules that may speak.
-pub fn hear(raw: &[Ghost], accounts: &mut Accounts, kinds: &Kinds, seed: Seed) -> Verdict {
-    for ghost in raw {
+/// Counts the ghosts of every rule, and keeps those of the rules that may speak. A gap in a rhythm
+/// is one ghost, however many lines are missing from it.
+pub fn hear(
+    raw: &[Ghost],
+    placed: &[Placed],
+    accounts: &mut Accounts,
+    kinds: &Kinds,
+    seed: Seed,
+) -> Verdict {
+    for ghost in raw.iter().filter(|ghost| ghost.nth == 1 && !ghost.is_stop) {
         accounts.entry(ghost.rule).or_default().ghosts += 1;
     }
-    let with = |label: Label| {
-        let speaks = |ghost: &&Ghost| accounts[&ghost.rule].label() == Some(label);
-        raw.iter().filter(speaks).copied().collect::<Vec<Ghost>>()
+    let label = |accounts: &Accounts, rule: &Rule| accounts.get(rule)?.label(rule.family);
+    let speaks = |accounts: &Accounts, one: &Placed| {
+        let mut rules = one.via.iter().chain([&one.ghost.rule]);
+        rules.all(|rule| label(accounts, rule) == Some(Label::Missing))
+    };
+    // A rule is first judged by what it says by itself.
+    let placed: Vec<&Placed> = placed.iter().filter(|one| speaks(accounts, one)).collect();
+    for one in &placed {
+        accounts.entry(one.ghost.rule).or_default().ghosts += 1;
+    }
+    let placed = placed.into_iter().filter(|one| speaks(accounts, one)).map(|one| one.ghost);
+
+    let with = |wanted: Label| {
+        let speaks = |ghost: &&Ghost| label(accounts, &ghost.rule) == Some(wanted);
+        let raw = raw.iter().filter(|ghost| !ghost.is_stop);
+        raw.filter(speaks).copied().collect::<Vec<Ghost>>()
     };
     let settled = |ghosts: Vec<Ghost>| {
         let mut keep = settle(&ghosts, kinds, seed).into_iter();
         ghosts.into_iter().filter(|_| keep.next() == Some(true)).collect::<Vec<Ghost>>()
     };
-    let missing = settled(with(Label::Missing));
+    let mut missing = settled(with(Label::Missing));
+    missing.extend(placed);
     let mut unusual = with(Label::Unusual);
     let shelf = Shelf::new(missing.iter().map(|ghost| (*ghost, 0)));
     unusual.retain(|ghost| {
@@ -403,7 +669,25 @@ pub fn hear(raw: &[Ghost], accounts: &mut Accounts, kinds: &Kinds, seed: Seed) -
             .overlapping(ghost.gap.lo, ghost.gap.hi)
             .any(|(x, _)| is_same_line(x, ghost) || x.is_same_gap(ghost))
     });
-    Verdict { missing, unusual: settled(unusual) }
+    let mut unusual = settled(unusual);
+    unusual.extend(stops(raw, accounts, seed));
+    Verdict { missing, unusual }
+}
+
+/// The long silences of clocks that stood still once or twice, and the jumps of numbers that began
+/// anew. More often than that it is a habit.
+fn stops(raw: &[Ghost], accounts: &Accounts, seed: Seed) -> Vec<Ghost> {
+    let mut often: Map<Rule, usize> = seed.map();
+    for ghost in raw.iter().filter(|ghost| ghost.is_stop) {
+        *often.entry(ghost.rule).or_default() += 1;
+    }
+    let is_rare = |ghost: &&Ghost| {
+        let account = accounts.get(&ghost.rule).filter(|account| account.guards >= LEAST_GUARDS);
+        ghost.is_stop
+            && often[&ghost.rule] <= STOPS
+            && account.is_some_and(|account| account.label(ghost.rule.family).is_some())
+    };
+    raw.iter().filter(is_rare).copied().collect()
 }
 
 /// Ghosts sorted by their place, to find quickly those that overlap another. Each comes with the

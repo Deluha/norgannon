@@ -5,6 +5,8 @@ mod board;
 mod corpus;
 mod engine;
 mod fakes;
+#[cfg(test)]
+mod laws;
 mod measure;
 mod trial;
 
@@ -21,7 +23,7 @@ cargo score [FILE...]          200 real deletions in each file, and what nor pro
 cargo score --every [FILE...]  delete every line in turn, and several at once, and write
                                the result into score/results.txt
 cargo score --check            measure again all that needs no download, and compare it
-                               with score/results.txt
+                               with score/results.txt. Every limit in there must hold
 cargo score --fetch            download the files that may not be committed
 cargo score --line FILE:N      delete one line and explain what came of it
 
@@ -230,13 +232,30 @@ fn check() -> Result<bool, String> {
     }
     println!("{same} rows measured again are as score/results.txt says.");
     println!("Not measured again, because they need a download: the rows made from LogHub.");
-    for problem in &problems {
-        println!("DIFFERS  {problem}");
+    let (verdict, passes) = verdict(&problems, &board.not_held(&expected()));
+    print!("{verdict}");
+    Ok(passes)
+}
+
+/// What `--check` says at its end, and whether it passes. The limits are judged by the committed
+/// counts, so those of LogHub are judged as well.
+fn verdict(problems: &[String], not_held: &[String]) -> (String, bool) {
+    let mut out = String::new();
+    for problem in problems {
+        out += &format!("DIFFERS  {problem}\n");
     }
     if !problems.is_empty() {
-        println!("If the change is meant, run cargo score --every and commit score/results.txt.");
+        out += "If the change is meant, run cargo score --every and commit score/results.txt.\n";
     }
-    Ok(problems.is_empty())
+    for limit in not_held {
+        out += &format!("FAILS    {limit}\n");
+    }
+    match not_held.len() {
+        0 => out += "Every limit holds.\n",
+        1 => out += "1 limit does not hold in score/results.txt.\n",
+        n => out += &format!("{n} limits do not hold in score/results.txt.\n"),
+    }
+    (out, problems.is_empty() && not_held.is_empty())
 }
 
 /// `cargo score --line FILE:N`. A file with several logs in it takes the name of one of them, as
@@ -265,4 +284,22 @@ fn one_sample(name: &str) -> Result<Sample, String> {
     let mut samples = (row.samples)()?;
     let at = if samples.len() == 1 { Some(0) } else { samples.iter().position(|s| s.name == name) };
     at.map(|at| samples.swap_remove(at)).ok_or_else(|| format!("{name}: no such log"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_check_fails_for_a_difference_and_for_a_limit() {
+        let some = |text: &str| vec![text.to_string()];
+        assert_eq!(verdict(&[], &[]), ("Every limit holds.\n".into(), true));
+        let (text, passes) = verdict(&[], &some("Placebo, worst log: too much"));
+        assert!(
+            !passes && text.contains("FAILS    Placebo, worst log: too much\n1 limit"),
+            "{text}"
+        );
+        let (text, passes) = verdict(&some("git: noticed was 1, is 2"), &[]);
+        assert!(!passes && text.contains("DIFFERS  git: noticed was 1, is 2\n"), "{text}");
+    }
 }

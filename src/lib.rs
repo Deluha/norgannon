@@ -13,11 +13,14 @@ mod groups;
 mod hash;
 mod kinds;
 mod learn;
+mod rebuild;
+mod recount;
 mod report;
 mod rules;
 mod settings;
 mod text;
 mod time;
+mod whole;
 mod words;
 
 use alloc::string::String;

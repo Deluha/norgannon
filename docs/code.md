@@ -16,8 +16,10 @@ src/time.rs             finding and reading timestamps
 src/kinds.rs            kinds of line
 src/groups.rs           keys and groups
 src/rules/mod.rs        what every rule shares: who may speak, "is it really missing?", one report per line
-src/rules/{neighbours,clock,number}.rs
-src/audit.rs            the promise for each line, and for whole groups
+src/rules/neighbours.rs what belongs between two lines, or beside one
+src/rules/rhythm.rs     clocks, and numbers that count
+src/audit.rs            the promise for each line
+src/whole.rs            the promise for whole groups
 src/rebuild.rs          filling in the words of a missing line
 src/like.rs             comparing with good runs
 src/table.rs            CSV: reading, grids, totals, numbering gaps
@@ -178,7 +180,8 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 |---|---|---|
 | Unit tests beside the code | Words, timestamps, CSV splitting | always |
 | `tests/screens.rs` | Exact screen and JSON for each folder in `tests/cases/`, on all three systems | always |
-| `tests/laws.rs` | The laws below, on generated input | always |
+| `tests/laws.rs` | The laws below, on generated input, but for 1 and 5 | always |
+| `score/src/laws.rs` | Laws 1 and 5. They need the scorer's made-up logs, and its judge: a second one could be wrong unnoticed | always |
 | `cargo score` | How much nor finds, and whether its promises hold: [scoreboard.md](scoreboard.md) | after every engine change |
 | `web/same.mjs` | The page's engine gives byte-identical JSON to the command | CI, and before merging page work |
 | `web/check.mjs` | The page itself, in a real browser | CI, and before merging page work |
@@ -187,11 +190,11 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 
 **The laws**
 
-1. **A promise is kept.** For any file and any line marked rebuild or notice, nor reports that line when it is deleted and everything is learned again. The other way round is allowed: a line marked vanish may still be noticed. Test it on the made-up `small` logs of [scoreboard.md](scoreboard.md) section 5, every line of a few dozen in CI. The prototype still breaks about one promise in 1,000 there. So keep a list of the known seeds that fail, let the test accept only those, and shorten the list.
+1. **A promise is kept.** For any file and any line marked rebuild or notice, nor reports that line when it is deleted and everything is learned again. The other way round is allowed: a line marked vanish may still be noticed. Test it on the made-up `small` logs of [scoreboard.md](scoreboard.md) section 5, every line of 130 of them in CI. The prototype still breaks about one promise in 1,000 there. So the test keeps a list of the known logs in which promises break, and how many. It accepts exactly those: one more fails, and one that no longer breaks fails too, so that the list gets shorter. To write it anew, run `cargo test -p score laws` and copy what it prints.
 2. No input makes nor crash, hang or print a raw control character.
 3. The order in which equal things are stored never changes the output. `examine_with_seed` is there for this test only: the seed changes the order of every hash map.
 4. Our CSV reader agrees with the `csv` crate on where records start and end.
-5. A file and the same file with different fixed words (a consistent made-up vocabulary) get the same verdict on every line.
+5. A file and the same file with different fixed words (a consistent made-up vocabulary) get the same verdict on every line. An identifier with digits in it, such as a UUID, is a value and stays one. Tested on every log that needs no download, with a list of exceptions like that of law 1.
 
 ## 8. The page's engine
 
@@ -215,7 +218,7 @@ Everything is packed into one HTML file. The page's rules are in [page.md](page.
 
 - **test** on Linux, macOS and Windows: format (Linux only), `clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --locked`.
 - **library** on Linux: the library alone, built for `wasm32-unknown-unknown`, where there is no operating system it could call.
-- **score** on Linux: `cargo score --check`, which fails if the committed results no longer match.
+- **score** on Linux: `cargo score --check`, which fails if the committed results no longer match, or if a limit does not hold in them.
 - **deny**: licences, known vulnerabilities, and a ban on networking crates (`reqwest`, `hyper`, `ureq`, `curl`, `tokio`, `socket2`, `openssl-sys`). Building this tool took 4 min 35 s, so it runs only here.
 - **page**, from session 7: build and `check.mjs`, in Chromium, Firefox and WebKit. From session 8 also `same.mjs` and the ten ways out.
 

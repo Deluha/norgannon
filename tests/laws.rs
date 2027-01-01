@@ -1,5 +1,5 @@
-//! The laws of docs/code.md section 7, on made-up input. Laws 1 and 5 come in session 3, law 2 in
-//! session 4 and law 4 in session 6.
+//! The laws of docs/code.md section 7, on made-up input. Laws 1 and 5 need the scorer's judge and
+//! its logs, so they are in score/src/laws.rs. Law 2 comes in session 4 and law 4 in session 6.
 
 use std::fs;
 use std::path::PathBuf;

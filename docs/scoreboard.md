@@ -73,7 +73,7 @@ For a CSV, the row's key and date replace the place, and rebuilt means the key a
 
 The five LogHub files are OpenSSH, Spark, Hadoop, OpenStack and Linux, 2,000 lines each. Apache, HDFS and Zookeeper are also run and always shown. nor finds little or nothing in them, and hiding that would be dishonest.
 
-The limits sit a few points below the prototype in `research/engine`, to leave room for real timestamp reading and a clean rewrite. Raise them when the real engine passes them.
+The limits sit a few points below the prototype, to leave room for real timestamp reading and a clean rewrite. Raise them when the real engine passes them.
 
 ## 3. Commands
 
@@ -82,7 +82,8 @@ cargo score [FILE...]          promises and untouched reports, plus 200 real del
 cargo score --every [FILE...]  every line really deleted. Several minutes for all, so run files side by side.
                                Rewrites their rows in score/results.txt
 cargo score --check            recompute what is committed or generated, and compare it with score/results.txt.
-                               Used by CI. Skips every row made from LogHub
+                               Skips every row made from LogHub. Then every limit of section 2 must hold.
+                               Used by CI
 cargo score --fetch            download what may not be committed (section 5) into score/fetched
 cargo score --line FILE:N      one deletion explained: the line, the new reports, why each counted or not
 cargo score --cards FILE...    cards for judging real reports by hand (section 6). Not built yet: session 9
@@ -98,7 +99,7 @@ Never sample when quoting a number. Samples of 120 lines vary by about four poin
 
 Both tables have a column for *the cheat*, the Oracle of section 4: how often it notices what was deleted. For single lines it must read 100%. If the scorer turns down one of those answers, the command stops, because then no other figure can be trusted. For several lines at once it may be slightly less: where the same lines stand twice in a file, down to the last byte, nobody can say which ones went. In the tables, *false* counts false reports, *alone* is the share of noticed lines with nothing extra beside them, and *best* is the share that any engine could notice, where the generator knows it.
 
-A limit that is not met is printed as `FAILS` and does not yet stop CI. Session 3 changes that.
+A limit that is not met is printed as `FAILS`. `cargo score --check` names each of them and ends with exit code 1, and that stops CI. The limits are judged by the committed counts, so those about LogHub are judged as well, though CI cannot measure them again. A limit with nothing to judge does not hold either: an engine that promises nothing breaks no promise.
 
 ## 4. Testing the scorer itself
 
@@ -156,7 +157,7 @@ The fourteen left some rules untouched. More fakes catch those:
 | `noise` | Independent random lines. The right answer is silence |
 | `shuffled` | A real file with its line order destroyed. The times stay where they were |
 | `drift` | A habit that holds for half the file and then stops |
-| `renamed` | A real file with every word swapped for a made-up one of the same length. The times stay as they are |
+| `renamed` | A real file with every word swapped for a made-up one of the same length, in the same small and capital letters. The times stay as they are. A UUID, or anything else with a digit in it, is a value and no word: its letters are swapped one by one, and hexadecimal ones for hexadecimal ones, so that it stays what it is |
 
 **Recorded by us, and complete.** [`score/files/`](../score/files/) holds five logs that real programs wrote on our machine: PostgreSQL, Redis, a second Redis that copies it, PHP's web server and git. Nothing was deleted from them. So here, and nowhere else among the real logs, a report on the untouched file is known to be false. `record.sh`, beside them, records such logs anew.
 

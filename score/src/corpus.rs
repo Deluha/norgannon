@@ -8,6 +8,8 @@ mod random;
 mod small;
 
 use crate::trial::without_colour;
+#[cfg(test)]
+pub use change::renamed;
 use made::Numbers;
 pub use random::Random;
 use regex::Regex;
@@ -417,6 +419,6 @@ mod tests {
         ("noise", "a18aa97be5c5cd7a"),
         ("drift", "7e62381df3354d95"),
         ("shuffled-postgres", "19ddd6da0bb5239b"),
-        ("renamed-postgres", "995f7c0dadbd2e0e"),
+        ("renamed-postgres", "5f9c4b7f6b1ee98c"),
     ];
 }

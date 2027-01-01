@@ -2,7 +2,7 @@
 
 What was measured during planning, how to repeat it, and what nobody has tested. All of it comes from throwaway experiments, now in [`research/`](../research/), run in a four-core Linux container on 24 December 2026. None of it is product code.
 
-A number belongs here only if a script produced it. Later sessions replace these figures with their own.
+A number belongs here only if a script produced it. The figures of section 1 are the prototype's. Those of the real engine are in [`score/results.txt`](../score/results.txt), and section 1.1 has what session 3 measured beside them.
 
 Where a document says "first prototype", the figure comes from an earlier version that is not in the repository. It could not be measured again with the final one, or was not worth it.
 
@@ -55,7 +55,7 @@ Nine logs from one container are few, and all nine programs did made-up work. pi
 
 ### To repeat it
 
-In `research/engine`:
+The prototype was deleted in session 3, when the real engine had replaced it. `git checkout 0c7e78b -- research/engine` brings it back. Then, in that folder:
 
 ```
 ./fetch.sh                             downloads the LogHub samples. Research use only: never commit them
@@ -67,6 +67,17 @@ cargo build --release
 ```
 
 `counts` prints one row per file in seconds. `score` really deletes every line and takes up to two minutes for each file. The other commands are `audit`, `marks`, `broken`, `extra`, `groups`, `accidents`, `chunks`, `adds`, `visits`, `kinds` and `bench`. The comment at the top of `src/main.rs` says what each one does. `prep.py` also makes the numbered, renamed, random and heartbeat files.
+
+### 1.1 The real engine, session 3
+
+All the figures of the scoreboard are in [`score/results.txt`](../score/results.txt). Beside them, on 31 December 2026:
+
+| Question | Result |
+|---|---|
+| Were promises kept on small logs with seeds nobody had looked at? | All but 3 of about 41,900, on 520 logs of 111,934 lines (`cargo score --every small:500-539`). Whole groups there: none broken |
+| And on real logs that already lack lines? The logs of `score/files` and LogHub, cut to halves or thirds, with 1, 2, 5 or 10% of the lines taken out, or numbered and then thinned out | At first not: up to 78 of 456 promises broke in one file. After the corrections at the end of "The promise" in [engine.md](engine.md) section 6, none broke in the 13 worst of these files, with 200 to 450 deletions in each, and in 4 of them with every line deleted. Those files served to find the faults, so this flatters |
+| Does nor crash or contradict itself on hostile input? | One crash and four wrong counts in about 14,000 made-up files, now fixed. The same bytes with four different orders of storing. A larger test is due in session 4 |
+| One million made-up lines, 94 MB, one thread | 18 seconds and 1.3 GB, with or without `--audit --json`. Session 9 has to bring that to 10 seconds |
 
 ## 2. Comparing with good runs
 

@@ -2,11 +2,11 @@ auth.log  1,350 lines
 
 Missing: 2 lines
    882  2026-12-19 19:00:56.276 sshd[20979]: Accepted publickey for jonas from 10.4.3.44 port 31390
-     ?  sshd[{?}]: session opened for user jonas
-   886  2026-12-19 19:03:45.172 sshd[20979]: Disconnected from 10.4.3.44 port 31390
-        Why: 75 of 76 times, this one stands between lines like 882 and 886. [44wc]
+     ?  sshd[20979]: session opened for user jonas
+   883  2026-12-19 19:01:24.304 sshd[21973]: Failed password for root from 203.0.113.164 port 36752
+        Why: 75 of 76 lines like 882 are followed by this one. [44wc]
 
    460  2026-12-19 16:41:12.807 sshd[20573]: session opened for user deploy
    470  2026-12-19 16:44:11.101 sshd[20573]: Disconnected from 10.4.3.18 port 48747
-     ?  sshd[{?}]: session closed for user deploy
+     ?  sshd[20573]: session closed for user deploy
         Why: After lines like 460 and 470, this one came 66 times, and the group ended once. [d7h2]

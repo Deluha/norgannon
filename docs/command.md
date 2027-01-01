@@ -103,7 +103,7 @@ The audit counts *missing* only. `notice` is a promise that nor would say **miss
 
 ### 2.1 Something unusual
 
-The last part of the screen for a made-up service whose heartbeat stopped for three hours. The file is `beats_lost_3h`, written by `prep.py beats` in `research/engine`; only the date is added. Nothing is missing, so the exit code is 0:
+The last part of the screen for a made-up service whose heartbeat stopped for three hours. The file is `beats_lost_3h`, the `heartbeat-lost-3h` of the scoreboard, but made by an earlier script; only the date is added. Nothing is missing, so the exit code is 0:
 
 ```
 Nothing missing that nor can prove.
