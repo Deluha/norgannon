@@ -77,7 +77,7 @@ All the figures of the scoreboard are in [`score/results.txt`](../score/results.
 | Were promises kept on small logs with seeds nobody had looked at? | All but 3 of about 41,900, on 520 logs of 111,934 lines (`cargo score --every small:500-539`). Whole groups there: none broken |
 | And on real logs that already lack lines? The logs of `score/files` and LogHub, cut to halves or thirds, with 1, 2, 5 or 10% of the lines taken out, or numbered and then thinned out | At first not: up to 78 of 456 promises broke in one file. After the corrections at the end of "The promise" in [engine.md](engine.md) section 6, none broke in the 13 worst of these files, with 200 to 450 deletions in each, and in 4 of them with every line deleted. Those files served to find the faults, so this flatters |
 | Does nor crash or contradict itself on hostile input? | One crash and four wrong counts in about 14,000 made-up files, now fixed. The same bytes with four different orders of storing. Session 4 added law 2 to `tests/laws.rs`: hostile characters in every place, random bytes, and the slow shapes of engine.md section 13, each with a time limit. It found one more crash, where times run backwards inside a silence, now fixed |
-| One million made-up lines, 94 MB, one thread | 18 seconds and 1.3 GB, with or without `--audit --json`. Session 9 has to bring that to 10 seconds |
+| One million made-up lines, 94 MB, one thread | 18 seconds and 1.3 GB, with or without `--audit --json`. Since session 9 about 6 seconds and 353 MB: [code.md](code.md) section 6 |
 
 **Promises that are still broken, found in session 4.** About 1,800 made-up logs were searched for broken promises. These were there before session 4, and are not repaired:
 
@@ -132,7 +132,7 @@ In the example `sales.csv`, deleting every row of one day was noticed for 90 of 
 | Question | Answer |
 |---|---|
 | Does the page say the same as the command? | 741 answers about 107 files, real and hostile: none differs by a byte |
-| How large is it? | 257 KB compressed in all: 56.0 KB for the page and 199.5 KB for the engine |
+| How large is it? | In session 8 257 KB compressed in all: 56.0 KB for the page and 199.5 KB for the engine |
 | How long for 2,000 lines? | Missing lines and the whole audit together in 0.2 to 0.3 s in all three browsers, on the machines of CI |
 | How do the ten ways out fare? | All fail in Chromium 159, Firefox 155 and WebKit 26.6, and all work once the locks are open |
 | What gets out all the same? | In Chromium, a connection when the page tries to go elsewhere, and a whole request after `prerender`. In WebKit, a connection after `preconnect` and after a link to a new tab. In Firefox nothing was seen, but the hints did nothing there without locks either |
