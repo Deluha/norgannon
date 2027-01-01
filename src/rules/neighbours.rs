@@ -228,6 +228,9 @@ struct Saying {
     firm_twice: bool,
 }
 
+// So `Guard::kin` may be 0 for these rules.
+const _: () = assert!(2 * KIN < SPARE_GUARDS as usize);
+
 /// What several rules would say about one line.
 type Sayings = [Option<Saying>; 3];
 

@@ -135,7 +135,7 @@ impl Guards {
             place.is |= u32::from(inside) * bit(family, INSIDE);
             place.is |= u32::from(firm) * bit(family, FIRM);
         }
-        self.all.push(Packed { line, common, place: place | u32::from(holds) * HOLDS });
+        self.all.push(Packed { line, common, place: place | (u32::from(holds) * HOLDS) });
     }
 
     /// Adds the guard of a rhythm.
@@ -289,5 +289,74 @@ impl Guards {
     pub fn split(&mut self, line: u32) -> Vec<Packed> {
         let others = self.all.split_off(self.all.partition_point(|guard| guard.line < line));
         core::mem::replace(&mut self.all, others)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::groups::NONE;
+    use crate::hash::mix;
+
+    /// What is packed comes out as it was, and those about one line stay in order.
+    #[test]
+    fn packed_and_sorted() {
+        for (first, count) in [(0, 0), (0, 50), (50, 50), (300, 500), (500, 500)] {
+            let mut guards = Guards::new(Seed(5));
+            let mut expected = Vec::new();
+            for at in 0..count {
+                // The first ones come in order.
+                let line = 5 + if at < first { at / 3 } else { mix(at) % 90 } as u32;
+                let family =
+                    [Family::Before, Family::Clock, Family::BetweenAfterTwo, Family::After]
+                        [at as usize % 4];
+                let rule = Rule { family, grouping: 2, beside: 1, expects: at as Kind % 7 };
+                let side = |line: u32, is: u64| (mix(at + is) % 4 > 0).then_some(line);
+                let (left, right) = match family {
+                    Family::Clock => (Some(line - 3), Some(line + 2)),
+                    _ => (side(line - 1, 1000), side(line + 2, 2000)),
+                };
+                let gap = Gap {
+                    grouping: 2,
+                    group: at as u32,
+                    left,
+                    right,
+                    lo: left.map_or(1, |left| left + 1),
+                    hi: right.map_or(99, |right| right + 1) - u32::from(family == Family::Clock),
+                };
+                let ghost = Ghost {
+                    rule,
+                    gap,
+                    before: (family == Family::BetweenAfterTwo).then_some(line - 2),
+                    odds: Fraction(9 + at % 2, 1),
+                    share: Fraction(1, 1),
+                    others: [NONE; NAMES - 1],
+                    nth: 1,
+                    numbers: None,
+                    step: 0,
+                    is_stop: false,
+                    held: 3,
+                    of: 4,
+                };
+                let [holds, inside, firm] = [3, 5, 7].map(|n| mix(at).is_multiple_of(n));
+                let guard = Guard { line, ghost, holds, inside, firm, gaps: 1, kin: 2 };
+                if family == Family::Clock {
+                    guards.push(&guard);
+                } else {
+                    let common = guards.share(&ghost, 1, 2);
+                    guards.stand(gap, ghost.before);
+                    guards.add(line, common, [holds, inside, firm]);
+                }
+                expected.push(guard);
+            }
+            guards.sort();
+            expected.sort_by_key(|guard| guard.line);
+            let shown = |guard: &Guard| {
+                let Guard { line, ghost, holds, inside, firm, gaps, kin } = guard;
+                alloc::format!("{line} {ghost:?} {holds} {inside} {firm} {gaps} {kin}")
+            };
+            let found: Vec<_> = guards.iter().map(|guard| shown(&guards.open(guard))).collect();
+            assert_eq!(found, expected.iter().map(shown).collect::<Vec<_>>());
+        }
     }
 }
