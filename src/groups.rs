@@ -250,19 +250,25 @@ impl Places<'_> {
     pub fn iter(self) -> Self {
         self
     }
+
+    /// The grouping and the key of each place.
+    pub fn keys(self) -> impl Iterator<Item = (u32, Value)> {
+        self.left.iter().map(move |&number| {
+            let (grouping, group) = self.groups.group(number);
+            (grouping, self.groups.all[grouping as usize].groups[group as usize].key)
+        })
+    }
 }
 
 impl Iterator for Places<'_> {
     type Item = Place;
 
     fn next(&mut self) -> Option<Place> {
-        let Groups { all, first_group, .. } = self.groups;
-        let number = *self.left.split_off_first()?;
-        let grouping = first_group.partition_point(|&first| first <= number) - 1;
-        let (table, group) = (&all[grouping], number - first_group[grouping]);
+        let (grouping, group) = self.groups.group(*self.left.split_off_first()?);
+        let table = &self.groups.all[grouping as usize];
         let lines = table.lines(&table.groups[group as usize]);
         let at = lines.partition_point(|&line| line < self.line) as u32;
-        Some(Place { grouping: grouping as u32, group, at })
+        Some(Place { grouping, group, at })
     }
 }
 
@@ -312,6 +318,12 @@ impl Groups {
     /// answer, so it may only keep nor from promising, never from listening.
     pub fn is_crowded(&self, kinds: &Kinds, line: u32) -> bool {
         self.places(line).len() * kinds.slots(line).len() > MOST_NUMBERS
+    }
+
+    /// The grouping of the group with this number, and its place there.
+    fn group(&self, number: u32) -> (u32, u32) {
+        let grouping = self.first_group.partition_point(|&first| first <= number) - 1;
+        (grouping as u32, number - self.first_group[grouping])
     }
 
     /// Where a line stands in each grouping but the whole file.

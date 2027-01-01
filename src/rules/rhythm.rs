@@ -7,7 +7,7 @@ use core::cell::{Cell, OnceCell};
 use super::guards::Guards;
 use super::neighbours::Guard;
 use super::{Family, Fraction, Gap, Ghost, Gone, Model, Numbers, Rule, is_gone};
-use crate::groups::{ANY, Files, NONE, Place, gather};
+use crate::groups::{ANY, Files, NONE, gather};
 use crate::kinds::{Kind, Kinds, Part, Value};
 use crate::settings::*;
 use crate::sort::Sort;
@@ -766,6 +766,7 @@ impl<'m> Rhythms<'m> {
         // their own, because after a real loss they are not there. In which order the lines are looked
         // at makes no difference.
         let (mut looked_at, mut passed_over) = (0, 0);
+        let mut tied = None;
         let mut settles = |line: u32| match is_gone(gone, line) {
             true => {
                 passed_over += 1;
@@ -773,7 +774,8 @@ impl<'m> Rhythms<'m> {
             }
             false => {
                 looked_at += 1;
-                looked_at > LOOKED_AT || self.is_loose(model, slot, left.line, line, due)
+                let tied = tied.get_or_insert_with(|| self.tied(model, slot, left.line));
+                looked_at > LOOKED_AT || self.is_loose(model, *tied, line, due)
             }
         };
         let is_due = |value: &Value| self.number_of(kinds, *value) == Some(due);
@@ -792,19 +794,18 @@ impl<'m> Rhythms<'m> {
         lines.map(|x| x.1).any(settles)
     }
 
+    /// The grouping in which the number of `witness` is the key, if there is one.
+    fn tied(&self, model: &Model, slot: u32, witness: u32) -> Option<u32> {
+        let key = model.kinds.slots(witness)[slot as usize];
+        model.groups.places(witness).keys().find(|x| x.1 == key).map(|x| x.0)
+    }
+
     /// Where the number is a key, the other lines of its group only show that the group was there.
     /// They say nothing about the line that is looked for. Does `line` have the number otherwise?
-    fn is_loose(&self, model: &Model, slot: u32, witness: u32, line: u32, number: i64) -> bool {
+    fn is_loose(&self, model: &Model, tied: Option<u32>, line: u32, number: i64) -> bool {
         let Model { kinds, groups } = model;
-        let key_of =
-            |place: &Place| groups.all[place.grouping as usize].groups[place.group as usize].key;
-        let key = kinds.slots(witness)[slot as usize];
-        let tied = groups.places(witness).iter().find(|place| key_of(place) == key);
-        let tied = tied.map(|place| place.grouping);
-        let is_key = |value: u32| {
-            let mut places = groups.places(line).iter();
-            places.any(|place| Some(place.grouping) == tied && key_of(&place) == value)
-        };
+        let is_key =
+            |value: Value| groups.places(line).keys().any(|x| Some(x.0) == tied && x.1 == value);
         let mut values = kinds.slots(line).iter();
         values.any(|&value| self.number_of(kinds, value) == Some(number) && !is_key(value))
     }
@@ -828,11 +829,12 @@ impl<'m> Rhythms<'m> {
         let later = stream[at..].iter().take(NEAR_BY).take_while(near);
         let mut found: Vec<i64> = earlier.chain(later).map(|beat| beat.value).collect();
         let last = right.line.min(left.line.saturating_add(SEARCHED));
+        let tied = self.tied(model, slot, left.line);
         for line in (left.line + 1..last).filter(|&line| !is_gone(gone, line)) {
             for &value in model.kinds.slots(line) {
                 if let Some(number) = self.number_of(&model.kinds, value)
                     && is_due(number)
-                    && self.is_loose(model, slot, left.line, line, number)
+                    && self.is_loose(model, tied, line, number)
                 {
                     found.push(number);
                 }
