@@ -51,6 +51,7 @@ pub fn good(out: &str) -> Ran {
     (0, out.into(), String::new())
 }
 
+#[allow(dead_code, reason = "not every test file uses it")]
 pub fn refused(message: &str) -> Ran {
     (2, String::new(), format!("nor: {message}\n"))
 }
