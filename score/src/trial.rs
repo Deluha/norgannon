@@ -11,6 +11,7 @@ mod table;
 #[cfg(test)]
 mod tests;
 
+pub use explain::safe;
 pub use fit::digits;
 pub use rules::{Rule, Rules};
 

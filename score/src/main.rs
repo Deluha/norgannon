@@ -34,7 +34,8 @@ cargo score --like FOLDER      compare recorded builds with each other, and with
 cargo score --habits           compare quarters of service logs, in which no two lines are alike
 
 FILE is a name from the scoreboard, small:300-340 for small logs with other seeds, or the path
-of a log. Without one, all are measured. A line may also be asked for as small/chain-3:17.";
+of a log or table. small-tables:300-340 are small tables. Without a file, all are measured. A
+line may also be asked for as small/chain-3:17, or in a table as shops/plain-2:17.";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -207,7 +208,7 @@ fn commit() -> String {
     let Some(commit) = git(&["rev-parse", "--short=10", "HEAD"]) else {
         return "unknown".into();
     };
-    let changed = git(&["status", "--porcelain", "--", "../src", "src", "files"]);
+    let changed = git(&["status", "--porcelain", "--", "../src", "src", "files", "../examples"]);
     let clean = changed.is_some_and(|text| text.is_empty());
     format!("{commit}{}", if clean { "" } else { "+" })
 }
@@ -292,7 +293,12 @@ fn one_sample(name: &str) -> Result<Sample, String> {
             let seed = seed.parse().map_err(|_| format!("{name}: no such log"))?;
             corpus::small(seed, seed)
         }
-        None => find(name)?,
+        // Such as shops/plain-2. A small table may have any seed.
+        None => match name.split_once('/').filter(|(row, _)| corpus::is_table(row)) {
+            Some(("small-tables", seed)) => find(&format!("small-tables:{seed}-{seed}"))?,
+            Some((row, _)) => find(row)?,
+            None => find(name)?,
+        },
     };
     let mut samples = (row.samples)()?;
     let at = if samples.len() == 1 { Some(0) } else { samples.iter().position(|s| s.name == name) };

@@ -293,3 +293,42 @@ pub fn in_parallel<T: Send>(n: usize, work: impl Fn(usize) -> T + Sync) -> Vec<T
     done.sort_by_key(|(i, _)| *i);
     done.into_iter().map(|(_, result)| result).collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::corpus;
+    use crate::fakes::table_answer;
+    use crate::rows::Rows;
+
+    /// Takes every file for a table, and says nothing about it.
+    struct Quiet;
+
+    impl Engine for Quiet {
+        fn json(&self, file: &[u8], marks: bool) -> Result<String, String> {
+            let lines = crate::trial::split(file);
+            let heading = lines.iter().find(|line| !line.is_empty() && line[0] != b'#');
+            let heading = heading.ok_or("no heading")?;
+            let has = |separator: &u8| heading.contains(separator);
+            let separator = b",;\t".iter().copied().find(has).ok_or("one column")?;
+            let rows = Rows::read(file, separator, true);
+            let marked = vec![b'v'; rows.count_lines()];
+            Ok(table_answer(&rows.header, separator, &rows, &[], marks.then_some(&marked[..])))
+        }
+    }
+
+    /// The Oracle must be believed about every row, also about one that stands there twice. The
+    /// heading, a remark and a blank line are not deleted.
+    #[test]
+    fn the_cheat_is_believed_about_every_row_of_a_table() {
+        let row = corpus::find("small-tables").unwrap();
+        let counts = measure(&Quiet, &row, true).unwrap();
+        assert!(counts.deleted > 8000 && counts.lines > counts.deleted + 120, "{counts:?}");
+        assert_eq!((counts.cheat, counts.noticed, counts.promised), (counts.deleted, 0, 0));
+        assert_eq!((counts.together_cheat, counts.groups), (counts.together, 0));
+        for name in ["sales", "shops", "shop-totals"] {
+            let counts = measure(&Quiet, &corpus::find(name).unwrap(), false).unwrap();
+            assert_eq!((counts.deleted, counts.cheat), (TRIES as u64, TRIES as u64), "{name}");
+        }
+    }
+}

@@ -3,6 +3,7 @@
 //! The file ends with the bare counts, one line for each row. Everything above them is worked out
 //! from them again each time, so nobody can type a flattering average in by hand.
 
+use crate::corpus::is_table;
 use crate::measure::Counts;
 use std::collections::BTreeMap;
 use std::fmt::Write;
@@ -81,6 +82,11 @@ const MANY: [Column; 14] = [
     good("cheat", |c| (c.together_cheat, c.together)),
 ];
 
+/// Of a table the same figures are shown, but for those that say nothing there: a row is known by its
+/// key and not by its place, and no generator lists kinds.
+const ONE_NOT_FOR_TABLES: [&str; 3] = ["close", "first", "best"];
+const MANY_NOT_FOR_TABLES: [&str; 4] = ["10-300", "tenth missing", "mentioned", "kinds"];
+
 type Count = fn(&Counts) -> u64;
 
 /// What the first table shows as bare counts.
@@ -124,14 +130,38 @@ impl Board {
     /// The tables a person reads.
     pub fn tables(&self) -> String {
         let mut out = String::new();
-        self.table(&mut out, "One line deleted", &ONE, true);
-        if self.rows.iter().any(|(_, entry)| entry.counts.three > 0) {
-            self.table(&mut out, "Several lines deleted at once", &MANY, false);
+        let (tables, logs): (Vec<_>, Vec<_>) =
+            self.rows.iter().partition(|(name, _)| is_table(name));
+        let several = |rows: &[&(String, Entry)]| rows.iter().any(|(_, x)| x.counts.three > 0);
+        let but = |columns: &'static [Column], left_out: &[&str]| -> Vec<&Column> {
+            columns.iter().filter(|column| !left_out.contains(&column.title)).collect()
+        };
+        if !logs.is_empty() || tables.is_empty() {
+            self.table(&mut out, "One line deleted", &logs, &but(&ONE, &[]), true);
+        }
+        if several(&logs) {
+            self.table(&mut out, "Several lines deleted at once", &logs, &but(&MANY, &[]), false);
+        }
+        if !tables.is_empty() {
+            let columns = but(&ONE, &ONE_NOT_FOR_TABLES);
+            self.table(&mut out, "Tables: one row deleted", &tables, &columns, true);
+        }
+        if several(&tables) {
+            let columns = but(&MANY, &MANY_NOT_FOR_TABLES);
+            self.table(&mut out, "Tables: several rows deleted at once", &tables, &columns, false);
         }
         out
     }
 
-    fn table(&self, out: &mut String, title: &str, columns: &[Column], one: bool) {
+    /// One table, and for logs the average and the worst below it.
+    fn table(
+        &self,
+        out: &mut String,
+        title: &str,
+        shown: &[&(String, Entry)],
+        columns: &[&Column],
+        one: bool,
+    ) {
         let mut rows: Vec<Vec<String>> = vec![];
         let mut head = vec![title.to_string()];
         if one {
@@ -143,7 +173,7 @@ impl Board {
             (n, 0) if column.title == "kinds" => n.to_string(),
             share => show(percent(share)),
         };
-        for (name, Entry { counts, .. }) in &self.rows {
+        for (name, Entry { counts, .. }) in shown {
             let mut row = vec![name.clone()];
             if one {
                 row.extend(PLAIN.map(|(_, count)| count(counts).to_string()));
@@ -152,6 +182,11 @@ impl Board {
             rows.push(row);
         }
 
+        if shown.iter().all(|(name, _)| is_table(name)) && !shown.is_empty() {
+            layout(out, &rows);
+            out.push('\n');
+            return;
+        }
         let blank = if one { PLAIN.len() } else { 0 };
         let summary = |name: String, figure: &dyn Fn(&Column) -> Option<f64>| {
             let mut row = vec![name];
@@ -345,8 +380,9 @@ impl Limits<'_> {
         };
         let recordings = self.exactly(&RECORDINGS);
         let logs = self.named(is_a_log);
-        let large = self.named(|name| !name.starts_with("small"));
-        let small = self.named(|name| name.starts_with("small"));
+        let tables = self.named(is_table);
+        let large = self.named(|name| !name.starts_with("small") && !is_table(name));
+        let small = self.named(|name| name.starts_with("small") && !is_table(name));
         let total = |rows: &[(&str, &Counts)], of: fn(&Counts) -> u64| {
             rows.iter().map(|(_, c)| of(c)).sum::<u64>()
         };
@@ -380,10 +416,13 @@ impl Limits<'_> {
             ),
         ];
         let page = self.named(|name| name.starts_with("corrow"));
-        let broken = total(&page, |c| c.broken);
-        let judged = total(&page, |c| c.promised) > 0;
-        let holds = judged.then_some(broken == 0);
-        all.push(must("Promises broken, the page's records", "none", broken.to_string(), holds));
+        for (what, rows) in
+            [("Promises broken, the page's records", &page), ("Promises broken, tables", &tables)]
+        {
+            let broken = total(rows, |c| c.broken);
+            let holds = (total(rows, |c| c.promised) > 0).then_some(broken == 0);
+            all.push(must(what, "none", broken.to_string(), holds));
+        }
 
         let close = Self::worst(&logs, |c| (c.close, c.noticed), false);
         let limit =
@@ -563,6 +602,36 @@ mod tests {
         let holding = table.lines().filter(|line| line.ends_with("  holds")).count();
         let all = table.lines().count() - 2;
         assert_eq!(holding + board.not_held(&expected).len(), all);
+    }
+
+    /// Tables have a block and a limit of their own, and change no figure about logs.
+    #[test]
+    fn tables_stay_apart() {
+        let limits = |board: &Board| board.limits(&BTreeMap::new());
+        let (mut with, without) = (board(), board());
+        let counts = Counts {
+            lines: 50,
+            deleted: 50,
+            three: 1,
+            promised: 50,
+            broken: 50,
+            only_wrong: 50,
+            ..<_>::default()
+        };
+        for name in ["sales", "small-tables"] {
+            let counts = counts.clone();
+            with.rows.push((name.into(), Entry { counts, commit: "abc1234".into() }));
+        }
+        let (before, after) = (without.tables(), with.tables());
+        assert!(after.starts_with(&before), "{after}");
+        assert!(after[before.len()..].starts_with("Tables: one row deleted"), "{after}");
+        let (before, after) = (limits(&without), limits(&with));
+        let changed: Vec<(&str, &str)> =
+            before.lines().zip(after.lines()).filter(|(old, new)| old != new).collect();
+        // The last line counts the limits that hold.
+        assert_eq!(changed.len(), 1, "{changed:?}");
+        assert!(changed[0].0.contains("nothing to judge") && changed[0].1.ends_with("FAILS"));
+        assert!(Board::read(&with.file(&BTreeMap::new())).unwrap().rows == with.rows);
     }
 
     #[test]
