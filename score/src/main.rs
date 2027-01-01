@@ -3,6 +3,7 @@
 
 mod board;
 mod calendar;
+mod cards;
 mod corpus;
 mod engine;
 mod fakes;
@@ -39,6 +40,8 @@ cargo score --calendar FILE:KEY:STEP:EVERY [...]
                                and KEY may be empty. EVERY is the distance between two steps: in
                                days for dates, in seconds for dates with a time, else in numbers
 cargo score --ordinary LIST    what nor says about each table of a list of paths, to be read by you
+cargo score --cards FILE...    write cards into target/cards, for judging reports by hand
+cargo score --judged VERDICTS  compare the verdicts on these cards with what is known
 
 FILE is a name from the scoreboard, small:300-340 for small logs with other seeds, or the path
 of a log or table. small-tables:300-340 are small tables. Without a file, all are measured. A
@@ -60,6 +63,8 @@ fn main() -> ExitCode {
             calendar::run(&Nor, files)
         }
         ["--ordinary", list] => ordinary::run(&Nor, list),
+        ["--cards", files @ ..] if !files.is_empty() && no_flags(files) => cards(files),
+        ["--judged", verdicts] => cards::judged(verdicts.as_ref()),
         ["--like", folder] => {
             runs::run(folder.as_ref(), runs::Effort { single: 100, several: 10, traces: 3 })
         }
@@ -122,6 +127,11 @@ fn chosen(words: &[&str]) -> Result<Vec<Row>, String> {
 /// What the generators know must be reported, by row.
 fn expected() -> BTreeMap<String, (u64, u64)> {
     corpus::rows().into_iter().filter_map(|row| Some((row.name, row.expected?))).collect()
+}
+
+fn cards(files: &[&str]) -> Result<bool, String> {
+    print!("{}", cards::write(&Nor, &chosen(files)?)?);
+    Ok(true)
 }
 
 fn order() -> Vec<String> {

@@ -28,6 +28,8 @@ pub enum Label {
 
 pub struct Report {
     pub label: Label,
+    /// Names the kind of line.
+    pub code: String,
     /// How many missing lines it stands for. 0 for a clock that stopped, and for lines that a long
     /// gap in the numbers counts already.
     pub count: u64,
@@ -218,7 +220,7 @@ fn report(value: &Value, lines: usize, table: Option<&Table>) -> Result<Report, 
         "edge" => Label::Edge,
         other => return Err(format!("unknown label {other:?}")),
     };
-    text(of, "code")?;
+    let code = text(of, "code")?.to_string();
     text(of, "why")?;
     whole(of, "held")?;
     whole(of, "of")?;
@@ -245,7 +247,7 @@ fn report(value: &Value, lines: usize, table: Option<&Table>) -> Result<Report, 
     if absent.is_empty() {
         return Err("a report without an absent line".into());
     }
-    Ok(Report { label, count, stopped, absent })
+    Ok(Report { label, code, count, stopped, absent })
 }
 
 fn entry(value: &Value, lines: usize) -> Result<Absent, String> {

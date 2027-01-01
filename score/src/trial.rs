@@ -3,6 +3,7 @@
 //! docs/scoreboard.md section 1 defines every word used here. Places are pairs of line numbers
 //! counted from 1, as in the JSON. The lines given to the functions count from 0.
 
+mod damage;
 mod explain;
 mod fit;
 mod pairs;
@@ -11,6 +12,7 @@ mod table;
 #[cfg(test)]
 mod tests;
 
+pub use damage::{Damaged, Seen};
 pub use explain::safe;
 pub use fit::digits;
 pub use rules::{Rule, Rules};
@@ -23,7 +25,7 @@ use std::collections::BTreeMap;
 use table::Sheet;
 
 /// The widest place that still counts as close, in lines.
-const CLOSE: usize = 50;
+pub const CLOSE: usize = 50;
 /// Lines that were not deleted and are held against the new reports.
 pub const PLACEBOS: usize = 20;
 
@@ -54,6 +56,9 @@ struct Entry {
     width: usize,
     /// It is the very first line that the engine names.
     first: bool,
+    /// Which report it belongs to, and the code of that report.
+    report: usize,
+    code: String,
 }
 
 /// One line was deleted.
@@ -450,13 +455,16 @@ fn same_lines(answer: Answer, lines: usize) -> Result<Answer, String> {
 /// for its two ends, the number in the untouched file.
 fn entries(answer: &mut Answer, numbers: &[usize]) -> Vec<Entry> {
     let reports = answer.reports.iter_mut();
-    let all = reports.flat_map(|r| std::mem::take(&mut r.absent).into_iter().map(|x| (r.label, x)));
-    let entry = |(at, (label, absent)): (usize, (Label, Absent))| {
-        let (from, to) = absent.place;
-        let place = (numbers[from], numbers[to]);
-        Entry { label, place, width: to - from - 1, first: at == 0, absent }
-    };
-    all.enumerate().map(entry).collect()
+    let mut all = vec![];
+    for (report, of) in reports.enumerate() {
+        for absent in std::mem::take(&mut of.absent) {
+            let (from, to) = absent.place;
+            let place = (numbers[from], numbers[to]);
+            let (width, first, code) = (to - from - 1, all.is_empty(), of.code.clone());
+            all.push(Entry { label: of.label, place, width, first, report, code, absent });
+        }
+    }
+    all
 }
 
 fn runs(lines: &[Line]) -> Vec<(usize, usize)> {
