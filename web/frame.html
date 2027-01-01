@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>The record</title>
+<style>{{STYLE}}</style>
+</head>
+<body class="framed">
+<header>
+  <b>nor</b>
+  <button type="button" id="yours">Open a file</button>
+</header>
+<main>
+  <section class="about" aria-label="What this is">
+    <div class="intro" id="intro">
+      <svg class="disc" id="disc" viewBox="-101 -101 202 202" role="img" aria-label="A disc with one tick for each line"></svg>
+      <h1>Remove any line. I have already written down whether I will notice.</h1>
+      <p>This is one night in the record of a listening house. The mark beside each line is my prediction, made before you arrived.</p>
+      <ul class="key" id="key"></ul>
+    </div>
+    <div class="intro" id="mine" hidden></div>
+    <div id="say" role="group" aria-label="What I say">
+      <div id="words"></div>
+      <div id="acts"></div>
+    </div>
+    <div id="live" class="unseen" role="status"></div>
+  </section>
+  <section class="record" id="record" aria-label="The record">
+    <ol id="rows"></ol>
+  </section>
+</main>
+<dialog id="opening" aria-labelledby="opening-title"></dialog>
+<dialog id="showing" aria-labelledby="showing-title"></dialog>
+<input type="file" id="file" hidden tabindex="-1" aria-label="A log or CSV to open">
+<script type="text/plain" id="engine">{{ENGINE}}</script>
+<script type="application/json" id="found">{{FOUND}}</script>
+<script>{{SCRIPT}}</script>
+</body>
+</html>
