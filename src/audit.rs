@@ -10,15 +10,16 @@ use core::cmp::Ordering;
 use known::Known;
 
 use crate::groups::ANY;
+use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds, Part};
 use crate::rebuild::{Blank, Sources};
 use crate::recount::Recount;
-use crate::rules::guards::Guards;
+use crate::rules::guards::{Guards, Packed};
 use crate::rules::neighbours::Guard;
 use crate::rules::rhythm::{Counted, Rhythms};
 use crate::rules::{
-    Accounts, Family, Gap, Ghost, Gone, Line, Model, Numbers, Rule, is_same_line, is_tied, settle,
-    who_speaks,
+    Account, Accounts, Family, Gap, Ghost, Gone, Line, Model, Numbers, Rule, is_same_line, is_tied,
+    settle, who_is_louder, who_speaks,
 };
 use crate::settings::{KIN, MOST_GUARDS, SPARE_GUARDS, WIDEST};
 use crate::sort::Sort;
@@ -68,6 +69,143 @@ pub struct Heard<'h> {
     pub held_back: &'h [(u32, Ghost)],
     /// For the rules at their limit.
     pub recount: &'h Recount,
+    pub letters: &'h Letters,
+}
+
+/// What all guards say that differ in no more than their line and their place. There are millions of
+/// guards and few of these, so whatever can be said for all of them at once is worked out here.
+#[derive(Clone, Copy)]
+struct About {
+    rule: Rule,
+    account: Account,
+    /// The rule might still speak after the loss.
+    is_loud: bool,
+    is_ignored: bool,
+    /// The rule stands at its limit, so its `Recount` decides.
+    is_recounted: bool,
+    /// Gaps that the rule would then see.
+    gaps: u32,
+    /// The ghosts of the other kinds that it names.
+    rivals: u32,
+    /// Of two, the one with the smaller number speaks. Between equal ones their places decide.
+    voice: u32,
+}
+
+/// One for each `Guards::common_id`. `None` for those that no guard has any more.
+fn about_all(heard: &Heard, is_ignored: impl Fn(&Ghost) -> bool, seed: Seed) -> Vec<Option<About>> {
+    let &Heard { guards, accounts, recount, .. } = heard;
+    let mut first: Vec<Option<Guard>> = vec![None; guards.commons()];
+    for packed in guards.iter() {
+        first[guards.common_id(packed)].get_or_insert_with(|| guards.open(packed));
+    }
+    let mut at_limit: Map<Rule, ()> = seed.map();
+    at_limit.extend(recount.keys().map(|(rule, _)| (*rule, ())));
+    let about = |guard: &Option<Guard>| {
+        let Guard { ghost, gaps, .. } = guard.as_ref()?;
+        let rule = ghost.rule;
+        let account = accounts.get(&rule).copied();
+        // Of several names, the loss can change which one leads. Its rule then answers for the ghosts
+        // of the others too.
+        let ghosts_of = |expects| accounts.get(&Rule { expects, ..rule });
+        Some(About {
+            rule,
+            account: account.unwrap_or_default(),
+            is_loud: account.is_some_and(|a| a.might_afford(rule.family)),
+            is_ignored: is_ignored(ghost),
+            is_recounted: at_limit.contains_key(&rule),
+            gaps: *gaps,
+            rivals: ghost.others().filter_map(ghosts_of).map(|a| a.ghosts).sum(),
+            voice: 0,
+        })
+    };
+    let mut out: Vec<Option<About>> = first.iter().map(about).collect();
+    let mut order: Vec<(usize, Ghost)> = (first.into_iter().enumerate())
+        .filter_map(|(at, guard)| Some((at, guard?.ghost)))
+        .collect();
+    order.order_by(|x, y| who_is_louder(&x.1, &y.1));
+    let equal = order.chunk_by(|x, y| who_is_louder(&x.1, &y.1).is_eq());
+    for (voice, (at, _)) in
+        (0..).zip(equal).flat_map(|(voice, x)| x.iter().map(move |x| (voice, x)))
+    {
+        if let Some(about) = &mut out[*at] {
+            about.voice = voice;
+        }
+    }
+    out
+}
+
+/// A guard of the line under test whose rule may speak. Sets of them are kept as one bit for each:
+/// there are never more than `MOST_GUARDS`.
+struct Speaker<'g> {
+    guard: Guard,
+    about: &'g About,
+    /// Those that see the same line.
+    same: u64,
+    /// Those that speak before this one, if they see the same line.
+    first: u64,
+}
+
+/// The numbers of the bits in a set, rising.
+fn each(mut set: u64) -> impl Iterator<Item = usize> {
+    core::iter::from_fn(move || {
+        let at = (set != 0).then(|| set.trailing_zeros() as usize)?;
+        set &= set - 1;
+        Some(at)
+    })
+}
+
+/// Which of them pass.
+fn those(said: &[Speaker], pass: impl Fn(&Speaker) -> bool) -> u64 {
+    said.iter().enumerate().fold(0, |set, (at, one)| set | u64::from(pass(one)) << at)
+}
+
+/// Finds out who of them sees the same line as another, and who speaks first.
+fn compare(said: &mut [Speaker]) {
+    for at in 0..said.len() {
+        let (before, rest) = said.split_at_mut(at);
+        let [one, ..] = rest else { return };
+        let ghost = &one.guard.ghost;
+        one.same |= u64::from(is_same_line(ghost, ghost)) << at;
+        for (other_at, other) in before.iter_mut().enumerate() {
+            let other_ghost = &other.guard.ghost;
+            if is_same_line(ghost, other_ghost) {
+                one.same |= 1 << other_at;
+                other.same |= 1 << at;
+            }
+            let order = other.about.voice.cmp(&one.about.voice);
+            match order.then_with(|| other_ghost.place().cmp(&ghost.place())) {
+                Ordering::Less => one.first |= 1 << other_at,
+                Ordering::Greater => other.first |= 1 << at,
+                Ordering::Equal => {}
+            }
+        }
+    }
+}
+
+/// Another rule may see the same line and speak in place of this one, also if only a third one brings
+/// the two together. These are all that do.
+fn spokesmen(said: &[Speaker], at: usize) -> u64 {
+    let Speaker { guard: Guard { ghost, .. }, same, first, .. } = &said[at];
+    let mut joined = *same;
+    if ghost.gap.grouping == 0 && first & !same != 0 {
+        for job in each(*same).filter(|&job| is_tied(ghost, &said[job].guard.ghost)) {
+            joined |= said[job].same;
+        }
+    }
+    joined & first
+}
+
+/// Would `settle` surely keep all of these guards of one line? It compares only those that differ in
+/// what they expect, or offer several kinds, or look at two gaps that touch.
+fn are_settled(speaking: &[Speaker]) -> bool {
+    let ghosts = || speaking.iter().map(|one| &one.guard.ghost);
+    let mut turns = ghosts().filter(|ghost| ghost.takes_turns()).peekable();
+    let first = turns.peek().map(|ghost| ghost.kind());
+    // No gap ends where another begins, because all of them lie around the line.
+    let left = ghosts().filter_map(|ghost| ghost.gap.left).max();
+    let right = ghosts().filter_map(|ghost| ghost.gap.right).min();
+    turns.all(|ghost| Some(ghost.kind()) == first && ghost.others().next().is_none())
+        && left.is_none_or(|left| right.is_none_or(|right| left < right))
 }
 
 /// Says for each line what nor would say about it if it were gone. A rule that expects a kind
@@ -79,122 +217,119 @@ pub fn promises(
     sources: &mut Sources,
 ) -> Promises {
     let seed = sources.seed;
-    let &Heard { rhythms, guards, accounts, missing, held_back, recount } = heard;
+    let &Heard { rhythms, guards, accounts, missing, held_back, recount, letters } = heard;
+    let about = about_all(heard, is_ignored, seed);
+    let about = |packed: &Packed| about[guards.common_id(packed)].as_ref();
     let mut out = vec![Promise::Vanish; model.kinds.lines() as usize];
     let mut reasons = Vec::new();
     let mut known = Known::new(missing, model, seed);
-    let mut ghosts: Vec<Ghost> = Vec::new();
     let mut first_reason: Vec<u32> = Vec::with_capacity(out.len() + 1);
     let mut all_more = vec![0; out.len()];
-    let mut of_line: Vec<Guard> = Vec::new();
-    for packed in guards.of_lines() {
-        let line = packed[0].line;
+    let mut ghosts: Vec<Ghost> = Vec::new();
+    let mut said: Vec<Speaker> = Vec::new();
+    let mut silent: Vec<(u32, bool)> = Vec::new();
+    // The words that each gap gives, once they are known.
+    let mut filled: Vec<(Blanks, Words)> = Vec::new();
+    let mut held_back = held_back;
+    for of_line in guards.of_lines() {
+        let line = of_line[0].line;
         // Without a line that a slot needs, the kinds would be others.
         if model.kinds.needed[line as usize] || model.groups.is_crowded(&model.kinds, line) {
             continue;
         }
-        of_line.clear();
-        of_line.extend(packed.iter().map(|guard| guards.open(guard)));
-        let may = |guard: &&Guard| {
-            accounts.get(&guard.ghost.rule).is_some_and(|a| a.might_afford(guard.ghost.rule.family))
-        };
-        let speaking: Vec<&Guard> = of_line.iter().filter(may).collect();
-        if speaking.is_empty() {
+        said.clear();
+        for packed in of_line {
+            if let Some(about) = about(packed).filter(|about| about.is_loud) {
+                said.push(Speaker { guard: guards.open(packed), about, same: 0, first: 0 });
+            }
+        }
+        if said.is_empty() {
             continue;
         }
-        let from = held_back.partition_point(|(other, _)| *other < line);
-        let released = held_back[from..].iter().take_while(|(other, _)| *other == line);
-        let released: Vec<&Ghost> = released.map(|(_, ghost)| ghost).collect();
+        while held_back.first().is_some_and(|(other, _)| *other < line) {
+            held_back = &held_back[1..];
+        }
+        let released = held_back.iter().take_while(|(other, _)| *other == line).count();
+        let released = || held_back[..released].iter().map(|(_, ghost)| ghost);
         // Each of them is compared with every other.
-        if speaking.len() + released.len() > MOST_GUARDS {
+        if said.len() + released().count() > MOST_GUARDS {
             continue;
         }
         let is_loud = |ghost: &Ghost| {
             let account = accounts.get(&ghost.rule);
             account.is_some_and(|a| a.might_afford(ghost.rule.family))
         };
-        ghosts.clear();
-        ghosts.extend(speaking.iter().map(|guard| guard.ghost));
-        ghosts.extend(released.iter().copied().filter(|ghost| is_loud(ghost)));
-        // What is reported here already competes with them.
-        let Some(old) = known.rivals(&ghosts, speaking.len(), &model.kinds) else { continue };
-        ghosts.extend(old.into_iter().copied());
-        let keep = settle(&ghosts, &model.kinds, seed);
-        let said: Vec<&&Guard> =
-            speaking.iter().zip(keep).filter(|(_, keep)| *keep).map(|(guard, _)| guard).collect();
-        let reader = Reader::new(line, model, rhythms);
-        let is_kept = |guard: &Guard| {
+        if !(known.is_empty() && released().next().is_none() && are_settled(&said)) {
+            ghosts.clear();
+            ghosts.extend(said.iter().map(|one| one.guard.ghost));
+            ghosts.extend(released().filter(|ghost| is_loud(ghost)));
+            // What is reported here already competes with them.
+            let Some(old) = known.rivals(&ghosts, said.len(), &model.kinds) else { continue };
+            ghosts.extend(old.into_iter().copied());
+            let mut keep = settle(&ghosts, &model.kinds, seed).into_iter();
+            said.retain(|_| keep.next() == Some(true));
+        }
+        compare(&mut said);
+        let reader = Reader::new(line, model, rhythms, letters);
+        let is_kept = |Speaker { guard, about, .. }: &Speaker| {
             let ghost = &guard.ghost;
-            // Of several names, the loss can change which one leads. Its rule then answers for
-            // the ghosts of the others too.
-            let ghosts_of = |expects| accounts.get(&Rule { expects, ..ghost.rule });
-            let rivals: u32 = ghost.others().filter_map(ghosts_of).map(|a| a.ghosts).sum();
-            let is_mine = |other: &&&Ghost| {
+            let is_mine = |other: &&Ghost| {
                 let is_named = other.kind() == ghost.kind()
                     || ghost.others().any(|kind| kind == other.kind())
                     || other.others().any(|kind| kind == ghost.kind());
                 is_named && other.rule == Rule { expects: other.kind(), ..ghost.rule }
             };
-            let more = released.iter().filter(is_mine).count() as u32;
-            let account = &accounts[&ghost.rule];
-            let more = rivals + guard.gaps + more;
-            let speaks = match recount.get(&(ghost.rule, line)) {
-                Some(speaks) => *speaks,
-                None => {
-                    let is_rhythm = ghost.rule.family.is_rhythm();
-                    let spare = if is_rhythm { guard.kin } else { guard.kin.max(SPARE_GUARDS) };
-                    guard.firm && account.affords(ghost.rule.family, more, spare)
+            let speaks = || {
+                let is_known = about.is_recounted.then(|| recount.get(&(ghost.rule, line)));
+                if let Some(speaks) = is_known.flatten() {
+                    return *speaks;
                 }
+                let more = about.rivals + guard.gaps + released().filter(is_mine).count() as u32;
+                let is_rhythm = ghost.rule.family.is_rhythm();
+                let spare = if is_rhythm { guard.kin } else { guard.kin.max(SPARE_GUARDS) };
+                guard.firm && about.account.affords(ghost.rule.family, more, spare)
             };
             guard.holds
                 && guard.inside
-                && speaks
-                && !is_ignored(ghost)
+                && !about.is_ignored
+                && speaks()
                 && model.groups.all[ghost.gap.grouping as usize].survives(ghost.gap.group)
-        };
-        // Another rule may see the same line and speak in place of this one, also if only a third
-        // one brings the two together.
-        let is_joined = |ghost: &Ghost, other: &Ghost| {
-            is_same_line(ghost, other)
-                || ghost.gap.grouping == 0
-                    && said
-                        .iter()
-                        .any(|job| is_tied(ghost, &job.ghost) && is_same_line(&job.ghost, other))
-        };
-        let spokesmen = |ghost: Ghost| {
-            said.iter().filter(move |other| {
-                who_speaks(&other.ghost, &ghost).is_lt() && is_joined(&ghost, &other.ghost)
-            })
         };
         // The loss may be the one ghost too many for a rule that reports something now.
         let may_go_silent = |rule: &Rule| {
-            let more = of_line.iter().filter(|guard| guard.ghost.rule == *rule);
-            let more: u32 = more.map(|guard| guard.gaps).sum();
-            let more = more + released.iter().filter(|other| other.rule == *rule).count() as u32;
+            let more = of_line.iter().filter_map(about).filter(|about| about.rule == *rule);
+            let more: u32 = more.map(|about| about.gaps).sum();
+            let more = more + released().filter(|other| other.rule == *rule).count() as u32;
             !accounts[rule].affords(rule.family, more, KIN as u32)
         };
-        let mut silent: Vec<(u32, bool)> = Vec::new();
-        let mut is_said = |ghost: &Ghost| {
-            spokesmen(*ghost).all(|other| other.holds && other.inside)
-                && !released.iter().any(|other| is_same_line(ghost, other))
-                && known.leave_alone(ghost, line, &mut silent, may_go_silent)
-        };
+        let holding = those(&said, |one| one.guard.holds && one.guard.inside);
+        let recognised = those(&said, |one| reader.recognises(&one.guard.ghost, 0));
+        silent.clear();
+        filled.clear();
         let mut promise = Promise::Vanish;
-        let mut kept: Vec<Ghost> = Vec::new();
-        // The words that each gap gives, once they are known.
-        let mut filled: Vec<(Blanks, Words)> = Vec::new();
-        for guard in said.iter().filter(|guard| is_kept(guard) && is_said(&guard.ghost)) {
-            let ghost = &guard.ghost;
-            let speaking = || core::iter::once(ghost).chain(spokesmen(*ghost).map(|x| &x.ghost));
-            let is_known = speaking().all(|ghost| reader.recognises(ghost, 0));
-            let may_be_whole = speaking().all(|ghost| reader.knows_the_kind(ghost));
-            if !is_known && !speaking().all(|ghost| reader.names(ghost)) {
+        let mut kept = 0u64;
+        for (at, one) in said.iter().enumerate().filter(|(_, one)| is_kept(one)) {
+            let ghost = &one.guard.ghost;
+            let speaking = spokesmen(&said, at);
+            if speaking & !holding != 0
+                || released().any(|other| is_same_line(ghost, other))
+                || !known.leave_alone(ghost, line, &mut silent, may_go_silent)
+            {
                 continue;
             }
+            let speaking = speaking | 1 << at;
+            let all = |pass: &dyn Fn(&Ghost) -> bool| {
+                each(speaking).all(|at| pass(&said[at].guard.ghost))
+            };
+            let is_known = speaking & !recognised == 0;
+            if !is_known && !all(&|ghost| reader.names(ghost)) {
+                continue;
+            }
+            let may_be_whole = all(&|ghost| reader.knows_the_kind(ghost));
             // Once one rule would put back every word, the others need no more than be heard.
             if is_known && (!may_be_whole || promise == Promise::Rebuild) {
                 promise = promise.max(Promise::Notice);
-                kept.push(*ghost);
+                kept |= 1 << at;
                 continue;
             }
             // Nor is a line looked at forever that very many rules see in very many places.
@@ -202,23 +337,15 @@ pub fn promises(
                 continue;
             }
             // The words come from the gap of one rule, and it is unsure whether all will speak.
-            let same = |other: &&&&Guard| is_same_line(ghost, &other.ghost);
-            let mut same: Vec<&&&Guard> =
-                said.iter().filter(|x| core::ptr::eq(**x, *guard) || same(x)).collect();
-            same.order_stably_by(|x, y| best_known(&x.ghost, &y.ghost));
+            let mut same: Vec<usize> = each(one.same | 1 << at).collect();
+            same.order_stably_by(|&x, &y| best_known(&said[x].guard.ghost, &said[y].guard.ghost));
             // One that knows the words may be taken in by another report, and take them along.
-            let stays = |guard: &Guard| {
-                !said.iter().any(|other| {
-                    who_speaks(&other.ghost, &guard.ghost).is_lt()
-                        && is_same_line(&other.ghost, &guard.ghost)
-                        && !is_same_line(&other.ghost, ghost)
-                })
-            };
-            let sure = same.iter().position(|guard| is_kept(guard) && stays(guard));
+            let stays = |x: &Speaker| x.first & x.same & !one.same == 0;
+            let sure = same.iter().position(|&x| is_kept(&said[x]) && stays(&said[x]));
             let sure = sure.unwrap_or(same.len() - 1);
             let mut words = Words { is_whole: true, letters: usize::MAX };
-            for other in &same[..=sure] {
-                let ghost = &other.ghost;
+            for &other in &same[..=sure] {
+                let ghost = &said[other].guard.ghost;
                 let gap = (ghost.kind(), ghost.gap, ghost.nth > 1, ghost.numbers);
                 let known = filled.iter().find(|(known, _)| *known == gap).map(|x| x.1);
                 let new = || match filled.len() {
@@ -233,20 +360,21 @@ pub fn promises(
             }
             if may_be_whole && words.is_whole {
                 promise = Promise::Rebuild;
-                kept.push(*ghost);
-                continue;
-            }
-            if is_known || speaking().all(|ghost| reader.recognises(ghost, words.letters)) {
+                kept |= 1 << at;
+            } else if is_known || all(&|ghost| reader.recognises(ghost, words.letters)) {
                 promise = promise.max(Promise::Notice);
-                kept.push(*ghost);
+                kept |= 1 << at;
             }
         }
         out[line as usize] = promise;
-        kept.order_stably_by(who_speaks);
-        let more = kept.len().saturating_sub(REASONS) as u32;
         first_reason.resize(line as usize + 1, reasons.len() as u32);
-        all_more[line as usize] = more;
-        reasons.extend(kept.iter().take(REASONS).map(|ghost| Reason::new(ghost, model)));
+        all_more[line as usize] = kept.count_ones().saturating_sub(REASONS as u32);
+        for _ in 0..REASONS.min(kept.count_ones() as usize) {
+            // The first of them that none of the others speaks before.
+            let Some(at) = each(kept).find(|&at| said[at].first & kept == 0) else { break };
+            kept &= !(1 << at);
+            reasons.push(Reason::new(&said[at].guard.ghost, model));
+        }
     }
     first_reason.resize(out.len() + 1, reasons.len() as u32);
     Promises { all: out, reasons, first_reason, more: all_more }
@@ -316,24 +444,54 @@ impl Clue {
     }
 }
 
+/// How many letters each kind of line has in its words.
+pub struct Letters(Vec<OfKind>);
+
+struct OfKind {
+    /// In its fixed words.
+    fixed: usize,
+    /// The same without those in which its sisters differ. A report that is vague leaves them open.
+    shared: usize,
+    /// In the slots that are the same in every line, also if there is one line fewer.
+    constant: usize,
+}
+
+impl Letters {
+    pub fn new(kinds: &Kinds) -> Letters {
+        let about = |kind: Kind| {
+            let (mut fixed, mut differ) = (0, 0);
+            for part in kinds.parts(kind) {
+                match part {
+                    Part::Fixed(text) => fixed += letters(text),
+                    Part::Differs(text) => differ += letters(text),
+                    Part::Slot(_) => {}
+                }
+            }
+            let slots = 0..kinds.slots(kinds.lines_of(kind)[0]).len();
+            let constant = slots.filter_map(|slot| kinds.only_value(kind, slot, 1));
+            OfKind { fixed: fixed + differ, shared: fixed, constant: constant.map(letters).sum() }
+        };
+        Letters((0..kinds.count() as Kind).map(about).collect())
+    }
+}
+
 /// Somebody who looks for one line among the reports.
 pub struct Reader<'k, 'a> {
     kinds: &'k Kinds<'a>,
+    rhythms: &'k Rhythms<'k>,
+    letters: &'k Letters,
     line: u32,
     kind: Kind,
-    /// How many letters the line has.
-    letters: usize,
-    /// Its running number alone tells it from every other line.
-    is_numbered: bool,
 }
 
 impl<'k, 'a> Reader<'k, 'a> {
-    pub fn new(line: u32, model: &'k Model<'a>, rhythms: &Rhythms) -> Self {
-        let kinds = &model.kinds;
-        let kind = kinds.of(line);
-        let in_slots = kinds.slots(line).iter().map(|&value| letters(kinds.values[value as usize]));
-        let letters = fixed_letters(kinds, kind, false) + in_slots.sum::<usize>();
-        Reader { kinds, line, kind, letters, is_numbered: rhythms.is_known_by_number(kinds, line) }
+    pub fn new(
+        line: u32,
+        model: &'k Model<'a>,
+        rhythms: &'k Rhythms<'k>,
+        letters: &'k Letters,
+    ) -> Self {
+        Reader { kinds: &model.kinds, rhythms, letters, line, kind: model.kinds.of(line) }
     }
 
     fn names(&self, ghost: &Ghost) -> bool {
@@ -356,17 +514,26 @@ impl<'k, 'a> Reader<'k, 'a> {
             return false;
         }
         if ghost.kind() == ANY {
-            return self.is_numbered;
+            // Its running number alone must tell it from every other line.
+            return self.rhythms.is_known_by_number(self.kinds, self.line);
         }
         // Among several names, the one that fits is whole. A sister is known but for the words in
         // which the sisters differ.
         let is_vague = !ghost.is_clear() && !ghost.others().any(|other| other == self.kind);
-        let kind = if is_vague { ghost.kind() } else { self.kind };
-        let slots = 0..self.kinds.slots(self.line).len();
-        let constant = slots.filter_map(|slot| self.kinds.only_value(self.kind, slot, 1));
-        let filled = filled.max(constant.map(letters).sum());
-        let known = fixed_letters(self.kinds, kind, is_vague) + filled;
-        known > 0 && 2 * known >= self.letters
+        let own = &self.letters.0[self.kind as usize];
+        let fixed = if is_vague { self.letters.0[ghost.kind() as usize].shared } else { own.fixed };
+        let known = fixed + filled.max(own.constant);
+        known > 0 && self.has_at_most(2 * known)
+    }
+
+    /// Has the line no more letters than this? There are never more of them than bytes, so they need
+    /// not always be counted.
+    fn has_at_most(&self, most: usize) -> bool {
+        let fixed = self.letters.0[self.kind as usize].fixed;
+        let slots = self.kinds.slots(self.line).iter();
+        let words = || slots.clone().map(|&value| self.kinds.values[value as usize]);
+        fixed + words().map(<[u8]>::len).sum::<usize>() <= most
+            || fixed + words().map(letters).sum::<usize>() <= most
     }
 
     /// What a report would say in the slots of the line.
@@ -397,17 +564,6 @@ impl<'k, 'a> Reader<'k, 'a> {
         }
         words
     }
-}
-
-/// The letters in the fixed words of a kind. If the report is vague, those in which its sisters
-/// differ are left open.
-fn fixed_letters(kinds: &Kinds, kind: Kind, is_vague: bool) -> usize {
-    let parts = kinds.parts(kind).map(|part| match part {
-        Part::Fixed(text) => letters(text),
-        Part::Differs(text) if !is_vague => letters(text),
-        Part::Differs(_) | Part::Slot(_) => 0,
-    });
-    parts.sum()
 }
 
 fn letters(text: &[u8]) -> usize {

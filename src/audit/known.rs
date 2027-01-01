@@ -139,6 +139,11 @@ impl<'m> Known<'m> {
         }
     }
 
+    /// Nothing is reported.
+    pub fn is_empty(&self) -> bool {
+        self.ghosts.is_empty()
+    }
+
     /// The reports beside the first few of these ghosts that decide which of them all are kept. `None`
     /// if so many lines are missing here that looking at them would take too long.
     ///

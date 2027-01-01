@@ -262,7 +262,7 @@ fn is_heard(
             ghost.gap.lo < line + 1
                 && line + 1 < ghost.gap.hi
                 && has_its_number(heard, model, ghost, line)
-                && Reader::new(line, model, heard.rhythms).recognises(ghost, 0)
+                && Reader::new(line, model, heard.rhythms, heard.letters).recognises(ghost, 0)
         };
         // As for a single line: count only guards that will surely be left.
         let account = &accounts[&ghost.rule];

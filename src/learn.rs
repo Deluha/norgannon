@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 #[cfg(feature = "like")]
 use memchr::memrchr;
 
-use crate::audit::{self, Heard, Promise, Promises, best_known};
+use crate::audit::{self, Heard, Letters, Promise, Promises, best_known};
 use crate::groups::{ANY, Files, Groups};
 use crate::hash::{self, Map, Seed};
 use crate::kinds::{Kind, Kinds};
@@ -213,6 +213,7 @@ fn learn_from(
     let recount = recount::count_anew(&mut model, [&raw, &close], &guards, &accounts, seed);
     let evidence = Evidence::new(&model, [&raw, &close], &guards, &accounts, seed);
     done(69);
+    let letters = Letters::new(&model.kinds);
     let heard = Heard {
         recount: &recount,
         rhythms: &rhythms,
@@ -220,6 +221,7 @@ fn learn_from(
         accounts: &accounts,
         missing: &missing,
         held_back: &held_back,
+        letters: &letters,
     };
     let mut sources = Sources::new(&model, seed);
     let is_promised = checked == 0;

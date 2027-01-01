@@ -141,6 +141,15 @@ impl Guards {
         }
     }
 
+    /// The same number for all that are alike but for their line and their place, below `commons`.
+    pub fn common_id(&self, packed: &Packed) -> usize {
+        packed.common as usize
+    }
+
+    pub fn commons(&self) -> usize {
+        self.common.len()
+    }
+
     pub fn rule(&self, packed: &Packed) -> Rule {
         self.common[packed.common as usize].rule
     }
