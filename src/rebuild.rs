@@ -286,12 +286,7 @@ impl Sources {
         }
         let own = own.map(|line| {
             let rank = &mut self.rank[kind as usize];
-            if rows[*rank as usize] > line {
-                *rank = 0;
-            }
-            while rows[*rank as usize] < line {
-                *rank += 1;
-            }
+            *rank = place_near(rows, *rank as usize, line) as u32;
             *rank as usize
         });
         let files = &model.groups.files;
@@ -348,12 +343,7 @@ impl Sources {
             (None, Some(right)) => right,
             _ => gap.lo,
         };
-        let mut at = match own {
-            // Nearly always it stands right there.
-            Some(own) if is_split(rows, own, from) => own,
-            Some(own) if is_split(rows, own + 1, from) => own + 1,
-            _ => rows.partition_point(|&line| line < from),
-        };
+        let mut at = place_near(rows, own.unwrap_or(0), from);
         let mut before = at.checked_sub(1);
         if before == own && own.is_some() {
             before = at.checked_sub(2);
@@ -426,11 +416,9 @@ impl Sources {
         let mut here: Vec<(Kind, u32)> = Vec::new();
         *search += 1;
         let lines = table.lines(&table.groups[gap.group as usize]);
-        let at = match (gap.left, gap.right) {
-            (Some(left), _) => lines.partition_point(|&line| line <= left),
-            (_, Some(right)) => lines.partition_point(|&line| line < right),
-            _ => lines.partition_point(|&line| line < gap.lo),
-        };
+        let from = gap.left.map_or(gap.right.unwrap_or(gap.lo), |left| left + 1);
+        let own = places_of(model, mine, gap.grouping).find(|x| x.0 == gap.group);
+        let at = place_near(lines, own.map_or(0, |(_, at)| at as usize), from);
         around(model, lines, at, [mine, None], met, *search, |k, line| here.push((k, line)));
 
         let mut draft = Draft {
@@ -512,9 +500,21 @@ impl Sources {
     }
 }
 
-/// Do the first `at` rows stand before this line, and the others not?
-fn is_split(rows: &[u32], at: usize, line: u32) -> bool {
-    at.checked_sub(1).is_none_or(|i| rows[i] < line) && rows.get(at).is_none_or(|&row| row >= line)
+/// How many of these lines stand before this one. They are sorted, and it is not far from the place
+/// `near`: so the search begins there, and takes steps that double.
+fn place_near(lines: &[u32], near: usize, line: u32) -> usize {
+    let (mut from, mut to, mut step) = (near, near, 1);
+    while from > 0 && lines[from - 1] >= line {
+        to = from - 1;
+        from = from.saturating_sub(step);
+        step *= 2;
+    }
+    while to < lines.len() && lines[to] < line {
+        from = to + 1;
+        to = lines.len().min(to + step);
+        step *= 2;
+    }
+    from + lines[from..to].partition_point(|&other| other < line)
 }
 
 /// One in 2 to the power of this many groups is looked at.

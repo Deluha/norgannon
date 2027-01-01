@@ -38,15 +38,16 @@ pub fn try_groups(
 ) -> Vec<Vec<Tried>> {
     let missing = heard.missing.iter().flat_map(|line| &line.ghosts);
     let missing = Shelf::new(missing.map(|ghost| (*ghost, 0)));
-    // The groupings in which some rule says now that lines are missing if they are. In this sum a loss makes no rule
-    // stronger, so nobody needs to ask about the others. But a rule that knows only a number listens to
-    // what all others say, however weak they are.
+    // The groupings in which some rule that looks at neighbours says now that lines are missing if they
+    // are. In this sum a loss makes no rule stronger, so the others need not be asked. But a rule that
+    // knows only a number listens to what all others say, however weak they are.
     let mut may_speak = vec![false; model.groups.all.len()];
     for (rule, account) in heard.accounts {
         if account.label(rule.family) == Some(Label::Missing) {
-            let all = if rule.expects == ANY { 0..may_speak.len() } else { 0..0 };
-            may_speak[all].fill(true);
-            may_speak[rule.grouping as usize] = true;
+            if rule.expects == ANY {
+                may_speak.fill(true);
+            }
+            may_speak[rule.grouping as usize] |= !rule.family.is_rhythm();
         }
     }
     (1..model.groups.all.len())
@@ -108,14 +109,10 @@ fn is_noticed(
     for &line in gone {
         touched.extend(model.groups.places(line).iter().map(|x| (x.grouping, x.group)));
     }
-    touched.retain(|(grouping, _)| may_speak[*grouping as usize]);
-    if touched.is_empty() {
-        return false;
-    }
     touched.order();
     touched.dedup();
 
-    let (holes, undo) = take_out(model, &touched, gone);
+    let (holes, undo) = take_out(model, &touched, may_speak, gone);
     let mut rules = Neighbours::new(model, gone, seed);
     let mut ghosts: Vec<Ghost> = Vec::new();
     for (grouping, group, hole) in &holes {
@@ -167,15 +164,16 @@ fn is_noticed(
 
 type Undo = Vec<(u32, Vec<Change>)>;
 
-/// Takes the lines out of the counts of all these groups. The gaps that they leave come with the
-/// grouping and the group.
+/// Takes the lines out of the counts of all these groups, if a rule of their grouping `may_speak`. The
+/// gaps that they leave come with the grouping and the group.
 fn take_out(
     model: &mut Model,
     touched: &[(u32, u32)],
+    may_speak: &[bool],
     gone: &[u32],
 ) -> (Vec<(u32, u32, Hole)>, Undo) {
     let (mut holes, mut undo) = (Vec::new(), Vec::new());
-    for &(grouping, group) in touched {
+    for &(grouping, group) in touched.iter().filter(|x| may_speak[x.0 as usize]) {
         let mut changes = Vec::new();
         let table = &mut model.groups.all[grouping as usize];
         let found = table.take_out(group, &model.kinds, gone, &mut changes);
