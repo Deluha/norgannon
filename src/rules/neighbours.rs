@@ -707,10 +707,7 @@ impl<'m> Neighbours<'m> {
         let inside = is_sure
             && (left.is_some() || is_near(1, right))
             && (right.is_some() || is_near(0, left));
-        let stands_twice = || {
-            let places = model.groups.places(line).iter();
-            places.filter(|place| place.grouping == gap.grouping).count() > 1
-        };
+        let stands_twice = || model.groups.places(line).in_grouping(gap.grouping).len() > 1;
         let firm = saying.firm && (saying.firm_twice || !stands_twice());
         [holds, inside, firm]
     }
@@ -825,7 +822,7 @@ impl<'m> Neighbours<'m> {
             }
             let its_place = gone.partition_point(|&other| other < line);
             gone.insert(its_place, line);
-            let places = model.groups.places(line).iter().filter(|x| x.grouping == rule.grouping);
+            let places = model.groups.places(line).in_grouping(rule.grouping);
             let whole = (rule.grouping == 0).then_some(0);
             let is_guarded = places.map(|x| x.group).chain(whole).any(|group| {
                 // Whether the group is complete is judged with this line still there.

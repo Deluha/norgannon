@@ -128,6 +128,9 @@ def measure(command: str, path: Path) -> tuple[float, float]:
 
 
 def main() -> None:
+    if sys.argv[1:2] == ["--make"]:
+        Path(sys.argv[3]).write_bytes(MADE[sys.argv[2]]())
+        return
     names = sys.argv[1:] or list(MADE)
     if unknown := [name for name in names if name not in MADE]:
         sys.exit(f"there is no {unknown[0]}. Choose from: {', '.join(MADE)}")
@@ -138,14 +141,16 @@ def main() -> None:
         path = FOLDER / f"{name}.log"
         if not path.exists():
             part = path.with_suffix(".part")
-            part.write_bytes(MADE[name]())
+            # In a process of its own: what this one has held counts as memory of the command.
+            subprocess.run([sys.executable, __file__, "--make", name, part], check=True)
             part.rename(path)
-        text = path.read_bytes()
         seconds, memory = measure(command, path)
+        text = path.read_bytes()
         most, most_memory = TARGETS[name]
         room = f"{most_memory} MB" if most_memory else ""
         size, lines = len(text) / 1e6, text.count(b"\n")
         print(f"{name:10} {size:7.1f} {lines:11,} {seconds:8.1f} {most:7} {memory:6.0f} MB {room:>7}", flush=True)
+        del text
 
 
 main()

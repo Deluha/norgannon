@@ -324,8 +324,10 @@ pub struct Texts<'a> {
     all: Vec<Short>,
     long: Vec<&'a [u8]>,
     /// Finds the number of a text. Each cell holds half of the hash of a text, and the number, counted
-    /// from 1. If a cell is taken, the next one is tried. So nearly always one look into the memory
-    /// finds the cell, and one more the text.
+    /// from 1. If a cell is taken, the one behind it is tried, then the second behind that, then the
+    /// third, and so on: values chosen to do harm could fill a long stretch, and this leaves it quickly.
+    /// It comes to every cell, because their number is a power of two. Nearly always one look into the
+    /// memory finds the cell, and one more the text.
     cells: Vec<u64>,
     seed: Seed,
 }
@@ -361,7 +363,7 @@ impl<'a> Texts<'a> {
         } else {
             self.seed.hash_one(text) >> 32
         };
-        let mut at = half as usize;
+        let (mut at, mut further) = (half as usize, 0);
         loop {
             at &= self.cells.len() - 1;
             let cell = self.cells[at];
@@ -374,7 +376,8 @@ impl<'a> Texts<'a> {
             {
                 return id as u32;
             }
-            at += 1;
+            further += 1;
+            at += further;
         }
         self.add(if is_short { Ok(short) } else { Err(text) });
         self.cells[at] = half << 32 | self.len() as u64;
@@ -403,9 +406,10 @@ impl<'a> Texts<'a> {
         let size = (2 * self.cells.len()).max(64);
         let old = core::mem::replace(&mut self.cells, vec![0; size]);
         for cell in old.into_iter().filter(|&cell| cell != 0) {
-            let mut at = (cell >> 32) as usize & (size - 1);
+            let (mut at, mut further) = ((cell >> 32) as usize & (size - 1), 0);
             while self.cells[at] != 0 {
-                at = (at + 1) & (size - 1);
+                further += 1;
+                at = (at + further) & (size - 1);
             }
             self.cells[at] = cell;
         }

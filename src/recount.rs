@@ -100,7 +100,7 @@ pub fn count_anew(
         let groups: Vec<u32> = match grouping {
             0 => Vec::from([0]),
             _ => {
-                let places = model.groups.places(line).iter().filter(|x| x.grouping == grouping);
+                let places = model.groups.places(line).in_grouping(grouping);
                 places.map(|place| place.group).collect()
             }
         };

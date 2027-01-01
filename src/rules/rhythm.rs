@@ -15,8 +15,8 @@ use crate::time::Times;
 
 /// Stands for a value that is no whole number, ...
 const NO_NUMBER: u32 = u32::MAX;
-/// ... and this for one that has no room in 32 bits. It is read from the text again.
-const LONG_NUMBER: u32 = u32::MAX - 1;
+/// ... and from here on the rest is a place in the list of those that have no room in 31 bits.
+const LONG_NUMBER: u32 = 1 << 31;
 /// A longer number is an identifier, and might not fit.
 const DIGITS: usize = 17;
 /// So many lines with the number that is due are looked at. If none of them settles it, the number is
@@ -81,6 +81,7 @@ pub struct Rhythms<'m> {
     is_sorted: bool,
     /// One for each value.
     numbers: Vec<u32>,
+    long: Vec<i64>,
     /// Every number with the lines that have it, sorted. Made when it is first needed.
     index: OnceCell<Vec<(i64, u32)>>,
     /// How many slots were looked through in wide gaps.
@@ -295,15 +296,21 @@ impl<'m> Rhythms<'m> {
     pub fn new(kinds: &Kinds, times: Option<&'m Times>, files: &'m Files) -> Self {
         let ms = times.map(|times| &times.ms[..]);
         let short = |number| u32::try_from(number).ok().filter(|&x| x < LONG_NUMBER);
-        let numbers = kinds.values.iter().map(|value| match number(value) {
-            Some(number) => short(number).unwrap_or(LONG_NUMBER),
-            None => NO_NUMBER,
+        let mut long = Vec::new();
+        let numbers = kinds.values.iter().map(|value| {
+            let Some(number) = number(value) else { return NO_NUMBER };
+            short(number).unwrap_or_else(|| {
+                long.push(number);
+                LONG_NUMBER + (long.len() as u32 - 1)
+            })
         });
+        let numbers = numbers.collect();
         let mut rhythms = Rhythms {
             files,
             ms,
             is_sorted: ms.is_none_or(|ms| ms.is_sorted()),
-            numbers: numbers.collect(),
+            numbers,
+            long,
             index: OnceCell::new(),
             looked_through: Cell::new(0),
             counter: None,
@@ -316,16 +323,17 @@ impl<'m> Rhythms<'m> {
         rhythms
     }
 
-    fn number_of(&self, kinds: &Kinds, value: Value) -> Option<i64> {
-        match self.numbers[value as usize] {
+    fn number_of(&self, value: Value) -> Option<i64> {
+        let number = self.numbers[value as usize];
+        match number {
             NO_NUMBER => None,
-            LONG_NUMBER => number(&kinds.values[value as usize]),
-            number => Some(i64::from(number)),
+            LONG_NUMBER.. => Some(self.long[(number - LONG_NUMBER) as usize]),
+            _ => Some(i64::from(number)),
         }
     }
 
     pub fn number_at(&self, kinds: &Kinds, line: u32, slot: usize) -> Option<i64> {
-        self.number_of(kinds, *kinds.slots(line).get(slot)?)
+        self.number_of(*kinds.slots(line).get(slot)?)
     }
 
     /// The first numbers of all lines, whatever their kind.
@@ -458,7 +466,7 @@ impl<'m> Rhythms<'m> {
                 stream.clear();
                 let in_slot = values.iter().skip(slot).step_by(slots);
                 let beat = |(&(group, line), &value): (&(u32, u32), &Value)| {
-                    Some(Beat { group, line, value: self.number_of(kinds, value)? })
+                    Some(Beat { group, line, value: self.number_of(value)? })
                 };
                 stream.extend(heard_lines.iter().zip(in_slot).filter_map(beat));
                 heard(kind, Family::Number(slot as u32), &stream);
@@ -580,7 +588,7 @@ impl<'m> Rhythms<'m> {
             Some(Hole { rule, tempo, stream, at: at_gap, steps: steps - 1, regular })
         };
         if rule.grouping > 0 {
-            let places = groups.places(line).iter().filter(|x| x.grouping == rule.grouping);
+            let places = groups.places(line).in_grouping(rule.grouping);
             out.extend(places.filter_map(|place| {
                 let lines = table.lines(&table.groups[place.group as usize]);
                 hole(lines, place.at as usize, place.group)
@@ -739,7 +747,7 @@ impl<'m> Rhythms<'m> {
             let mut all = Vec::new();
             for line in 0..kinds.lines() {
                 let values = kinds.slots(line).iter();
-                let numbers = values.filter_map(|&value| self.number_of(kinds, value));
+                let numbers = values.filter_map(|&value| self.number_of(value));
                 all.extend(numbers.map(|number| (number, line)));
             }
             all.order();
@@ -783,7 +791,7 @@ impl<'m> Rhythms<'m> {
                 looked_at > LOOKED_AT || self.is_loose(model, tied, line, due)
             }
         };
-        let is_due = |value: &Value| self.number_of(kinds, *value) == Some(due);
+        let is_due = |value: &Value| self.number_of(*value) == Some(due);
         let mut inside = left.line + 1..right.line;
         let slots = kinds.slots_between(inside.start, inside.end);
         if slots > LOOKED_THROUGH {
@@ -809,10 +817,12 @@ impl<'m> Rhythms<'m> {
     /// They say nothing about the line that is looked for. Does `line` have the number otherwise?
     fn is_loose(&self, model: &Model, tied: Option<u32>, line: u32, number: i64) -> bool {
         let Model { kinds, groups, .. } = model;
-        let is_key =
-            |value: Value| groups.places(line).keys().any(|x| Some(x.0) == tied && x.1 == value);
+        let is_key = |value: Value| {
+            let places = tied.map(|grouping| groups.places(line).in_grouping(grouping));
+            places.is_some_and(|places| places.keys().any(|x| x.1 == value))
+        };
         let mut values = kinds.slots(line).iter();
-        values.any(|&value| self.number_of(kinds, value) == Some(number) && !is_key(value))
+        values.any(|&value| self.number_of(value) == Some(number) && !is_key(value))
     }
 
     /// How many of the numbers due in a long gap stand near it.
@@ -837,7 +847,7 @@ impl<'m> Rhythms<'m> {
         let tied = self.tied(model, slot, left.line);
         for line in (left.line + 1..last).filter(|&line| !is_gone(gone, line)) {
             for &value in model.kinds.slots(line) {
-                if let Some(number) = self.number_of(&model.kinds, value)
+                if let Some(number) = self.number_of(value)
                     && is_due(number)
                     && self.is_loose(model, tied, line, number)
                 {

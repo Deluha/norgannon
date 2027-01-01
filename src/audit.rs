@@ -5,6 +5,7 @@ mod known;
 
 use alloc::vec;
 use alloc::vec::Vec;
+use core::cell::OnceCell;
 use core::cmp::Ordering;
 
 use known::Known;
@@ -488,6 +489,8 @@ pub struct Reader<'k, 'a> {
     letters: &'k Letters,
     line: u32,
     kind: Kind,
+    /// How many letters the line has, once somebody had to count them.
+    counted: OnceCell<usize>,
 }
 
 impl<'k, 'a> Reader<'k, 'a> {
@@ -497,7 +500,8 @@ impl<'k, 'a> Reader<'k, 'a> {
         rhythms: &'k Rhythms<'k>,
         letters: &'k Letters,
     ) -> Self {
-        Reader { kinds: &model.kinds, rhythms, letters, line, kind: model.kinds.of(line) }
+        let kinds = &model.kinds;
+        Reader { kinds, rhythms, letters, line, kind: kinds.of(line), counted: OnceCell::new() }
     }
 
     fn names(&self, ghost: &Ghost) -> bool {
@@ -539,7 +543,7 @@ impl<'k, 'a> Reader<'k, 'a> {
         let slots = self.kinds.slots(self.line).iter();
         let words = || slots.clone().map(|&value| &self.kinds.values[value as usize]);
         fixed + words().map(<[u8]>::len).sum::<usize>() <= most
-            || fixed + words().map(letters).sum::<usize>() <= most
+            || *self.counted.get_or_init(|| fixed + words().map(letters).sum::<usize>()) <= most
     }
 
     /// What a report would say in the slots of the line.

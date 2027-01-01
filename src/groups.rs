@@ -263,6 +263,17 @@ impl Places<'_> {
         self
     }
 
+    /// Only those in one grouping.
+    pub fn in_grouping(self, grouping: u32) -> Self {
+        let first = |grouping: usize| self.groups.first_group.get(grouping).copied();
+        let (from, to) = (first(grouping as usize), first(grouping as usize + 1));
+        let place = |group: Option<u32>| match group {
+            Some(group) => self.left.partition_point(|&other| other < group),
+            None => self.left.len(),
+        };
+        Places { left: &self.left[place(from)..place(to)], ..self }
+    }
+
     /// The grouping and the key of each place.
     pub fn keys(self) -> impl Iterator<Item = (u32, Value)> {
         self.left.iter().map(move |&number| {
@@ -908,10 +919,9 @@ impl Grouping {
                     (z, a, left) = (a, b, line);
                 }
             }
-            // In this order the lists of the counts grow at their ends only.
             let mut met: Vec<((Kind, Kind, Kind), u32)> = met.into_iter().collect();
             met.order();
-            let (counts, mut undo) = (&mut self.counts, Vec::new());
+            let counts = &mut self.counts;
             for ((b, a, z), times) in met {
                 // What was not seen before counts, or everything in a good run.
                 let times = |is_known: bool| match is_checked {
@@ -919,13 +929,33 @@ impl Grouping {
                     false => times as i32,
                 };
                 if b < NONE {
-                    counts.add_one(b, times(counts.of.contains_key(&b)), &mut undo);
+                    let times = times(counts.of.contains_key(&b));
+                    change(counts.of.entry(b).or_default(), times);
                 }
-                counts.add_pair([a, b], times(counts.pairs.contains_key(&(a, b))), &mut undo);
+                if a == NONE || b == NONE {
+                    continue;
+                }
+                let is_known = counts.pairs.contains_key(&(a, b));
+                if !is_known {
+                    counts.after.entry(a).or_default().push(b);
+                    counts.before.entry(b).or_default().push(a);
+                }
+                counts.change_pair([a, b], times(is_known));
+                if z == NONE {
+                    continue;
+                }
                 let is_known = counts.triples.contains_key(&(z, a, b));
-                counts.add_triple([z, a, b], times(is_known), &mut undo);
-                undo.clear();
+                if !is_known {
+                    counts.after_two.entry((z, a)).or_default().push(b);
+                }
+                change(counts.triples.entry((z, a, b)).or_default(), times(is_known));
             }
+        }
+        // In the order above the lists grew sorted, but those of a second log came behind the first.
+        if checked > 0 {
+            let counts = &mut self.counts;
+            let of_one = counts.after.values_mut().chain(counts.before.values_mut());
+            of_one.chain(counts.after_two.values_mut()).for_each(|list| list.order());
         }
     }
 

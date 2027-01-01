@@ -400,10 +400,8 @@ impl Writer<'_, '_> {
             if gap.grouping == 0 {
                 look(0, line as usize);
             }
-            let places = self.model.groups.places(line).iter();
-            places
-                .filter(|x| x.grouping == gap.grouping)
-                .for_each(|x| look(x.group, x.at as usize));
+            let places = self.model.groups.places(line).in_grouping(gap.grouping);
+            places.for_each(|x| look(x.group, x.at as usize));
         }
         let middle = steps.len() / 2;
         steps.order_part_by(middle..middle + 1, Ord::cmp);
