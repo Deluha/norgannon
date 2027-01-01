@@ -103,7 +103,7 @@ export const PLAIN = {
   },
   next: 'Remove another and this one goes back first. Your file is untouched.',
   found: 'You did not remove this. It is not in your file.',
-  because: (lines) => `This rests on line ${lines.map(figure).join(' and ')}.`,
+  because: (lines) => `This rests on ${lines.length > 1 ? `lines ${lines.slice(0, -1).map(figure).join(', ')} and` : 'line'} ${figure(lines.at(-1))}.`,
   copied: 'Copied. It is the same text that the command prints.',
   uncopied: 'Your browser did not let me copy. Select the text here instead.',
   picture: {

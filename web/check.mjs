@@ -508,11 +508,11 @@ async function test(name, browser, folder) {
       const names = readdirSync(DIST);
       check('the page is one file', names.join() === 'index.html', names.join(', '));
       const html = readFileSync(join(DIST, 'index.html'), 'utf8');
-      const packed = html.match(/id=&quot;engine&quot;>([\w+/=]+)</)[1];
+      const packed = html.match(/id=&quot;engine&quot;[^>]*>([\w+/=]+)</)[1];
       const kb = (what) => gzipSync(what, { level: 9 }).length / 1024;
       check('at most 60 KB compressed without the engine', kb(html.replace(packed, '')) * 1024 <= LIMIT, `${kb(html.replace(packed, '')).toFixed(1)} KB`);
       const engine = Buffer.from(packed, 'base64');
-      check('the engine at most 200 KB compressed', kb(engine) * 1024 <= ENGINE_LIMIT, `${kb(engine).toFixed(1)} KB. Together ${kb(html).toFixed(1)} KB`);
+      check('the engine at most 200 KB compressed', engine.length <= ENGINE_LIMIT, `${(engine.length / 1024).toFixed(1)} KB. Together ${kb(html).toFixed(1)} KB`);
       const policy = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/)?.[1] ?? '';
       const hash = "'sha256-[\\w+/]{43}='";
       check('the policy is that of docs/page.md, word for word', new RegExp(`^default-src 'none'; script-src ${hash} 'wasm-unsafe-eval'; worker-src blob:; `

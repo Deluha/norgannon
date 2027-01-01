@@ -1172,7 +1172,7 @@ async function test(name, browser, folder) {
         await page.evaluate(breakIt);
         const wrong = compare(await give(page, file), said, file);
         check(`a worker that ${what}: the file is read all the same`, !wrong.length, quote(wrong));
-        const one = await removeOne(page, file, said, 42, true);
+        const one = wrong.length ? { wrong: ['there is no line to remove'] } : await removeOne(page, file, said, 42, true);
         check(`a worker that ${what}: a line can be removed`, !one.wrong.length, quote(one.wrong));
         await page.context().close();
       }

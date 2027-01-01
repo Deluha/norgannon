@@ -33,7 +33,7 @@ function startEngine(hear) {
   const made = { stop() { made.isStopped = true; } };
   const told = (data) => { if (!made.isStopped) hear(data); };
   const here = () => {
-    const port = { postMessage: (data) => setTimeout(told, 0, data) };
+    const port = { postMessage: (data) => { if (data.kind !== 'ready') setTimeout(told, 0, data); } };
     engine(port);
     made.send = (data) => setTimeout(() => { if (!made.isStopped) port.onmessage({ data }); }, 30);
     made.send(made.first);
@@ -113,7 +113,7 @@ const buttonOf = (text, act, className) => {
 };
 
 function openFile() {
-  if (busy) return;
+  if (busy && view === sample) return;
   const text = element('textarea');
   text.setAttribute('aria-label', PLAIN.open.paste);
   [text.placeholder, text.rows, text.spellcheck] = [PLAIN.open.paste, 4, false];
@@ -154,7 +154,7 @@ function take_(files) {
 
 document.addEventListener('dragover', (event) => {
   event.preventDefault();
-  event.dataTransfer.dropEffect = busy ? 'none' : 'copy';
+  event.dataTransfer.dropEffect = busy && view === sample ? 'none' : 'copy';
   document.body.classList.add('dropping');
 });
 document.addEventListener('dragleave', (event) => {
@@ -163,7 +163,7 @@ document.addEventListener('dragleave', (event) => {
 document.addEventListener('drop', (event) => {
   event.preventDefault();
   document.body.classList.remove('dropping');
-  if (busy) return;
+  if (busy && view === sample) return;
   const text = event.dataTransfer.getData('text/plain');
   if (event.dataTransfer.files.length) take_(event.dataTransfer.files);
   else if (text) begin(new Blob([text]), '');
@@ -184,7 +184,7 @@ async function open_(file, name, isFirst = false, asLines = false) {
   const opened = { name, asLines, isFirst, lines: null, size: file.size };
   mine = opened;
   view = own;
-  [gone, rows] = [null, []];
+  [gone, rows, busy] = [null, [], false];
   list.replaceChildren();
   $('record').setAttribute('aria-label', 'The lines of your file');
   document.body.classList.add('own');
@@ -241,8 +241,13 @@ const heading = (text) => {
   return made;
 };
 const nameOf = (file) => shown(file.name || PLAIN.pasted);
-/// A name can be as hostile as a file. The engine makes the lines safe, and this the name.
-const shown = (text) => text.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, (c) => `\\u{${c.codePointAt(0).toString(16)}}`);
+/// Makes a name, or a missing line from the JSON, as safe as the engine makes the lines themselves:
+/// these are the characters of `is_hostile` in src/text.rs.
+const HOSTILE = /[\0-\x08\x0a-\x1f\x7f-\x9f\xad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u3164\ufe00-\ufe0d\ufeff\uffa0\ufff0-\ufffb\u{1bca0}-\u{1bca3}\u{1d173}-\u{1d17a}\u{e0000}-\u{e0fff}]/gu;
+const shown = (text) => text.replace(HOSTILE, (c) => {
+  const code = c.codePointAt(0).toString(16);
+  return c.codePointAt(0) < 128 ? `\\x${code.padStart(2, '0')}` : `\\u{${code}}`;
+});
 
 function reading(percent) {
   const title = $('my-title');
@@ -309,7 +314,7 @@ function entriesOf(found, after = (line) => line) {
   for (const report of found.reports) {
     for (const absent of report.absent) {
       const { place: [lo, hi], likely, time, numbers, steps, until: end } = absent;
-      const text = absent.parts.map((part) => (part.unknown ? '?' : part.fixed ?? part.value)).join('');
+      const text = absent.parts.map((part) => (part.unknown ? '?' : shown(part.fixed ?? part.value))).join('');
       const many = steps ?? (numbers ? numbers[1] - numbers[0] + 1 : report.count ? 1 : 0);
       const last = entries.at(-1);
       if (last?.report === report && last.text === text && last.near === likely && time && last.time) {
@@ -339,7 +344,7 @@ function when({ time, report }) {
 }
 
 const said = (entry) => [when(entry), entry.words, entry.many > 1 ? PLAIN.many(entry.many, entry.report.steps ? 'step' : what())
-  : entry.many === 0 ? PLAIN.silent : ''].filter(Boolean).join(' ');
+  : entry.report.silent_ms !== undefined ? PLAIN.silent : ''].filter(Boolean).join(' ');
 
 /// The left column: what is missing first, and how far to trust that second.
 function tell(file) {
@@ -453,6 +458,8 @@ function planOf(file) {
   for (const entry of [...places].sort((a, b) => isNew(b) - isNew(a))) {
     if (drawn.size + gaps.length + 1 + 2 * AROUND > DRAWN) break;
     add(entry.at - AROUND + 1, entry.at + AROUND);
+    // The reasons speak of these lines, so they should be there to be seen.
+    if (!gone && drawn.size + 3 * (AROUND + 1) < DRAWN) for (const line of entry.report.because) add(line, line);
     gaps.push(entry);
   }
   if (!drawn.size) add(1, 2 * JUMPED);
@@ -497,7 +504,7 @@ async function draw({ writes = false } = {}) {
   if (first) stopAt(first);
   const [written, noticed, lost] = file.shares;
   drawDisc($('my-disc'), file.lines, (at) => (isOut(at) || isAside(file, at) ? undefined : FATES[file.marks[at]]),
-    places.filter(isCounted).map((entry) => entry.at), `Disc of ${figure(file.lines)} lines. If one were deleted: ${written} put back, ${noticed} noticed, ${lost} never known.`);
+    places.filter(isCounted).map((entry) => entry.at), `Disc of ${counted(file.lines, 'line')}. If one were deleted: ${written} put back, ${noticed} noticed, ${lost} never known.`);
 }
 
 /// What may just fall outside the file is no gap, so the disc leaves it out.
@@ -556,7 +563,7 @@ const entryRow = (entry) => [...list.querySelectorAll('.ghost')].find((item) => 
 function explain({ report }) {
   const because = report.because.length ? [PLAIN.because(report.because)] : [];
   const mapped = gone && mine.now ? [] : because;
-  say(PLAIN.found, [cutTo(report.why, 600), ...mapped], gone ? [[PLAIN.buttons.putBack, putBack_]] : [], { isGhostly: true, isNew: true });
+  say(PLAIN.found, [cutTo(capital(shown(report.why)), 600), ...mapped], gone ? [[PLAIN.buttons.putBack, putBack_]] : [], { isGhostly: true, isNew: true });
   if (!gone) for (const line of report.because) rows[line - 1]?.classList.add('rests');
 }
 
@@ -608,7 +615,7 @@ function preview_(item, asks = narrow.matches || isAsking) {
   if (isTable || fate === 'vanish') return;
   question(file.engine, { why: at + 1 }).then((held) => {
     if (mine !== file || busy || !item.classList.contains('now') || !held) return;
-    tellIt([...held.reasons.map(({ why }) => cutTo(why, 400)), ...(held.more ? [PLAIN.andMore(held.more)] : [])], null);
+    tellIt([...new Set(held.reasons.map(({ why }) => cutTo(capital(shown(why)), 400))), ...(held.more ? [PLAIN.andMore(held.more)] : [])], null);
     for (const { because } of held.reasons) for (const one of because) rows[one - 1]?.classList.add('rests');
   });
 }
@@ -690,7 +697,9 @@ function outcome({ fresh }, { text, cut }, fate) {
 /// Is this the line that was taken out, all but its time? So its beginning and its end together are
 /// what came back. Spaces beside the time and codes for colours are not promised either.
 function isSame(back, line, isCut) {
-  const [a, b] = [back, line].map((text) => shown(text).replace(/\\x1b\[[ -?]*[@-~]/g, '').replace(/\s+/g, ' ').trim());
+  // A byte that is no character is one `\ufffd` in the JSON, and `\xff` in the line.
+  const [a, b] = [back, line].map((text) => shown(text).replace(/\\x1b\[[ -?]*[@-~]/g, '').replace(/(\\x[89a-f][0-9a-f]|\ufffd)+/g, '\ufffd')
+    .replace(/\s+/g, ' ').trim());
   let [start, end] = [0, 0];
   while (start < a.length && a[start] === b[start]) start++;
   while (end < a.length && a.at(-1 - end) === b.at(-1 - end)) end++;

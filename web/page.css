@@ -104,12 +104,16 @@ dialog img { display: block; width: 100%; height: auto; margin-bottom: 12px; }
 #showing:has(img) { width: min(900px, calc(100vw - 24px)); }
 .dropping { outline: 3px dashed var(--ink); outline-offset: -6px; }
 
-/* Beside a visitor's file the column is long, so what I say stays at its lower edge. */
+/* Beside a visitor's file the column is long. It scrolls by itself, and what I say stays below it. */
 @media (min-width: 1000px) and (min-height: 560px) {
-  .own #say { position: sticky; bottom: -20px; margin-bottom: -20px; padding-bottom: 20px; background: var(--page); }
-  .own #say #words { min-height: 96px; }
+  .own .about { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+  .own #mine { flex: 1; min-height: 0; overflow: auto; padding: 22px 32px 12px 24px; }
+  .own #say { flex: none; max-height: 50%; overflow: auto; margin: 0 32px 0 24px; padding-top: 8px; }
+  .own #words { min-height: 96px; }
+  .own #acts { bottom: 0; margin: 0; padding-bottom: 12px; }
 }
-.own #say:not(:has(#words > *)) { display: none; }
+.own #say:not(:has(#words > *, #acts > *)) { display: none; }
+textarea::placeholder { color: var(--quiet); opacity: 1; }
 
 /* The record. */
 #rows { list-style: none; margin: 0; padding: 8px 0; font: 14px/19px var(--tool); }
