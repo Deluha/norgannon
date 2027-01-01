@@ -992,8 +992,20 @@ async function test(name, browser, folder) {
       await saying(page, SAYS.rest);
       const back = compareRows(await see(page), said, missing);
       check('and put back', !back.length, quote(back));
-      // Reading it all again takes a while, so there is a way to stop.
+      // Reading it all again can take a while, so there is a way to stop. The engine really reads it here,
+      // but its answer is held back, or a fast one would be done before anybody can press the button.
       await walk(page, 12345);
+      await page.evaluate(() => {
+        const send = Worker.prototype.postMessage;
+        window.hurry = () => { Worker.prototype.postMessage = send; };
+        Worker.prototype.postMessage = function slow(data, ...moved) {
+          if (data.gone) {
+            const hear = this.onmessage;
+            this.onmessage = (event) => { if (event.data.kind !== 'read') hear.call(this, event); };
+          }
+          send.call(this, data, ...moved);
+        };
+      });
       await page.keyboard.press('Delete');
       const isOffered = await until(page, () => document.querySelector('#say button')?.innerText === 'Stop');
       const meanwhile = await see(page);
@@ -1003,6 +1015,9 @@ async function test(name, browser, folder) {
       const same = compareRows(stopped, said, missing);
       check('a removal can be stopped, and nothing is gone then', isOffered && meanwhile.words === 'Line 12,345 is out. Reading the rest again from nothing.' && !same.length && stopped.focus === 'a row',
         `${meanwhile.words} ${stopped.focus}${quote(same)}`);
+      await page.evaluate(() => window.hurry());
+      const again = await removeOne(page, file, said, 12345, true);
+      check('and then the line can be removed after all', !again.wrong.length, quote(again.wrong));
       // A gap that is not drawn can be reached too.
       await page.locator('#mine .found button').last().click();
       const row = (await see(page)).rows.find((one) => one.hasFocus);
