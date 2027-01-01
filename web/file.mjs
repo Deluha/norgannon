@@ -143,6 +143,12 @@ const MADE = {
     .map((n) => `${n} the ${['red', 'blue', 'grey'][(n * n) % 3]} light ${n % 7 ? 'went on' : 'went off'}\n`).join(''),
   'months.csv': `day,shop,sold\n${Array.from({ length: 61 }, (_, n) => n).flatMap((n) => Array.from({ length: 20 }, (_, shop) =>
     `2026-${n < 31 ? '01' : '03'}-${pad((n % 31) + 1)},${shop + 1},${(n * 31 + shop * 17) % 97}\n`)).join('')}`,
+  // The same words everywhere, missing here and there, and once for two hours. What goes missing far
+  // away must not be taken for the line that was removed.
+  'ticks.log': Array.from({ length: 900 }, (_, n) => [
+    (n * n) % 89 === 4 || (n > 500 && n < 620) ? '' : `2026-01-01 ${pad(Math.floor(n / 60))}:${pad(n % 60)}:00 tick ok\n`,
+    (n * 7919) % 11 < 2 ? `2026-01-01 ${pad(Math.floor(n / 60))}:${pad(n % 60)}:00 mail ${(n * 7919) % 9973} came\n` : '',
+  ].join('')).join(''),
   'hostile.log': jobs(300, [101], (job, isEnd) => `${EVIL[Number(isEnd)]} job ${job}`),
   'broken.log': Buffer.from(jobs(300, [101], (job, isEnd) => `job\xff ${job} ${isEnd ? 'done' : 'started'}`), 'latin1'),
   'zero.log': `${jobs(300, [101])}x\0y\n`,
@@ -551,14 +557,20 @@ async function test(name, browser, folder) {
     // table is meant is said by its key and its step, so there the place does not matter:
     // docs/scoreboard.md section 2.
     const isMeant = (one) => one.by?.length > 0 || (one.place[0] < line && one.place[1] >= line);
-    const old = missingOf(said.found, said.found.lines).map((one) => `${one.code} ${one.text}`);
+    // What was missing there before, under the same label and with the same words, excuses one.
+    const old = missingOf(said.found, said.found.lines);
+    const excuse = (one) => {
+      const [from, to] = [after(one.place[0]), after(one.place[1])];
+      const fits = old.filter((was) => was.label === one.label && was.text === one.text
+        && (isTable || Math.max(was.place[0], from) < Math.min(was.place[1], to)));
+      const moved = (was) => (was.place[0] !== from) + (was.place[1] !== to);
+      fits.sort((a, b) => moved(a) - moved(b));
+      if (fits.length) old.splice(old.indexOf(fits[0]), 1);
+      return fits.length > 0;
+    };
     // A byte that is not UTF-8 is a code in a line of the file, and one sign in the JSON.
     const bare = (text) => text.replace(/\\x[89a-f][0-9a-f]/g, '\ufffd').replace(/\\x1b\[\d*m/g, '').replace(/^\S+ \d\d:\d\d:\d\d(\.\d+)? |^\w{3} \d+ \d\d:\d\d:\d\d |^\d\d:\d\d /, '').replace(/\s+/g, ' ').trim();
-    const fresh = missing.filter((one) => {
-      const at = old.indexOf(`${one.code} ${one.text}`);
-      if (at >= 0) old.splice(at, 1);
-      return at < 0 && isMeant(one);
-    });
+    const fresh = missing.filter((one) => !excuse(one) && isMeant(one));
     const news = fresh.filter((one) => one.label !== 'not counted');
     const isBack = news.some((one) => bare(one.text) === bare(said.texts[line - 1]));
     const outcome = !news.length ? (fresh.length && mark === 'empty' ? 'uncounted' : 'empty') : mark === 'empty' ? 'better' : isBack && mark === 'full' ? 'full' : 'half';
@@ -585,14 +597,15 @@ async function test(name, browser, folder) {
     return [...new Set(out)];
   }
 
-  async function removing(check, file, sorts) {
+  /// `also` are lines of which the page once said something false.
+  async function removing(check, file, sorts, also = []) {
     const said = await ask(file);
     said.sorts = sorts;
     const page = await open(still);
     const base = await give(page, file);
     const wrong = [];
     const outcomes = {};
-    const lines = linesOf(said, (line) => (sorts ? sorts[line - 1] === 'row' : said.found.format !== 'csv' || line > 1));
+    const lines = [...new Set([...also, ...linesOf(said, (line) => (sorts ? sorts[line - 1] === 'row' : said.found.format !== 'csv' || line > 1))])];
     for (const [n, line] of lines.entries()) {
       const one = await removeOne(page, file, said, line, n % 2 === 1);
       wrong.push(...one.wrong);
@@ -816,6 +829,7 @@ async function test(name, browser, folder) {
       await removing(check, stored('score/files/corrow-plain.log'));
       await removing(check, made('colours.log'));
       await removing(check, made('big.log'));
+      await removing(check, made('ticks.log'), undefined, [13, 39]);
     },
     async removingMore(check) {
       await removing(check, stored('examples/checkout.log'));

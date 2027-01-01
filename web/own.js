@@ -77,7 +77,7 @@ async function examine(file, gone, onProgress) {
       if (data.kind === 'unpacked') code = data.code;
       else if (data.kind === 'progress') onProgress(data.percent);
       else if (['rows', 'why'].includes(data.kind)) answer(made, data);
-      else if (made.isOver) fail(made, data);
+      else if (made.isOver) fail(made);
       else {
         made.isOver = true;
         done({ ...data, engine: made });
@@ -121,11 +121,11 @@ function openFile() {
   note.setAttribute('role', 'status');
   // A large text would take the field very long, so it is read without passing through.
   text.onpaste = (event) => {
-    const { files, items } = event.clipboardData;
+    const { files } = event.clipboardData;
     const pasted = files.length ? '' : event.clipboardData.getData('text/plain');
     if (!files.length && !(pasted.length > 20_000)) return;
     event.preventDefault();
-    if (files.length) take_(files, items);
+    if (files.length) take_(files);
     else begin(new Blob([pasted]), '');
   };
   const title = element('h2', '', PLAIN.open.title);
@@ -322,15 +322,18 @@ function entriesOf(found, after = (line) => line) {
       const text = absent.parts.map((part) => (part.unknown ? '?' : shown(part.fixed ?? part.value))).join('');
       const many = steps ?? (numbers ? numbers[1] - numbers[0] + 1 : report.count ? 1 : 0);
       const last = entries.at(-1);
+      const part = { lo: after(lo), hi: after(hi), numbers };
       if (last?.report === report && last.text === text && last.near === likely && time && last.time) {
         last.many += many;
+        last.parts.push(part);
+        [last.lo, last.hi] = [Math.min(last.lo, part.lo), Math.max(last.hi, part.hi)];
         last.time = [last.time[0], time[1]];
         continue;
       }
       // A day that no shop has belongs to no place in a file that is sorted by shop.
       const isNowhere = lo === 0 && hi === found.lines + 1 && !!steps;
       const label = numbers ? `${numbers.map((n) => String(n)).join(' to ')}` : end ? `${text} to ${end}` : text;
-      entries.push({ report, text, words: label, near: likely, at: after(likely), lo, hi, time, many, isNowhere });
+      entries.push({ report, text, words: label, near: likely, at: after(likely), lo: part.lo, hi: part.hi, parts: [part], time, many, isNowhere });
     }
   }
   return entries;
@@ -472,11 +475,11 @@ function planOf(file) {
     gaps.push(entry);
   }
   if (!drawn.size) add(1, 2 * JUMPED);
-  // In one gap they stand as they happened.
+  // The newest came first only to be sure of a place. Now all stand as they happened.
   return { drawn, places: places.filter((entry) => gaps.includes(entry)), shown: !places.length ? PLAIN.start : gaps.length < places.length ? PLAIN.aroundSome(gaps.length, places.length) : PLAIN.around };
 }
 
-/// Draws the lines and what is missing between them. Gives the rows that are new since `fresh`.
+/// Draws the lines and what is missing between them.
 async function draw({ writes = false } = {}) {
   const file = mine;
   const { drawn, places, shown: part } = planOf(file);
@@ -577,7 +580,8 @@ const entryRow = (entry) => [...list.querySelectorAll('.ghost')].find((item) => 
 function explain(entry) {
   // With a line out, nor counts the lines of the copy. The reason must speak of those on the screen,
   // so it is the one that the whole file gave. What only the copy lacks has none.
-  const known = gone ? mine.entries.find((one) => one.text === entry.text && one.report.code === entry.report.code) : entry;
+  const known = gone ? mine.entries.find((one) => one.text === entry.text && one.report.label === entry.report.label
+    && one.report.code === entry.report.code && overlaps(one, entry)) : entry;
   const small = entry.report.label === 'edge' ? [PLAIN.uncounted] : [];
   if (known) small.push(cutTo(reasonIn(known.report), 600));
   if (known?.report.because.length) small.push(PLAIN.because(known.report.because));
@@ -641,16 +645,40 @@ function preview_(item, asks = narrow.matches || isAsking) {
 
 // ---- Removing a line ----
 
-/// What is new in the answer about the copy. Both answers are counted by kind and words, because the
-/// same line may have been missing before. `from` is the first line that was taken out: what comes
-/// back for it must be looked for in that gap. Of a table, the key and the step say which row is
-/// meant, and nor only guesses the place from the order of the others: docs/scoreboard.md section 2.
-function freshOf(before, now, from) {
-  const key = ({ report, text }) => `${report.code} ${text}`;
-  const count = (entries) => entries.reduce((sum, one) => sum.set(key(one), (sum.get(key(one)) ?? 0) + Math.max(one.many, 1)), new Map());
-  const [was, is] = [count(before), count(now)];
-  return now.filter((one) => is.get(key(one)) > (was.get(key(one)) ?? 0)
-    && (one.report.by?.length || (one.lo <= from - 1 && one.hi >= from)));
+/// Does one stretch of the file reach into the other? In a table the order of the rows often means
+/// nothing, so there a place excludes nothing.
+const overlaps = (x, y) => mine.found.format === 'csv' || Math.max(x.lo, y.lo) < Math.min(x.hi, y.hi);
+
+/// What is new in the answer about the copy, and may stand for the lines `from` to `to`, which were
+/// taken out. This follows the judge of the scoreboard, `fresh` in score/src/trial.rs: something that
+/// was missing before excuses one thing with the same label and words in the same place, and no more.
+/// Of a table, the key and the step say which row is meant: docs/scoreboard.md section 2.
+function freshOf(before, now, from, to) {
+  const known = new Map();
+  for (const entry of before) {
+    for (const part of entry.parts) {
+      const kind = `${entry.report.label} ${entry.text}`;
+      if (!known.has(kind)) known.set(kind, []);
+      known.get(kind).push({ ...part, guest: null });
+    }
+  }
+  const holds = (old, part) => (!old.numbers || !part.numbers ? !old.numbers === !part.numbers
+    : old.numbers[0] <= part.numbers[0] && part.numbers[1] <= old.numbers[1]);
+  const moved = (old, part) => (old.lo !== part.lo) + (old.hi !== part.hi);
+  const all = now.flatMap((entry) => entry.parts.map((part) => {
+    const excuses = (known.get(`${entry.report.label} ${entry.text}`) ?? []).filter((old) => overlaps(old, part) && holds(old, part));
+    return { entry, excuses, least: Math.min(2, ...excuses.map((old) => moved(old, part))) };
+  }));
+  // What has not moved is excused first. Where there is no room, a guest may move on.
+  const settles = (one, asked) => one.excuses.some((old) => {
+    if (asked.has(old)) return false;
+    asked.add(old);
+    if (old.guest && !settles(old.guest, asked)) return false;
+    old.guest = one;
+    return true;
+  });
+  const news = new Set(all.sort((a, b) => a.least - b.least).filter((one) => !settles(one, new Set())).map(({ entry }) => entry));
+  return now.filter((entry) => news.has(entry) && (entry.report.by?.length || (entry.lo < from && entry.hi > to)));
 }
 
 async function remove_(at) {
@@ -692,7 +720,7 @@ async function remove_(at) {
   const after = (n) => (n < from ? n : n + to - from + 1);
   const found = read.kind === 'read' ? JSON.parse(read.found) : { reports: [], lines: 0, format: file.found.format };
   file.now = entriesOf(found, after);
-  file.fresh = found.format === file.found.format ? freshOf(file.entries, file.now, from) : [];
+  file.fresh = found.format === file.found.format ? freshOf(file.entries, file.now, from, to) : [];
   gone.came = outcome(file, line, fate);
   await draw({ writes: true });
   const ghost = list.querySelector('[data-ghost=new]');
@@ -712,7 +740,7 @@ function outcome({ fresh }, { text, cut }, fate) {
   if (!counted_.length) return fate !== 'vanish' ? 'broken' : fresh.length ? 'uncounted' : 'vanish';
   if (fate === 'vanish') return 'better';
   if (fate === 'notice') return 'notice';
-  return counted_.some((one) => isSame(one.text, text, cut)) ? 'rebuild' : 'broken';
+  return counted_.some((one) => isSame(one.text, text, cut)) ? 'rebuild' : 'almost';
 }
 
 /// Is this the line that was taken out, all but its time? So its beginning and its end together are

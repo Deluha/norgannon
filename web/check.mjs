@@ -546,7 +546,7 @@ async function test(name, browser, folder) {
         && around.match(/<iframe/g).length === 1 && !/allow-(?!scripts")/.test(around) && /<iframe autofocus title="[^"]+"/.test(around));
       check('the frame has no link, because none would open', !/<a\s/i.test(framed));
       // No policy covers a hint such as rel="preconnect" (docs/page.md section 8), so the code must not have one.
-      const ways = /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|WebTransport|preconnect|prefetch|prerender|preload|\.rel\b|lement\w*\('link'|\.href|location\b|window\.open|\.submit|\.action|import\(|importScripts|postMessage\([^)]*'\*'|localStorage|sessionStorage|indexedDB|document\.cookie|document\.title/g;
+      const ways = /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|WebTransport|preconnect|prefetch|prerender|preload|\.rel\b|lement\w*\('(?:link|a|form|meta|base|iframe|frame|object|embed|script|style|audio|video)'|insertAdjacent|httpEquiv|speculationrules|\.ping\b|\.download\b|setAttribute\('(?:href|src|action|ping|srcdoc|data)'|\.href|location\b|window\.open|\.submit|\.action|import\(|importScripts|postMessage\([^)]*'\*'|localStorage|sessionStorage|indexedDB|document\.cookie|document\.title/g;
       const code = framed.slice(framed.lastIndexOf('<script>')).replace(/^\s*\/\/.*$/gm, '');
       check('the code of the page names no way out', !code.match(ways), (code.match(ways) ?? []).join(', '));
       check('and never makes HTML out of text', !/innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|setHTML|createContextualFragment|\beval\(|new Function/.test(code));

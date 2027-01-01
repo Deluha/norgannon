@@ -162,12 +162,12 @@ Here the missing lines come first and the audit second, because what is missing 
 | Not text | "This does not look like text. Compressed files need unpacking first." |
 | Too large | "This page stops at 50 MB. The command goes further." with the install command and `nor yourfile.log`. 50 MB are 50,000,000 bytes |
 | Crashed | "The engine stopped. Your file is untouched and went nowhere. The command may manage it." |
-| The same with more than 200,000 lines | "The engine stopped. So many lines need more memory than a page can have. ..." |
+| The same with more than 200,000 lines | "The engine stopped. So many lines may need more memory than a page can have. ..." |
 | Unreadable, such as a folder | "Your browser could not read this." |
 
 Buttons: **Copy the report** (the same text as the command, byte for byte), **Show the picture**, **Open another**, **Back to the sample**. Every line is audited, or nothing is shown: the engine has 4 GB at most, as every WebAssembly has. A log of 50 MB with 1.1 million lines takes 2.2 GB. One with 1.2 million short lines and three lines for each job needs more than there is, and the page says so.
 
-**Removing a line** works as in the sample, with plain wording. The mark is the promise of the real engine. Then the engine reads a copy without that line from nothing, and the page compares: it says that the mark was right, that it noticed more than it had promised, or that nor broke its word and should be reported. In a CSV the whole row goes, also if it stands on several lines. The header stays.
+**Removing a line** works as in the sample, with plain wording. The mark is the promise of the real engine. Then the engine reads a copy without that line from nothing, and the page compares: it says that the mark was right, that it noticed more than it had promised, or that nor broke its word and should be reported. What counts as new is decided as the scoreboard does it: [scoreboard.md](scoreboard.md) section 2. In a CSV the whole row goes, also if it stands on several lines. The header stays.
 
 **A long file.** With more than 2,000 rows, only the lines around each gap are drawn, and **Go to line** shows any others. The page says so. One line shows at most 2,000 characters and says how many more there are.
 

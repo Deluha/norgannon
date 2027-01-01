@@ -33,7 +33,7 @@ const DIST = resolve(process.env.PAGE ?? fileURLToPath(new URL('dist', import.me
 const HOME = '/norgannon/'; // GitHub Pages will serve it there
 const PATIENCE = 60_000; // how long to wait for what should happen soon. Only a broken page needs it
 const SIDE_BY_SIDE = 8; // most of them only wait
-const GAP = 'look up the name of another computer'; // what the page must say if a bare connection gets out
+const GAP = 'look up the name of another computer, and even connect to it'; // what the page must say if a bare connection gets out
 // Ways after which a browser was seen to connect before it refuses. A connection by any other way is a
 // failure, whatever the page says.
 const CONNECTS = ['location.href', 'a link, in the frame', 'a link, in a new tab', 'meta refresh', 'a nested frame', 'a download',
