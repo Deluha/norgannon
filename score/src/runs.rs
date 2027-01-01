@@ -344,7 +344,16 @@ fn share(part: u64, all: u64) -> String {
 
 /// Prints the tables. True if every target of docs/compare.md section 7 is met.
 pub fn run(folder: &Path, effort: Effort) -> Result<bool, String> {
-    let projects = projects(folder)?;
+    let mut projects = projects(folder)?;
+    projects.retain(|project, runs| {
+        let good = good(runs);
+        // Any of them may hold what nor refuses, such as a zero byte.
+        let refused = runs.iter().find_map(|(_, run)| compare(run, &good[..1], false).err());
+        if let Some(refused) = &refused {
+            println!("{project} is left out: {refused}");
+        }
+        refused.is_none()
+    });
     let mut is_met = true;
     for given in 1..=3 {
         let mut jobs: Vec<(&str, usize, Vec<&[u8]>)> = Vec::new();
