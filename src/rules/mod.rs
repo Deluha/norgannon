@@ -365,8 +365,8 @@ impl Model<'_> {
         // How often `t` stands where it belongs.
         let mut usual: Option<u32> = None;
         let mut reasons = Reasons::default();
-        let mut has_most = |i: usize| {
-            if kinds[i] != t || !stays(&i) || b != NONE && behind(i) == b {
+        let mut is_last = |i: usize| {
+            if !stays(&i) || b != NONE && behind(i) == b {
                 return false;
             }
             let (here, [x, y]) = match a {
@@ -380,7 +380,9 @@ impl Model<'_> {
             }
             reasons.count == Reasons::MOST
         };
-        let _ = (from..at).rev().any(&mut has_most) || (at..to).any(&mut has_most);
+        // Most lines are of another kind, and these tests must stay short.
+        let _ = (from..at).rev().any(|i| kinds[i] == t && is_last(i))
+            || (at..to).any(|i| kinds[i] == t && is_last(i));
         reasons
     }
 
