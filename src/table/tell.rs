@@ -16,7 +16,7 @@ use crate::tell::{string, thousands};
 use super::audit::holes_of_blocks;
 use super::grid::{Grid, Kind, LEAST_ROWS, NONE, is_share};
 use super::read::{DAY, Unit, looks_like_date, written};
-use super::totals::Block;
+use super::totals::{Block, Split};
 use super::{Analysis, Text};
 
 /// Names listed before `and 5 more`.
@@ -365,7 +365,10 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
     fn key_named(&self, key: u32) -> String {
         let row = self.grid.keys.examples[key as usize];
         let text = |&column: &usize| {
-            format!("{} {}", name_of(self.found, column), string(self.cell_text(row, column)))
+            let (name, text) = (name_of(self.found, column), string(self.cell_text(row, column)));
+            // `shop 3` needs no "shop" before it.
+            let is_said = text.to_lowercase().starts_with(&name.to_lowercase());
+            if is_said { text } else { format!("{name} {text}") }
         };
         self.grid.keys.columns.iter().map(text).collect::<Vec<String>>().join(", ")
     }
@@ -478,7 +481,7 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
                     }
                     if at == 0 {
                         remarks.push(format!(
-                            "Its numbers are what the total in line {line} has more."
+                            "Its numbers are what the total in line {line} has more than the rows above it."
                         ));
                     }
                 } else {
@@ -623,7 +626,10 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
             None => texts,
         };
         let mark = if self.grid.keys.columns.len() > 1 { "; " } else { ", " };
-        format!("{} {}", self.words.key, named(&parts, mark))
+        let name = &self.words.key;
+        let is_said = parts[0].to_lowercase().starts_with(&name.to_lowercase());
+        let names = named(&parts, mark);
+        if is_said { names } else { format!("{name} {names}") }
     }
 
     fn range(&self, first: i64, last: i64) -> String {
@@ -709,12 +715,13 @@ fn number_cell(
     [if is_quoted { [b"\"", &text[..], b"\""].concat() } else { text.clone() }, text]
 }
 
-/// `units 12, revenue 455.10`.
+/// `units 12, revenue 455.10`, without signs.
 fn amounts(found: &Analysis, totals: &super::Totals, block: &Block) -> String {
     let lacks = totals.columns.iter().zip(&block.lacks);
     let lacks = lacks.filter_map(|(&column, lack)| Some((column, lack.filter(|x| !x.is_zero())?)));
     let text = |(column, lack): (usize, super::Decimal)| {
-        format!("{} {}", name_of(found, column), string(&lack.written()))
+        let amount = if lack.mantissa < 0 { lack.negative() } else { lack };
+        format!("{} {}", name_of(found, column), string(&amount.written()))
     };
     lacks.map(text).collect::<Vec<String>>().join(", ")
 }
@@ -723,51 +730,78 @@ fn amounts(found: &Analysis, totals: &super::Totals, block: &Block) -> String {
 fn totals(found: &Analysis, code: &str, of_blocks: &[Vec<(u32, i64)>]) -> Option<Finding> {
     let totals = found.totals.as_ref()?;
     let rows = &found.view.table.rows;
-    let short = totals.blocks.iter().zip(of_blocks);
-    let short: Vec<&Block> =
-        short.filter(|(block, holes)| block.is_short() && holes.is_empty()).map(|x| x.0).collect();
-    let first = *short.first()?;
     let line = |row: u32| rows[row as usize].first;
-    let entry = |block: &&Block| {
+    let short = totals.blocks.iter().zip(of_blocks);
+    let short = short.filter(|(block, holes)| block.is_short() && holes.is_empty());
+    let number = |row: u32, column: usize| found.number(row, column);
+    let short: Vec<(&Block, Option<Split>)> =
+        short.map(|(block, _)| (block, block.split(number, &totals.columns))).collect();
+    let (first, split) = short.first()?;
+    let entry = |(block, split): &(&Block, Option<Split>)| {
         let mut cells = vec![None; found.view.table.columns.len()];
-        for (&column, lack) in totals.columns.iter().zip(&block.lacks) {
+        for (nth, &column) in totals.columns.iter().enumerate() {
             // A column that does add up says that the row has a zero there, or that it is another
             // matter altogether.
-            if let Some(lack) = lack.filter(|lack| !lack.is_zero()) {
-                cells[column] = Some(number_cell(found, block, column, lack));
+            let amount = match split {
+                Some(split) => Some(split.amounts[nth]),
+                None => block.lacks[nth].filter(|lack| !lack.is_zero()),
+            };
+            cells[column] = amount.map(|amount| number_cell(found, block, column, amount));
+        }
+        let (from, to) = match split {
+            Some(Split { between: [before, after], .. }) => {
+                (line(block.rows[*before]), line(block.rows[*after]))
+            }
+            None => (line(block.rows[0]) - 1, line(block.total)),
+        };
+        // Two rows may stand on one line.
+        Entry { cells, place: (from, to.max(from + 1)), stretch: None }
+    };
+    let what = |(block, split): &(&Block, Option<Split>)| {
+        let above = line(block.total);
+        match split {
+            Some(Split { between: [before, _], .. }) => {
+                let [from, to] = [0, *before].map(|at| line(block.rows[at]));
+                format!(
+                    "the rows from line {from} to {to} have no total. They add up to {}",
+                    amounts(found, totals, block)
+                )
+            }
+            None => {
+                let count = rows_of(block.rows.len() as u64);
+                let is_less = |x: &super::Decimal| x.mantissa < 0;
+                let word =
+                    if block.lacks.iter().flatten().any(is_less) { "differ by" } else { "lack" };
+                format!(
+                    "the total in line {above} is not the sum of the {count} above it. They {word} {}",
+                    amounts(found, totals, block)
+                )
             }
         }
-        let place = (line(block.rows[0]) - 1, line(block.total).max(line(block.rows[0])));
-        Entry { cells, place, stretch: None }
-    };
-    let text = |block: &&Block| {
-        format!(
-            "line {}: the rows above it lack {}",
-            line(block.total),
-            amounts(found, totals, block)
-        )
     };
     let (held, of) = (totals.blocks.len() - short.len(), totals.blocks.len());
+    let (held, of) = (held as u64, of as u64);
     Some(Finding {
         code: code.into(),
         form: Form::Totals,
         is_missing: true,
         by: Vec::new(),
         count: short.len() as u64,
-        held: held as u64,
-        of: of as u64,
+        held,
+        of,
         why: format!(
-            "the total in line {} has more than the {} above it: {}. {} of {} totals are right.",
-            line(first.total),
-            rows_of(first.rows.len() as u64),
-            amounts(found, totals, first),
-            thousands(held as u64),
-            thousands(of as u64),
+            "{}. {} of {} totals are right.",
+            what(&short[0]),
+            thousands(held),
+            thousands(of)
         ),
         entries: short.iter().map(entry).collect(),
-        shown: [first.rows.last().map_or(0, |&row| line(row)), line(first.total)],
-        also: short.iter().skip(1).map(text).collect(),
-        all: short.iter().map(text).collect(),
+        shown: match split {
+            Some(split) => split.between.map(|at| line(first.rows[at])),
+            None => [first.rows.last().map_or(0, |&row| line(row)), line(first.total)],
+        },
+        also: short.iter().skip(1).map(what).collect(),
+        all: short.iter().map(what).collect(),
         remarks: Vec::new(),
     })
 }

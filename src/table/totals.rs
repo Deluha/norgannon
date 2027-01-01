@@ -15,7 +15,53 @@ pub struct Block {
     pub lacks: Vec<Option<Decimal>>,
 }
 
+/// Some rows of a block have a total that is not there.
+pub struct Split {
+    /// Positions in `Block::rows`: the missing total stands after the first and before the second.
+    pub between: [usize; 2],
+    /// What it must have said, for each of `Totals::columns`.
+    pub amounts: Vec<Decimal>,
+}
+
 impl Block {
+    /// If a total goes missing, the next one seems to have too many rows above it. Then the last of
+    /// them add up to it, and the first have none.
+    pub fn split(
+        &self,
+        number: impl Fn(u32, usize) -> Option<Decimal>,
+        columns: &[usize],
+    ) -> Option<Split> {
+        // A row that is missing leaves something lacking. Here is too much of everything.
+        if self.lacks.iter().flatten().any(|lack| lack.mantissa > 0) {
+            return None;
+        }
+        let all =
+            |row: u32| columns.iter().map(|&x| number(row, x)).collect::<Option<Vec<Decimal>>>();
+        let less = |left: Vec<Decimal>, row: u32| -> Option<Vec<Decimal>> {
+            left.into_iter().zip(all(row)?).map(|(left, x)| left.minus(x)).collect()
+        };
+        // Go up from the total until nothing is left of it. Rows of zeros may belong to either side.
+        let mut left = all(self.total)?;
+        let mut between: Option<[usize; 2]> = None;
+        for at in (0..self.rows.len()).rev() {
+            left = less(left, self.rows[at])?;
+            match &mut between {
+                _ if !left.iter().all(|x| x.is_zero()) => {
+                    if between.is_some() {
+                        break;
+                    }
+                }
+                Some([before, _]) => *before = at.checked_sub(1)?,
+                None => between = Some([at.checked_sub(1)?, at]),
+            }
+        }
+        let between = between?;
+        // What the first rows add up to, as nothing less all of them, turned around.
+        let lacks = self.lacks.iter().map(|lack| lack.map(Decimal::negative));
+        let amounts = lacks.collect::<Option<Vec<Decimal>>>()?;
+        Some(Split { between, amounts })
+    }
+
     /// Does it not add up?
     pub fn is_short(&self) -> bool {
         self.lacks.iter().flatten().any(|amount| !amount.is_zero())

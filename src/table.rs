@@ -28,7 +28,7 @@ use totals::{Block, Totals};
 /// Every row of one day deleted: for that everything is worked out anew. That is done so many times
 /// that about so many cells are looked at, but at least a few times. A try of one choice of columns
 /// costs as much as so many cells of each row.
-const WORK: u64 = 1_000_000_000;
+const WORK: u64 = 400_000_000;
 const CHOICE: u64 = 3;
 const LEAST_TRIED: u64 = 4;
 

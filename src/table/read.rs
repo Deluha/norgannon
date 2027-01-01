@@ -357,6 +357,10 @@ impl Decimal {
         Some(Decimal { mantissa: widened(self)?.checked_sub(widened(other)?)?, scale })
     }
 
+    pub fn negative(self) -> Decimal {
+        Decimal { mantissa: -self.mantissa, ..self }
+    }
+
     pub fn is_zero(self) -> bool {
         self.mantissa == 0
     }

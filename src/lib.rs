@@ -29,6 +29,7 @@ mod words;
 
 use alloc::boxed::Box;
 use alloc::string::String;
+use alloc::vec::Vec;
 
 use learn::Learned;
 use like::{Like, Lines};
@@ -147,6 +148,18 @@ pub fn examine_with_seed<'a>(
     };
     let learned = Learned { span: learn::span_of(text), ..learned };
     Ok(Findings { text, lines, learned, like: Some(like), table: None })
+}
+
+/// Only for a test, which compares our reader with the `csv` crate. Where each record of a CSV
+/// begins and ends, in bytes, and its cells.
+#[doc(hidden)]
+pub fn records(text: &[u8], separator: u8) -> Vec<(usize, usize, Vec<Vec<u8>>)> {
+    let mut reader = table::read::Reader::new(text, separator);
+    let (mut cells, mut out) = (Vec::new(), Vec::new());
+    while let Some(span) = reader.next(&mut cells) {
+        out.push((span.from, span.to, cells.iter().map(|cell| cell.text.to_vec()).collect()));
+    }
+    out
 }
 
 impl Findings<'_> {
