@@ -270,10 +270,11 @@ pub fn promises(
             let account = accounts.get(&ghost.rule);
             account.is_some_and(|a| a.might_afford(ghost.rule.family))
         };
-        if !(known.is_empty() && released().next().is_none() && are_settled(&said)) {
+        let is_alone = known.is_empty_around(said.iter().map(|one| &one.guard.ghost));
+        if !is_alone || released().any(is_loud) || !are_settled(&said) {
             ghosts.clear();
             ghosts.extend(said.iter().map(|one| one.guard.ghost));
-            ghosts.extend(released().filter(|ghost| is_loud(ghost)));
+            ghosts.extend(released().copied().filter(is_loud));
             // What is reported here already competes with them.
             let Some(old) = known.rivals(&ghosts, said.len(), &model.kinds) else { continue };
             ghosts.extend(old.into_iter().copied());
@@ -324,7 +325,7 @@ pub fn promises(
             let speaking = spokesmen(&said, at);
             if speaking & !holding != 0
                 || released().any(|other| is_same_line(ghost, other))
-                || !known.leave_alone(ghost, line, &mut silent, may_go_silent)
+                || !is_alone && !known.leave_alone(ghost, line, &mut silent, may_go_silent)
             {
                 continue;
             }

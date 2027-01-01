@@ -3,6 +3,7 @@
 //! The lines of a group vouch for each other, so this needs its own sum: take them out of the
 //! counts, look only at the gaps they leave, ask the rules again, and put everything back.
 
+use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::audit::{Heard, Reader, is_like};
@@ -37,13 +38,32 @@ pub fn try_groups(
 ) -> Vec<Vec<Tried>> {
     let missing = heard.missing.iter().flat_map(|line| &line.ghosts);
     let missing = Shelf::new(missing.map(|ghost| (*ghost, 0)));
+    // The groupings in which some rule says now that lines are missing if they are. In this sum a loss makes no rule
+    // stronger, so nobody needs to ask about the others. But a rule that knows only a number listens to
+    // what all others say, however weak they are.
+    let mut may_speak = vec![false; model.groups.all.len()];
+    for (rule, account) in heard.accounts {
+        if account.label(rule.family) == Some(Label::Missing) {
+            let all = if rule.expects == ANY { 0..may_speak.len() } else { 0..0 };
+            may_speak[all].fill(true);
+            may_speak[rule.grouping as usize] = true;
+        }
+    }
     (1..model.groups.all.len())
         .map(|grouping| {
             let to_try = to_try(model, grouping).into_iter();
             to_try
                 .map(|lines| {
-                    let noticed =
-                        is_noticed(model, heard, evidence, &missing, &lines, &is_ignored, seed);
+                    let noticed = is_noticed(
+                        model,
+                        heard,
+                        evidence,
+                        &missing,
+                        &may_speak,
+                        &lines,
+                        &is_ignored,
+                        seed,
+                    );
                     Tried { lines, noticed }
                 })
                 .collect()
@@ -64,11 +84,13 @@ fn to_try(model: &Model, grouping: usize) -> Vec<Vec<u32>> {
     (0..tries).map(|at| all[at * all.len() / tries].to_vec()).collect()
 }
 
+#[allow(clippy::too_many_arguments, reason = "all that was learned, and the group")]
 fn is_noticed(
     model: &mut Model,
     heard: &Heard,
     evidence: &Evidence,
     old: &Shelf,
+    may_speak: &[bool],
     gone: &[u32],
     is_ignored: &impl Fn(&Ghost) -> bool,
     seed: Seed,
@@ -85,6 +107,10 @@ fn is_noticed(
     let mut touched: Vec<(u32, u32)> = Vec::from([(0, 0)]);
     for &line in gone {
         touched.extend(model.groups.places(line).iter().map(|x| (x.grouping, x.group)));
+    }
+    touched.retain(|(grouping, _)| may_speak[*grouping as usize]);
+    if touched.is_empty() {
+        return false;
     }
     touched.order();
     touched.dedup();

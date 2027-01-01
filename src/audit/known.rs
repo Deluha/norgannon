@@ -139,9 +139,11 @@ impl<'m> Known<'m> {
         }
     }
 
-    /// Nothing is reported.
-    pub fn is_empty(&self) -> bool {
-        self.ghosts.is_empty()
+    /// Is nothing reported that overlaps any of these ghosts?
+    pub fn is_empty_around<'g>(&self, ghosts: impl Iterator<Item = &'g Ghost>) -> bool {
+        let ends = ghosts.map(|ghost| (ghost.gap.lo, ghost.gap.hi));
+        let (lo, hi) = ends.fold((u32::MAX, 0), |(lo, hi), x| (lo.min(x.0), hi.max(x.1)));
+        self.all.overlapping(lo, hi).next().is_none()
     }
 
     /// The reports beside the first few of these ghosts that decide which of them all are kept. `None`
