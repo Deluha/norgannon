@@ -401,7 +401,7 @@ mod tests {
         assert_eq!(found, PINNED);
     }
 
-    const PINNED: [(&str, &str); 32] = [
+    const PINNED: [(&str, &str); 34] = [
         ("postgres", "27aedc54ea441c11"),
         ("redis", "70a18bec3f4b82a9"),
         ("replica", "d6ae163b7c1234f1"),
@@ -431,6 +431,8 @@ mod tests {
         ("shuffled-postgres", "19ddd6da0bb5239b"),
         ("renamed-postgres", "5f9c4b7f6b1ee98c"),
         ("sales", "15f1eb8e05f4bc72"),
+        ("weather", "5cd7fec9f26dd8b7"),
+        ("rivers", "f938bc9fbdddedd5"),
         ("shops", "46b8e256c8f9377d"),
         ("shop-totals", "69cf8c2999488510"),
         ("small-tables", "fd4fbc8af0a41ee4"),

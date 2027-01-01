@@ -423,6 +423,10 @@ impl Limits<'_> {
             let holds = (total(rows, |c| c.promised) > 0).then_some(broken == 0);
             all.push(must(what, "none", broken.to_string(), holds));
         }
+        let not_rebuilt = total(&tables, |c| c.claimed - c.claimed_right);
+        let holds = (total(&tables, |c| c.claimed) > 0).then_some(not_rebuilt == 0);
+        let what = "Rows of tables not rebuilt as promised";
+        all.push(must(what, "none", not_rebuilt.to_string(), holds));
 
         let close = Self::worst(&logs, |c| (c.close, c.noticed), false);
         let limit =

@@ -23,7 +23,7 @@ pub struct Table {
 pub struct Grid {
     pub key: Vec<String>,
     pub step: String,
-    pub every: String,
+    pub every: Option<String>,
     pub keys: u64,
     pub steps: u64,
 }
@@ -144,7 +144,8 @@ impl Grid {
     pub fn words(&self) -> String {
         let key = if self.key.is_empty() { "no key".into() } else { self.key.join(" and ") };
         let Grid { step, every, keys, steps, .. } = self;
-        format!("{key} by {step}, every {every}: {keys} keys, {steps} steps")
+        let every = every.as_ref().map(|every| format!(", every {every}")).unwrap_or_default();
+        format!("{key} by {step}{every}: {keys} keys, {steps} steps")
     }
 
     fn read(value: &Value, columns: &[String]) -> Result<Grid, String> {
@@ -159,7 +160,10 @@ impl Grid {
         Ok(Grid {
             key: each(of, "key", |x| column(as_text(x, "a key column")?))?,
             step: column(text(of, "step")?.into())?,
-            every: text(of, "every")?.into(),
+            every: match field(of, "every")? {
+                Value::Null => None,
+                _ => Some(text(of, "every")?.into()),
+            },
             keys: whole(of, "keys")?,
             steps: whole(of, "steps")?,
         })
