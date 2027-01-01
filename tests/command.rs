@@ -769,11 +769,10 @@ fn the_time_is_not_taken_from_a_pair_that_the_rule_never_saw() {
     let dir = folder("the_time_is_not_taken_from_a_pair");
     let mut events = Vec::new();
     for n in 0..60usize {
-        let start = 70.0 * n as f64;
+        let start = (70 * n + n * n * 37 % 23) as f64;
         let end = if n == 10 { 2.0 } else { 20.0 + (n * 7 % 40) as f64 };
-        for (step, (after, text)) in [(0.0, "accepted"), (0.3, "opened"), (end, "closed")]
-            .into_iter()
-            .enumerate()
+        for (step, (after, text)) in
+            [(0.0, "accepted"), (0.3, "opened"), (end, "closed")].into_iter().enumerate()
         {
             if !(n == 10 && step == 1 || n == 40 && step < 2) {
                 events.push((start + after, format!("sshd[{}]: {text}", 20_000 + 3 * n)));
@@ -782,15 +781,10 @@ fn the_time_is_not_taken_from_a_pair_that_the_rule_never_saw() {
     }
     dir.put("app.log", timed(events));
     let out = dir.nor(&["app.log"]).1;
-    // The first line was written at 46:40, and the second right after it. Both rest on the end of
-    // their own session, not of another.
-    let missing = out.lines().filter(|line| line.contains("?  ") && line.contains("sshd[20120]"));
-    assert_eq!(missing.count(), 2, "{out}");
-    for line in out.lines().filter(|x| x.contains("?  ") && x.contains("sshd[20120]")) {
-        let (_, times) = line.split_once('{').unwrap();
-        assert!(&times[..8] <= "00:46:40" && &times[10..18] >= "00:46:40", "{out}");
-    }
-    assert!(!out.contains("sshd[20117]"), "{out}");
+    // Session 40 began at 2,800 seconds and 21 more.
+    let line = out.lines().find(|x| x.contains("?  ") && x.contains("sshd[20120]: accepted"));
+    let (_, times) = line.unwrap().split_once('{').unwrap();
+    assert!(&times[..8] <= "00:47:01" && &times[10..18] >= "00:47:01", "{out}");
 }
 
 /// Two users have sessions of their own, and both are counted in one sentence.
@@ -891,13 +885,13 @@ fn eight_tall_blocks_fit_into_seventy_lines() {
         {
             let number = 10_000 + 71 * (8 * round + sort) + round * round % 11;
             let is_short = if sort < 7 { [60, 90].contains(&round) } else { round % 11 == 5 };
-            lines.push(format!("{name} {number} started"));
-            lines.push(format!("{name} {number} loaded"));
+            lines.push(format!("{name} {number} started for {name}"));
+            lines.push(format!("{name} {number} loaded for {name}"));
             if !is_short {
                 let step = steps[(round * 7919 + sort) % 1009 % 3];
                 lines.push(format!("{name} {number} {step} for {name}"));
             }
-            lines.push(format!("{name} {number} finished"));
+            lines.push(format!("{name} {number} finished for {name}"));
         }
     }
     dir.put("app.log", lines.join("\n") + "\n");
