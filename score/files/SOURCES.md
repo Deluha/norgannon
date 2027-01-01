@@ -22,16 +22,16 @@ On 24 December 2026 these programs did made-up work in a Linux container, and th
 
 ## Written by our own scripts, with lines left out on purpose
 
-Everything in them is invented. They were written once, on 31 December 2026, and are the same on every run.
+Everything in them is invented, and the same on every run. The first two were written on 31 December 2026, the night at Corrow House on 1 January 2027.
 
 | File | Written by | Lines | Left out |
 |---|---|---|---|
 | `checkout.log` | [`examples/make_examples.py`](../../examples/make_examples.py) | 2,229 | The end of job 9128, and four readings of the gauge |
 | `auth.log` | The same | 1,350 | One "session opened" and one "session closed" |
-| `corrow-plain.log` | [`research/page/record.mjs`](../../research/page/record.mjs), seed 1 | 339 | Nothing was deleted, but the story leaves gaps: the last visitor never puts her disc back |
-| `corrow-numbered.log` | The same. Each opening of the door also has a visit number | 339 | The same |
+| `corrow-plain.log` | [`web/record.mjs`](../../web/record.mjs), seed 2 | 353 | Nothing was deleted, but the story leaves gaps: the last visitor never puts her disc back |
+| `corrow-numbered.log` | The same. Each opening of the door also has a visit number | 353 | The same |
 
-`record.mjs` writes the time as minutes since midnight, and the night runs past the next one. Here each line begins with that time as `HH:MM`, so after `23:59` comes `00:00`.
+Both are the sample of the page, and `web/build.mjs` stops if they are not what `record.mjs` writes. The night runs past midnight, so after `23:59` comes `00:00`.
 
 `corrow.labels` holds the kind of each line of both Corrow logs, as `record.mjs` names it, one per line. nor is never shown it.
 
