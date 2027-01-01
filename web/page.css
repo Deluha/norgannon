@@ -106,10 +106,10 @@ dialog img { display: block; width: 100%; height: auto; margin-bottom: 12px; }
 
 /* Beside a visitor's file the column is long, so what I say stays at its lower edge. */
 @media (min-width: 1000px) and (min-height: 560px) {
-  #mine:not([hidden]) ~ #say { position: sticky; bottom: -20px; margin-bottom: -20px; padding-bottom: 20px; background: var(--page); }
-  #mine:not([hidden]) ~ #say #words { min-height: 96px; }
+  .own #say { position: sticky; bottom: -20px; margin-bottom: -20px; padding-bottom: 20px; background: var(--page); }
+  .own #say #words { min-height: 96px; }
 }
-#mine:not([hidden]) ~ #say:not(:has(#words > *)) { display: none; }
+.own #say:not(:has(#words > *)) { display: none; }
 
 /* The record. */
 #rows { list-style: none; margin: 0; padding: 8px 0; font: 14px/19px var(--tool); }

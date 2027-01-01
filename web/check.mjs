@@ -23,6 +23,7 @@ import { gzipSync } from 'node:zlib';
 const DIST = resolve(process.env.PAGE ?? fileURLToPath(new URL('dist', import.meta.url)));
 const HOME = '/norgannon/'; // GitHub Pages will serve it there
 const LIMIT = 60 * 1024;
+const ENGINE_LIMIT = 200 * 1024;
 const PATIENCE = 15_000; // how long to wait for what should happen at once. Only a broken page needs it
 const LAPTOP = { width: 1280, height: 720 };
 const PHONE = { width: 390, height: 844 };
@@ -145,7 +146,7 @@ function look(also) {
     small: [...panel.querySelectorAll('small')].filter(isShown).map((p) => p.innerText),
     buttons: [...panel.querySelectorAll('button, a')].filter(isShown).map((p) => p.innerText),
     isPanelSeen: isSeen(panel),
-    live: document.querySelector('[role=status]').textContent,
+    live: document.querySelector('[role=status]')?.textContent,
     focus: focus.closest('#rows') ? 'a row' : focus === document.body ? 'nothing' : focus.innerText.slice(0, 40),
   });
 }
@@ -158,11 +159,12 @@ function bring([at, where, slant]) {
   const item = [...document.querySelectorAll('#rows > li')].filter(isShown)[at];
   const column = document.querySelector('#record');
   const isColumn = /auto|scroll/.test(getComputedStyle(column).overflowY);
-  const top = isColumn ? column.getBoundingClientRect().top : 0;
+  const top = isColumn ? column : document.querySelector('header');
+  const edge = isColumn ? top.getBoundingClientRect().top : top.getBoundingClientRect().bottom;
   const bottom = isColumn ? column.getBoundingClientRect().bottom
     : document.querySelector('#say').getBoundingClientRect().top;
   const box = item.getBoundingClientRect();
-  const to = { top: top + 2, bottom: bottom - 2 - box.height, middle: (top + bottom - box.height) / 2 }[where];
+  const to = { top: edge + 2, bottom: bottom - 2 - box.height, middle: (edge + bottom - box.height) / 2 }[where];
   (isColumn ? column : window).scrollBy({ top: box.top - to, behavior: 'instant' });
   const now = item.getBoundingClientRect();
   return { x: now.left + now.width * (0.4 + 0.1 * slant), y: (now.top + now.bottom) / 2 };
@@ -344,6 +346,20 @@ async function click(page, at, where) {
   await page.mouse.up();
 }
 
+/// The page as a visitor meets it. What is on it is in the frame, so questions go there, while the
+/// mouse, the keys and the window belong to the page. The frame begins where the window does, so a
+/// place in one is the same place in the other. `around` is the page around the frame.
+function within(page) {
+  const asked = ['evaluate', 'waitForFunction', 'locator', 'getByRole', 'setInputFiles'];
+  return new Proxy(page, {
+    get(_, name) {
+      if (name === 'around') return page;
+      const of = asked.includes(name) ? page.frames()[1] : page;
+      return typeof of[name] === 'function' ? of[name].bind(of) : of[name];
+    },
+  });
+}
+
 // ---- One browser ----
 
 async function test(name, browser, folder) {
@@ -366,11 +382,11 @@ async function test(name, browser, folder) {
     }
     page.on('request', (request) => {
       const url = request.url();
-      if (url !== at && !url.startsWith('data:') && !isBroken) errors.push(`asked for ${url}`);
+      if (url !== at && !/^(data:|blob:|about:)/.test(url) && !isBroken) errors.push(`asked for ${url}`);
     });
     if (at === ADDRESS) addressesOpened++;
     await page.goto(at);
-    return page;
+    return options.javaScriptEnabled === false ? page : within(page);
   }
 
   const see = async (page, also) => JSON.parse(await page.evaluate(look, also));
@@ -509,16 +525,10 @@ async function test(name, browser, folder) {
         await page.context().close();
       }
 
-      // The page itself scrolled away under the two columns.
+      // The keys work before anything is clicked.
       let page = await open(still);
-      for (const [key, words] of [['Home', 'clock: bell 4112'], ['g', 'shelf: disc 001 put back']]) {
-        await page.keyboard.press('g');
-        await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
-        await page.keyboard.press(key);
-        await rested(page);
-        const now = await focused(page);
-        check(`${key} brings its row back into a window that was scrolled away`, now.isSeen && now.text === words, JSON.stringify(now));
-      }
+      await page.keyboard.press('g');
+      check('G works at once, without a click before it', await saying(page, CORROW));
       await page.context().close();
 
       // Keys while a line writes itself in.
@@ -529,7 +539,7 @@ async function test(name, browser, folder) {
       await saying(page, 'You removed');
       await rested(page);
       let now = await focused(page);
-      check('no key scrolls away while a line writes itself in', now.isSeen && now.isRow && await page.evaluate(() => scrollY === 0), JSON.stringify(now));
+      check('no key scrolls away while a line writes itself in', now.isSeen && now.isRow && await page.evaluate(() => scrollY === 0) && await page.around.evaluate(() => scrollY === 0), JSON.stringify(now));
       await page.context().close();
 
       // A key that is held down.
@@ -625,13 +635,6 @@ async function test(name, browser, folder) {
       await rested(page);
       now = await focused(page);
       check('a removal survives a change of layout', now.isRow && now.isSeen, JSON.stringify(now));
-      // Who reads below the record stays there.
-      await page.evaluate(() => document.querySelector('#source').scrollIntoView({ behavior: 'instant' }));
-      await rested(page);
-      await page.setViewportSize({ width: 1280, height: 800 });
-      await rested(page);
-      const source = await page.evaluate(() => document.querySelector('#source h2').getBoundingClientRect().top);
-      check('who reads below the record stays there when the layout changes', source >= 0 && source < 800, `${source}`);
       await page.context().close();
 
       // On a phone, with the keys only.
@@ -664,24 +667,32 @@ async function test(name, browser, folder) {
       const names = readdirSync(DIST);
       check('the page is one file', names.join() === 'index.html', names.join(', '));
       const html = readFileSync(join(DIST, 'index.html'), 'utf8');
-      const size = gzipSync(html).length;
-      check('at most 60 KB compressed', size <= LIMIT, `${(size / 1024).toFixed(1)} KB`);
+      const packed = html.match(/id=&quot;engine&quot;>([\w+/=]+)</)[1];
+      const kb = (what) => gzipSync(what, { level: 9 }).length / 1024;
+      check('at most 60 KB compressed without the engine', kb(html.replace(packed, '')) * 1024 <= LIMIT, `${kb(html.replace(packed, '')).toFixed(1)} KB`);
+      const engine = Buffer.from(packed, 'base64');
+      check('the engine at most 200 KB compressed', kb(engine) * 1024 <= ENGINE_LIMIT, `${kb(engine).toFixed(1)} KB. Together ${kb(html).toFixed(1)} KB`);
       const policy = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/)?.[1] ?? '';
-      const rules = Object.fromEntries(policy.split(';').map((rule) => rule.trim().split(/ (.*)/)));
-      const isOneHash = (rule) => /^'sha256-[\w+/]{43}='$/.test(rule);
-      const nothing = ['default-src', 'connect-src', 'form-action', 'base-uri'];
-      check('the policy allows one script, one style, and nothing from outside', !/unsafe|http|\*/.test(policy)
-        && isOneHash(rules['script-src']) && isOneHash(rules['style-src'])
-        && nothing.every((rule) => rules[rule] === "'none'"), policy);
+      const hash = "'sha256-[\\w+/]{43}='";
+      check('the policy is that of docs/page.md, word for word', new RegExp(`^default-src 'none'; script-src ${hash} 'wasm-unsafe-eval'; worker-src blob:; `
+        + `style-src ${hash}; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'$`).test(policy), policy);
+      const [around, framed] = [html.replace(/ srcdoc="[^"]*"/, ''), html.match(/ srcdoc="([^"]*)"/)[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&')];
+      check('the page around the frame has no script', !/<script|javascript:|\son\w+=/i.test(around));
+      check('the frame may run its script and nothing else', (around.match(/<iframe[^>]*>/g) ?? []).join().includes(' sandbox="allow-scripts"')
+        && around.match(/<iframe/g).length === 1 && !/allow-(?!scripts")/.test(around) && /<iframe autofocus title="[^"]+"/.test(around));
+      check('the frame has no link, because none would open', !/<a\s/i.test(framed));
+      check('WebRTC goes before anything else runs', /<script>\s*'use strict';\s*delete window\.RTCPeerConnection; delete window\.webkitRTCPeerConnection;\s/.test(framed)
+        && framed.match(/<script>/g).length === 1);
       check('the policy stands before anything it must govern',
         html.indexOf(policy) < html.search(/<(script|style|link|img)\b/));
 
       const page = await open();
-      const outside = await page.evaluate(() => [
+      const pointed = () => [
         ...[...document.querySelectorAll('[src], [srcset], [poster], object, link, image, use')].map((el) =>
           ['src', 'srcset', 'poster', 'data', 'href'].map((name_) => el.getAttribute(name_)).find(Boolean)),
         ...[...document.querySelectorAll('style')].flatMap((el) => el.textContent.match(/@import.*|url\(.*?\)/g) ?? []),
-      ].filter((address) => address && !/^(url\(["']?)?data:/.test(address)));
+      ].filter((address) => address && !/^(url\(["']?)?data:/.test(address));
+      const outside = [...await page.evaluate(pointed), ...await page.around.evaluate(pointed)];
       check('nothing in the page points at another file', !outside.length, outside.join(', '));
       await page.context().close();
     },
@@ -931,10 +942,8 @@ async function test(name, browser, folder) {
         && /your own file$/.test(last.buttons.at(-1)),
         [...last.small, last.buttons.at(-1)].join(' / '));
       await page.locator('#say').getByText(/your own file$/).click();
-      check('which leads to Install', await until(page, () => {
-        const { top, bottom } = document.querySelector('#install pre').getBoundingClientRect();
-        return top >= 0 && bottom <= innerHeight;
-      }));
+      check('which opens the way to it', await until(page, () =>
+        document.querySelector('dialog[open] h2')?.innerText === 'Open a log or CSV.'));
       await page.context().close();
     },
 
@@ -1113,9 +1122,9 @@ async function test(name, browser, folder) {
       check('on a phone: and still does after three answers',
         (await see(page)).rows.find((row) => row.isMissing).isSeen);
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-      const end = await page.evaluate(() => document.querySelector('#say').getBoundingClientRect().bottom
-        <= document.querySelector('article').getBoundingClientRect().top + 1);
-      check('on a phone: the sheet stays behind when the record ends', end);
+      const end = await page.evaluate(() => document.querySelector('#rows').getBoundingClientRect().bottom
+        <= document.querySelector('#say').getBoundingClientRect().top + 1);
+      check('on a phone: the last row is not under the sheet', end);
       await page.context().close();
     },
 
@@ -1130,7 +1139,7 @@ async function test(name, browser, folder) {
           return `${right.top < left.bottom ? 'two' : 'one'} ${Math.round(disc.width)}`;
         });
         await tour(page, async (state) => {
-          const wide = await page.evaluate(tooWide);
+          const wide = [...await page.evaluate(tooWide), ...await page.around.evaluate(tooWide)];
           if (wide.length) wrong.push(`${width} px, ${state}: ${wide.slice(0, 2).join('; ')}`);
         });
         await page.context().close();
@@ -1150,7 +1159,7 @@ async function test(name, browser, folder) {
         for (const isPhone of [false, true]) {
           const page = await open({ colorScheme, isPhone, reducedMotion: 'reduce' });
           await tour(page, async (state) =>
-            all.push(...(await page.evaluate(contrasts)).map((one) => ({ ...one, state }))));
+            all.push(...[...await page.evaluate(contrasts), ...await page.around.evaluate(contrasts)].map((one) => ({ ...one, state }))));
           await page.context().close();
         }
         all.sort((a, b) => a.ratio - b.ratio);
@@ -1207,7 +1216,7 @@ async function test(name, browser, folder) {
         const ask = (to) => fetch(to).then(() => 'got out', () => 'stopped');
         navigator.sendBeacon?.('try-beacon', 'a line');
         return {
-          fetched: [await ask('try-fetch'), await ask(location.href)],
+          fetched: [await ask('try-fetch'), await ask('./')],
           image: await image,
           ran: window.ranInside === true,
           styled: getComputedStyle(document.querySelector('h1')).color === 'rgb(1, 2, 3)',

@@ -183,6 +183,7 @@ async function open_(file, name, isFirst = false, asLines = false) {
   [gone, rows] = [null, []];
   list.replaceChildren();
   $('record').setAttribute('aria-label', 'The lines of your file');
+  document.body.classList.add('own');
   $('intro').hidden = true;
   $('mine').hidden = false;
   reading(null);
@@ -285,6 +286,7 @@ function toSample() {
   $('mine').replaceChildren();
   $('mine').hidden = true;
   $('intro').hidden = false;
+  document.body.classList.remove('own');
   write();
   update();
   settle();
