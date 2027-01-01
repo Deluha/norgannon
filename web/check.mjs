@@ -1298,6 +1298,8 @@ async function test(name, browser, folder) {
         gone: when((frame) => frame.isGone),
         starts: when((frame) => frame.hidden < 100),
         half: frames.some((frame) => frame.isThere && frame.hidden > 0 && frame.hidden < 100),
+        left: frames.at(-1).hidden,
+        isSeen: (await see(page)).rows.filter((row) => row.isMissing && row.hasFocus).every((row) => row.isSeen),
         ends: when((frame) => frame.hidden === 0),
       });
       await page.context().close();
@@ -1309,6 +1311,8 @@ async function test(name, browser, folder) {
       && tries.every((one) => one.gone < one.starts), said);
     check('it is written from the left, and not all at once',
       tries.some((one) => one.half && one.ends - one.starts >= 200));
+    check('and in the end all of it is there', tries.every((one) => one.ends < Infinity && one.isSeen),
+      tries.map((one) => `${one.left}% still hidden`).join(', '));
 
     const still = [];
     for (let n = 0; n < 3; n++) {

@@ -83,7 +83,8 @@ h1 { margin: 0 0 14px; font-size: clamp(27px, 2.75vw, 40px); line-height: 1.12; 
 .ghost > .row { background: var(--band); color: var(--ghost); border-block: 1px dashed var(--ghost); }
 .ghost time { color: inherit; }
 .ghost em { font-style: normal; font-weight: 700; }
-.writes > .row { animation: write .45s steps(24) both; }
+/* Nothing of it is left afterwards, so the row cannot stay half hidden. */
+.writes > .row { animation: write .45s steps(24) backwards; }
 @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 /* Two columns in a low or a narrow window. */
