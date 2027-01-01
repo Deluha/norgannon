@@ -93,12 +93,16 @@ jobs:
       - run: node web/install.mjs
       - run: npm ci --ignore-scripts
         working-directory: web
-      - run: npx playwright install --with-deps chromium firefox webkit
+      - id: browsers
+        run: npx playwright install --with-deps chromium firefox webkit
         working-directory: web
       - run: node web/check.mjs chromium firefox webkit
-      - run: node web/file.mjs chromium firefox webkit
-      # Ten ways to send a visitor's file away. None may work.
-      - run: node web/leak.mjs chromium firefox webkit
+      - if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node web/file.mjs chromium firefox webkit
+      # Ten ways to send a visitor's file away. None may work. Each of the three tests runs, also if the
+      # one before it failed.
+      - if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node web/leak.mjs chromium firefox webkit
       # Each attempt has a name of its own. With two of one name, a run that is started again could
       # not publish.
       - id: name

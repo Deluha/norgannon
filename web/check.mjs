@@ -801,7 +801,10 @@ async function test(name, browser, folder) {
         const seen = await see(page);
         return { ...seen, at: seen.rows.findIndex((row) => row.hasFocus) };
       };
-      const isIn = () => page.evaluate(() => !!document.activeElement.closest('#rows'));
+      // A frame remembers what had the focus in it, also when the focus has gone elsewhere.
+      const isIn = () => page.evaluate(() => document.hasFocus() && !!document.activeElement.closest('#rows'));
+      const where = async () => JSON.stringify([await page.evaluate(() => [document.hasFocus(), document.activeElement.outerHTML.slice(0, 60)]),
+        await page.around.evaluate(() => [document.hasFocus(), document.activeElement.outerHTML.slice(0, 60)])]);
       // Safari skips buttons unless Alt is held, or a setting of the system says otherwise.
       let tab;
       let steps;
@@ -823,8 +826,9 @@ async function test(name, browser, folder) {
       if (isReached) {
         await page.keyboard.press(tab);
         const isOut = !await isIn();
+        const left = await where();
         await page.keyboard.press(tab.replace('Tab', 'Shift+Tab'));
-        check('it is one stop, and keeps its place', isOut && (await active()).at === 0);
+        check('it is one stop, and keeps its place', isOut && await isIn() && (await active()).at === 0, `${left} ${await where()}`);
       }
 
       const wrong = [];

@@ -441,9 +441,12 @@ list.addEventListener('pointermove', (event) => {
   if (!item.classList.contains('now')) view.preview(item);
 });
 let isTouch = false;
+let touched = -Infinity; // when a finger last left the record
+list.addEventListener('touchend', (event) => { touched = event.timeStamp; }, { passive: true });
 list.addEventListener('pointerdown', (event) => {
   pointer = { x: event.clientX, y: event.clientY };
-  isTouch = event.pointerType === 'touch';
+  // Some browsers say `mouse` in the click that follows a touch.
+  isTouch = event.pointerType === 'touch' || event.timeStamp - touched < 1000;
 });
 list.addEventListener('pointerleave', (event) => {
   if (!busy && !narrow.matches && event.pointerType !== 'touch') view.settle({ isAloud: false });
