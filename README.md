@@ -6,7 +6,7 @@ A log shows you what happened. It does not show you the job that started and nev
 
 It also tells you how far to trust it. Before it reports anything, it says which lines of your file could disappear without it noticing.
 
-> **nor is not finished.** It reads logs, alone or beside good runs, and CSV tables. [The web page](https://deluha.github.io/norgannon/) lets you remove a line from a record and see that nor already knew. Everything on the screens below is real: the command printed it from the invented files in [`examples/`](examples/README.md). From `checkout.log`, five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). The page cannot open your own file yet, and there is no release.
+> **nor is not finished.** It reads logs, alone or beside good runs, and CSV tables. [The web page](https://deluha.github.io/norgannon/) lets you remove a line from a record and see that nor already knew, and opens a log of your own. Everything on the screens below is real: the command printed it from the invented files in [`examples/`](examples/README.md). From `checkout.log`, five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). There is no release yet.
 
 To try it, install Rust from [rustup.rs](https://rustup.rs), then `cargo install --git https://github.com/deluha/norgannon norgannon`, then `nor your.log`.
 
@@ -48,7 +48,9 @@ How to read it: `1392` is a line of the file, with its number. The line marked `
 
 ![The web page. On the left: "Remove any line. I have already written down whether I will notice." On the right, a record of one night in which a removed line has been written back.](docs/pictures/page.png)
 
-No mark on it was typed by hand. When the page is built, the real command marks each line, every line is really removed, and if one mark was wrong there is no page (`node web/build.mjs`). It loads nothing from anywhere else. Opening a file of your own is still to come. That file will never leave your browser.
+No mark on it was typed by hand. When the page is built, the real command marks each line, every line is really removed, and if one mark was wrong there is no page (`node web/build.mjs`). It loads nothing from anywhere else.
+
+**Then open a log or CSV of your own**, on the same page. It runs the same engine as the command, and gives the same report (`node web/same.mjs`). Your file stays in the tab. Ten ways to send it away are tried in three browsers on every change, and all of them fail (`node web/leak.mjs`). One gap is left that no browser lets a page close, and the page says so. If you would rather check than trust, disconnect first.
 
 ## Compare with good runs
 

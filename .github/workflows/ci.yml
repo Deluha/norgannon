@@ -36,7 +36,7 @@ jobs:
       - run: cargo test --workspace --locked
 
   # The library must build where there is no operating system at all: that is what keeps it from
-  # reading files or using the network. The page will run it like this.
+  # reading files or using the network. The page runs it like this, without --like.
   library:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -46,6 +46,7 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
       - run: cargo build --lib --no-default-features --target wasm32-unknown-unknown --locked
+      - run: cargo build --lib --no-default-features --features like --target wasm32-unknown-unknown --locked
 
   score:
     runs-on: ubuntu-24.04
@@ -82,9 +83,12 @@ jobs:
         with:
           node-version: 22.24.0
           package-manager-cache: false
-      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
       - run: cargo build --release --locked
+      - run: cargo build -p page-engine --profile page --target wasm32-unknown-unknown --locked
       - run: node web/build.mjs
+      # The engine inside the finished page says the same as the command, byte for byte.
+      - run: node web/same.mjs
       # The commands that the page shows, tried as they stand.
       - run: node web/install.mjs
       - run: npm ci --ignore-scripts
@@ -92,6 +96,9 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
         working-directory: web
       - run: node web/check.mjs chromium firefox webkit
+      - run: node web/file.mjs chromium firefox webkit
+      # Ten ways to send a visitor's file away. None may work.
+      - run: node web/leak.mjs chromium firefox webkit
       # Each attempt has a name of its own. With two of one name, a run that is started again could
       # not publish.
       - id: name

@@ -222,7 +222,21 @@ No code on the page sends anything. The browser must also stop it from trying, s
 2. **A frame** around everything that has a script: `<iframe sandbox="allow-scripts" srcdoc="...">`. It takes on the policy of the page around it. Give it a title for screen readers, and the full height of the window.
 3. **No WebRTC.** The first thing that the script in the frame does: `delete window.RTCPeerConnection; delete window.webkitRTCPeerConnection;`
 
-@@LEAK@@
+The policy alone is not enough. [`web/leak.mjs`](../web/leak.mjs) opens a log in the finished page and then tries ten ways to send a line of it to another computer, in Chromium, Firefox and WebKit. To show that each attempt works, it tries the same on copies with one lock open, and with all three open. This is what got out in Chromium 159:
+
+| Way out | All three locks | No policy | No frame | WebRTC kept | No lock |
+|---|---|---|---|---|---|
+| `fetch`, beacon, image, a worker's `fetch`, `location.href` | nothing | the line | nothing | nothing | the line |
+| A form | nothing | nothing | nothing | nothing | the line |
+| `top.location`, `window.open`, a link | nothing | nothing | the line | nothing | the line |
+| WebRTC | nothing | nothing | nothing | the line | the line |
+
+About thirty further ways are tried as well, from a font to a WebRTC connection borrowed from another frame. None gets out.
+
+**The gap that is left.** A page can hint to its browser that it will soon need another address, and no lock known to us covers such hints. In an ordinary window of Chromium, `<link rel="preconnect">` opens a connection to the computer that it names, and `<link rel="prerender">` even asks that computer for a page, so a whole line gets out in the address. The browser also connects first and refuses afterwards when a page tries to go to another address. The name of a computer is enough to carry a piece of a file. Private windows and the browsers of a test ignore the hints, which is why the planning session did not see this.
+
+So the page does not promise what it cannot keep. Section 5 says "your browser blocks every usual way to try", the text below the record names the gap, and `web/leak.mjs` fails if those words disappear. What stands against it is that the page has no such hint: the policy allows only the one script whose sum it knows, and `web/check.mjs` looks through that script for anything of the kind. Whoever wants more can disconnect first.
+
 - The page is one HTML file, with the engine inside it, packed with LZMA and written as base64 text. It also works saved to disk and opened offline.
 - **The page around the frame has no script.** It holds the plain record for browsers without scripts, and everything with a link in it: Install and Source. A link inside the frame does not open.
 - The engine runs in a worker **created from a blob**. A worker loaded from an ordinary address ignored the policy in Chromium and could reach the network, so the promise would have been false while looking correct. If the blob worker fails, run on the main thread. Never fall back to a worker with an address.
@@ -235,9 +249,9 @@ No code on the page sends anything. The browser must also stop it from trying, s
 - An automated test removes every line of the sample once. Every outcome equals its mark.
 - The untouched record has exactly one missing line, and it survives the removal of any other line.
 - The missing line starts to appear within 700 ms of the click, deliberate pause included.
-- The page at most 60 KB compressed without the engine, and the engine at most 200 KB compressed.
+- The page at most 60 KB compressed without the engine, and the engine at most 200 KB compressed. 1 KB are 1,024 bytes.
 - A visitor's 2,000-line file: missing lines within 1 second, full audit within 5.
-- In Chromium, Firefox and WebKit, all ten ways out of section 8 fail. If one browser cannot be locked, change the sentence in section 5 for it.
+- In Chromium, Firefox and WebKit, all ten ways out of section 8 fail, and each test of them can fail. If one browser cannot be locked, change the sentence in section 5 for it.
 - Text contrast of at least 4.5 to 1 in both themes. No sideways scrolling at 390 px.
 - Before launch, five people who have not heard of nor try it. At least four remove a line within 20 seconds and can say what the half-filled mark means.
 

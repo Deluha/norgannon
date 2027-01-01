@@ -122,7 +122,7 @@ In the example `sales.csv`, deleting every row of one day was noticed for 90 of 
 
 ## 4. The page
 
-- **Privacy.** A policy in the page is not enough. In Chromium it stopped five of ten ways to send a line of the file away, and let the other five through. A sandboxed frame stops four of those, and removing WebRTC stops the last: [page.md](page.md) section 8, repeated by `research/page/leak.mjs`. A worker loaded from an ordinary address ignored the policy altogether.
+- **Privacy.** A policy in the page is not enough. In Chromium it stopped five of ten ways to send a line of the file away, and let the other five through. A sandboxed frame stops four of those, and removing WebRTC stops the last: [page.md](page.md) section 8, repeated by `web/leak.mjs`, which also found a gap that no lock closes. A worker loaded from an ordinary address ignored the policy altogether.
 - **Length of the sample.** With 7 to 21 visits, one removal changed about a tenth of the other marks, which looks random. With 32 it changes 6%, and with 48 under 1%.
 - **Whole visits.** The night has 32 visits. When every line of one visit was removed, the prototype noticed 0 of the 32. Once the visits were numbered, it noticed 31: nothing comes before the first.
 - **The duel.** In 48 of 48 levels a solver could prove, one of two fixed tricks reached the best score.

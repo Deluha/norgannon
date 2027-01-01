@@ -21,7 +21,7 @@ If you own this project, read the table, and under each session *You will see* a
 | [x] | 5. Good runs | Which step of a failed build never ran | 4 |
 | [x] | 6. Tables | The rows missing from a spreadsheet export | 4 |
 | [x] | 7. The page: the dare | A public address where a stranger removes a line, and nor already knew | 4 |
-| [ ] | 8. The page: your own file | The same page opens your own log, and nothing leaves your browser | 7 |
+| [x] | 8. The page: your own file | The same page opens your own log, and nothing leaves your browser | 7 |
 | [ ] | 9. The truth check | One honest table of how good it is on logs it has never seen | 5, 6, 8 |
 | [ ] | 10. Release | `cargo install norgannon` | 9 |
 | [ ] | 11. The warning test | A table on which a fortune-teller fails and a cheat is caught | 10 |
@@ -209,7 +209,7 @@ Sessions 11 to 13 were added on 31 December 2026 and change nothing in the ten b
 
 **You will see** the same page open a log of your own. Nothing you open leaves your browser, and the session shows you a test that tries ten ways to send it away and fails.
 
-**Read first:** [page.md](page.md) sections 5, 8 and 9. [code.md](code.md) section 8. `research/page/leak.mjs`.
+**Read first:** [page.md](page.md) sections 5, 8 and 9. [code.md](code.md) section 8. `web/leak.mjs`, which replaced the experiment that was there before.
 
 **Build:** the engine as WebAssembly; the three locks of page.md section 8; opening, dropping and pasting a file; every state in the table; copying the report and showing the picture; the test of the ten ways out in three browsers.
 
