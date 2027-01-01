@@ -31,7 +31,7 @@ const figure = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 const counted = (n, what) => `${figure(n)} ${what}${n === 1 ? '' : 's'}`;
 const SAYS = {
   open: ['Open a log or CSV.', 'Drop a file here, choose one, or paste text.'],
-  stays: 'It stays in this tab. This page sends nothing, and your browser blocks it from trying. Disconnect first if you would rather check than trust.',
+  stays: 'It stays in this tab. This page sends nothing, and your browser blocks every usual way to try. Disconnect first if you would rather check than trust.',
   missing: (n, what) => `${counted(n, what)} ${n === 1 ? 'looks' : 'look'} missing.`,
   none: 'Nothing looks missing.',
   covers: (share, what) => `That covers the ${share} of ${what}s I can defend. I cannot speak for the rest.`,
@@ -130,7 +130,7 @@ const MADE = {
   'wide.log': jobs(60, [101], (job, isEnd) => `${(isEnd ? 'w' : 'm').repeat(30_000)} job ${job} ${isEnd ? 'done' : 'started'}`),
   'half.log': 'one line, and no end of it',
   'blank.log': '\n\n\n',
-  'long.log': jobs(9200, Array.from({ length: 250 }, (_, n) => 73 * (n + 1) * 1 + (73 * (n + 1) % 2 ? 0 : 1))),
+  'long.log': jobs(9200, Array.from({ length: 250 }, (_, n) => 72 * (n + 1) + 1)),
 };
 const bytesOf = (content) => (Buffer.isBuffer(content) ? content : Buffer.from(content, 'utf8'));
 const made = (name) => ({ name, bytes: bytesOf(MADE[name]) });
@@ -251,6 +251,28 @@ function look() {
   });
 }
 
+/// How well the words stand out that an empty field shows. They are no text of the page, so the walk
+/// over all texts misses them. A canvas turns whatever name a browser has for a colour into numbers.
+function hints() {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+  const pen = canvas.getContext('2d', { willReadFrequently: true });
+  const paint = (colour, opacity) => {
+    pen.globalAlpha = opacity;
+    pen.fillStyle = colour;
+    pen.fillRect(0, 0, 1, 1);
+    return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  };
+  const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  return [...document.querySelectorAll('[placeholder]')].filter((el) => el.getClientRects().length && !el.value).map((el) => {
+    const { color, opacity } = getComputedStyle(el, '::placeholder');
+    const under = paint(getComputedStyle(el).backgroundColor, 1);
+    const over = paint(color, Number(opacity));
+    const [one, two] = [light(over), light(under)].sort((x, y) => y - x);
+    return { ratio: (one + 0.05) / (two + 0.05), text: el.placeholder, kind: `${over} on ${under}` };
+  });
+}
+
 // ---- Small helpers ----
 
 const see = async (page) => JSON.parse(await page.evaluate(look));
@@ -334,8 +356,7 @@ function compareMissing(rows, due) {
       wrong.push(`reads "${row.label}"`);
     }
   }
-  const lost = left.filter((one) => one.many || one.code);
-  if (lost.length) wrong.push(`not shown: ${lost.slice(0, 3).map((one) => `"${one.text}" after line ${one.at}`).join(', ')}`);
+  if (left.length) wrong.push(`not shown: ${left.slice(0, 3).map((one) => `"${one.text}" after line ${one.at}`).join(', ')}`);
   return wrong;
 }
 
@@ -486,7 +507,7 @@ async function test(name, browser, folder) {
 
     // The same, done to the file.
     let last = line;
-    if (isTable) while (now.rows.length && last < said.found.lines && said.sorts?.[last] === 'more') last += 1;
+    while (said.sorts?.[last] === 'more') last += 1;
     const length = last - line + 1;
     const copy = await ask({ name: file.name, bytes: cut(file.bytes, line, last) }, ...flags);
     const after = (n) => (n < line ? n : n + length);
@@ -591,11 +612,33 @@ async function test(name, browser, folder) {
     return page.evaluate(() => window.caught);
   }
 
+  /// Remembers the page before a file is opened. Gives a function that looks for what a file put there.
+  async function watch(check, page) {
+    const known = 'B BUTTON CIRCLE DIV EM H1 HEADER INPUT LABEL LI MAIN OL P PATH PRE CODE SECTION SPAN SVG TIME UL DIALOG SMALL SCRIPT BODY H2 TEXTAREA'.split(' ');
+    const census = () => page.evaluate(() => ({
+      tags: [...new Set([...document.body.querySelectorAll('*')].map((el) => el.tagName.toUpperCase()))],
+      scripts: document.scripts.length, bold: document.querySelectorAll('b').length, hacked: window.hacked, title: document.title, address: location.href,
+      odd: [...new Set(document.body.innerText.match(/[\0-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g) ?? [])].map((c) => c.codePointAt(0).toString(16)),
+      labels: [...document.querySelectorAll('[aria-label]')].filter((el) => /[\0-\x08\x0e-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/.test(el.getAttribute('aria-label'))).length,
+    }));
+    const outside = () => page.around.evaluate(() => `${document.title} ${location.href} ${window.hacked}`);
+    const [first, around] = [await census(), await outside()];
+    return async (what) => {
+      const now = await census();
+      const strange = now.tags.filter((tag) => !known.includes(tag));
+      const wide = [...await page.evaluate(tooWide), ...await page.around.evaluate(tooWide)];
+      check(`${what}: nothing of it becomes an element, runs, or changes the title or the address`, !strange.length && now.scripts === first.scripts && now.bold === first.bold && !now.hacked
+        && now.title === first.title && now.address === first.address && await outside() === around, JSON.stringify([strange, now.hacked, now.title]));
+      check(`${what}: control and direction-changing characters are codes`, !now.odd.length && !now.labels, `${now.odd.join(', ')}, ${now.labels} labels`);
+      check(`${what}: nothing scrolls sideways`, !wide.length, wide.slice(0, 2).join('; '));
+    };
+  }
+
   const PARTS = {
     async states(check) {
       const page = await open(still);
       const way = (seen) => seen.acts.join() === `Open another,${SAMPLE}`;
-      await press(page, 'Open a file');
+      await enter(page, 'Open a file');
       let now = await see(page);
       check('the window for opening: its words', now.isOpen && now.notes[0] === SAYS.open[0] && now.notes[1] === SAYS.open[1]
         && now.notes.includes(SAYS.stays), now.notes.join(' / '));
@@ -636,7 +679,11 @@ async function test(name, browser, folder) {
         10, 10, 2, 4, 0, 65, 0, 11, 3, 0, 0, 11]);
       for (const [kind, code] of [['stopped', wasm], ['without', Buffer.from('no engine at all')]]) {
         const broken = await open(still);
-        await broken.evaluate((text) => { document.querySelector('#engine').textContent = text; }, code.toString('base64'));
+        await broken.evaluate(([text, isPacked]) => {
+          const engine = document.querySelector('#engine');
+          engine.textContent = text;
+          if (!isPacked) delete engine.dataset.size;
+        }, [code.toString('base64'), kind === 'without']);
         now = await give(broken, { name: 'app.log', bytes: bytesOf(jobs(300, [])) });
         const [title, more] = TROUBLE[kind];
         check(`"${title}" and a way on`, now.title === title && now.about.join() === more && way(now) && now.shell === COMMAND && now.live === `${title} ${more}`,
@@ -680,7 +727,8 @@ async function test(name, browser, folder) {
         const note = (...one) => out.push([one[0], !!one[1], one[2] ?? '']);
         const { page, said, seen } = await opened(note, file);
         const text = await copied(page);
-        const at = [...text].findIndex((c, n) => c !== said.screen[n]);
+        let at = 0;
+        while (text[at] && text[at] === said.screen[at]) at++;
         note(`${file.name}: Copy the report gives the text of the command, to the byte`, text === said.screen,
           text === said.screen ? `${text.length} characters` : `differs at ${at}: "${text.slice(at, at + 60)}", not "${said.screen.slice(at, at + 60)}"`);
         // Each entry of the list leads to its place, and says why.
@@ -758,28 +806,11 @@ async function test(name, browser, folder) {
     },
 
     async hostile(check) {
-      const known = 'B BUTTON CIRCLE DIV EM H1 HEADER INPUT LABEL LI MAIN OL P PATH PRE CODE SECTION SPAN SVG TIME UL DIALOG SMALL SCRIPT BODY H2 TEXTAREA'.split(' ');
-      const census = (page) => page.evaluate(() => ({
-        tags: [...new Set([...document.body.querySelectorAll('*')].map((el) => el.tagName.toUpperCase()))],
-        scripts: document.scripts.length, bold: document.querySelectorAll('b').length, hacked: window.hacked, title: document.title, address: location.href,
-        odd: [...new Set(document.body.innerText.match(/[\0-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g) ?? [])].map((c) => c.codePointAt(0).toString(16)),
-        labels: [...document.querySelectorAll('[aria-label]')].filter((el) => /[\0-\x08\x0e-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/.test(el.getAttribute('aria-label'))).length,
-      }));
-      const outside = (page) => page.around.evaluate(() => `${document.title} ${location.href} ${window.hacked}`);
       const page = await open(still);
-      const [first, around] = [await census(page), await outside(page)];
+      const clean = await watch(check, page);
       const file = { ...made('hostile.log'), name: '<img src=x onerror="window.hacked=1">\u202egol.exe' };
       const said = await ask({ ...file, name: 'hostile.log' });
-      let seen = await give(page, file);
-      const clean = async (what) => {
-        const now = await census(page);
-        const strange = now.tags.filter((tag) => !known.includes(tag));
-        const wide = [...await page.evaluate(tooWide), ...await page.around.evaluate(tooWide)];
-        check(`${what}: nothing of it becomes an element, runs, or changes the title or the address`, !strange.length && now.scripts === first.scripts && now.bold === first.bold && !now.hacked
-          && now.title === first.title && now.address === first.address && await outside(page) === around, JSON.stringify([strange, now.hacked, now.title]));
-        check(`${what}: control and direction-changing characters are codes`, !now.odd.length && !now.labels, `${now.odd.join(', ')}, ${now.labels} labels`);
-        check(`${what}: nothing scrolls sideways`, !wide.length, wide.slice(0, 2).join('; '));
-      };
+      const seen = await give(page, file);
       await clean('a hostile file');
       const wrong = compare(seen, said, { name: '<img src=x onerror="window.hacked=1">\\u{202e}gol.exe' });
       check('a hostile file: it reads like the command', !wrong.length, quote(wrong));
@@ -790,27 +821,6 @@ async function test(name, browser, folder) {
       await page.locator('#mine .found button').first().click();
       await clean('its evidence');
 
-      // Lines that are very long. What is on the screen stays short, and the page stays quick.
-      // An idle machine needs a second or two. The limit is for a busy one.
-      const within = 10_000;
-      for (const name_ of ['five-million.log', 'wide.log']) {
-        const long = made(name_);
-        const due = await ask(long);
-        await page.evaluate(() => document.querySelector('#file').addEventListener('change', () => { window.began = performance.now(); }, { capture: true, once: true }));
-        seen = await give(page, long);
-        const took = await page.evaluate(() => Math.round(performance.now() - window.began));
-        const not = compare(seen, due, long);
-        check(`${name_}: reads like the command`, !not.length, quote(not));
-        check(`${name_}: is read within ${within / 1000} seconds`, took < within, `${took} ms`);
-        const at = name_ === 'wide.log' ? 42 : 600;
-        const words = seen.rows.find((row) => row.line === at).text;
-        check(`${name_}: a long line says how much is not shown`, words.length < 2100 && / \.\.\. and [\d,]+ more characters$/.test(words)
-          && Number(words.match(/and ([\d,]+) more/)[1].replaceAll(',', '')) + words.indexOf(' ... and ') === due.texts[at - 1].length, words.slice(-60));
-        const before = Date.now();
-        const result = await removeOne(page, long, due, at, false);
-        check(`${name_}: the long line can be removed`, !result.wrong.length && Date.now() - before < 2 * within, `${Date.now() - before} ms${quote(result.wrong)}`);
-        await clean(name_);
-      }
       await page.context().close();
     },
 
@@ -911,6 +921,17 @@ async function test(name, browser, folder) {
       await saying(page, SAYS.rest);
       const back = compareRows(await see(page), said, missing);
       check('and put back', !back.length, quote(back));
+      // Reading it all again takes a while, so there is a way to stop.
+      await walk(page, 12345);
+      await page.keyboard.press('Delete');
+      const isOffered = await until(page, () => document.querySelector('#say button')?.innerText === 'Stop');
+      const meanwhile = await see(page);
+      if (isOffered) await press(page, 'Stop');
+      await saying(page, SAYS.rest);
+      const stopped = await see(page);
+      const same = compareRows(stopped, said, missing);
+      check('a removal can be stopped, and nothing is gone then', isOffered && meanwhile.words === 'Line 12,345 is out. Reading the rest again from nothing.' && !same.length && stopped.focus === 'a row',
+        `${meanwhile.words} ${stopped.focus}${quote(same)}`);
       // A gap that is not drawn can be reached too.
       await page.locator('#mine .found button').last().click();
       const row = (await see(page)).rows.find((one) => one.hasFocus);
@@ -923,7 +944,7 @@ async function test(name, browser, folder) {
       const pictures = [];
       for (const name_ of ['first-name.csv', 'quite-another-name.csv']) {
         const { page, said } = await opened(() => {}, { ...file, name: name_ });
-        await press(page, PICTURE);
+        await enter(page, PICTURE);
         await until(page, () => document.querySelector('dialog[open] img')?.complete);
         const now = await page.evaluate(() => {
           const image = document.querySelector('dialog[open] img');
@@ -932,7 +953,7 @@ async function test(name, browser, folder) {
           pen.drawImage(image, 0, 0);
           const { data } = pen.getImageData(0, 0, 1200, 630);
           // How many pixels are not of the paper, in each part of the picture, and how many are blue.
-          const parts = { disc: [60, 60, 580, 570], numbers: [630, 90, 820, 440], words: [825, 90, 1190, 440], name: [630, 500, 1190, 570], edge: [0, 0, 1200, 10] };
+          const parts = { disc: [60, 60, 580, 570], one: [630, 85, 1190, 195], two: [630, 215, 1190, 325], three: [630, 345, 1190, 455], name: [630, 500, 1190, 570], edge: [0, 0, 1200, 10] };
           const inks = {};
           let blue = 0;
           for (const [part, [left, top, right, bottom]] of Object.entries(parts)) {
@@ -952,8 +973,8 @@ async function test(name, browser, folder) {
         pictures.push(now.src);
         if (pictures.length === 1) {
           check('the picture is an ordinary image, 1200 by 630', now.width === 1200 && now.height === 630 && now.src.startsWith('data:image/png;base64,'), `${now.width} by ${now.height}, ${now.src.slice(0, 22)}`);
-          const { disc, numbers, words, name: title, edge } = now.inks;
-          check('it has the disc, three numbers and the name of nor', disc > 5000 && numbers > 1500 && words > 1500 && title > 800 && !edge && now.blue > 50, `${JSON.stringify(now.inks)}, ${now.blue} blue`);
+          const { disc, one, two, three, name: title, edge } = now.inks;
+          check('it has the disc, three numbers and the name of nor', disc > 5000 && [one, two, three, title].every((ink) => ink > 800) && !edge && now.blue > 50, `${JSON.stringify(now.inks)}, ${now.blue} blue`);
           check('its description has the three numbers', now.alt === `A disc with one tick for each row. If any one row were deleted: ${said.shares[0]} nor would put back, ${said.shares[1]} it would notice, ${said.shares[2]} it would never know.`, now.alt);
         }
         check(`no name of a file near it: ${name_}`, !now.html.includes(name_.slice(0, 8)) && !now.html.includes('shop'), now.text.replace(/\s+/g, ' '));
@@ -1105,7 +1126,6 @@ async function test(name, browser, folder) {
       const wrong = [];
       const colours = [];
       let states = 0;
-      const placeholder = () => [...document.querySelectorAll('dialog[open] textarea')].map((el) => getComputedStyle(el, '::placeholder').color);
       for (const sizes of [[1280, 1000], [390, 999, 820, 760, 320]]) {
         const page = await open({ viewport: { width: sizes[0], height: 800 }, ...still });
         await tour(page, async (state) => {
@@ -1120,10 +1140,7 @@ async function test(name, browser, folder) {
             await page.emulateMedia({ colorScheme, ...still });
             const all = [...await page.evaluate(contrasts), ...await page.around.evaluate(contrasts)];
             colours.push(...all.map((one) => ({ ...one, state: `${state}, ${colorScheme}, ${sizes[0]} px` })));
-            for (const colour of await page.evaluate(placeholder)) {
-              const due = all.find(({ kind }) => kind.startsWith(`${colour} on `));
-              if (!due && !/^rgb/.test(colour)) wrong.push(`the field's own words are ${colour}`);
-            }
+            colours.push(...(await page.evaluate(hints)).map((one) => ({ ...one, state: `${state}, ${colorScheme}, ${sizes[0]} px` })));
           }
         });
         await page.context().close();
@@ -1171,7 +1188,11 @@ async function test(name, browser, folder) {
       const before = JSON.stringify([await around(), await inside()]);
       // A second file while the first is read. The answer about the first must never show.
       const small = made('colours.log');
-      await page.setInputFiles('#file', { name: 'slow.log', mimeType: 'text/plain', buffer: made('long.log').bytes });
+      const first = { ...stored('examples/checkout.log'), name: 'slow.log' };
+      const start = Date.now();
+      await give(page, first);
+      const took = Date.now() - start;
+      await page.setInputFiles('#file', { name: first.name, mimeType: 'text/plain', buffer: first.bytes });
       await until(page, () => document.querySelector('#my-title')?.textContent.startsWith('Reading'));
       await page.evaluate(() => {
         window.names = new Set();
@@ -1179,6 +1200,9 @@ async function test(name, browser, folder) {
       });
       const seen = await give(page, small);
       const wrong = compare(seen, await ask(small), small);
+      // An answer that must not come gives no sign, so this waits for as long as it would have taken.
+      await page.waitForTimeout(2 * took);
+      wrong.push(...compare(await see(page), await ask(small), small));
       await removeOne(page, small, await ask(small), 51, true).then((one) => wrong.push(...one.wrong));
       const names = await page.evaluate(() => [...window.names].filter(Boolean));
       check('a second file while the first is read: only the second is told', !wrong.length && !names.some((text) => text.includes('slow.log')), quote(wrong) + names.join(' / '));
@@ -1285,6 +1309,9 @@ async function test(name, browser, folder) {
     await stop('hostile');
     await give(page, made('wide.log'));
     await stop('wide');
+    await page.setInputFiles('#file', large(0));
+    await until(page, () => /^Reading \d/.test(document.querySelector('#my-title')?.textContent));
+    await stop('reading');
     await give(page, { name: 'large.log', path: large(1) });
     await stop('large');
     await give(page, { name: 'photo.bin', bytes: Buffer.from('a\0b') });
@@ -1334,6 +1361,34 @@ async function test(name, browser, folder) {
     }
   }
 
+  /// Lines that are very long. What is on the screen stays short, and the page stays quick. This runs
+  /// alone, because it is timed and heavy.
+  async function huge(check) {
+    const page = await open(still);
+    const clean = await watch(check, page);
+    // A machine with nothing else to do needs three seconds at most. The limit is for a busy one.
+    const within = 10_000;
+    for (const name_ of ['five-million.log', 'wide.log']) {
+      const long = made(name_);
+      const due = await ask(long);
+      await page.evaluate(() => document.querySelector('#file').addEventListener('change', () => { window.began = performance.now(); }, { capture: true, once: true }));
+      const seen = await give(page, long);
+      const took = await page.evaluate(() => Math.round(performance.now() - window.began));
+      const not = compare(seen, due, long);
+      check(`${name_}: reads like the command`, !not.length, quote(not));
+      check(`${name_}: is read within ${within / 1000} seconds`, took < within, `${took} ms`);
+      const at = name_ === 'wide.log' ? 42 : 600;
+      const words = seen.rows.find((row) => row.line === at).text;
+      check(`${name_}: a long line says how much is not shown`, words.length < 2100 && / \.\.\. and [\d,]+ more characters$/.test(words)
+        && Number(words.match(/and ([\d,]+) more/)[1].replaceAll(',', '')) + words.indexOf(' ... and ') === due.texts[at - 1].length, words.slice(-60));
+      const before = Date.now();
+      const result = await removeOne(page, long, due, at, false);
+      check(`${name_}: the long line can be removed`, !result.wrong.length && Date.now() - before < 2 * within, `${Date.now() - before} ms${quote(result.wrong)}`);
+      await clean(name_);
+    }
+    await page.context().close();
+  }
+
   /// The browsers of one machine share one clipboard, so this runs alone too.
   async function clipboard(check) {
     const file = stored('examples/checkout.log');
@@ -1356,7 +1411,7 @@ async function test(name, browser, folder) {
   const { report, attempt } = told;
   const only = process.env.ONLY?.split(',');
   const isWanted = ([part]) => !only || only.includes(part);
-  for (const [part, run] of Object.entries({ timing, clipboard }).filter(isWanted)) report(await attempt(part, run));
+  for (const [part, run] of Object.entries({ timing, clipboard, huge }).filter(isWanted)) report(await attempt(part, run));
   // The long parts first, so that none is left over at the end.
   const order = ['compared', 'widths', 'hostile', 'removingMore', 'removingLogs', 'removingTables', 'long'];
   const rank = ([part]) => (order.includes(part) ? order.indexOf(part) : order.length);
