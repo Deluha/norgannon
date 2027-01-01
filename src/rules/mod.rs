@@ -342,18 +342,28 @@ impl Model<'_> {
         if !kinds[from..to].contains(&t) {
             return Reasons::default();
         }
-        let is_astray = |&i: &usize| {
-            let previous = (0..i).rev().find(stays).map_or(START, |i| kinds[i]);
-            let next = (i + 1..group.len()).find(stays).map_or(END, |i| kinds[i]);
-            let is_rarer = |x: u32, y: u32| 2 * u64::from(x) < u64::from(y);
-            match a {
-                NONE => next != b && is_rarer(pairs(t, next), pairs(t, b)),
-                _ => previous != a && next != b && is_rarer(pairs(previous, t), pairs(a, t)),
+        let before = |i: usize| (0..i).rev().find(stays).map_or(START, |i| kinds[i]);
+        let behind = |i: usize| (i + 1..group.len()).find(stays).map_or(END, |i| kinds[i]);
+        // How often `t` stands where it belongs.
+        let mut usual: Option<u32> = None;
+        let mut reasons = Reasons::default();
+        let mut has_most = |i: usize| {
+            if kinds[i] != t || !stays(&i) || b != NONE && behind(i) == b {
+                return false;
             }
+            let (here, [x, y]) = match a {
+                NONE => ([t, behind(i)], [t, b]),
+                _ if before(i) == a => return false,
+                _ => ([before(i), t], [a, t]),
+            };
+            let usual = *usual.get_or_insert_with(|| pairs(x, y));
+            if 2 * u64::from(pairs(here[0], here[1])) < u64::from(usual) {
+                reasons = reasons.and(group[i]);
+            }
+            reasons.count == Reasons::MOST
         };
-        let all = (from..at).rev().chain(at..to).filter(|&i| kinds[i] == t).filter(stays);
-        let astray = all.filter(is_astray).map(|i| group[i]).take(Reasons::MOST);
-        astray.fold(Reasons::default(), Reasons::and)
+        let _ = (from..at).rev().any(&mut has_most) || (at..to).any(&mut has_most);
+        reasons
     }
 
     /// In the whole file the lines of several jobs mix. The missing line may simply be the next one
