@@ -654,7 +654,9 @@ impl<'m> Rhythms<'m> {
         let is_other = |line: &u32| !is_gone(gone, *line);
         let lo = (left..lo).rev().filter(is_other).find(|&line| at(line) <= early);
         let hi = (hi + 1..=right).filter(is_other).find(|&line| at(line) >= late);
-        Some((lo.unwrap_or(left) + 1, hi.unwrap_or(right) + 1))
+        let (lo, hi) = (lo.unwrap_or(left), hi.unwrap_or(right));
+        // Where times run backwards, the late line may come first. Then nobody can tell.
+        (lo < hi).then_some((lo + 1, hi + 1))
     }
 
     fn index(&self, model: &Model) -> &[(i64, u32)] {
