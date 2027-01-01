@@ -2,7 +2,7 @@
 //! docs/engine.md section 7.
 
 use alloc::vec::Vec;
-use core::cell::OnceCell;
+use core::cell::{Cell, OnceCell};
 
 use super::guards::Guards;
 use super::neighbours::Guard;
@@ -23,9 +23,12 @@ const DIGITS: usize = 17;
 /// taken for present: then nothing is reported, and nothing promised.
 const LOOKED_AT: usize = 64;
 const PASSED_OVER: usize = 1024;
-/// A gap whose lines have no more slots than this is looked through without an index. That is faster,
-/// and most files never need the index. It changes no answer.
+/// A gap whose lines have no more slots than this is looked through without an index, because that is
+/// faster. It changes no answer.
 const LOOKED_THROUGH: usize = 256;
+/// And so are wider ones, until that was as much work as looking through the whole file so many times.
+/// Most files never need the index.
+const TIMES_THROUGH: usize = 16;
 /// If times run backwards somewhere, places wider than this are not searched line by line.
 const SEARCHED: u32 = 2048;
 /// In a wider place than this nobody looks for the number that is absent.
@@ -78,23 +81,16 @@ pub struct Rhythms<'m> {
     is_sorted: bool,
     /// One for each value.
     numbers: Vec<u32>,
-    /// Made when it is first needed.
-    index: OnceCell<Index>,
+    /// Every number with the lines that have it, sorted. Made when it is first needed.
+    index: OnceCell<Vec<(i64, u32)>>,
+    /// How many slots were looked through in wide gaps.
+    looked_through: Cell<usize>,
     /// The number that runs through all kinds of line, if there is one: which slot, and its step.
     pub counter: Option<Counter>,
     /// Every rhythm that was found, sorted by what it expects. Known after `listen`.
     tempos: Vec<(Rule, Tempo)>,
     /// The numbers in that slot that more than one line has, sorted.
     repeated: Vec<i64>,
-}
-
-/// Finds the lines that have a number.
-struct Index {
-    /// The values that are numbers, in the order of the numbers. `7` and `007` are two values.
-    values: Vec<Value>,
-    /// The lines with value `v` are `lines[from[v]..from[v + 1]]`.
-    from: Vec<u32>,
-    lines: Vec<u32>,
 }
 
 #[derive(Clone, Copy)]
@@ -165,8 +161,10 @@ fn recognise_stops(ghosts: &mut Vec<Ghost>, known: usize, step: i64, lines: u32)
             Gap { left: Some(left), right: Some(right), .. }
                 if is_clock && gap.len() as i64 >= STOPPED - 1 =>
             {
-                let whole = Gap { lo: left + 1, hi: right + 1, ..gap[0].gap };
-                out.push(Ghost { gap: whole, is_stop: true, nth: 1, ..gap[0] });
+                let mut stop = gap[0];
+                (stop.gap.lo, stop.gap.hi) = (left + 1, right + 1);
+                (stop.is_stop, stop.nth) = (true, 1);
+                out.push(stop);
             }
             _ => out.extend_from_slice(gap),
         }
@@ -210,9 +208,10 @@ fn steps<'s>(stream: &'s [Beat], files: &'s Files) -> impl Iterator<Item = i64> 
 
 impl Tempo {
     fn find(family: Family, stream: &[Beat], files: &Files) -> Option<Tempo> {
+        let steps: Vec<i64> = steps(stream, files).collect();
         let tempo = match family {
-            Family::Clock => Tempo::of_clock(steps(stream, files).collect())?,
-            _ => Tempo::of_numbers(stream, files)?,
+            Family::Clock => Tempo::of_clock(steps)?,
+            _ => Tempo::of_numbers(&steps)?,
         };
         let is_regular = tempo.regular >= REGULAR_STEPS;
         // One of the other steps may be the gap that is asked about.
@@ -222,9 +221,9 @@ impl Tempo {
 
     /// The usual step is the commonest one. Only one that most steps share can have the odds, and
     /// that one is found without sorting: each other step takes away one vote.
-    fn of_numbers(stream: &[Beat], files: &Files) -> Option<Tempo> {
+    fn of_numbers(steps: &[i64]) -> Option<Tempo> {
         let (mut step, mut votes) = (0, 0u32);
-        for one in steps(stream, files) {
+        for &one in steps {
             if votes == 0 {
                 step = one;
             }
@@ -233,8 +232,8 @@ impl Tempo {
         if step == 0 {
             return None;
         }
-        let total = steps(stream, files).count() as u32;
-        let regular = steps(stream, files).filter(|&one| one == step).count() as u32;
+        let total = steps.len() as u32;
+        let regular = steps.iter().filter(|&&one| one == step).count() as u32;
         let range = (step, step);
         Some(Tempo { step, regular, total, range, least: regular, more_gaps: 0, stops: 0 })
     }
@@ -294,6 +293,7 @@ impl<'m> Rhythms<'m> {
             is_sorted: ms.is_none_or(|ms| ms.is_sorted()),
             numbers: numbers.collect(),
             index: OnceCell::new(),
+            looked_through: Cell::new(0),
             counter: None,
             tempos: Vec::new(),
             repeated: Vec::new(),
@@ -622,18 +622,20 @@ impl<'m> Rhythms<'m> {
             lo: before.line + 1,
             hi: after.line + 1,
         };
-        let ghost = self.ghost(rule, tempo, other, gap);
+        let mut ghost = self.ghost(rule, tempo, other, gap);
         let is_whole = fits(rule.family, distance, steps * step, step);
         if rule.family == Family::Clock {
             if is_whole && steps <= LONGEST_SILENCE {
                 for nth in 1..steps {
                     let place = self.place_due(gap, before.value + nth * step, step, gone);
-                    let (lo, hi) = place.unwrap_or((gap.lo, gap.hi));
-                    out.push(Ghost { gap: Gap { lo, hi, ..gap }, nth: nth as u32, ..ghost });
+                    (ghost.gap.lo, ghost.gap.hi) = place.unwrap_or((gap.lo, gap.hi));
+                    ghost.nth = nth as u32;
+                    out.push(ghost);
                 }
             } else if steps >= STOPPED {
                 // After so long, or out of step, the program has probably stopped.
-                out.push(Ghost { is_stop: true, ..ghost });
+                ghost.is_stop = true;
+                out.push(ghost);
             }
             return;
         }
@@ -648,16 +650,17 @@ impl<'m> Rhythms<'m> {
             let lines = u32::try_from(steps - 1).unwrap_or(u32::MAX).saturating_sub(found);
             if lines > 0 {
                 let (first, last) = (before.value + step, after.value - step);
-                let numbers = Some(Numbers { slot, first, last, lines });
-                let is_stop = lines > model.kinds.lines();
-                out.push(Ghost { numbers, is_stop, ..ghost });
+                ghost.numbers = Some(Numbers { slot, first, last, lines });
+                ghost.is_stop = lines > model.kinds.lines();
+                out.push(ghost);
             }
             return;
         }
         let absent = (1..steps).map(|k| before.value + k * step).filter(|&due| !is_there(due));
         for (nth, due) in (1..).zip(absent) {
-            let numbers = Some(Numbers { slot, first: due, last: due, lines: 1 });
-            out.push(Ghost { nth, numbers, ..ghost });
+            ghost.numbers = Some(Numbers { slot, first: due, last: due, lines: 1 });
+            ghost.nth = nth;
+            out.push(ghost);
         }
     }
 
@@ -684,7 +687,9 @@ impl<'m> Rhythms<'m> {
                 lo: last.line + 1,
                 hi: end + 1,
             };
-            out.push(Ghost { is_stop: true, ..self.ghost(rule, tempo, other, gap) });
+            let mut ghost = self.ghost(rule, tempo, other, gap);
+            ghost.is_stop = true;
+            out.push(ghost);
         }
     }
 
@@ -716,19 +721,17 @@ impl<'m> Rhythms<'m> {
         (lo < hi).then_some((lo + 1, hi + 1))
     }
 
-    fn index(&self, kinds: &Kinds) -> &Index {
+    fn index(&self, kinds: &Kinds) -> &[(i64, u32)] {
         self.index.get_or_init(|| {
-            let is_number = |value: &Value| self.numbers[*value as usize] != NO_NUMBER;
-            let values = kinds.values.len();
-            let mut numbers: Vec<Value> = (0..values as Value).filter(is_number).collect();
-            numbers.order_by_key(|&value| (self.number_of(kinds, value), value));
-            let (from, lines) = gather(values, &|add| {
-                for line in 0..kinds.lines() {
-                    let slots = kinds.slots(line).iter().copied();
-                    slots.filter(is_number).for_each(|value| add(value, line));
-                }
-            });
-            Index { values: numbers, from, lines }
+            let mut all = Vec::new();
+            for line in 0..kinds.lines() {
+                let values = kinds.slots(line).iter();
+                let numbers = values.filter_map(|&value| self.number_of(kinds, value));
+                all.extend(numbers.map(|number| (number, line)));
+            }
+            all.order();
+            all.dedup();
+            all
         })
     }
 
@@ -766,28 +769,20 @@ impl<'m> Rhythms<'m> {
                 looked_at > LOOKED_AT || self.is_loose(model, slot, left.line, line, due)
             }
         };
-        let is_due = |value: Value| self.number_of(kinds, value) == Some(due);
-        // The first of its values that is this number. So no line counts twice.
-        let shows = |line: u32| kinds.slots(line).iter().copied().find(|&value| is_due(value));
+        let is_due = |value: &Value| self.number_of(kinds, *value) == Some(due);
         let mut inside = left.line + 1..right.line;
-        if kinds.slots_between(inside.start, inside.end) <= LOOKED_THROUGH {
-            return inside.any(|line| shows(line).is_some() && settles(line));
+        let slots = kinds.slots_between(inside.start, inside.end);
+        if slots > LOOKED_THROUGH {
+            self.looked_through.set(self.looked_through.get() + slots);
+        }
+        let most = TIMES_THROUGH * kinds.slots_between(0, kinds.lines());
+        if slots <= LOOKED_THROUGH || self.looked_through.get() <= most {
+            return inside.any(|line| kinds.slots(line).iter().any(is_due) && settles(line));
         }
         let index = self.index(kinds);
-        let first = index.values.partition_point(|&x| self.number_of(kinds, x) < Some(due));
-        let same = || index.values[first..].iter().copied().take_while(|&value| is_due(value));
-        let is_only = same().nth(1).is_none();
-        same().any(|value| {
-            let [from, to] = [0, 1].map(|next| index.from[value as usize + next] as usize);
-            let lines = &index.lines[from..to];
-            let lines = &lines[lines.partition_point(|&line| line <= left.line)..];
-            let mut latest = None;
-            lines.iter().take_while(|&&line| line < right.line).any(|&line| {
-                latest.replace(line) != Some(line)
-                    && (is_only || shows(line) == Some(value))
-                    && settles(line)
-            })
-        })
+        let from = index.partition_point(|&x| x < (due, inside.start));
+        let lines = index[from..].iter().take_while(|&&x| x < (due, inside.end));
+        lines.map(|x| x.1).any(settles)
     }
 
     /// Where the number is a key, the other lines of its group only show that the group was there.
@@ -913,16 +908,13 @@ impl<'m> Rhythms<'m> {
                 (gap.lo, gap.hi) = (before.line + 1, after.line + 1);
             }
             let holds = is_two(step) && gap.lo < line + 1 && line + 1 < gap.hi;
+            // The odds that the report would really have, without any excuse. But how often the habit
+            // held is told of the file as it stands, as for every other rule.
+            let mut ghost = self.ghost(rule, lost, total - regular, gap);
+            (ghost.numbers, ghost.held, ghost.of) = (numbers, regular, total);
             out.push(&Guard {
                 line,
-                // The odds that the report would really have, without any excuse. But how often the
-                // habit held is told of the file as it stands, as for every other rule.
-                ghost: Ghost {
-                    numbers,
-                    held: regular,
-                    of: total,
-                    ..self.ghost(rule, lost, total - regular, gap)
-                },
+                ghost,
                 holds,
                 inside: holds,
                 firm: is_sure && still(range.0) && still(range.1),

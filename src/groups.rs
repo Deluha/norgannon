@@ -139,7 +139,22 @@ fn change(count: &mut u32, by: i32) {
     *count = count.saturating_add_signed(by);
 }
 
+/// Puts a kind into a sorted list, or takes it out if it is there.
+fn turn(list: &mut Vec<Kind>, kind: Kind) {
+    match list.binary_search(&kind) {
+        Ok(at) => drop(list.remove(at)),
+        Err(at) => list.insert(at, kind),
+    }
+}
+
 impl Counts {
+    /// A pair that is seen for the first time comes into the lists, and one that is forgotten again
+    /// goes.
+    fn turn_pair(&mut self, [a, b]: [Kind; 2]) {
+        turn(self.after.entry(a).or_default(), b);
+        turn(self.before.entry(b).or_default(), a);
+    }
+
     fn add_one(&mut self, kind: Kind, by: i32, undo: &mut Vec<Change>) {
         change(self.of.entry(kind).or_default(), by);
         undo.push(Change::One(kind, by));
@@ -151,12 +166,7 @@ impl Counts {
             return;
         }
         if !self.pairs.contains_key(&(a, b)) {
-            for (list, kind) in [(self.after.entry(a), b), (self.before.entry(b), a)] {
-                let list = list.or_default();
-                if let Err(at) = list.binary_search(&kind) {
-                    list.insert(at, kind);
-                }
-            }
+            self.turn_pair(pair);
             undo.push(Change::New(pair));
         }
         self.change_pair(pair, by);
@@ -172,10 +182,7 @@ impl Counts {
     fn add_triple(&mut self, three: [Kind; 3], by: i32, undo: &mut Vec<Change>) {
         if !three.contains(&NONE) {
             if !self.triples.contains_key(&(three[0], three[1], three[2])) {
-                let list = self.after_two.entry((three[0], three[1])).or_default();
-                if let Err(at) = list.binary_search(&three[2]) {
-                    list.insert(at, three[2]);
-                }
+                turn(self.after_two.entry((three[0], three[1])).or_default(), three[2]);
                 undo.push(Change::NewTriple(three));
             }
             change(self.triples.entry((three[0], three[1], three[2])).or_default(), by);
@@ -192,19 +199,11 @@ impl Counts {
             }
             Change::NewTriple([a, b, c]) => {
                 self.triples.remove(&(a, b, c));
-                let list = self.after_two.entry((a, b)).or_default();
-                if let Ok(at) = list.binary_search(&c) {
-                    list.remove(at);
-                }
+                turn(self.after_two.entry((a, b)).or_default(), c);
             }
             Change::New([a, b]) => {
                 self.pairs.remove(&(a, b));
-                for (list, kind) in [(self.after.entry(a), b), (self.before.entry(b), a)] {
-                    let list = list.or_default();
-                    if let Ok(at) = list.binary_search(&kind) {
-                        list.remove(at);
-                    }
-                }
+                self.turn_pair([a, b]);
             }
         }
     }
@@ -234,30 +233,36 @@ pub struct Groups {
     pub files: Files,
 }
 
-/// Where a line stands. Only the groups are kept, because there are very many places. The rest is
-/// found when it is asked for.
+/// Where a line stands, sorted by grouping. Only the groups are kept, because there are very many
+/// places. The rest is found when it is asked for.
 #[derive(Clone, Copy)]
 pub struct Places<'g> {
     groups: &'g Groups,
     line: u32,
-    of_line: &'g [u32],
+    left: &'g [u32],
 }
 
-impl<'g> Places<'g> {
+impl Places<'_> {
     pub fn len(self) -> usize {
-        self.of_line.len()
+        self.left.len()
     }
 
-    /// Sorted by grouping.
-    pub fn iter(self) -> impl Iterator<Item = Place> + Clone + 'g {
+    pub fn iter(self) -> Self {
+        self
+    }
+}
+
+impl Iterator for Places<'_> {
+    type Item = Place;
+
+    fn next(&mut self) -> Option<Place> {
         let Groups { all, first_group, .. } = self.groups;
-        self.of_line.iter().map(move |&number| {
-            let grouping = first_group.partition_point(|&first| first <= number) - 1;
-            let (table, group) = (&all[grouping], number - first_group[grouping]);
-            let before = |&line: &u32| line < self.line;
-            let at = table.lines(&table.groups[group as usize]).partition_point(before) as u32;
-            Place { grouping: grouping as u32, group, at }
-        })
+        let number = *self.left.split_off_first()?;
+        let grouping = first_group.partition_point(|&first| first <= number) - 1;
+        let (table, group) = (&all[grouping], number - first_group[grouping]);
+        let lines = table.lines(&table.groups[group as usize]);
+        let at = lines.partition_point(|&line| line < self.line) as u32;
+        Some(Place { grouping: grouping as u32, group, at })
     }
 }
 
@@ -270,17 +275,18 @@ impl Groups {
         let mut numbers = vec![NONE; kinds.count()];
         for (groups, lines) in shown.linked_columns(kinds, seed) {
             // Two programs may both begin with job 1.
-            let split = groups.into_iter().flat_map(|Group { key, from, to }| {
-                let of_key = &lines[from as usize..to as usize];
-                let parts = of_key.chunk_by(|&a, &b| files.are_together(a, b));
-                parts.scan(from, move |from, part| {
-                    let group = Group { key, from: *from, to: *from + part.len() as u32 };
-                    *from = group.to;
-                    Some(group)
-                })
-            });
-            let groups = split.collect();
-            all.push(Grouping::new(groups, lines, kinds, &mut numbers, files, seed));
+            let mut split = Vec::with_capacity(groups.len());
+            for Group { key, mut from, to } in groups {
+                for at in from + 1..=to {
+                    let is_end =
+                        at == to || !files.are_together(lines[at as usize - 1], lines[at as usize]);
+                    if is_end {
+                        split.push(Group { key, from, to: at });
+                        from = at;
+                    }
+                }
+            }
+            all.push(Grouping::new(split, lines, kinds, &mut numbers, files, seed));
         }
         let (spread, holders) = shown.spread(&all[1..]);
         drop(shown);
@@ -312,7 +318,7 @@ impl Groups {
     pub fn places(&self, line: u32) -> Places<'_> {
         let at = line as usize;
         let of_line = self.first_place[at] as usize..self.first_place[at + 1] as usize;
-        Places { groups: self, line, of_line: &self.places[of_line] }
+        Places { groups: self, line, left: &self.places[of_line] }
     }
 
     /// The lines that have the key of a group anywhere, in any grouping or none.
@@ -624,7 +630,7 @@ impl Grouping {
             }
         }
         self.longest.iter().for_each(|(kind, _)| numbers[*kind as usize] = NONE);
-        self.longest.order();
+        self.longest.order_by_key(|x| x.0);
         let usual = steps.len() * REACH_PERCENT / 100;
         // Only the few that are looked at have to stand in their right places.
         steps.order_part_by(usual.saturating_sub(2)..usual + 3, Ord::cmp);
@@ -815,7 +821,7 @@ impl Grouping {
     /// edge of the file is so near that more lines may lie beyond it.
     pub fn sequence(&self, group: &Group, kinds: &Kinds) -> Vec<Kind> {
         let lines = self.lines(group);
-        let [start, end] = self.edges(lines);
+        let [start, end] = self.edges(lines, self.reach);
         let mut out = Vec::with_capacity(lines.len() + 2);
         out.push(start);
         out.extend(lines.iter().map(|&line| kinds.of(line)));
@@ -823,21 +829,24 @@ impl Grouping {
         out
     }
 
-    fn edges(&self, lines: &[u32]) -> [Kind; 2] {
+    /// What stands before the first and after the last of these lines: START and END, or NONE if the edge
+    /// of the file is no more than `reach` lines away.
+    fn edges(&self, lines: &[u32], reach: u32) -> [Kind; 2] {
         let (first, last) = (lines[0], lines[lines.len() - 1]);
-        let is_start = self.reach > 0 && first - self.files.around(first).0 > self.reach;
-        let is_end = self.reach > 0 && self.files.around(last).1 - last > self.reach;
-        [if is_start { START } else { NONE }, if is_end { END } else { NONE }]
+        let (start, end) = (self.files.around(first).0, self.files.around(last).1);
+        let is_known = |steps: u32| reach > 0 && steps > reach;
+        [
+            if is_known(first - start) { START } else { NONE },
+            if is_known(end - last) { END } else { NONE },
+        ]
     }
 
     /// START and END of a group for which the first or the last kind of `sequence` is NONE only just:
     /// the reach may shrink by the loss of a line, and nor is then sure that the group is complete.
     pub fn nearly_known(&self, group: &Group) -> [Option<Kind>; 2] {
-        let lines = self.lines(group);
-        let (first, last) = (lines[0], lines[lines.len() - 1]);
-        let steps = [first - self.files.around(first).0, self.files.around(last).1 - last];
-        let is_nearly = |step: u32| self.reach > 0 && step <= self.reach && step > self.least_reach;
-        [is_nearly(steps[0]).then_some(START), is_nearly(steps[1]).then_some(END)]
+        let edges = |reach| self.edges(self.lines(group), reach);
+        let (sure, nearly) = (edges(self.reach), edges(self.least_reach));
+        [0, 1].map(|side| Some(nearly[side]).filter(|&edge| edge != sure[side]))
     }
 
     /// Counts what follows what. Of a log that is checked against good runs, each pair counts once, and
@@ -845,54 +854,47 @@ impl Grouping {
     /// habit. A rule leaves out one pair for the gap that it looks at, so it must find one.
     fn count(&mut self, kinds: &Kinds, seed: Seed) {
         let checked = self.files.checked();
-        // Each kind with the two before it, NONE if there are none or if they stand in another log:
-        // how often that came in the good runs, and in the log that is checked. All else follows.
-        let mut met: Map<(Kind, Kind, Kind), [u32; 2]> = seed.map();
-        for group in &self.groups {
-            let lines = self.lines(group);
-            let [start, end] = self.edges(lines);
-            let (mut z, mut a, mut left) = (NONE, start, lines[0]);
-            let ends = [(lines[lines.len() - 1], end)].into_iter().filter(|x| x.1 != NONE);
-            for (line, b) in lines.iter().map(|&line| (line, kinds.of(line))).chain(ends) {
-                if !self.files.are_together(left, line) {
-                    (z, a) = (NONE, NONE);
-                }
-                met.entry((z, a, b)).or_default()[usize::from(line < checked)] += 1;
-                (z, a, left) = (a, b, line);
+        for is_checked in [false, true] {
+            if is_checked && checked == 0 {
+                break;
             }
-        }
-        let counts = &mut self.counts;
-        for nth in 0..2 {
-            for (&(z, a, b), times) in met.iter().filter(|x| x.1[nth] > 0) {
-                // In the checked log only what was not seen before counts.
-                let add = |count: &mut u32| {
-                    let more = if nth == 0 { times[0] } else { u32::from(*count == 0) };
-                    *count += more;
-                    more
+            // How often each kind came after the nearest before it, and the one before that. They are
+            // NONE if there are none or if they stand in another log. All else follows from that.
+            let mut met: Map<(Kind, Kind, Kind), u32> = seed.map();
+            for group in &self.groups {
+                let lines = self.lines(group);
+                let [start, end] = self.edges(lines, self.reach);
+                let (mut z, mut a, mut left) = (NONE, start, lines[0]);
+                for at in 0..lines.len() + usize::from(end != NONE) {
+                    let line = lines[at.min(lines.len() - 1)];
+                    let b = if at < lines.len() { kinds.of(line) } else { end };
+                    if !self.files.are_together(left, line) {
+                        (z, a) = (NONE, NONE);
+                    }
+                    if (line < checked) == is_checked {
+                        *met.entry((b, a, z)).or_default() += 1;
+                    }
+                    (z, a, left) = (a, b, line);
+                }
+            }
+            // In this order the lists of the counts grow at their ends only.
+            let mut met: Vec<((Kind, Kind, Kind), u32)> = met.into_iter().collect();
+            met.order();
+            let (counts, mut undo) = (&mut self.counts, Vec::new());
+            for ((b, a, z), times) in met {
+                // What was not seen before counts, or everything in a good run.
+                let times = |is_known: bool| match is_checked {
+                    true => i32::from(!is_known),
+                    false => times as i32,
                 };
                 if b < NONE {
-                    add(counts.of.entry(b).or_default());
+                    counts.add_one(b, times(counts.of.contains_key(&b)), &mut undo);
                 }
-                if a != NONE {
-                    let more = add(counts.pairs.entry((a, b)).or_default());
-                    *counts.followed.entry(a).or_default() += more;
-                    *counts.preceded.entry(b).or_default() += more;
-                    if z != NONE {
-                        add(counts.triples.entry((z, a, b)).or_default());
-                    }
-                }
+                counts.add_pair([a, b], times(counts.pairs.contains_key(&(a, b))), &mut undo);
+                let is_known = counts.triples.contains_key(&(z, a, b));
+                counts.add_triple([z, a, b], times(is_known), &mut undo);
+                undo.clear();
             }
-        }
-        let mut pairs: Vec<(Kind, Kind)> = self.counts.pairs.keys().copied().collect();
-        pairs.order();
-        let mut triples: Vec<(Kind, Kind, Kind)> = self.counts.triples.keys().copied().collect();
-        triples.order();
-        for (a, b, c) in triples {
-            self.counts.after_two.entry((a, b)).or_default().push(c);
-        }
-        for (a, b) in pairs {
-            self.counts.after.entry(a).or_default().push(b);
-            self.counts.before.entry(b).or_default().push(a);
         }
     }
 
