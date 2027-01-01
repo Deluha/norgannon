@@ -2,18 +2,19 @@
 
 A table often promises more than it says. If 48 stores each have a row for nearly every day, then a store without a row on 14 November is a hole, and no cell in the file will tell you so. Existing tools find such gaps when somebody names the key and date columns. nor finds the columns itself.
 
-A working script is in [`research/tables/`](../research/tables/). Read it for behaviour.
+The code is in [`src/table.rs`](../src/table.rs) and the folder beside it. The prototype was a script, which session 6 has replaced: `git checkout c11c872 -- research/tables` brings it back.
 
 ## 1. Reading
 
-- [command.md](command.md) section 12 says when a file counts as a CSV: lines at the top that begin with `#` are left out, and the first record must look like names. The separator is whichever of comma, semicolon and tab is most common in the first 20 lines. The script also reads files without a header. nor does not: it takes them for logs.
+- [command.md](command.md) section 12 says when a file counts as a CSV: lines at the top that begin with `#` are left out, and the first record must look like names. The separator is whichever of comma, semicolon and tab is most common in the first 20 lines and makes a table of the file. nor takes a file without a header for a log.
+- Quotes work as in the `csv` crate, and a test compares the two. A cell may hold line breaks. Such a row is read like any other, but nothing is promised about it, because what somebody deletes is a line.
 - **Never drop a row silently.** A row with the wrong number of cells is named: `16 rows not read: wrong number of cells, line 5475, ...`. If such a row contains the key and the step of a hole, it fills that hole. Never report it as missing. The first version did.
 
 | Column type | Recognised by |
 |---|---|
-| Date | ISO dates and date-times. Version 0.1 reads no other form. If a column looks like dates and cannot be read, say so |
+| Date | ISO dates and date-times. Version 0.1 reads no other form. If a column looks like dates and cannot be read, and there is no grid, nor says so |
 | Month | `2026-11` |
-| Whole number | Digits only |
+| Whole number | Digits only, at most 15, with or without a minus |
 | Decimal, text | Everything else |
 
 At least 99% of a column's cells must fit its type. A decimal column is never a key. A column that is more than 1% blank or `NA` can be neither a key nor a step.
@@ -26,6 +27,8 @@ At least 99% of a column's cells must fit its type. A decimal column is never a 
 - **Step:** a date, month or whole-number column with at least 5 different values.
 - Two-column keys need a step that is a date, a month, or a year between 1700 and 2100. Skip a pair when one column decides the other.
 - Skip files with fewer than 20 rows.
+- No more than 14 key columns are tried, and no more than 14 columns of dates and 14 of numbers. A cell of more than 60 characters is a sentence, and its column no key.
+- A date that is spread over a year, a month and a day column is not read, and those three columns are used for nothing.
 
 **Tests**, all of which must pass:
 
@@ -44,6 +47,8 @@ At least 99% of a column's cells must fit its type. A decimal column is never a 
 
 **One row per day, and no key at all.** If no grid is found, look for a date or month column that is at least 99.5% unique, with at least 95% of its distances equal and at most 5% of its steps absent. Report the absent days.
 
+**Nobody has the step.** If such steps are few enough to be called missing, each judged key that was active then lacks a row, and every one of these rows is counted.
+
 **No grid.** Say it plainly: `No grid found: no column has a row for nearly every step of another.` Never fall back to the log rules, because the order of rows in a table often means nothing.
 
 ## 3. What to report
@@ -60,7 +65,7 @@ At least 99% of a column's cells must fit its type. A decimal column is never a 
 
 Show the first hole in full, between its neighbours. List the others by key or by step, whichever takes fewer lines: `Also: 2011-01-18, hr 0 to 11   (12 rows)`. If a quarter of the keys, and at least three, are missing on one day, say so in a line of its own: `Most at once: 2012-10-29, 23 of 24 judged.`
 
-**Totals rows.** A row with a cell that says `total`, `totals`, `grand total`, `subtotal`, `sum` or `all` is taken out before looking for a grid. Judge each column by itself, with exact decimal arithmetic: its totals are real if at least five, and at least 80%, equal the sum of the block above them. Then every mismatch is evidence. With one hole in the block, the difference *is* the missing row, and nor prints its numbers. With several, it prints the combined amount. A grand total directly below a total has no block of its own.
+**Totals rows.** A row with a cell that says `total`, `totals`, `grand total`, `subtotal`, `sum` or `all` is taken out before looking for a grid. Judge each column by itself, with exact decimal arithmetic: its totals are real if at least five, and at least 80%, equal the sum of the block above them. Then every mismatch is evidence. With one hole in the block, the difference *is* the missing row, and nor prints its numbers. With several, it prints the combined amount. A grand total directly below a total has no block of its own. If a total is missing, the next one seems to have too many rows above it. The last of them add up to it, so nor can tell where the other belongs, and what it said.
 
 **Numbering gaps.** For a whole-number column that is at least 99.5% unique with at least 95% of its range present, print one unusual line: `id skips 5 numbers: 10, 41, 58, 66, 71`.
 
@@ -72,31 +77,36 @@ Each row gets the same promise as a line in a log. Apply the rules above to the 
 - **rebuild:** the place of the row is known, its total matches now, and every column is the key, the step or a summed column.
 - **vanish:** everything else. That always includes a key's first and last row, and every row of an irregular key.
 
-Then the two group numbers: every row of one step deleted, and every row of one key deleted. The second is normally 0%. The script does not print these yet.
+**One row less can change which grid is found,** not only what is missing from it. Another choice of columns may pass a limit, or have fewer holes. So every other choice is tried once more with all limits loosened by two. If one could then win, nothing is promised about the whole table. The same holds where the first records decide whether the file is a table at all, where a column would change its type, and where a total would be believed no longer. Two columns that divide the rows in the same way, such as a shop's number and its name, are no rivals.
 
-**The limits are cliffs.** Each single promise is kept, but after 182 of 3,650 days were deleted at once from a file with one row per day, the 5% limit was passed, the rule fell silent, and none was reported. Say this in the documentation.
+The screen gives the reasons why rows could vanish, commonest first.
+
+Then the two group numbers: every row of one step deleted, and every row of one key deleted. For the first, everything is worked out anew for each step that is tried, up to 200. In a large table fewer are tried, so that it stays quick, and the screen says how many. The second is always 0%: without a single row a key has no first and no last, so nothing says that it is missing.
+
+**The limits are cliffs.** Each single promise is kept, but after 182 of 3,650 days were deleted at once from a file with one row per day, the 5% limit was passed, the rule fell silent, and none was reported. The README says so too.
 
 ## 5. What was measured
 
-Every row the script reports was checked against a calendar, and then rows were really deleted.
+With the real engine, in session 6. Every missing row it reports was checked against a calendar that knows nothing of nor, and then rows were really deleted. The command is `cargo score --calendar FILE:KEY:STEP:EVERY`, such as `vermont.csv:station:date:1`.
 
 | File | Rows | Grid | Holes in truth | Reported | More rows deleted at once, and reported | Promises kept |
 |---|---|---|---|---|---|---|
-| Weather stations, Vermont | 109,017 | station by day | 2,004 | 2,004, all true | 300 of 300 | 20 of 20 |
-| Weather stations, Australia | 39,310 | station by day | 765 | 765, all true | 299 of 300 | 20 of 20 |
-| Bike hire by the hour | 17,379 | hour by day | 165 | 165, all true | 298 of 300 | 20 of 20 |
-| US elections by state | 1,097 | state by year | 2 | 2, all true | 30 of 53 | 20 of 20 |
-| Melbourne temperatures | 3,650 | one row per day | 2 | 2, all true | 0 of 182 | 20 of 20 |
+| Weather stations, Vermont | 109,017 | station by day | 2,004 | 2,004, all true | 300 of 300 | 200 of 200 |
+| Weather stations, Australia | 39,310 | station by day | 765 | 765, all true | 300 of 300 | 200 of 200 |
+| Bike hire by the hour | 17,379 | hour by day | 165 | 165, all true | 299 of 300 | 200 of 200 |
+| US elections by state | 1,097 | state by year | 2 | 2, all true | 28 of 53 | 200 of 200 |
+| Melbourne temperatures | 3,650 | one row per day | 2 | 2, all true | 0 of 182 | 200 of 200 |
 
-Nothing false was reported in any of these runs. The election file loses so many because deleting 5% of its rows pushes states under the 90% limit.
+Nothing false was reported in any of these runs. A hole counts if its key is at least 90% full. The election file loses so many because deleting 5% of its rows pushes states under that limit.
 
-- **Invented tables,** 100 of them in five layouts, among them shops that open late, close on Sundays or all miss one day: 1,750 holes, 1,750 reported, none false.
-- **Totals,** 200 invented tables with one row deleted: silent when complete in all 200, the difference found in all 200, the row rebuilt exactly in 187. Those are the 187 the audit had promised.
-- **Ordinary tables,** 5,629 public CSV files up to 1.5 MB, from the collections named below: a grid in 571, holes in 32. The totals rule fired in none, so its evidence is invented data only. Whether those 32 are right was not checked against anything.
+`score/files/fetch_tables.sh` downloads the weather stations. The bike hire file was a copy on GitHub, the same to the byte in five repositories: the page of UCI could not be reached. So that copy was only measured, and is not in this repository. The last two are in the collections named below.
 
-To repeat it: `python3 check_tables.py` for the invented tables, and `./fetch_ghcn.sh` for the weather stations, both in `research/tables/`.
+- **Invented tables,** 20 of them in five layouts, among them shops that open late, close on Sundays or all miss one day: 377 holes, 377 reported, none false (`cargo score --every shops`).
+- **Promises on tables that stand close to every limit.** In 5,500 small invented tables, 84,761 rows were promised to be noticed and 22,437 to be rebuilt, and 13,088 whole steps to be noticed. Each was deleted, and every promise was kept. An earlier version broke 11: it had forgotten how many steps only the rhythm demands once they were over their limit. To repeat it: `FROM=7000000 TABLES=5500 cargo test --release --lib a_promise_about -- --nocapture`.
+- **Totals,** four invented tables (`cargo score --every shop-totals`): see [`score/results.txt`](../score/results.txt). Every row that the audit promises to rebuild is rebuilt in every cell.
+- **Ordinary tables,** 4,999 public CSV files up to 1.5 MB: 4,409 are read as tables, 501 have a grid, and in 32 rows are missing. ORDINARY
 
-Before the limits above were set, 45 ordinary tables produced reports, and about 14 of those were wrong. The limits were tuned on [Rdatasets](https://github.com/vincentarelbundock/Rdatasets), 3,239 tables. Then they were checked, by reading, on 1,843 tables from five other collections on GitHub: `plotly/datasets`, `mwaskom/seaborn-data`, `jbrownlee/Datasets`, `vega/vega-datasets` and `curran/data`, without the copy of Rdatasets in the last one. Every table counted has at least 20 rows.
+Before the limits above were set, the prototype found holes in 45 ordinary tables, and about 14 of those were wrong. The limits were tuned on [Rdatasets](https://github.com/vincentarelbundock/Rdatasets). Then they were checked, by reading, on tables from five other collections on GitHub: `plotly/datasets`, `mwaskom/seaborn-data`, `jbrownlee/Datasets`, `vega/vega-datasets` and `curran/data`, without the copy of Rdatasets in the last one. The 4,999 files are those of more than 20 lines, downloaded on 1 January 2027: 3,183 from Rdatasets and 1,816 from the others.
 
 ## 6. Targets for session 6
 
