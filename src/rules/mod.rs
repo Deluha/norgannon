@@ -452,6 +452,13 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     let is_between = |&at: &usize| ghosts[at].takes_turns();
     drop_neighbours(ghosts, &mut keep);
     let mut order: Vec<usize> = (0..ghosts.len()).filter(is_between).collect();
+    // Nearly always they all name one kind, and no other.
+    let is_agreed = |&at: &usize| {
+        ghosts[at].others[0] == NONE && ghosts[at].kind() == ghosts[order[0]].kind()
+    };
+    if order.iter().all(is_agreed) {
+        return keep;
+    }
     order.order_stably_by(|&x, &y| turn(&ghosts[x], &ghosts[y]));
     let mut in_gap: Lookup = seed.map();
     // The ghosts that stay, by their kind, and by the other kinds that they offer.
