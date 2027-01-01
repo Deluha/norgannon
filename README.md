@@ -125,7 +125,7 @@ Missing: 4 rows
 
 - **On real tables,** the calendar knows which days are absent. In ten years of 46 weather stations in Vermont, 2,004 rows were missing from the 38 stations that are at least 90% full. nor named exactly those, and nothing else (`score/files/fetch_tables.sh OUT`, then `cargo score --calendar OUT/vermont.csv:station:date:1`).
 - **With totals,** it can say what the missing row held: the total has just so much more than the rows above it.
-- **Its limits are cliffs.** In ten years with one row per day, nor names two absent days. Delete one day in twenty, and it names none, because then it takes days without a row for normal.
+- **Its limits are cliffs.** In a file with one row per day, nor names each absent day. But once more than one day in twenty is absent, it names none, because then it takes days without a row for normal.
 - It needs a header, and dates like `2026-12-31` or `2026-12`. If nor takes your log for a table, add `--lines`.
 
 ## In a script
