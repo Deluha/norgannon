@@ -127,6 +127,18 @@ In the example `sales.csv`, deleting every row of one day was noticed for 90 of 
 - **Whole visits.** The night has 32 visits. When every line of one visit was removed, the prototype noticed 0 of the 32. Once the visits were numbered, it noticed 31: nothing comes before the first.
 - **The duel.** In 48 of 48 levels a solver could prove, one of two fixed tricks reached the best score.
 
+**A visitor's own file, as built in session 8.** `node web/same.mjs`, `web/file.mjs` and `web/leak.mjs` repeat it.
+
+| Question | Answer |
+|---|---|
+| Does the page say the same as the command? | 741 answers about 107 files, real and hostile: none differs by a byte |
+| How large is it? | 256 KB compressed in all: 55.5 KB for the page and 199.5 KB for the engine |
+| How long for 2,000 lines? | Missing lines and the whole audit together in 0.3 s in Chromium and Firefox, 0.4 s in WebKit |
+| How do the ten ways out fare? | All fail in Chromium 159, Firefox 155 and WebKit 26.6, and all work once the locks are open |
+| What gets out all the same? | In Chromium, a connection when the page tries to go elsewhere, and a whole request after `prerender`. In WebKit, once, a connection after a link to a new tab. In Firefox nothing was seen, but the hints did nothing there without locks either |
+
+**What only other browsers showed.** In WebKit, `WebAssembly.instantiate` in a worker never answered, 3 times in 240. In Firefox, a window that came to the front scrolled the record back to an old row. Neither happened in Chromium.
+
 **The page as built in session 7.** One night at Corrow House, 353 lines in two copies, with the predictions of the real engine. `node web/build.mjs` removes every line and compares; `node web/check.mjs` does the same by clicking in a browser.
 
 | Question | Answer |
