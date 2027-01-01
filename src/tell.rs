@@ -435,7 +435,7 @@ impl Writer<'_, '_> {
         // A line without a time has the time of the line above it.
         let stamped = self.stamped.partition_point(|&other| other <= line);
         let at = self.stamped[stamped.checked_sub(1)?] as usize;
-        Some(times.moment(self.lines[at], times.stamps[at]?, later))
+        Some(times.moment(self.lines[at], times.stamp(self.lines[at])?, later))
     }
 
     /// The line after which the missing one most likely stood, judging by the usual distance.
@@ -567,7 +567,7 @@ impl Writer<'_, '_> {
         name: &Name,
     ) -> Option<(usize, Vec<u8>)> {
         let kinds = &self.model.kinds;
-        let like = kinds.values[*kinds.slots(ghost.gap.left?).get(slot)? as usize];
+        let like = &kinds.values[*kinds.slots(ghost.gap.left?).get(slot)? as usize];
         let piece = if ghost.kind() == ANY {
             name.pieces.iter().position(|piece| matches!(piece, Piece::Value(_)))?
         } else {
@@ -609,7 +609,7 @@ impl Writer<'_, '_> {
             [mark] if is_mark(mark) => pieces.push(text(mark)),
             _ => pieces.push(Piece::Unknown),
         }
-        let like = kinds.values[kinds.slots(witness)[slot] as usize];
+        let like = &kinds.values[kinds.slots(witness)[slot] as usize];
         let number = pieces.len();
         pieces.push(Piece::Value(written(numbers.first, like)));
         pieces.extend(parts.get(at + 1).filter(|part| is_mark(part)).map(text));
@@ -633,7 +633,8 @@ impl Writer<'_, '_> {
 
     /// A line of the file with its time, if it has one.
     fn stamp_of(&self, line: u32) -> Option<(&[u8], Stamp)> {
-        Some((self.lines[line as usize], self.times?.stamps[line as usize]?))
+        let line = self.lines[line as usize];
+        Some((line, self.times?.stamp(line)?))
     }
 
     /// `vague` leaves open the words in which the sisters of the kind differ. `words` has one entry
@@ -775,7 +776,7 @@ impl Writer<'_, '_> {
     fn same_in(&self, absent: &Absent) -> Vec<String> {
         let kinds = &self.model.kinds;
         let words = |line: u32| -> Vec<&[u8]> {
-            kinds.slots(line - 1).iter().map(|&value| kinds.values[value as usize]).collect()
+            kinds.slots(line - 1).iter().map(|&value| &kinds.values[value as usize]).collect()
         };
         let witnesses: Vec<_> = absent.reason.because().map(words).collect();
         let pieces = &absent.name.pieces;
@@ -853,7 +854,7 @@ pub fn shared_value(model: &Model, grouping: u32) -> Option<String> {
     };
     let before: String = parts[..at].iter().map(text).collect();
     let after: String = parts[at + 1..].iter().map(text).collect();
-    let such = || string(kinds.values[table.groups[0].key as usize]);
+    let such = || string(&kinds.values[table.groups[0].key as usize]);
     Some(slot_name(&before, &after, false).unwrap_or_else(|| format!("value, such as {}", such())))
 }
 

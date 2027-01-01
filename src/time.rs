@@ -1,14 +1,16 @@
 //! Finding the time in each line.
 //!
 //! A file writes its time in one form at one position. Both are chosen from the first lines, then
-//! every line is read that way.
+//! every line is read that way. Only the milliseconds are kept: where the time stands in a line is
+//! seldom asked again, and then read again.
 
-use alloc::collections::BTreeMap;
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use memchr::memchr_iter;
+
+use crate::sort::Sort;
 
 /// The form and the position are chosen from this many lines that are not empty.
 const SAMPLE: usize = 1000;
@@ -35,9 +37,10 @@ pub struct Stamp {
 
 pub struct Times {
     /// How the file writes its times, one of `FORMS`.
-    form: &'static [u8],
-    /// One entry for each line.
-    pub stamps: Vec<Option<Stamp>>,
+    form: &'static (&'static [u8], Beside),
+    place: Place,
+    /// For each line, whether it has a time of its own.
+    pub stamped: Vec<bool>,
     /// Whole milliseconds, one for each line. A line without a time has that of the line above;
     /// lines before the first time have that of the first.
     pub ms: Vec<i64>,
@@ -107,36 +110,59 @@ struct Found {
     zone: Option<i64>,
 }
 
-/// None if the file carries no times.
-pub fn read(lines: &[&[u8]]) -> Option<Times> {
-    let sample: Vec<&[u8]> = lines.iter().copied().filter(|l| !l.is_empty()).take(SAMPLE).collect();
-    let (form, place) = FORMS.iter().find_map(|form| Some((form, usual_place(&sample, form)?)))?;
+/// Reads the times of a file line by line, in one pass with whatever else is done to its lines.
+pub struct Reader {
+    pub times: Times,
+    clock: Clock,
+    /// The zone of each stretch of lines, and where the stretch begins. None at all once a line has
+    /// a time without a zone: then no zone counts.
+    zones: Vec<(usize, i64)>,
+    zoned: bool,
+}
 
-    let mut stamps = Vec::with_capacity(lines.len());
-    let mut ms = Vec::with_capacity(lines.len());
-    let mut zones = Vec::with_capacity(lines.len());
-    let mut clock = Clock::default();
-    for line in lines {
-        // Bytes are counted in 32 bits, so a longer line has no time.
-        let place = u32::try_from(line.len()).ok().and_then(|_| word_at(line, place));
-        let found = place.and_then(|(from, to)| search(line, from, to, form));
-        stamps.push(found.as_ref().map(|found| stamp(line, found)));
-        ms.push(found.as_ref().map_or(0, |found| clock.read(found)));
-        zones.push(found.and_then(|found| found.zone));
+impl Reader {
+    /// None if the file carries no times.
+    pub fn new<'a>(lines: impl Iterator<Item = &'a [u8]>) -> Option<Reader> {
+        let sample: Vec<&[u8]> = lines.filter(|line| !line.is_empty()).take(SAMPLE).collect();
+        let (form, place) =
+            FORMS.iter().find_map(|form| Some((form, usual_place(&sample, form)?)))?;
+        let times = Times { form, place, stamped: Vec::new(), ms: Vec::new() };
+        Some(Reader { times, clock: Clock::default(), zones: Vec::new(), zoned: true })
     }
 
-    // One line without a zone, and no zone counts.
-    let zoned = stamps.iter().zip(&zones).all(|(stamp, zone)| stamp.is_none() || zone.is_some());
-    let first = stamps.iter().position(Option::is_some)?;
-    for at in first..ms.len() {
-        ms[at] = match stamps[at] {
-            Some(_) => ms[at] - zones[at].filter(|_| zoned).unwrap_or(0) * MINUTE,
-            None => ms[at - 1],
+    /// Reads the time of the next line. Gives what stands before it and behind it.
+    pub fn cut<'a>(&mut self, line: &'a [u8]) -> [&'a [u8]; 2] {
+        let found = self.times.find(line);
+        let Times { stamped, ms, .. } = &mut self.times;
+        stamped.push(found.is_some());
+        let Some(found) = found else {
+            ms.push(ms.last().copied().unwrap_or(0));
+            return [line, &[]];
         };
+        self.zoned &= found.zone.is_some();
+        match found.zone.filter(|_| self.zoned) {
+            None => self.zones = Vec::new(),
+            Some(zone) if self.zones.last().is_some_and(|last| last.1 == zone) => {}
+            Some(zone) => self.zones.push((ms.len(), zone)),
+        }
+        ms.push(self.clock.read(&found));
+        let stamp = stamp(line, &found);
+        [&line[..stamp.start as usize], &line[stamp.end as usize..]]
     }
-    let start = ms[first];
-    ms[..first].fill(start);
-    Some(Times { form: form.0, stamps, ms })
+
+    /// Once every line was cut.
+    pub fn finish(self) -> Option<Times> {
+        let Reader { mut times, zones, .. } = self;
+        let first = times.stamped.iter().position(|&is| is)?;
+        let mut end = times.ms.len();
+        for &(from, zone) in zones.iter().rev() {
+            times.ms[from..end].iter_mut().for_each(|ms| *ms -= zone * MINUTE);
+            end = from;
+        }
+        let start = times.ms[first];
+        times.ms[..first].fill(start);
+        Some(times)
+    }
 }
 
 /// One time as the file writes it, and which part of it is the clock. That part may differ while
@@ -186,12 +212,22 @@ impl Moment {
 }
 
 impl Times {
+    fn find(&self, line: &[u8]) -> Option<Found> {
+        // Bytes are counted in 32 bits, so a longer line has no time.
+        u32::try_from(line.len()).ok()?;
+        let (from, to) = word_at(line, self.place)?;
+        search(line, from, to, self.form)
+    }
+
+    /// Where the time stands in a line of the file.
+    pub fn stamp(&self, line: &[u8]) -> Option<Stamp> {
+        self.find(line).map(|found| stamp(line, &found))
+    }
+
     /// The first and the last time in the file.
     pub fn span(&self, lines: &[&[u8]]) -> Option<(Moment, Moment)> {
-        let moment = |at: usize| Some(self.moment(lines[at], self.stamps[at]?, 0));
-        let first = (0..lines.len()).find_map(moment)?;
-        let last = (0..lines.len()).rev().find_map(moment)?;
-        Some((first, last))
+        let moment = |line: &&[u8]| Some(self.moment(line, self.stamp(line)?, 0));
+        Some((lines.iter().find_map(moment)?, lines.iter().rev().find_map(moment)?))
     }
 
     /// The time of a line, moved by so many milliseconds and written in the same form.
@@ -201,7 +237,7 @@ impl Times {
             .unwrap_or_else(|| text.to_vec());
         let (mut clock, mut fraction_end) = ((usize::MAX, 0), 0);
         let mut at = 0;
-        for &part in self.form {
+        for &part in self.form.0 {
             let from = at;
             at += length(part, &text[from..]);
             match part {
@@ -220,24 +256,24 @@ impl Times {
 
     /// Nothing smaller than this can be told apart.
     pub fn unit(&self) -> i64 {
-        if self.form.iter().any(|part| b"sSL".contains(part)) { 1000 } else { MINUTE }
+        if self.form.0.iter().any(|part| b"sSL".contains(part)) { 1000 } else { MINUTE }
     }
 
     /// `None` where the calendar of the form ends.
     fn moved(&self, text: &[u8], later: i64) -> Option<Vec<u8>> {
-        let found = matches(text, 0, self.form)?;
+        let found = matches(text, 0, self.form.0)?;
         let has_date = found.month > 0;
         let day =
             if has_date { days(found.year.unwrap_or(2000), found.month, found.day) } else { 0 };
         let now = (day * DAY + found.ms).checked_add(later)?;
         let (year, month, date) = date(now.div_euclid(DAY));
         let clock = now.rem_euclid(DAY);
-        if !(0..=9999).contains(&year) || !self.form.contains(&b'h') && now < 0 {
+        if !(0..=9999).contains(&year) || !self.form.0.contains(&b'h') && now < 0 {
             return None;
         }
         let mut out: Vec<u8> = Vec::with_capacity(text.len());
         let mut at = 0;
-        for &part in self.form {
+        for &part in self.form.0 {
             let old = &text[at..at + length(part, &text[at..])];
             at += old.len();
             let digits = |value: i64, width: usize| format!("{value:0width$}").into_bytes();
@@ -288,7 +324,7 @@ fn length(part: u8, text: &[u8]) -> usize {
 /// The place where this form stands in at least 80% of the lines. If a word and a tab both do,
 /// the one with more lines, and at a tie the word.
 fn usual_place(lines: &[&[u8]], form: &(&[u8], Beside)) -> Option<Place> {
-    let mut places: BTreeMap<Place, usize> = BTreeMap::new();
+    let mut places: Vec<Place> = Vec::new();
     let mut without = 0;
     for line in lines {
         let Some(found) = search(line, 0, line.len(), form) else {
@@ -302,15 +338,20 @@ fn usual_place(lines: &[&[u8]], form: &(&[u8], Beside)) -> Option<Place> {
         // The time may begin inside a word, which then does not count as one before it.
         let begun = before.split(u8::is_ascii_whitespace).rev().skip(1);
         let words = begun.filter(|word| !word.is_empty()).count();
-        *places.entry(Place::Word(words)).or_default() += 1;
+        places.push(Place::Word(words));
         if before.strip_suffix(b"[").unwrap_or(before).last() == Some(&b'\t') {
             let tabs = before.iter().filter(|&&byte| byte == b'\t').count();
-            *places.entry(Place::Tab(tabs)).or_default() += 1;
+            places.push(Place::Tab(tabs));
         }
     }
-    let most = *places.values().max()?;
-    let (&place, _) = places.iter().find(|&(_, &count)| count == most)?;
-    (most * 5 >= lines.len() * 4).then_some(place)
+    places.order();
+    let mut most: &[Place] = &[];
+    for same in places.chunk_by(|a, b| a == b) {
+        if same.len() > most.len() {
+            most = same;
+        }
+    }
+    most.first().filter(|_| most.len() * 5 >= lines.len() * 4).copied()
 }
 
 /// Where a time at this place may begin: from the first byte up to the second.
@@ -581,21 +622,34 @@ mod tests {
 
     use super::*;
 
+    fn read(lines: &[&[u8]]) -> Option<Times> {
+        let mut reader = Reader::new(lines.iter().copied())?;
+        for line in lines {
+            reader.cut(line);
+        }
+        reader.finish()
+    }
+
     fn read_all(lines: &[&str]) -> Option<Times> {
         read(&lines.iter().map(|line| line.as_bytes()).collect::<Vec<_>>())
+    }
+
+    fn stamps(lines: &[&str]) -> Vec<Option<Stamp>> {
+        let times = read_all(lines).unwrap();
+        lines.iter().map(|line| times.stamp(line.as_bytes())).collect()
     }
 
     /// The text that is left, and the time that is shown, for each line.
     fn cut(lines: &[&str]) -> Vec<(String, String)> {
         let times = read_all(lines).expect("times");
-        let one = |(line, stamp): (&&str, &Option<Stamp>)| match stamp {
+        let one = |line: &&str| match times.stamp(line.as_bytes()) {
             None => (String::from(*line), String::new()),
             Some(s) => (
                 String::from(&line[..s.start as usize]) + &line[s.end as usize..],
                 String::from(&line[s.from as usize..s.to as usize]),
             ),
         };
-        lines.iter().zip(&times.stamps).map(one).collect()
+        lines.iter().map(one).collect()
     }
 
     fn ms(lines: &[&str]) -> Vec<i64> {
@@ -778,12 +832,12 @@ mod tests {
     fn one_line_less() {
         let mut lines = vec!["12-19 14:19:16.601 a"; 9];
         lines.extend(["Traceback:", "  12-18 14:19:16.601 b", "", "x 12-19 14:19:16.601 c"]);
-        let whole = read_all(&lines).unwrap().stamps;
+        let whole = stamps(&lines);
         for at in 0..lines.len() {
             let (mut fewer, mut expected) = (lines.clone(), whole.clone());
             fewer.remove(at);
             expected.remove(at);
-            assert_eq!(read_all(&fewer).unwrap().stamps, expected);
+            assert_eq!(stamps(&fewer), expected);
         }
     }
 
@@ -805,7 +859,7 @@ mod tests {
     fn garbage() {
         let bad: &[u8] = b"\xff\xfe[\x002026-12-19 14:19:16\xe2\x82";
         let stamp = Stamp { start: 4, end: 23, from: 4, to: 23 };
-        assert_eq!(read(&[bad]).unwrap().stamps, [Some(stamp)]);
+        assert_eq!(read(&[bad]).unwrap().stamp(bad), Some(stamp));
         // Every beginning of a line is read without a panic.
         let line = b"[Sat Dec 19 14:19:16.601 2026] 2026-12-19T14:19:16.601 +01:00] 14:19:16";
         for from in 0..line.len() {
@@ -843,7 +897,7 @@ mod tests {
         ];
         for (line, later, expected) in cases {
             let times = read_all(&[line]).unwrap();
-            let stamp = times.stamps[0].unwrap();
+            let stamp = times.stamp(line.as_bytes()).unwrap();
             let at = |later| times.moment(line.as_bytes(), stamp, later).text;
             assert_eq!(at(later), expected);
             assert_eq!(at(0), &line[stamp.from as usize..stamp.to as usize]);
@@ -854,7 +908,8 @@ mod tests {
     fn two_moments_are_shown_as_one_stretch() {
         let shown = |line: &str, later: i64| {
             let times = read_all(&[line]).unwrap();
-            let at = |later| times.moment(line.as_bytes(), times.stamps[0].unwrap(), later);
+            let at =
+                |later| times.moment(line.as_bytes(), times.stamp(line.as_bytes()).unwrap(), later);
             (at(0).braced(&at(later)), at(0).until(&at(later)))
         };
         let pair = |x: &str, y: &str| (String::from(x), String::from(y));

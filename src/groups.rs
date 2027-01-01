@@ -233,7 +233,7 @@ impl Groups {
     /// nothing together: another counter may only happen to pass the same numbers.
     pub fn find(kinds: &Kinds, counted: Option<usize>, files: &Files, seed: Seed) -> Groups {
         let n = kinds.lines();
-        let is_key: Vec<bool> = kinds.values.iter().map(|value| may_be_key(value)).collect();
+        let is_key: Vec<bool> = kinds.values.iter().map(may_be_key).collect();
         let mut all = Vec::from([Grouping::whole(kinds, files, seed)]);
         let found = linked_columns(kinds, &is_key, counted, seed);
         for (groups, lines) in found {
