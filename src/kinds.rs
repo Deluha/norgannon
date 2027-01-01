@@ -6,6 +6,9 @@
 use alloc::boxed::Box;
 use alloc::vec;
 use alloc::vec::Vec;
+use core::hash::BuildHasher;
+
+use hashbrown::HashTable;
 
 use crate::hash::{Map, Seed, mix};
 use crate::settings::{FILLERS, NUMBER_COUNTS_AS, SURE_TENTHS};
@@ -76,24 +79,59 @@ pub enum Part<'a> {
 
 impl<'a> Kinds<'a> {
     /// Each line comes in two parts, before and after its time.
-    pub fn find(lines: &[[&'a [u8]; 2]], seed: Seed) -> Kinds<'a> {
+    pub fn find(lines: impl Iterator<Item = [&'a [u8]; 2]>, seed: Seed) -> Kinds<'a> {
         let mut fixed = Fixed::new(seed);
         let mut classes = Classes::new(seed);
-        let mut of_line = Vec::with_capacity(lines.len());
+        let mut of_line: Vec<u32> = Vec::new();
         let mut lines_like: Vec<u32> = Vec::new();
-        let (mut cut, mut tokens) = (Vec::new(), Vec::new());
+        let mut cut = Vec::new();
+        // Most lines look like one before them. So the words are asked for only where a line has a new
+        // look, and elsewhere only the values.
+        let mut looks: Map<Vec<u8>, u32> = seed.map();
+        let mut look = Vec::new();
+        let mut values = Values::new(seed);
+        let (mut slots, mut first_slot) = (Vec::new(), Vec::from([0]));
         for line in lines {
             cut.clear();
-            line.iter().for_each(|part| words::cut(part, &mut cut));
-            tokens.clear();
-            tokens.extend(cut.iter().map(|&piece| fixed.token(piece)));
-            let id = classes.find_or_add(&tokens);
+            look.clear();
+            for part in line {
+                if !look.is_empty() && !part.is_empty() {
+                    look.extend([SLOT_BYTE, BETWEEN]);
+                }
+                let known = cut.len();
+                words::cut(part, &mut cut);
+                let mut before = 0;
+                for piece in &cut[known..] {
+                    if piece.shape == Shape::Value {
+                        look.extend([SLOT_BYTE, before]);
+                        slots.push(values.find_or_add(piece.text));
+                    } else {
+                        look.extend_from_slice(piece.text);
+                    }
+                    before = piece.text.len().min(2) as u8;
+                }
+            }
+            first_slot.push(slots.len() as u32);
+            let mut tokens = || cut.iter().map(|&piece| fixed.token(piece)).collect::<Vec<_>>();
+            let id = match looks.get(&look) {
+                Some(&id) => {
+                    debug_assert_eq!(tokens()[..], *classes.all[id as usize].tokens);
+                    id
+                }
+                None => {
+                    let id = classes.find_or_add(&tokens());
+                    looks.insert(look.clone(), id);
+                    id
+                }
+            };
             if id as usize == lines_like.len() {
                 lines_like.push(0);
             }
             lines_like[id as usize] += 1;
             of_line.push(id);
         }
+        drop((cut, looks));
+        let mut values = values.all;
         let Opened { openings, needed } = classes.open_words(&fixed.pieces, &lines_like, seed);
         let mut opened_by: Map<u32, Vec<u32>> = seed.map();
         for (at, opening) in (0..).zip(&openings) {
@@ -127,24 +165,33 @@ impl<'a> Kinds<'a> {
         }
         find_sisters(&mut about, &fixed.pieces);
 
-        // The slots are known only now, so every line is cut a second time.
-        let mut ids: Map<&'a [u8], Value> = seed.map();
-        let mut values = Vec::new();
-        let mut slots = Vec::new();
-        let mut first_slot = Vec::with_capacity(lines.len() + 1);
-        for (line, skeleton) in lines.iter().zip(&of_line) {
-            first_slot.push(slots.len() as u32);
-            cut.clear();
-            line.iter().for_each(|part| words::cut(part, &mut cut));
-            let tokens = tokens_of(*skeleton);
-            for (piece, _) in cut.iter().zip(tokens.iter()).filter(|(_, token)| **token == SLOT) {
-                slots.push(*ids.entry(piece.text).or_insert_with(|| {
-                    values.push(piece.text);
-                    values.len() as Value - 1
-                }));
+        // Some words are values after all. So all values are numbered anew, in the order of the file.
+        // No word is the same as a value from before: it has no digit.
+        if class_of.iter().zip(0..).any(|(&class, skeleton)| class != skeleton) {
+            let (old_values, old_slots) =
+                (core::mem::take(&mut values), core::mem::take(&mut slots));
+            let mut old_slots = old_slots.into_iter();
+            let mut of_old = vec![Value::MAX; old_values.len()];
+            let mut of_word = vec![Value::MAX; fixed.pieces.len()];
+            for (&skeleton, end) in of_line.iter().zip(&mut first_slot[1..]) {
+                let tokens = classes.all[skeleton as usize].tokens.iter().zip(tokens_of(skeleton));
+                for (&old, _) in tokens.filter(|x| *x.1 == SLOT) {
+                    let (new, text) = match old {
+                        SLOT => {
+                            let Some(old) = old_slots.next() else { break };
+                            (&mut of_old[old as usize], old_values[old as usize])
+                        }
+                        word => (&mut of_word[word as usize], fixed.pieces[word as usize].text),
+                    };
+                    if *new == Value::MAX {
+                        *new = values.len() as Value;
+                        values.push(text);
+                    }
+                    slots.push(*new);
+                }
+                *end = slots.len() as u32;
             }
         }
-        first_slot.push(slots.len() as u32);
         let needed = of_line.iter().map(|&skeleton| needed[skeleton as usize]).collect();
         of_line.iter_mut().for_each(|id| *id = kind_of[*id as usize]);
         let slots_of = |line: u32| {
@@ -253,6 +300,36 @@ impl<'a> Kinds<'a> {
                 Err(_) => Part::Fixed(text),
             }
         })
+    }
+}
+
+/// Stands between the two parts of a line in its look, behind a `SLOT_BYTE`.
+const BETWEEN: u8 = 3;
+
+/// The values, each once.
+struct Values<'a> {
+    all: Vec<&'a [u8]>,
+    /// Half of the hash of each value, so that few others are looked at, and its number.
+    ids: HashTable<(u32, Value)>,
+    seed: Seed,
+}
+
+impl<'a> Values<'a> {
+    fn new(seed: Seed) -> Self {
+        Values { all: Vec::new(), ids: HashTable::new(), seed }
+    }
+
+    fn find_or_add(&mut self, text: &'a [u8]) -> Value {
+        let whole = |half: u32| u64::from(half) << 32 | u64::from(half);
+        let half = self.seed.hash_one(text) as u32;
+        let is_same = |x: &(u32, Value)| x.0 == half && self.all[x.1 as usize] == text;
+        if let Some(known) = self.ids.find(whole(half), is_same) {
+            return known.1;
+        }
+        let id = self.all.len() as Value;
+        self.all.push(text);
+        self.ids.insert_unique(whole(half), (half, id), |x| whole(x.0));
+        id
     }
 }
 
@@ -464,7 +541,8 @@ impl Classes {
         let mut new = Vec::new();
         for of_class in open.chunk_by(|a, b| a.0 == b.0) {
             let old = &mut self.all[of_class[0].0 as usize];
-            let mut tokens = core::mem::take(&mut old.tokens);
+            // The old ones are asked for once more, for the words that were opened.
+            let mut tokens = old.tokens.clone();
             let mut skeletons = core::mem::take(&mut old.skeletons);
             of_class.iter().for_each(|&(_, at)| tokens[at as usize] = SLOT);
             let Some(&same) = self.ids.get(&tokens) else {
@@ -510,7 +588,7 @@ mod tests {
 
     fn found(lines: &[&str]) -> Vec<String> {
         let lines: Vec<[&[u8]; 2]> = lines.iter().map(|line| [line.as_bytes(), b""]).collect();
-        let kinds = Kinds::find(&lines, Seed(7));
+        let kinds = Kinds::find(lines.iter().copied(), Seed(7));
         (0..kinds.count() as Kind)
             .map(|kind| {
                 let text = String::from_utf8(kinds.text(kind).to_vec()).unwrap();
@@ -581,7 +659,7 @@ mod tests {
     fn a_line_that_could_not_be_spared() {
         let needed = |lines: &[&str]| {
             let lines: Vec<[&[u8]; 2]> = lines.iter().map(|line| [line.as_bytes(), b""]).collect();
-            Kinds::find(&lines, Seed(7)).needed
+            Kinds::find(lines.iter().copied(), Seed(7)).needed
         };
         let five = ["for ann", "for ben", "for cid", "for dan", "for eve", "for ann"];
         assert_eq!(needed(&five), [false, true, true, true, true, false]);
@@ -594,7 +672,7 @@ mod tests {
     fn a_slot_closes_when_too_many_words_go() {
         let lines = ["for ann", "for ben", "for cid", "for dan", "for eve", "for fay", "for ann"];
         let lines: Vec<[&[u8]; 2]> = lines.iter().map(|line| [line.as_bytes(), b""]).collect();
-        let kinds = Kinds::find(&lines, Seed(7));
+        let kinds = Kinds::find(lines.iter().copied(), Seed(7));
         assert!(kinds.stay_without(&[1]));
         assert!(!kinds.stay_without(&[1, 2]));
         // `ann` stands on another line too.
@@ -606,7 +684,7 @@ mod tests {
     fn sisters_differ_in_one_word() {
         let lines = ["closed for ann", "closed for ben", "opened for ann", "opened by ben"];
         let lines: Vec<[&[u8]; 2]> = lines.iter().map(|line| [line.as_bytes(), b""]).collect();
-        let kinds = Kinds::find(&lines, Seed(7));
+        let kinds = Kinds::find(lines.iter().copied(), Seed(7));
         let sisters: Vec<&[Kind]> = (0..4).map(|kind| kinds.sisters(kind)).collect();
         assert_eq!(sisters, [&[1, 2][..], &[0], &[0], &[]]);
         let parts: Vec<Part> = kinds.parts(0).collect();
@@ -624,7 +702,7 @@ mod tests {
     #[test]
     fn slots_and_values() {
         let lines: [[&[u8]; 2]; 2] = [[b"5 ", b"a 7"], [b"7 ", b"b"]];
-        let kinds = Kinds::find(&lines, Seed(7));
+        let kinds = Kinds::find(lines.iter().copied(), Seed(7));
         assert_eq!(kinds.values, [b"5", b"7"]);
         assert_eq!((kinds.slots(0), kinds.slots(1)), (&[0, 1][..], &[1][..]));
     }

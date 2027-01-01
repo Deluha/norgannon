@@ -108,7 +108,7 @@ pub fn span_of(file: &[u8]) -> Option<(Moment, Moment)> {
     if !plain.ends_with(b"\n") {
         lines.pop();
     }
-    time::read(&lines)?.span(&lines)
+    time::Reader::new(lines.iter().copied())?.times.span(&lines)
 }
 
 /// `all` is the number of lines in the file. A colour code behind the last one counts as one more.
@@ -129,24 +129,20 @@ fn learn_from(
     seed: Seed,
 ) -> Learned {
     let plain = text::without_colour(file);
-    let mut lines: Vec<&[u8]> = text::lines(&plain).collect();
     let all = all as usize;
-    if !plain.ends_with(b"\n") {
-        // The last line may be half written. So the file is treated as if it ended before it.
-        lines.pop();
-    }
-    let files = &files.unwrap_or_else(|| Files::one(lines.len() as u32));
-    let checked = files.checked();
+    // The last line may be half written. So the file is treated as if it ended before it.
+    let end = plain.iter().rposition(|&byte| byte == b'\n').map_or(0, |end| end + 1);
+    let text = &plain[..end];
     done(1);
-    let times = time::read(&lines);
-    let parts: Vec<[&[u8]; 2]> = (lines.iter().enumerate())
-        .map(|(at, line)| match times.as_ref().and_then(|times| times.stamps[at]) {
-            Some(stamp) => [&line[..stamp.start as usize], &line[stamp.end as usize..]],
-            None => [*line, &[][..]],
-        })
-        .collect();
-    let kinds = Kinds::find(&parts, seed);
-    drop(parts);
+    let mut reader = time::Reader::new(text::lines(text));
+    let parts = text::lines(text).map(|line| match &mut reader {
+        Some(reader) => reader.cut(line),
+        None => [line, &[][..]],
+    });
+    let kinds = Kinds::find(parts, seed);
+    let times = reader.and_then(time::Reader::finish);
+    let files = &files.unwrap_or_else(|| Files::one(kinds.lines()));
+    let checked = files.checked();
     done(10);
     let mut rhythms = Rhythms::new(&kinds, times.as_ref(), files);
     let groups = Groups::find(&kinds, rhythms.counter.map(|counter| counter.slot), files, seed);
@@ -244,9 +240,9 @@ fn learn_from(
     ignored.order();
     let groupings: Vec<Option<String>> =
         (0..model.groups.all.len() as u32).map(|grouping| shared_value(&model, grouping)).collect();
-    let stamps = times.as_ref().map_or(&[][..], |times| &times.stamps);
-    let stamped = (0..).zip(stamps).filter(|x| x.1.is_some()).map(|x| x.0);
-    let stamped: Vec<u32> = stamped.collect();
+    let stamped = times.as_ref().map_or(&[][..], |times| &times.stamped);
+    let stamped: Vec<u32> = (0..).zip(stamped).filter(|x| *x.1).map(|x| x.0).collect();
+    let lines: Vec<&[u8]> = text::lines(text).collect();
     let ms = times.as_ref().map_or(&[][..], |times| &times.ms);
     let has_fractions = ms.iter().any(|ms| ms % 1000 != 0);
     let writer = Writer {

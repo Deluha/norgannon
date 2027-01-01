@@ -1030,7 +1030,7 @@ mod tests {
 
     fn model<'a>(lines: &[&'a str]) -> Model<'a> {
         let lines: Vec<[&[u8]; 2]> = lines.iter().map(|line| [line.as_bytes(), b""]).collect();
-        let kinds = Kinds::find(&lines, Seed(7));
+        let kinds = Kinds::find(lines.iter().copied(), Seed(7));
         let groups = Groups::find(&kinds, None, &crate::groups::Files::one(kinds.lines()), Seed(7));
         Model { kinds, groups }
     }

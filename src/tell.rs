@@ -435,7 +435,7 @@ impl Writer<'_, '_> {
         // A line without a time has the time of the line above it.
         let stamped = self.stamped.partition_point(|&other| other <= line);
         let at = self.stamped[stamped.checked_sub(1)?] as usize;
-        Some(times.moment(self.lines[at], times.stamps[at]?, later))
+        Some(times.moment(self.lines[at], times.stamp(self.lines[at])?, later))
     }
 
     /// The line after which the missing one most likely stood, judging by the usual distance.
@@ -633,7 +633,8 @@ impl Writer<'_, '_> {
 
     /// A line of the file with its time, if it has one.
     fn stamp_of(&self, line: u32) -> Option<(&[u8], Stamp)> {
-        Some((self.lines[line as usize], self.times?.stamps[line as usize]?))
+        let line = self.lines[line as usize];
+        Some((line, self.times?.stamp(line)?))
     }
 
     /// `vague` leaves open the words in which the sisters of the kind differ. `words` has one entry
