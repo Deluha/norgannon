@@ -26,7 +26,7 @@ Everything in them is invented. They were written once, on 31 December 2026, and
 
 | File | Written by | Lines | Left out |
 |---|---|---|---|
-| `checkout.log` | [`research/examples/make_examples.py`](../../research/examples/make_examples.py) | 2,229 | The end of job 9128, and four readings of the gauge |
+| `checkout.log` | [`examples/make_examples.py`](../../examples/make_examples.py) | 2,229 | The end of job 9128, and four readings of the gauge |
 | `auth.log` | The same | 1,350 | One "session opened" and one "session closed" |
 | `corrow-plain.log` | [`research/page/record.mjs`](../../research/page/record.mjs), seed 1 | 339 | Nothing was deleted, but the story leaves gaps: the last visitor never puts her disc back |
 | `corrow-numbered.log` | The same. Each opening of the door also has a visit number | 339 | The same |

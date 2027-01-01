@@ -1,0 +1,18 @@
+test	Checkout	2026-12-06T09:00:00.9211800Z HEAD is now at 0819a08
+test	Install	2026-12-06T09:00:02.3352130Z added 815 packages in 15s
+test	Migrate	2026-12-06T09:00:03.1881600Z applied 0039_orders_index (29 ms)
+test	Migrate	2026-12-06T09:00:05.6304390Z applied 0040_coupons (52 ms)
+test	Migrate	2026-12-06T09:00:06.0861480Z applied 0041_refunds (89 ms)
+test	Migrate	2026-12-06T09:00:07.5173090Z applied 0043_ledger_view (75 ms)
+test	Migrate	2026-12-06T09:00:09.4914860Z schema is up to date
+test	Seed	2026-12-06T09:00:10.3528650Z seeded 12 accounts
+test	Test	2026-12-06T09:00:11.4745690Z PASS cart adds item (10 ms)
+test	Test	2026-12-06T09:00:13.4467150Z PASS cart removes item (26 ms)
+test	Test	2026-12-06T09:00:14.3987600Z PASS cart applies coupon (2 ms)
+test	Test	2026-12-06T09:00:16.9450210Z PASS cart rejects expired coupon (8 ms)
+test	Test	2026-12-06T09:00:18.8388760Z PASS orders creates order (39 ms)
+test	Test	2026-12-06T09:00:21.7686340Z PASS orders cancels order (21 ms)
+test	Test	2026-12-06T09:00:22.4820740Z PASS orders lists orders (14 ms)
+test	Test	2026-12-06T09:00:23.5243990Z FAIL ledger posts entry (11 ms)
+test	Test	2026-12-06T09:00:26.3268130Z Error: relation "ledger" does not exist
+test	Test	2026-12-06T09:00:27.8856090Z Process completed with exit code 1.

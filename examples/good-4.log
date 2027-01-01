@@ -1,0 +1,25 @@
+test	Checkout	2026-12-04T09:00:02.4686010Z HEAD is now at 9d811f7
+test	Install	2026-12-04T09:00:04.6710490Z added 815 packages in 13s
+test	Migrate	2026-12-04T09:00:05.3766210Z applied 0039_orders_index (11 ms)
+test	Migrate	2026-12-04T09:00:06.1615750Z applied 0040_coupons (12 ms)
+test	Migrate	2026-12-04T09:00:07.4376650Z applied 0041_refunds (61 ms)
+test	Migrate	2026-12-04T09:00:08.1734820Z applied 0042_ledger (36 ms)
+test	Migrate	2026-12-04T09:00:09.6794630Z applied 0043_ledger_view (55 ms)
+test	Migrate	2026-12-04T09:00:10.8825710Z schema is up to date
+test	Seed	2026-12-04T09:00:11.8320910Z seeded 12 accounts
+test	Test	2026-12-04T09:00:12.3335440Z PASS cart adds item (38 ms)
+test	Test	2026-12-04T09:00:13.4989270Z PASS cart removes item (35 ms)
+test	Test	2026-12-04T09:00:13.8606920Z PASS cart applies coupon (54 ms)
+test	Test	2026-12-04T09:00:16.7932590Z PASS cart rejects expired coupon (60 ms)
+test	Test	2026-12-04T09:00:18.3710250Z PASS orders creates order (58 ms)
+test	Test	2026-12-04T09:00:21.0220400Z PASS orders cancels order (19 ms)
+test	Test	2026-12-04T09:00:23.7581410Z PASS orders lists orders (40 ms)
+test	Test	2026-12-04T09:00:25.1237640Z PASS ledger posts entry (29 ms)
+test	Test	2026-12-04T09:00:27.8950780Z PASS ledger balances to zero (53 ms)
+test	Test	2026-12-04T09:00:29.7455420Z PASS ledger closes month (27 ms)
+test	Test	2026-12-04T09:00:30.1524550Z 10 passed in 2.0s
+test	Image	2026-12-04T09:00:30.4518090Z build done in 20s
+test	Image	2026-12-04T09:00:33.1008510Z scan done in 35s
+test	Image	2026-12-04T09:00:35.4912100Z push done in 26s
+test	Image	2026-12-04T09:00:35.8703420Z pushed sha256:a05c7fbba0b5
+test	Deploy	2026-12-04T09:00:37.4548870Z staging is live

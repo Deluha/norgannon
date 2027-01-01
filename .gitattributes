@@ -2,3 +2,5 @@
 *.png binary
 tests/cases/** -text
 score/files/*.log -text
+examples/*.log -text
+examples/*.csv -text

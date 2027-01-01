@@ -1,12 +1,15 @@
 """Makes the invented example files that the documents quote. They are the same on every run.
 
-    python3 make_examples.py FOLDER
+    python3 make_examples.py            write them beside this script
+    python3 make_examples.py FOLDER     write them into another folder
+    python3 make_examples.py --check    write nothing, and fail if a file here differs
 
 checkout.log        an order service: numbered jobs, a gauge every 30 seconds, and some noise
 auth.log            an SSH server: sessions of four users, and failed logins for root
 sales.csv           one row per store per day
 good-1 to 5.log     five runs of a deployment, as `gh run view --log` prints them
 bad.log             a sixth run, which failed
+beats.log           a mail server for two days, with a heartbeat every two minutes
 
 What was left out on purpose, and nor should find:
 
@@ -14,7 +17,10 @@ checkout.log        the end of job 9128, and four readings of the gauge
 auth.log            one "session opened" and one "session closed"
 sales.csv           store 107 on one day, store 131 on three days in a row
 bad.log             the migration 0042_ledger. A test fails because of it, and the run stops
+beats.log           three hours of heartbeats, while the other lines went on
 """
+
+# ruff: noqa: DTZ001 - the times in these logs carry no zone, on purpose.
 
 import hashlib
 import random
@@ -33,12 +39,12 @@ EXPECTED = {
     "good-4.log": "48a7a6248e1bd0b4",
     "good-5.log": "4daa46e4298e9515",
     "bad.log": "b7e257c8c8e7540a",
+    "beats.log": "4227c53b1e1f29f6",
 }
 
 
-def stamped(events: list[tuple]) -> str:
-    """Events are (seconds since 14:00, text)."""
-    start = datetime(2026, 12, 19, 14)
+def stamped(events: list[tuple], start: datetime = datetime(2026, 12, 19, 14)) -> str:
+    """Events are (seconds since the start, text)."""
     times = [(start + timedelta(seconds=e[0])).isoformat(" ", "microseconds") for e in events]
     return "".join(f"{time[:23]} {e[1]}\n" for time, e in zip(times, events, strict=True))
 
@@ -160,12 +166,41 @@ def deployment(rng: random.Random, run: int, broken: bool) -> str:
     return "".join(lines)
 
 
+def beats_log(rng: random.Random) -> str:
+    """Only the heartbeat has a habit. Everything else comes when it likes."""
+    every, lost = 120, range(600, 690)  # seconds, and beats counted from 0
+    days = 2 * 24 * 3600
+    events = []
+    for k in range(days // every):
+        at = k * every + 27 + rng.uniform(-0.2, 0.2)
+        if k not in lost:
+            events.append((at, "heartbeat ok"))
+    now = rng.expovariate(1 / 140)
+    while now < days:
+        number = rng.randint(1000, 999999)
+        text = rng.choice(
+            [
+                f"mail {number} accepted",
+                f"mail {number} delivered",
+                f"mail {number} deferred",
+                f"mail {number} bounced",
+                f"spam filter scored {number}",
+                f"queue scanned, {number} bytes",
+            ]
+        )
+        events.append((now, text))
+        now += rng.expovariate(1 / 140)
+    return stamped(sorted(events), datetime(2026, 12, 19))
+
+
 def main() -> int:
-    if len(sys.argv) != 2:
+    arguments = sys.argv[1:]
+    check = arguments == ["--check"]
+    if len(arguments) > 1 or (not check and arguments and arguments[0].startswith("-")):
         print(__doc__, file=sys.stderr)
         return 2
-    folder = Path(sys.argv[1])
-    folder.mkdir(parents=True, exist_ok=True)
+    here = Path(__file__).resolve().parent
+    folder = Path(arguments[0]) if arguments and not check else here
     rng = random.Random(7)  # every file continues where the one before stopped
     files = {
         "checkout.log": checkout_log(rng),
@@ -175,13 +210,23 @@ def main() -> int:
     for run in range(5):
         files[f"good-{run + 1}.log"] = deployment(rng, run, broken=False)
     files["bad.log"] = deployment(rng, 5, broken=True)
+    # This one has random numbers of its own, so the files above stay as they were without it.
+    files["beats.log"] = beats_log(random.Random(8))
+    if not check:
+        folder.mkdir(parents=True, exist_ok=True)
     differs = 0
     for name, text in files.items():
-        (folder / name).write_bytes(text.encode())
         found = hashlib.sha256(text.encode()).hexdigest()[:16]
-        same = found == EXPECTED.get(name)
-        differs += not same
-        print(f"{name:14} {found}{'' if same else '  DIFFERS from the file the documents quote'}")
+        notes = [] if found == EXPECTED[name] else ["DIFFERS from the file the documents quote"]
+        path = folder / name
+        if not check:
+            path.write_bytes(text.encode())
+        elif not path.is_file():
+            notes.append("MISSING in this folder")
+        elif path.read_bytes() != text.encode():
+            notes.append("DIFFERS from the file in this folder")
+        differs += bool(notes)
+        print("  ".join([f"{name:14} {found}", *notes]))
     return int(differs > 0)
 
 

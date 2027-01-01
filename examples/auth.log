@@ -1,0 +1,1350 @@
+2026-12-19 14:00:00.000 sshd[20117]: Accepted publickey for jonas from 10.4.3.56 port 33222
+2026-12-19 14:00:00.050 sshd[20117]: session opened for user jonas
+2026-12-19 14:00:29.040 sshd[20121]: Accepted publickey for jonas from 10.4.3.212 port 47367
+2026-12-19 14:00:29.090 sshd[20121]: session opened for user jonas
+2026-12-19 14:00:40.919 sshd[21117]: Failed password for root from 203.0.113.192 port 42567
+2026-12-19 14:01:49.928 sshd[20124]: Accepted publickey for deploy from 10.4.2.105 port 59145
+2026-12-19 14:01:49.978 sshd[20124]: session opened for user deploy
+2026-12-19 14:02:18.102 sshd[21124]: Failed password for root from 203.0.113.240 port 38776
+2026-12-19 14:02:23.721 sshd[21124]: Failed password for root from 203.0.113.27 port 48154
+2026-12-19 14:03:05.622 sshd[20126]: Accepted publickey for backup from 10.4.1.89 port 59035
+2026-12-19 14:03:05.672 sshd[20126]: session opened for user backup
+2026-12-19 14:04:34.555 sshd[20117]: Disconnected from 10.4.3.56 port 33222
+2026-12-19 14:04:34.595 sshd[20117]: session closed for user jonas
+2026-12-19 14:04:59.087 sshd[20126]: Disconnected from 10.4.1.89 port 59035
+2026-12-19 14:04:59.127 sshd[20126]: session closed for user backup
+2026-12-19 14:05:06.394 sshd[20121]: Disconnected from 10.4.3.212 port 47367
+2026-12-19 14:05:06.434 sshd[20121]: session closed for user jonas
+2026-12-19 14:06:24.834 sshd[20124]: Disconnected from 10.4.2.105 port 59145
+2026-12-19 14:06:24.874 sshd[20124]: session closed for user deploy
+2026-12-19 14:10:25.443 sshd[20132]: Accepted publickey for maria from 10.4.3.151 port 39260
+2026-12-19 14:10:25.493 sshd[20132]: session opened for user maria
+2026-12-19 14:10:36.136 sshd[21132]: Failed password for root from 203.0.113.199 port 30939
+2026-12-19 14:10:44.513 sshd[21132]: Failed password for root from 203.0.113.119 port 34063
+2026-12-19 14:11:16.175 sshd[20136]: Accepted publickey for backup from 10.4.3.245 port 60459
+2026-12-19 14:11:16.225 sshd[20136]: session opened for user backup
+2026-12-19 14:11:22.849 sshd[21132]: Failed password for root from 203.0.113.118 port 50626
+2026-12-19 14:12:05.326 sshd[20140]: Accepted publickey for maria from 10.4.2.77 port 53257
+2026-12-19 14:12:05.376 sshd[20140]: session opened for user maria
+2026-12-19 14:12:09.189 sshd[21140]: Failed password for root from 203.0.113.4 port 36869
+2026-12-19 14:12:24.029 sshd[20132]: Disconnected from 10.4.3.151 port 39260
+2026-12-19 14:12:24.069 sshd[20132]: session closed for user maria
+2026-12-19 14:12:35.774 sshd[21140]: Failed password for root from 203.0.113.32 port 54681
+2026-12-19 14:12:38.516 sshd[21140]: Failed password for root from 203.0.113.54 port 46872
+2026-12-19 14:14:01.430 sshd[20136]: Disconnected from 10.4.3.245 port 60459
+2026-12-19 14:14:01.470 sshd[20136]: session closed for user backup
+2026-12-19 14:15:24.756 sshd[20144]: Accepted publickey for deploy from 10.4.2.239 port 33300
+2026-12-19 14:15:24.806 sshd[20144]: session opened for user deploy
+2026-12-19 14:15:39.568 sshd[20140]: Disconnected from 10.4.2.77 port 53257
+2026-12-19 14:15:39.608 sshd[20140]: session closed for user maria
+2026-12-19 14:15:58.858 sshd[20150]: Accepted publickey for jonas from 10.4.0.250 port 39191
+2026-12-19 14:15:58.908 sshd[20150]: session opened for user jonas
+2026-12-19 14:17:18.494 sshd[20154]: Accepted publickey for backup from 10.4.1.5 port 48779
+2026-12-19 14:17:18.544 sshd[20154]: session opened for user backup
+2026-12-19 14:17:30.287 sshd[20163]: Accepted publickey for deploy from 10.4.2.151 port 58851
+2026-12-19 14:17:30.337 sshd[20163]: session opened for user deploy
+2026-12-19 14:17:34.324 sshd[21163]: Failed password for root from 203.0.113.214 port 52861
+2026-12-19 14:17:54.591 sshd[21163]: Failed password for root from 203.0.113.180 port 30881
+2026-12-19 14:18:49.829 sshd[20144]: Disconnected from 10.4.2.239 port 33300
+2026-12-19 14:18:49.869 sshd[20144]: session closed for user deploy
+2026-12-19 14:20:27.946 sshd[20150]: Disconnected from 10.4.0.250 port 39191
+2026-12-19 14:20:27.986 sshd[20150]: session closed for user jonas
+2026-12-19 14:22:15.007 sshd[20154]: Disconnected from 10.4.1.5 port 48779
+2026-12-19 14:22:15.047 sshd[20154]: session closed for user backup
+2026-12-19 14:22:17.423 sshd[20163]: Disconnected from 10.4.2.151 port 58851
+2026-12-19 14:22:17.463 sshd[20163]: session closed for user deploy
+2026-12-19 14:24:47.507 sshd[20170]: Accepted publickey for deploy from 10.4.2.133 port 34847
+2026-12-19 14:24:47.557 sshd[20170]: session opened for user deploy
+2026-12-19 14:26:39.954 sshd[20170]: Disconnected from 10.4.2.133 port 34847
+2026-12-19 14:26:39.994 sshd[20170]: session closed for user deploy
+2026-12-19 14:30:25.145 sshd[20177]: Accepted publickey for deploy from 10.4.3.161 port 47411
+2026-12-19 14:30:25.195 sshd[20177]: session opened for user deploy
+2026-12-19 14:30:58.220 sshd[21177]: Failed password for root from 203.0.113.93 port 60117
+2026-12-19 14:31:17.676 sshd[20177]: Disconnected from 10.4.3.161 port 47411
+2026-12-19 14:31:17.716 sshd[20177]: session closed for user deploy
+2026-12-19 14:34:38.521 sshd[20180]: Accepted publickey for backup from 10.4.1.43 port 35182
+2026-12-19 14:34:38.571 sshd[20180]: session opened for user backup
+2026-12-19 14:34:44.285 sshd[21180]: Failed password for root from 203.0.113.129 port 43523
+2026-12-19 14:34:57.078 sshd[21180]: Failed password for root from 203.0.113.147 port 48823
+2026-12-19 14:35:26.332 sshd[21180]: Failed password for root from 203.0.113.33 port 35244
+2026-12-19 14:35:27.584 sshd[20180]: Disconnected from 10.4.1.43 port 35182
+2026-12-19 14:35:27.624 sshd[20180]: session closed for user backup
+2026-12-19 14:35:46.982 sshd[20183]: Accepted publickey for deploy from 10.4.0.62 port 43849
+2026-12-19 14:35:47.032 sshd[20183]: session opened for user deploy
+2026-12-19 14:36:17.447 sshd[20191]: Accepted publickey for backup from 10.4.1.200 port 33033
+2026-12-19 14:36:17.497 sshd[20191]: session opened for user backup
+2026-12-19 14:36:22.968 sshd[20194]: Accepted publickey for maria from 10.4.0.156 port 60314
+2026-12-19 14:36:23.018 sshd[20194]: session opened for user maria
+2026-12-19 14:36:27.898 sshd[21194]: Failed password for root from 203.0.113.86 port 54723
+2026-12-19 14:36:30.786 sshd[21191]: Failed password for root from 203.0.113.173 port 57352
+2026-12-19 14:36:33.203 sshd[20196]: Accepted publickey for deploy from 10.4.3.195 port 40109
+2026-12-19 14:36:33.253 sshd[20196]: session opened for user deploy
+2026-12-19 14:36:37.578 sshd[21191]: Failed password for root from 203.0.113.197 port 31362
+2026-12-19 14:36:47.866 sshd[21196]: Failed password for root from 203.0.113.41 port 35638
+2026-12-19 14:36:51.523 sshd[21196]: Failed password for root from 203.0.113.85 port 60523
+2026-12-19 14:37:01.824 sshd[20183]: Disconnected from 10.4.0.62 port 43849
+2026-12-19 14:37:01.864 sshd[20183]: session closed for user deploy
+2026-12-19 14:37:26.441 sshd[20194]: Disconnected from 10.4.0.156 port 60314
+2026-12-19 14:37:26.481 sshd[20194]: session closed for user maria
+2026-12-19 14:39:09.291 sshd[20196]: Disconnected from 10.4.3.195 port 40109
+2026-12-19 14:39:09.331 sshd[20196]: session closed for user deploy
+2026-12-19 14:39:16.195 sshd[20191]: Disconnected from 10.4.1.200 port 33033
+2026-12-19 14:39:16.235 sshd[20191]: session closed for user backup
+2026-12-19 14:40:57.965 sshd[20204]: Accepted publickey for jonas from 10.4.1.152 port 31488
+2026-12-19 14:40:58.015 sshd[20204]: session opened for user jonas
+2026-12-19 14:41:39.079 sshd[20204]: Disconnected from 10.4.1.152 port 31488
+2026-12-19 14:41:39.119 sshd[20204]: session closed for user jonas
+2026-12-19 14:44:05.827 sshd[20210]: Accepted publickey for deploy from 10.4.2.131 port 31298
+2026-12-19 14:44:05.877 sshd[20210]: session opened for user deploy
+2026-12-19 14:44:24.919 sshd[20210]: Disconnected from 10.4.2.131 port 31298
+2026-12-19 14:44:24.959 sshd[20210]: session closed for user deploy
+2026-12-19 14:44:36.465 sshd[21210]: Failed password for root from 203.0.113.45 port 37501
+2026-12-19 14:44:46.002 sshd[21210]: Failed password for root from 203.0.113.112 port 38485
+2026-12-19 14:44:50.377 sshd[21210]: Failed password for root from 203.0.113.185 port 36267
+2026-12-19 14:46:04.894 sshd[20211]: Accepted publickey for deploy from 10.4.1.233 port 45305
+2026-12-19 14:46:04.944 sshd[20211]: session opened for user deploy
+2026-12-19 14:46:10.952 sshd[21211]: Failed password for root from 203.0.113.106 port 32877
+2026-12-19 14:46:37.064 sshd[21211]: Failed password for root from 203.0.113.75 port 41938
+2026-12-19 14:46:49.765 sshd[20218]: Accepted publickey for backup from 10.4.2.58 port 31241
+2026-12-19 14:46:49.815 sshd[20218]: session opened for user backup
+2026-12-19 14:46:53.176 sshd[21218]: Failed password for root from 203.0.113.51 port 38622
+2026-12-19 14:46:53.912 sshd[21218]: Failed password for root from 203.0.113.23 port 32308
+2026-12-19 14:48:57.656 sshd[20218]: Disconnected from 10.4.2.58 port 31241
+2026-12-19 14:48:57.696 sshd[20218]: session closed for user backup
+2026-12-19 14:49:36.874 sshd[20211]: Disconnected from 10.4.1.233 port 45305
+2026-12-19 14:49:36.914 sshd[20211]: session closed for user deploy
+2026-12-19 14:51:27.525 sshd[20226]: Accepted publickey for deploy from 10.4.3.130 port 52296
+2026-12-19 14:51:27.575 sshd[20226]: session opened for user deploy
+2026-12-19 14:52:47.158 sshd[20226]: Disconnected from 10.4.3.130 port 52296
+2026-12-19 14:52:47.198 sshd[20226]: session closed for user deploy
+2026-12-19 14:53:29.420 sshd[20234]: Accepted publickey for jonas from 10.4.3.76 port 32079
+2026-12-19 14:53:29.470 sshd[20234]: session opened for user jonas
+2026-12-19 14:54:11.861 sshd[20234]: Disconnected from 10.4.3.76 port 32079
+2026-12-19 14:54:11.901 sshd[20234]: session closed for user jonas
+2026-12-19 14:54:42.132 sshd[20235]: Accepted publickey for maria from 10.4.0.180 port 36056
+2026-12-19 14:54:42.182 sshd[20235]: session opened for user maria
+2026-12-19 14:54:55.308 sshd[20240]: Accepted publickey for backup from 10.4.1.15 port 37241
+2026-12-19 14:54:55.358 sshd[20240]: session opened for user backup
+2026-12-19 14:55:14.723 sshd[20243]: Accepted publickey for jonas from 10.4.3.47 port 30117
+2026-12-19 14:55:14.773 sshd[20243]: session opened for user jonas
+2026-12-19 14:55:19.707 sshd[21240]: Failed password for root from 203.0.113.213 port 39074
+2026-12-19 14:55:24.046 sshd[21243]: Failed password for root from 203.0.113.225 port 38541
+2026-12-19 14:55:46.705 sshd[20243]: Disconnected from 10.4.3.47 port 30117
+2026-12-19 14:55:46.745 sshd[20243]: session closed for user jonas
+2026-12-19 14:56:06.606 sshd[21243]: Failed password for root from 203.0.113.165 port 59728
+2026-12-19 14:56:42.961 sshd[20240]: Disconnected from 10.4.1.15 port 37241
+2026-12-19 14:56:43.001 sshd[20240]: session closed for user backup
+2026-12-19 14:57:33.516 sshd[20247]: Accepted publickey for deploy from 10.4.3.25 port 52003
+2026-12-19 14:57:33.566 sshd[20247]: session opened for user deploy
+2026-12-19 14:57:39.585 sshd[20247]: Disconnected from 10.4.3.25 port 52003
+2026-12-19 14:57:39.625 sshd[20247]: session closed for user deploy
+2026-12-19 14:58:40.016 sshd[20235]: Disconnected from 10.4.0.180 port 36056
+2026-12-19 14:58:40.056 sshd[20235]: session closed for user maria
+2026-12-19 15:01:21.470 sshd[20256]: Accepted publickey for deploy from 10.4.2.153 port 40430
+2026-12-19 15:01:21.520 sshd[20256]: session opened for user deploy
+2026-12-19 15:01:46.590 sshd[20265]: Accepted publickey for backup from 10.4.1.97 port 41623
+2026-12-19 15:01:46.640 sshd[20265]: session opened for user backup
+2026-12-19 15:01:47.989 sshd[21256]: Failed password for root from 203.0.113.246 port 51105
+2026-12-19 15:01:53.461 sshd[21256]: Failed password for root from 203.0.113.81 port 46998
+2026-12-19 15:02:08.573 sshd[21256]: Failed password for root from 203.0.113.216 port 48541
+2026-12-19 15:03:32.888 sshd[20268]: Accepted publickey for maria from 10.4.0.109 port 44081
+2026-12-19 15:03:32.938 sshd[20268]: session opened for user maria
+2026-12-19 15:03:49.435 sshd[21268]: Failed password for root from 203.0.113.199 port 50590
+2026-12-19 15:03:50.752 sshd[20268]: Disconnected from 10.4.0.109 port 44081
+2026-12-19 15:03:50.792 sshd[20268]: session closed for user maria
+2026-12-19 15:04:36.524 sshd[20265]: Disconnected from 10.4.1.97 port 41623
+2026-12-19 15:04:36.564 sshd[20265]: session closed for user backup
+2026-12-19 15:05:41.677 sshd[20256]: Disconnected from 10.4.2.153 port 40430
+2026-12-19 15:05:41.717 sshd[20256]: session closed for user deploy
+2026-12-19 15:05:46.683 sshd[20277]: Accepted publickey for backup from 10.4.3.65 port 53080
+2026-12-19 15:05:46.733 sshd[20277]: session opened for user backup
+2026-12-19 15:06:04.106 sshd[21277]: Failed password for root from 203.0.113.104 port 57198
+2026-12-19 15:06:13.019 sshd[20285]: Accepted publickey for jonas from 10.4.2.183 port 40039
+2026-12-19 15:06:13.069 sshd[20285]: session opened for user jonas
+2026-12-19 15:06:15.637 sshd[21277]: Failed password for root from 203.0.113.189 port 52336
+2026-12-19 15:06:29.203 sshd[21277]: Failed password for root from 203.0.113.211 port 38414
+2026-12-19 15:06:42.314 sshd[20286]: Accepted publickey for jonas from 10.4.2.164 port 42007
+2026-12-19 15:06:42.364 sshd[20286]: session opened for user jonas
+2026-12-19 15:06:57.021 sshd[21285]: Failed password for root from 203.0.113.55 port 57067
+2026-12-19 15:07:28.315 sshd[20295]: Accepted publickey for jonas from 10.4.0.113 port 49934
+2026-12-19 15:07:28.365 sshd[20295]: session opened for user jonas
+2026-12-19 15:08:04.060 sshd[20285]: Disconnected from 10.4.2.183 port 40039
+2026-12-19 15:08:04.100 sshd[20285]: session closed for user jonas
+2026-12-19 15:08:07.788 sshd[20286]: Disconnected from 10.4.2.164 port 42007
+2026-12-19 15:08:07.828 sshd[20286]: session closed for user jonas
+2026-12-19 15:08:13.509 sshd[20301]: Accepted publickey for deploy from 10.4.1.126 port 33345
+2026-12-19 15:08:13.559 sshd[20301]: session opened for user deploy
+2026-12-19 15:08:16.103 sshd[21301]: Failed password for root from 203.0.113.35 port 59339
+2026-12-19 15:08:16.580 sshd[21295]: Failed password for root from 203.0.113.60 port 41154
+2026-12-19 15:08:31.730 sshd[20277]: Disconnected from 10.4.3.65 port 53080
+2026-12-19 15:08:31.770 sshd[20277]: session closed for user backup
+2026-12-19 15:08:33.842 sshd[21301]: Failed password for root from 203.0.113.109 port 58431
+2026-12-19 15:09:16.635 sshd[20301]: Disconnected from 10.4.1.126 port 33345
+2026-12-19 15:09:16.675 sshd[20301]: session closed for user deploy
+2026-12-19 15:11:55.857 sshd[20295]: Disconnected from 10.4.0.113 port 49934
+2026-12-19 15:11:55.897 sshd[20295]: session closed for user jonas
+2026-12-19 15:14:01.803 sshd[20304]: Accepted publickey for backup from 10.4.3.41 port 40290
+2026-12-19 15:14:01.853 sshd[20304]: session opened for user backup
+2026-12-19 15:16:19.032 sshd[20308]: Accepted publickey for backup from 10.4.2.17 port 60214
+2026-12-19 15:16:19.082 sshd[20308]: session opened for user backup
+2026-12-19 15:18:01.823 sshd[20308]: Disconnected from 10.4.2.17 port 60214
+2026-12-19 15:18:01.863 sshd[20308]: session closed for user backup
+2026-12-19 15:18:54.191 sshd[20304]: Disconnected from 10.4.3.41 port 40290
+2026-12-19 15:18:54.231 sshd[20304]: session closed for user backup
+2026-12-19 15:20:22.564 sshd[20314]: Accepted publickey for jonas from 10.4.3.51 port 34991
+2026-12-19 15:20:22.614 sshd[20314]: session opened for user jonas
+2026-12-19 15:22:57.788 sshd[20314]: Disconnected from 10.4.3.51 port 34991
+2026-12-19 15:22:57.828 sshd[20314]: session closed for user jonas
+2026-12-19 15:24:38.960 sshd[20315]: Accepted publickey for jonas from 10.4.3.154 port 38364
+2026-12-19 15:24:39.010 sshd[20315]: session opened for user jonas
+2026-12-19 15:25:31.417 sshd[20321]: Accepted publickey for deploy from 10.4.2.31 port 54944
+2026-12-19 15:25:31.467 sshd[20321]: session opened for user deploy
+2026-12-19 15:26:39.587 sshd[20315]: Disconnected from 10.4.3.154 port 38364
+2026-12-19 15:26:39.627 sshd[20315]: session closed for user jonas
+2026-12-19 15:27:14.638 sshd[20321]: Disconnected from 10.4.2.31 port 54944
+2026-12-19 15:27:14.678 sshd[20321]: session closed for user deploy
+2026-12-19 15:27:19.181 sshd[20325]: Accepted publickey for maria from 10.4.1.7 port 48986
+2026-12-19 15:27:19.231 sshd[20325]: session opened for user maria
+2026-12-19 15:28:50.850 sshd[20325]: Disconnected from 10.4.1.7 port 48986
+2026-12-19 15:28:50.890 sshd[20325]: session closed for user maria
+2026-12-19 15:29:34.645 sshd[20331]: Accepted publickey for maria from 10.4.1.122 port 49201
+2026-12-19 15:29:34.695 sshd[20331]: session opened for user maria
+2026-12-19 15:29:41.986 sshd[21331]: Failed password for root from 203.0.113.56 port 44434
+2026-12-19 15:29:54.165 sshd[21331]: Failed password for root from 203.0.113.166 port 57866
+2026-12-19 15:30:10.763 sshd[21331]: Failed password for root from 203.0.113.132 port 45080
+2026-12-19 15:30:15.424 sshd[20331]: Disconnected from 10.4.1.122 port 49201
+2026-12-19 15:30:15.464 sshd[20331]: session closed for user maria
+2026-12-19 15:30:15.674 sshd[20335]: Accepted publickey for jonas from 10.4.2.5 port 59566
+2026-12-19 15:30:15.724 sshd[20335]: session opened for user jonas
+2026-12-19 15:30:30.097 sshd[21335]: Failed password for root from 203.0.113.221 port 43840
+2026-12-19 15:30:30.288 sshd[21335]: Failed password for root from 203.0.113.152 port 37882
+2026-12-19 15:30:54.895 sshd[20335]: Disconnected from 10.4.2.5 port 59566
+2026-12-19 15:30:54.935 sshd[20335]: session closed for user jonas
+2026-12-19 15:31:07.764 sshd[20343]: Accepted publickey for deploy from 10.4.2.70 port 45380
+2026-12-19 15:31:07.814 sshd[20343]: session opened for user deploy
+2026-12-19 15:31:13.914 sshd[20346]: Accepted publickey for jonas from 10.4.3.60 port 49628
+2026-12-19 15:31:13.964 sshd[20346]: session opened for user jonas
+2026-12-19 15:31:46.815 sshd[21346]: Failed password for root from 203.0.113.101 port 35236
+2026-12-19 15:32:01.893 sshd[21346]: Failed password for root from 203.0.113.28 port 38519
+2026-12-19 15:33:30.765 sshd[20343]: Disconnected from 10.4.2.70 port 45380
+2026-12-19 15:33:30.805 sshd[20343]: session closed for user deploy
+2026-12-19 15:33:50.327 sshd[20350]: Accepted publickey for jonas from 10.4.0.81 port 45134
+2026-12-19 15:33:50.377 sshd[20350]: session opened for user jonas
+2026-12-19 15:34:01.126 sshd[20357]: Accepted publickey for deploy from 10.4.1.96 port 30157
+2026-12-19 15:34:01.176 sshd[20357]: session opened for user deploy
+2026-12-19 15:34:12.741 sshd[20366]: Accepted publickey for jonas from 10.4.0.97 port 39510
+2026-12-19 15:34:12.791 sshd[20366]: session opened for user jonas
+2026-12-19 15:34:18.483 sshd[21357]: Failed password for root from 203.0.113.181 port 41398
+2026-12-19 15:34:32.092 sshd[21357]: Failed password for root from 203.0.113.184 port 35545
+2026-12-19 15:34:34.207 sshd[21366]: Failed password for root from 203.0.113.87 port 49725
+2026-12-19 15:34:49.487 sshd[20372]: Accepted publickey for deploy from 10.4.2.217 port 33748
+2026-12-19 15:34:49.537 sshd[20372]: session opened for user deploy
+2026-12-19 15:34:49.630 sshd[21366]: Failed password for root from 203.0.113.146 port 38977
+2026-12-19 15:34:59.171 sshd[21372]: Failed password for root from 203.0.113.7 port 59433
+2026-12-19 15:35:08.402 sshd[20346]: Disconnected from 10.4.3.60 port 49628
+2026-12-19 15:35:08.442 sshd[20346]: session closed for user jonas
+2026-12-19 15:35:19.548 sshd[20366]: Disconnected from 10.4.0.97 port 39510
+2026-12-19 15:35:19.588 sshd[20366]: session closed for user jonas
+2026-12-19 15:35:27.989 sshd[21372]: Failed password for root from 203.0.113.37 port 40762
+2026-12-19 15:35:29.926 sshd[21372]: Failed password for root from 203.0.113.31 port 41095
+2026-12-19 15:35:38.725 sshd[20376]: Accepted publickey for jonas from 10.4.0.43 port 51708
+2026-12-19 15:35:38.775 sshd[20376]: session opened for user jonas
+2026-12-19 15:35:49.064 sshd[21376]: Failed password for root from 203.0.113.182 port 44983
+2026-12-19 15:35:58.508 sshd[20380]: Accepted publickey for backup from 10.4.0.9 port 42341
+2026-12-19 15:35:58.558 sshd[20380]: session opened for user backup
+2026-12-19 15:36:00.368 sshd[21376]: Failed password for root from 203.0.113.68 port 37625
+2026-12-19 15:36:07.176 sshd[20357]: Disconnected from 10.4.1.96 port 30157
+2026-12-19 15:36:07.216 sshd[20357]: session closed for user deploy
+2026-12-19 15:36:39.447 sshd[21380]: Failed password for root from 203.0.113.174 port 31382
+2026-12-19 15:37:14.100 sshd[20382]: Accepted publickey for jonas from 10.4.1.140 port 35668
+2026-12-19 15:37:14.150 sshd[20382]: session opened for user jonas
+2026-12-19 15:37:19.808 sshd[20350]: Disconnected from 10.4.0.81 port 45134
+2026-12-19 15:37:19.848 sshd[20350]: session closed for user jonas
+2026-12-19 15:37:47.031 sshd[20388]: Accepted publickey for maria from 10.4.1.170 port 46696
+2026-12-19 15:37:47.081 sshd[20388]: session opened for user maria
+2026-12-19 15:37:55.072 sshd[21388]: Failed password for root from 203.0.113.125 port 54009
+2026-12-19 15:38:05.551 sshd[21388]: Failed password for root from 203.0.113.175 port 36590
+2026-12-19 15:38:08.154 sshd[20372]: Disconnected from 10.4.2.217 port 33748
+2026-12-19 15:38:08.194 sshd[20372]: session closed for user deploy
+2026-12-19 15:38:24.026 sshd[21388]: Failed password for root from 203.0.113.36 port 38969
+2026-12-19 15:38:59.838 sshd[20376]: Disconnected from 10.4.0.43 port 51708
+2026-12-19 15:38:59.878 sshd[20376]: session closed for user jonas
+2026-12-19 15:39:13.939 sshd[20394]: Accepted publickey for maria from 10.4.3.192 port 57202
+2026-12-19 15:39:13.989 sshd[20394]: session opened for user maria
+2026-12-19 15:39:17.702 sshd[20388]: Disconnected from 10.4.1.170 port 46696
+2026-12-19 15:39:17.742 sshd[20388]: session closed for user maria
+2026-12-19 15:39:43.554 sshd[21394]: Failed password for root from 203.0.113.142 port 35378
+2026-12-19 15:40:25.298 sshd[20380]: Disconnected from 10.4.0.9 port 42341
+2026-12-19 15:40:25.338 sshd[20380]: session closed for user backup
+2026-12-19 15:40:29.446 sshd[20382]: Disconnected from 10.4.1.140 port 35668
+2026-12-19 15:40:29.486 sshd[20382]: session closed for user jonas
+2026-12-19 15:42:06.111 sshd[20394]: Disconnected from 10.4.3.192 port 57202
+2026-12-19 15:42:06.151 sshd[20394]: session closed for user maria
+2026-12-19 15:42:23.892 sshd[20395]: Accepted publickey for deploy from 10.4.0.158 port 50469
+2026-12-19 15:42:23.942 sshd[20395]: session opened for user deploy
+2026-12-19 15:42:25.639 sshd[20403]: Accepted publickey for maria from 10.4.3.24 port 57203
+2026-12-19 15:42:25.689 sshd[20403]: session opened for user maria
+2026-12-19 15:42:50.603 sshd[20409]: Accepted publickey for backup from 10.4.0.35 port 41028
+2026-12-19 15:42:50.653 sshd[20409]: session opened for user backup
+2026-12-19 15:42:53.103 sshd[20414]: Accepted publickey for deploy from 10.4.0.42 port 52978
+2026-12-19 15:42:53.153 sshd[20414]: session opened for user deploy
+2026-12-19 15:43:07.577 sshd[21395]: Failed password for root from 203.0.113.70 port 56424
+2026-12-19 15:43:13.564 sshd[21395]: Failed password for root from 203.0.113.135 port 30765
+2026-12-19 15:43:14.640 sshd[21395]: Failed password for root from 203.0.113.47 port 59678
+2026-12-19 15:43:15.099 sshd[20409]: Disconnected from 10.4.0.35 port 41028
+2026-12-19 15:43:15.139 sshd[20409]: session closed for user backup
+2026-12-19 15:43:48.309 sshd[21414]: Failed password for root from 203.0.113.233 port 32863
+2026-12-19 15:45:07.796 sshd[20403]: Disconnected from 10.4.3.24 port 57203
+2026-12-19 15:45:07.836 sshd[20403]: session closed for user maria
+2026-12-19 15:45:23.513 sshd[20395]: Disconnected from 10.4.0.158 port 50469
+2026-12-19 15:45:23.553 sshd[20395]: session closed for user deploy
+2026-12-19 15:46:16.219 sshd[20414]: Disconnected from 10.4.0.42 port 52978
+2026-12-19 15:46:16.259 sshd[20414]: session closed for user deploy
+2026-12-19 15:46:37.583 sshd[20415]: Accepted publickey for jonas from 10.4.2.143 port 60359
+2026-12-19 15:46:37.633 sshd[20415]: session opened for user jonas
+2026-12-19 15:46:51.243 sshd[21415]: Failed password for root from 203.0.113.25 port 60312
+2026-12-19 15:48:36.658 sshd[20424]: Accepted publickey for jonas from 10.4.1.99 port 52915
+2026-12-19 15:48:36.708 sshd[20424]: session opened for user jonas
+2026-12-19 15:48:53.528 sshd[21424]: Failed password for root from 203.0.113.192 port 57237
+2026-12-19 15:49:26.429 sshd[21424]: Failed password for root from 203.0.113.242 port 37223
+2026-12-19 15:49:55.236 sshd[20428]: Accepted publickey for maria from 10.4.2.103 port 31494
+2026-12-19 15:49:55.286 sshd[20428]: session opened for user maria
+2026-12-19 15:49:58.198 sshd[20434]: Accepted publickey for backup from 10.4.3.55 port 35241
+2026-12-19 15:49:58.248 sshd[20434]: session opened for user backup
+2026-12-19 15:50:07.577 sshd[21434]: Failed password for root from 203.0.113.197 port 35049
+2026-12-19 15:50:23.702 sshd[21434]: Failed password for root from 203.0.113.49 port 45461
+2026-12-19 15:50:25.827 sshd[21428]: Failed password for root from 203.0.113.130 port 45883
+2026-12-19 15:50:28.253 sshd[20428]: Disconnected from 10.4.2.103 port 31494
+2026-12-19 15:50:28.293 sshd[20428]: session closed for user maria
+2026-12-19 15:50:41.738 sshd[20415]: Disconnected from 10.4.2.143 port 60359
+2026-12-19 15:50:41.778 sshd[20415]: session closed for user jonas
+2026-12-19 15:50:52.479 sshd[21428]: Failed password for root from 203.0.113.96 port 45122
+2026-12-19 15:50:58.537 sshd[20424]: Disconnected from 10.4.1.99 port 52915
+2026-12-19 15:50:58.577 sshd[20424]: session closed for user jonas
+2026-12-19 15:52:29.589 sshd[20434]: Disconnected from 10.4.3.55 port 35241
+2026-12-19 15:52:29.629 sshd[20434]: session closed for user backup
+2026-12-19 15:56:26.077 sshd[20438]: Accepted publickey for maria from 10.4.1.169 port 53674
+2026-12-19 15:56:26.127 sshd[20438]: session opened for user maria
+2026-12-19 15:56:59.748 sshd[20445]: Accepted publickey for backup from 10.4.0.125 port 39237
+2026-12-19 15:56:59.798 sshd[20445]: session opened for user backup
+2026-12-19 15:57:41.480 sshd[20448]: Accepted publickey for deploy from 10.4.2.67 port 55989
+2026-12-19 15:57:41.530 sshd[20448]: session opened for user deploy
+2026-12-19 15:58:15.279 sshd[21448]: Failed password for root from 203.0.113.231 port 34110
+2026-12-19 15:58:15.299 sshd[20438]: Disconnected from 10.4.1.169 port 53674
+2026-12-19 15:58:15.339 sshd[20438]: session closed for user maria
+2026-12-19 15:58:21.814 sshd[21448]: Failed password for root from 203.0.113.26 port 55767
+2026-12-19 15:58:23.521 sshd[21448]: Failed password for root from 203.0.113.45 port 39570
+2026-12-19 15:59:59.762 sshd[20445]: Disconnected from 10.4.0.125 port 39237
+2026-12-19 15:59:59.802 sshd[20445]: session closed for user backup
+2026-12-19 16:00:29.363 sshd[20448]: Disconnected from 10.4.2.67 port 55989
+2026-12-19 16:00:29.403 sshd[20448]: session closed for user deploy
+2026-12-19 16:04:10.351 sshd[20455]: Accepted publickey for jonas from 10.4.3.113 port 57342
+2026-12-19 16:04:10.401 sshd[20455]: session opened for user jonas
+2026-12-19 16:04:29.024 sshd[20462]: Accepted publickey for maria from 10.4.1.83 port 37247
+2026-12-19 16:04:29.074 sshd[20462]: session opened for user maria
+2026-12-19 16:04:40.584 sshd[20471]: Accepted publickey for maria from 10.4.1.123 port 49214
+2026-12-19 16:04:40.634 sshd[20471]: session opened for user maria
+2026-12-19 16:05:07.243 sshd[21471]: Failed password for root from 203.0.113.229 port 55150
+2026-12-19 16:05:09.753 sshd[21471]: Failed password for root from 203.0.113.27 port 30547
+2026-12-19 16:05:11.134 sshd[20455]: Disconnected from 10.4.3.113 port 57342
+2026-12-19 16:05:11.174 sshd[20455]: session closed for user jonas
+2026-12-19 16:05:39.403 sshd[21471]: Failed password for root from 203.0.113.225 port 36528
+2026-12-19 16:05:42.556 sshd[20471]: Disconnected from 10.4.1.123 port 49214
+2026-12-19 16:05:42.596 sshd[20471]: session closed for user maria
+2026-12-19 16:06:28.482 sshd[20462]: Disconnected from 10.4.1.83 port 37247
+2026-12-19 16:06:28.522 sshd[20462]: session closed for user maria
+2026-12-19 16:06:34.826 sshd[20476]: Accepted publickey for deploy from 10.4.3.57 port 57853
+2026-12-19 16:06:34.876 sshd[20476]: session opened for user deploy
+2026-12-19 16:06:48.521 sshd[21476]: Failed password for root from 203.0.113.148 port 35634
+2026-12-19 16:06:53.694 sshd[20478]: Accepted publickey for backup from 10.4.1.66 port 48044
+2026-12-19 16:06:53.744 sshd[20478]: session opened for user backup
+2026-12-19 16:07:03.622 sshd[21476]: Failed password for root from 203.0.113.18 port 51081
+2026-12-19 16:07:08.599 sshd[21478]: Failed password for root from 203.0.113.23 port 38377
+2026-12-19 16:07:08.855 sshd[21478]: Failed password for root from 203.0.113.24 port 38614
+2026-12-19 16:07:13.719 sshd[21476]: Failed password for root from 203.0.113.97 port 33417
+2026-12-19 16:07:16.367 sshd[20478]: Disconnected from 10.4.1.66 port 48044
+2026-12-19 16:07:16.407 sshd[20478]: session closed for user backup
+2026-12-19 16:07:45.918 sshd[21478]: Failed password for root from 203.0.113.14 port 36469
+2026-12-19 16:08:07.623 sshd[20486]: Accepted publickey for backup from 10.4.0.78 port 60078
+2026-12-19 16:08:07.673 sshd[20486]: session opened for user backup
+2026-12-19 16:09:18.460 sshd[20486]: Disconnected from 10.4.0.78 port 60078
+2026-12-19 16:09:18.500 sshd[20486]: session closed for user backup
+2026-12-19 16:09:45.800 sshd[20476]: Disconnected from 10.4.3.57 port 57853
+2026-12-19 16:09:45.840 sshd[20476]: session closed for user deploy
+2026-12-19 16:10:58.506 sshd[20487]: Accepted publickey for jonas from 10.4.0.195 port 37322
+2026-12-19 16:10:58.556 sshd[20487]: session opened for user jonas
+2026-12-19 16:11:37.267 sshd[20487]: Disconnected from 10.4.0.195 port 37322
+2026-12-19 16:11:37.307 sshd[20487]: session closed for user jonas
+2026-12-19 16:12:04.718 sshd[20493]: Accepted publickey for jonas from 10.4.0.59 port 36848
+2026-12-19 16:12:04.768 sshd[20493]: session opened for user jonas
+2026-12-19 16:12:13.019 sshd[20502]: Accepted publickey for jonas from 10.4.3.151 port 55185
+2026-12-19 16:12:13.069 sshd[20502]: session opened for user jonas
+2026-12-19 16:12:20.535 sshd[20493]: Disconnected from 10.4.0.59 port 36848
+2026-12-19 16:12:20.575 sshd[20493]: session closed for user jonas
+2026-12-19 16:12:28.266 sshd[21493]: Failed password for root from 203.0.113.81 port 43694
+2026-12-19 16:12:29.423 sshd[21493]: Failed password for root from 203.0.113.240 port 47481
+2026-12-19 16:12:29.490 sshd[21502]: Failed password for root from 203.0.113.213 port 43314
+2026-12-19 16:12:39.102 sshd[20506]: Accepted publickey for deploy from 10.4.1.120 port 48835
+2026-12-19 16:12:39.152 sshd[20506]: session opened for user deploy
+2026-12-19 16:13:01.238 sshd[21506]: Failed password for root from 203.0.113.227 port 44119
+2026-12-19 16:13:07.359 sshd[21502]: Failed password for root from 203.0.113.212 port 43359
+2026-12-19 16:13:30.986 sshd[21506]: Failed password for root from 203.0.113.22 port 52445
+2026-12-19 16:13:37.797 sshd[21506]: Failed password for root from 203.0.113.5 port 38482
+2026-12-19 16:14:27.593 sshd[20509]: Accepted publickey for maria from 10.4.1.122 port 56799
+2026-12-19 16:14:27.643 sshd[20509]: session opened for user maria
+2026-12-19 16:14:39.867 sshd[21509]: Failed password for root from 203.0.113.166 port 42880
+2026-12-19 16:15:10.355 sshd[21509]: Failed password for root from 203.0.113.188 port 60587
+2026-12-19 16:16:23.112 sshd[20502]: Disconnected from 10.4.3.151 port 55185
+2026-12-19 16:16:23.152 sshd[20502]: session closed for user jonas
+2026-12-19 16:16:25.215 sshd[20515]: Accepted publickey for backup from 10.4.0.99 port 44471
+2026-12-19 16:16:25.265 sshd[20515]: session opened for user backup
+2026-12-19 16:17:10.377 sshd[20520]: Accepted publickey for maria from 10.4.0.173 port 32588
+2026-12-19 16:17:10.427 sshd[20520]: session opened for user maria
+2026-12-19 16:17:28.079 sshd[20520]: Disconnected from 10.4.0.173 port 32588
+2026-12-19 16:17:28.119 sshd[20520]: session closed for user maria
+2026-12-19 16:17:28.720 sshd[21520]: Failed password for root from 203.0.113.141 port 52558
+2026-12-19 16:17:37.703 sshd[20506]: Disconnected from 10.4.1.120 port 48835
+2026-12-19 16:17:37.743 sshd[20506]: session closed for user deploy
+2026-12-19 16:18:50.642 sshd[20509]: Disconnected from 10.4.1.122 port 56799
+2026-12-19 16:18:50.682 sshd[20509]: session closed for user maria
+2026-12-19 16:19:03.572 sshd[20515]: Disconnected from 10.4.0.99 port 44471
+2026-12-19 16:19:03.612 sshd[20515]: session closed for user backup
+2026-12-19 16:20:11.974 sshd[20522]: Accepted publickey for deploy from 10.4.0.189 port 51049
+2026-12-19 16:20:12.024 sshd[20522]: session opened for user deploy
+2026-12-19 16:20:13.483 sshd[21522]: Failed password for root from 203.0.113.187 port 60035
+2026-12-19 16:21:02.571 sshd[20529]: Accepted publickey for maria from 10.4.3.164 port 46427
+2026-12-19 16:21:02.621 sshd[20529]: session opened for user maria
+2026-12-19 16:22:23.946 sshd[20536]: Accepted publickey for backup from 10.4.3.249 port 44546
+2026-12-19 16:22:23.996 sshd[20536]: session opened for user backup
+2026-12-19 16:23:00.428 sshd[20536]: Disconnected from 10.4.3.249 port 44546
+2026-12-19 16:23:00.468 sshd[20536]: session closed for user backup
+2026-12-19 16:23:16.542 sshd[20543]: Accepted publickey for maria from 10.4.2.124 port 51176
+2026-12-19 16:23:16.592 sshd[20543]: session opened for user maria
+2026-12-19 16:23:19.074 sshd[21543]: Failed password for root from 203.0.113.116 port 38603
+2026-12-19 16:23:33.269 sshd[21543]: Failed password for root from 203.0.113.30 port 49211
+2026-12-19 16:24:08.979 sshd[21543]: Failed password for root from 203.0.113.53 port 35027
+2026-12-19 16:24:20.417 sshd[20552]: Accepted publickey for backup from 10.4.2.41 port 49768
+2026-12-19 16:24:20.467 sshd[20552]: session opened for user backup
+2026-12-19 16:25:10.665 sshd[20522]: Disconnected from 10.4.0.189 port 51049
+2026-12-19 16:25:10.705 sshd[20522]: session closed for user deploy
+2026-12-19 16:25:15.952 sshd[20552]: Disconnected from 10.4.2.41 port 49768
+2026-12-19 16:25:15.992 sshd[20552]: session closed for user backup
+2026-12-19 16:25:17.532 sshd[20543]: Disconnected from 10.4.2.124 port 51176
+2026-12-19 16:25:17.572 sshd[20543]: session closed for user maria
+2026-12-19 16:25:31.637 sshd[20529]: Disconnected from 10.4.3.164 port 46427
+2026-12-19 16:25:31.677 sshd[20529]: session closed for user maria
+2026-12-19 16:29:27.165 sshd[20559]: Accepted publickey for maria from 10.4.0.145 port 30545
+2026-12-19 16:29:27.215 sshd[20559]: session opened for user maria
+2026-12-19 16:29:45.332 sshd[21559]: Failed password for root from 203.0.113.152 port 44412
+2026-12-19 16:29:53.826 sshd[21559]: Failed password for root from 203.0.113.236 port 55878
+2026-12-19 16:29:56.277 sshd[20559]: Disconnected from 10.4.0.145 port 30545
+2026-12-19 16:29:56.317 sshd[20559]: session closed for user maria
+2026-12-19 16:30:09.786 sshd[21559]: Failed password for root from 203.0.113.18 port 33353
+2026-12-19 16:34:10.831 sshd[20560]: Accepted publickey for deploy from 10.4.3.79 port 46584
+2026-12-19 16:34:10.881 sshd[20560]: session opened for user deploy
+2026-12-19 16:34:12.583 sshd[20562]: Accepted publickey for maria from 10.4.1.165 port 32670
+2026-12-19 16:34:12.633 sshd[20562]: session opened for user maria
+2026-12-19 16:34:18.429 sshd[21560]: Failed password for root from 203.0.113.123 port 32907
+2026-12-19 16:34:27.696 sshd[21562]: Failed password for root from 203.0.113.63 port 40248
+2026-12-19 16:34:43.643 sshd[21562]: Failed password for root from 203.0.113.37 port 39490
+2026-12-19 16:35:01.851 sshd[21562]: Failed password for root from 203.0.113.108 port 44453
+2026-12-19 16:37:00.647 sshd[20562]: Disconnected from 10.4.1.165 port 32670
+2026-12-19 16:37:00.687 sshd[20562]: session closed for user maria
+2026-12-19 16:37:33.883 sshd[20569]: Accepted publickey for deploy from 10.4.0.141 port 60951
+2026-12-19 16:37:33.933 sshd[20569]: session opened for user deploy
+2026-12-19 16:38:14.961 sshd[20560]: Disconnected from 10.4.3.79 port 46584
+2026-12-19 16:38:15.001 sshd[20560]: session closed for user deploy
+2026-12-19 16:39:08.950 sshd[20569]: Disconnected from 10.4.0.141 port 60951
+2026-12-19 16:39:08.990 sshd[20569]: session closed for user deploy
+2026-12-19 16:41:12.757 sshd[20573]: Accepted publickey for deploy from 10.4.3.18 port 48747
+2026-12-19 16:41:12.807 sshd[20573]: session opened for user deploy
+2026-12-19 16:41:53.415 sshd[21573]: Failed password for root from 203.0.113.76 port 36116
+2026-12-19 16:42:46.733 sshd[20579]: Accepted publickey for deploy from 10.4.2.118 port 49191
+2026-12-19 16:42:46.783 sshd[20579]: session opened for user deploy
+2026-12-19 16:42:57.607 sshd[20581]: Accepted publickey for jonas from 10.4.2.60 port 42083
+2026-12-19 16:42:57.657 sshd[20581]: session opened for user jonas
+2026-12-19 16:43:12.453 sshd[21581]: Failed password for root from 203.0.113.235 port 59248
+2026-12-19 16:43:15.083 sshd[21581]: Failed password for root from 203.0.113.80 port 42250
+2026-12-19 16:43:25.040 sshd[21579]: Failed password for root from 203.0.113.132 port 32803
+2026-12-19 16:43:28.391 sshd[21581]: Failed password for root from 203.0.113.154 port 49605
+2026-12-19 16:44:11.101 sshd[20573]: Disconnected from 10.4.3.18 port 48747
+2026-12-19 16:44:19.960 sshd[20579]: Disconnected from 10.4.2.118 port 49191
+2026-12-19 16:44:20.000 sshd[20579]: session closed for user deploy
+2026-12-19 16:44:36.007 sshd[20581]: Disconnected from 10.4.2.60 port 42083
+2026-12-19 16:44:36.047 sshd[20581]: session closed for user jonas
+2026-12-19 16:47:02.990 sshd[20585]: Accepted publickey for jonas from 10.4.3.67 port 56683
+2026-12-19 16:47:03.040 sshd[20585]: session opened for user jonas
+2026-12-19 16:47:35.979 sshd[20587]: Accepted publickey for maria from 10.4.3.120 port 35701
+2026-12-19 16:47:36.029 sshd[20587]: session opened for user maria
+2026-12-19 16:47:36.471 sshd[21585]: Failed password for root from 203.0.113.22 port 38432
+2026-12-19 16:47:41.850 sshd[21585]: Failed password for root from 203.0.113.209 port 56538
+2026-12-19 16:47:47.789 sshd[20585]: Disconnected from 10.4.3.67 port 56683
+2026-12-19 16:47:47.829 sshd[20585]: session closed for user jonas
+2026-12-19 16:47:54.788 sshd[21585]: Failed password for root from 203.0.113.46 port 41808
+2026-12-19 16:47:58.407 sshd[20594]: Accepted publickey for jonas from 10.4.0.231 port 36262
+2026-12-19 16:47:58.457 sshd[20594]: session opened for user jonas
+2026-12-19 16:48:10.148 sshd[21594]: Failed password for root from 203.0.113.172 port 52812
+2026-12-19 16:48:32.112 sshd[21594]: Failed password for root from 203.0.113.168 port 39364
+2026-12-19 16:48:55.029 sshd[20597]: Accepted publickey for jonas from 10.4.3.50 port 42796
+2026-12-19 16:48:55.079 sshd[20597]: session opened for user jonas
+2026-12-19 16:49:09.585 sshd[20587]: Disconnected from 10.4.3.120 port 35701
+2026-12-19 16:49:09.625 sshd[20587]: session closed for user maria
+2026-12-19 16:49:54.583 sshd[21597]: Failed password for root from 203.0.113.121 port 31200
+2026-12-19 16:49:58.763 sshd[20594]: Disconnected from 10.4.0.231 port 36262
+2026-12-19 16:49:58.803 sshd[20594]: session closed for user jonas
+2026-12-19 16:52:15.998 sshd[20600]: Accepted publickey for maria from 10.4.0.185 port 48299
+2026-12-19 16:52:16.048 sshd[20600]: session opened for user maria
+2026-12-19 16:53:00.451 sshd[20603]: Accepted publickey for backup from 10.4.1.218 port 47887
+2026-12-19 16:53:00.501 sshd[20603]: session opened for user backup
+2026-12-19 16:53:09.525 sshd[21600]: Failed password for root from 203.0.113.119 port 45574
+2026-12-19 16:53:44.664 sshd[20597]: Disconnected from 10.4.3.50 port 42796
+2026-12-19 16:53:44.704 sshd[20597]: session closed for user jonas
+2026-12-19 16:53:55.689 sshd[20603]: Disconnected from 10.4.1.218 port 47887
+2026-12-19 16:53:55.729 sshd[20603]: session closed for user backup
+2026-12-19 16:56:26.846 sshd[20600]: Disconnected from 10.4.0.185 port 48299
+2026-12-19 16:56:26.886 sshd[20600]: session closed for user maria
+2026-12-19 16:57:05.418 sshd[20605]: Accepted publickey for maria from 10.4.3.88 port 58338
+2026-12-19 16:57:05.468 sshd[20605]: session opened for user maria
+2026-12-19 16:59:24.288 sshd[20610]: Accepted publickey for maria from 10.4.2.250 port 57814
+2026-12-19 16:59:24.338 sshd[20610]: session opened for user maria
+2026-12-19 16:59:36.645 sshd[21610]: Failed password for root from 203.0.113.237 port 30396
+2026-12-19 16:59:45.179 sshd[20605]: Disconnected from 10.4.3.88 port 58338
+2026-12-19 16:59:45.219 sshd[20605]: session closed for user maria
+2026-12-19 17:00:58.562 sshd[20610]: Disconnected from 10.4.2.250 port 57814
+2026-12-19 17:00:58.602 sshd[20610]: session closed for user maria
+2026-12-19 17:04:51.990 sshd[20618]: Accepted publickey for maria from 10.4.3.121 port 30414
+2026-12-19 17:04:52.040 sshd[20618]: session opened for user maria
+2026-12-19 17:04:54.695 sshd[20627]: Accepted publickey for deploy from 10.4.3.183 port 43746
+2026-12-19 17:04:54.745 sshd[20627]: session opened for user deploy
+2026-12-19 17:05:05.695 sshd[21618]: Failed password for root from 203.0.113.66 port 37880
+2026-12-19 17:05:11.899 sshd[21627]: Failed password for root from 203.0.113.250 port 31916
+2026-12-19 17:05:17.029 sshd[21627]: Failed password for root from 203.0.113.10 port 59055
+2026-12-19 17:05:26.323 sshd[20627]: Disconnected from 10.4.3.183 port 43746
+2026-12-19 17:05:26.363 sshd[20627]: session closed for user deploy
+2026-12-19 17:05:39.171 sshd[21618]: Failed password for root from 203.0.113.26 port 60979
+2026-12-19 17:08:18.286 sshd[20634]: Accepted publickey for deploy from 10.4.3.142 port 34799
+2026-12-19 17:08:18.336 sshd[20634]: session opened for user deploy
+2026-12-19 17:08:27.931 sshd[21634]: Failed password for root from 203.0.113.25 port 53209
+2026-12-19 17:08:46.057 sshd[21634]: Failed password for root from 203.0.113.90 port 43079
+2026-12-19 17:09:08.829 sshd[20634]: Disconnected from 10.4.3.142 port 34799
+2026-12-19 17:09:08.869 sshd[20634]: session closed for user deploy
+2026-12-19 17:09:11.140 sshd[20618]: Disconnected from 10.4.3.121 port 30414
+2026-12-19 17:09:11.180 sshd[20618]: session closed for user maria
+2026-12-19 17:09:17.313 sshd[21634]: Failed password for root from 203.0.113.203 port 55533
+2026-12-19 17:10:18.139 sshd[20639]: Accepted publickey for backup from 10.4.3.238 port 36349
+2026-12-19 17:10:18.189 sshd[20639]: session opened for user backup
+2026-12-19 17:10:20.983 sshd[21639]: Failed password for root from 203.0.113.130 port 42160
+2026-12-19 17:11:35.901 sshd[20644]: Accepted publickey for deploy from 10.4.2.67 port 53146
+2026-12-19 17:11:35.951 sshd[20644]: session opened for user deploy
+2026-12-19 17:12:03.608 sshd[21644]: Failed password for root from 203.0.113.196 port 48567
+2026-12-19 17:12:17.953 sshd[20648]: Accepted publickey for deploy from 10.4.1.209 port 33714
+2026-12-19 17:12:18.003 sshd[20648]: session opened for user deploy
+2026-12-19 17:12:22.573 sshd[21644]: Failed password for root from 203.0.113.116 port 44728
+2026-12-19 17:12:43.814 sshd[20652]: Accepted publickey for maria from 10.4.3.172 port 40955
+2026-12-19 17:12:43.864 sshd[20652]: session opened for user maria
+2026-12-19 17:13:04.907 sshd[20653]: Accepted publickey for deploy from 10.4.0.117 port 31011
+2026-12-19 17:13:04.957 sshd[20653]: session opened for user deploy
+2026-12-19 17:13:10.331 sshd[20639]: Disconnected from 10.4.3.238 port 36349
+2026-12-19 17:13:10.371 sshd[20639]: session closed for user backup
+2026-12-19 17:13:10.558 sshd[20661]: Accepted publickey for jonas from 10.4.1.88 port 39988
+2026-12-19 17:13:10.608 sshd[20661]: session opened for user jonas
+2026-12-19 17:13:12.737 sshd[21652]: Failed password for root from 203.0.113.13 port 50700
+2026-12-19 17:13:18.826 sshd[21653]: Failed password for root from 203.0.113.37 port 55551
+2026-12-19 17:13:34.064 sshd[21652]: Failed password for root from 203.0.113.210 port 31896
+2026-12-19 17:13:35.158 sshd[21653]: Failed password for root from 203.0.113.24 port 43554
+2026-12-19 17:14:56.341 sshd[20644]: Disconnected from 10.4.2.67 port 53146
+2026-12-19 17:14:56.381 sshd[20644]: session closed for user deploy
+2026-12-19 17:15:04.663 sshd[20668]: Accepted publickey for deploy from 10.4.2.11 port 49884
+2026-12-19 17:15:04.713 sshd[20668]: session opened for user deploy
+2026-12-19 17:15:18.201 sshd[20661]: Disconnected from 10.4.1.88 port 39988
+2026-12-19 17:15:18.241 sshd[20661]: session closed for user jonas
+2026-12-19 17:16:02.109 sshd[20648]: Disconnected from 10.4.1.209 port 33714
+2026-12-19 17:16:02.149 sshd[20648]: session closed for user deploy
+2026-12-19 17:16:03.866 sshd[21668]: Failed password for root from 203.0.113.8 port 33072
+2026-12-19 17:16:09.421 sshd[20668]: Disconnected from 10.4.2.11 port 49884
+2026-12-19 17:16:09.461 sshd[20668]: session closed for user deploy
+2026-12-19 17:17:28.892 sshd[20652]: Disconnected from 10.4.3.172 port 40955
+2026-12-19 17:17:28.932 sshd[20652]: session closed for user maria
+2026-12-19 17:17:30.603 sshd[20653]: Disconnected from 10.4.0.117 port 31011
+2026-12-19 17:17:30.643 sshd[20653]: session closed for user deploy
+2026-12-19 17:18:27.825 sshd[20674]: Accepted publickey for jonas from 10.4.3.180 port 46156
+2026-12-19 17:18:27.875 sshd[20674]: session opened for user jonas
+2026-12-19 17:18:50.536 sshd[21674]: Failed password for root from 203.0.113.82 port 30410
+2026-12-19 17:18:52.387 sshd[21674]: Failed password for root from 203.0.113.247 port 32145
+2026-12-19 17:19:25.345 sshd[21674]: Failed password for root from 203.0.113.162 port 38573
+2026-12-19 17:19:44.003 sshd[20681]: Accepted publickey for jonas from 10.4.0.127 port 33209
+2026-12-19 17:19:44.053 sshd[20681]: session opened for user jonas
+2026-12-19 17:20:19.893 sshd[21681]: Failed password for root from 203.0.113.31 port 53977
+2026-12-19 17:20:27.893 sshd[21681]: Failed password for root from 203.0.113.206 port 46535
+2026-12-19 17:21:24.560 sshd[20688]: Accepted publickey for backup from 10.4.0.157 port 58786
+2026-12-19 17:21:24.610 sshd[20688]: session opened for user backup
+2026-12-19 17:22:04.663 sshd[21688]: Failed password for root from 203.0.113.2 port 57069
+2026-12-19 17:22:35.345 sshd[20695]: Accepted publickey for maria from 10.4.2.149 port 45352
+2026-12-19 17:22:35.395 sshd[20695]: session opened for user maria
+2026-12-19 17:22:39.725 sshd[20674]: Disconnected from 10.4.3.180 port 46156
+2026-12-19 17:22:39.765 sshd[20674]: session closed for user jonas
+2026-12-19 17:23:03.288 sshd[20681]: Disconnected from 10.4.0.127 port 33209
+2026-12-19 17:23:03.328 sshd[20681]: session closed for user jonas
+2026-12-19 17:23:07.927 sshd[21695]: Failed password for root from 203.0.113.239 port 57060
+2026-12-19 17:23:09.349 sshd[21695]: Failed password for root from 203.0.113.235 port 59067
+2026-12-19 17:23:10.878 sshd[20695]: Disconnected from 10.4.2.149 port 45352
+2026-12-19 17:23:10.918 sshd[20695]: session closed for user maria
+2026-12-19 17:23:12.336 sshd[21695]: Failed password for root from 203.0.113.86 port 40057
+2026-12-19 17:24:07.173 sshd[20704]: Accepted publickey for deploy from 10.4.3.119 port 58926
+2026-12-19 17:24:07.223 sshd[20704]: session opened for user deploy
+2026-12-19 17:24:35.854 sshd[21704]: Failed password for root from 203.0.113.164 port 59572
+2026-12-19 17:24:39.177 sshd[21704]: Failed password for root from 203.0.113.182 port 39486
+2026-12-19 17:24:45.740 sshd[20688]: Disconnected from 10.4.0.157 port 58786
+2026-12-19 17:24:45.780 sshd[20688]: session closed for user backup
+2026-12-19 17:25:05.297 sshd[21704]: Failed password for root from 203.0.113.161 port 54040
+2026-12-19 17:27:19.349 sshd[20704]: Disconnected from 10.4.3.119 port 58926
+2026-12-19 17:27:19.389 sshd[20704]: session closed for user deploy
+2026-12-19 17:29:30.186 sshd[20705]: Accepted publickey for deploy from 10.4.1.84 port 53255
+2026-12-19 17:29:30.236 sshd[20705]: session opened for user deploy
+2026-12-19 17:29:33.637 sshd[20712]: Accepted publickey for maria from 10.4.2.62 port 54010
+2026-12-19 17:29:33.687 sshd[20712]: session opened for user maria
+2026-12-19 17:30:04.873 sshd[20720]: Accepted publickey for jonas from 10.4.2.41 port 56326
+2026-12-19 17:30:04.923 sshd[20720]: session opened for user jonas
+2026-12-19 17:30:10.510 sshd[21712]: Failed password for root from 203.0.113.38 port 56390
+2026-12-19 17:30:19.207 sshd[20722]: Accepted publickey for deploy from 10.4.3.215 port 47950
+2026-12-19 17:30:19.257 sshd[20722]: session opened for user deploy
+2026-12-19 17:30:20.389 sshd[21712]: Failed password for root from 203.0.113.245 port 33309
+2026-12-19 17:30:27.114 sshd[21720]: Failed password for root from 203.0.113.137 port 38871
+2026-12-19 17:30:32.407 sshd[21712]: Failed password for root from 203.0.113.199 port 40665
+2026-12-19 17:30:37.837 sshd[20723]: Accepted publickey for maria from 10.4.2.140 port 52962
+2026-12-19 17:30:37.887 sshd[20723]: session opened for user maria
+2026-12-19 17:30:52.638 sshd[21720]: Failed password for root from 203.0.113.15 port 60683
+2026-12-19 17:31:01.491 sshd[20720]: Disconnected from 10.4.2.41 port 56326
+2026-12-19 17:31:01.531 sshd[20720]: session closed for user jonas
+2026-12-19 17:31:02.598 sshd[21720]: Failed password for root from 203.0.113.75 port 60654
+2026-12-19 17:32:00.499 sshd[20722]: Disconnected from 10.4.3.215 port 47950
+2026-12-19 17:32:00.539 sshd[20722]: session closed for user deploy
+2026-12-19 17:33:20.913 sshd[20705]: Disconnected from 10.4.1.84 port 53255
+2026-12-19 17:33:20.953 sshd[20705]: session closed for user deploy
+2026-12-19 17:33:34.058 sshd[20723]: Disconnected from 10.4.2.140 port 52962
+2026-12-19 17:33:34.098 sshd[20723]: session closed for user maria
+2026-12-19 17:33:45.625 sshd[20712]: Disconnected from 10.4.2.62 port 54010
+2026-12-19 17:33:45.665 sshd[20712]: session closed for user maria
+2026-12-19 17:34:08.910 sshd[20725]: Accepted publickey for jonas from 10.4.1.126 port 56884
+2026-12-19 17:34:08.960 sshd[20725]: session opened for user jonas
+2026-12-19 17:35:17.856 sshd[20725]: Disconnected from 10.4.1.126 port 56884
+2026-12-19 17:35:17.896 sshd[20725]: session closed for user jonas
+2026-12-19 17:37:11.805 sshd[20730]: Accepted publickey for maria from 10.4.0.15 port 58420
+2026-12-19 17:37:11.855 sshd[20730]: session opened for user maria
+2026-12-19 17:37:45.594 sshd[20730]: Disconnected from 10.4.0.15 port 58420
+2026-12-19 17:37:45.634 sshd[20730]: session closed for user maria
+2026-12-19 17:39:54.988 sshd[20736]: Accepted publickey for backup from 10.4.1.237 port 36066
+2026-12-19 17:39:55.038 sshd[20736]: session opened for user backup
+2026-12-19 17:40:26.875 sshd[20742]: Accepted publickey for maria from 10.4.1.159 port 58165
+2026-12-19 17:40:26.925 sshd[20742]: session opened for user maria
+2026-12-19 17:40:29.001 sshd[21736]: Failed password for root from 203.0.113.72 port 56404
+2026-12-19 17:40:36.050 sshd[21736]: Failed password for root from 203.0.113.219 port 52166
+2026-12-19 17:42:37.379 sshd[20747]: Accepted publickey for deploy from 10.4.0.53 port 55506
+2026-12-19 17:42:37.429 sshd[20747]: session opened for user deploy
+2026-12-19 17:42:56.761 sshd[21747]: Failed password for root from 203.0.113.191 port 39234
+2026-12-19 17:43:28.314 sshd[20736]: Disconnected from 10.4.1.237 port 36066
+2026-12-19 17:43:28.354 sshd[20736]: session closed for user backup
+2026-12-19 17:44:54.191 sshd[20742]: Disconnected from 10.4.1.159 port 58165
+2026-12-19 17:44:54.231 sshd[20742]: session closed for user maria
+2026-12-19 17:46:28.445 sshd[20747]: Disconnected from 10.4.0.53 port 55506
+2026-12-19 17:46:28.485 sshd[20747]: session closed for user deploy
+2026-12-19 17:47:15.252 sshd[20749]: Accepted publickey for jonas from 10.4.1.115 port 33490
+2026-12-19 17:47:15.302 sshd[20749]: session opened for user jonas
+2026-12-19 17:47:34.676 sshd[20756]: Accepted publickey for deploy from 10.4.0.25 port 59782
+2026-12-19 17:47:34.726 sshd[20756]: session opened for user deploy
+2026-12-19 17:48:04.297 sshd[20756]: Disconnected from 10.4.0.25 port 59782
+2026-12-19 17:48:04.337 sshd[20756]: session closed for user deploy
+2026-12-19 17:48:41.184 sshd[20758]: Accepted publickey for deploy from 10.4.3.162 port 44732
+2026-12-19 17:48:41.234 sshd[20758]: session opened for user deploy
+2026-12-19 17:48:53.252 sshd[21758]: Failed password for root from 203.0.113.152 port 55843
+2026-12-19 17:48:55.353 sshd[20758]: Disconnected from 10.4.3.162 port 44732
+2026-12-19 17:48:55.393 sshd[20758]: session closed for user deploy
+2026-12-19 17:49:03.208 sshd[20749]: Disconnected from 10.4.1.115 port 33490
+2026-12-19 17:49:03.248 sshd[20749]: session closed for user jonas
+2026-12-19 17:49:44.109 sshd[20761]: Accepted publickey for backup from 10.4.3.138 port 41866
+2026-12-19 17:49:44.159 sshd[20761]: session opened for user backup
+2026-12-19 17:50:22.239 sshd[20765]: Accepted publickey for backup from 10.4.2.191 port 33842
+2026-12-19 17:50:22.289 sshd[20765]: session opened for user backup
+2026-12-19 17:50:39.184 sshd[21765]: Failed password for root from 203.0.113.223 port 58691
+2026-12-19 17:51:00.549 sshd[21765]: Failed password for root from 203.0.113.125 port 39951
+2026-12-19 17:51:14.796 sshd[20773]: Accepted publickey for deploy from 10.4.0.117 port 32052
+2026-12-19 17:51:14.846 sshd[20773]: session opened for user deploy
+2026-12-19 17:51:43.783 sshd[20781]: Accepted publickey for maria from 10.4.3.50 port 30200
+2026-12-19 17:51:43.833 sshd[20781]: session opened for user maria
+2026-12-19 17:51:44.467 sshd[21773]: Failed password for root from 203.0.113.103 port 33378
+2026-12-19 17:52:06.349 sshd[21781]: Failed password for root from 203.0.113.33 port 48254
+2026-12-19 17:52:36.079 sshd[20765]: Disconnected from 10.4.2.191 port 33842
+2026-12-19 17:52:36.119 sshd[20765]: session closed for user backup
+2026-12-19 17:53:35.117 sshd[20786]: Accepted publickey for deploy from 10.4.3.170 port 35112
+2026-12-19 17:53:35.167 sshd[20786]: session opened for user deploy
+2026-12-19 17:54:07.721 sshd[20761]: Disconnected from 10.4.3.138 port 41866
+2026-12-19 17:54:07.761 sshd[20761]: session closed for user backup
+2026-12-19 17:54:12.445 sshd[20794]: Accepted publickey for jonas from 10.4.3.75 port 59891
+2026-12-19 17:54:12.495 sshd[20794]: session opened for user jonas
+2026-12-19 17:54:20.782 sshd[21794]: Failed password for root from 203.0.113.237 port 38321
+2026-12-19 17:54:37.246 sshd[21794]: Failed password for root from 203.0.113.206 port 30819
+2026-12-19 17:54:47.764 sshd[20798]: Accepted publickey for jonas from 10.4.2.226 port 57154
+2026-12-19 17:54:47.814 sshd[20798]: session opened for user jonas
+2026-12-19 17:54:50.862 sshd[21794]: Failed password for root from 203.0.113.225 port 30519
+2026-12-19 17:55:34.237 sshd[20773]: Disconnected from 10.4.0.117 port 32052
+2026-12-19 17:55:34.277 sshd[20773]: session closed for user deploy
+2026-12-19 17:55:41.120 sshd[20786]: Disconnected from 10.4.3.170 port 35112
+2026-12-19 17:55:41.160 sshd[20786]: session closed for user deploy
+2026-12-19 17:55:57.279 sshd[20800]: Accepted publickey for jonas from 10.4.1.180 port 56216
+2026-12-19 17:55:57.329 sshd[20800]: session opened for user jonas
+2026-12-19 17:56:08.451 sshd[20781]: Disconnected from 10.4.3.50 port 30200
+2026-12-19 17:56:08.491 sshd[20781]: session closed for user maria
+2026-12-19 17:56:28.534 sshd[20800]: Disconnected from 10.4.1.180 port 56216
+2026-12-19 17:56:28.574 sshd[20800]: session closed for user jonas
+2026-12-19 17:56:38.123 sshd[20808]: Accepted publickey for maria from 10.4.3.97 port 48890
+2026-12-19 17:56:38.173 sshd[20808]: session opened for user maria
+2026-12-19 17:56:58.745 sshd[20798]: Disconnected from 10.4.2.226 port 57154
+2026-12-19 17:56:58.785 sshd[20798]: session closed for user jonas
+2026-12-19 17:57:01.471 sshd[21808]: Failed password for root from 203.0.113.59 port 32255
+2026-12-19 17:57:18.006 sshd[20794]: Disconnected from 10.4.3.75 port 59891
+2026-12-19 17:57:18.046 sshd[20794]: session closed for user jonas
+2026-12-19 17:57:18.702 sshd[20815]: Accepted publickey for deploy from 10.4.3.196 port 60675
+2026-12-19 17:57:18.752 sshd[20815]: session opened for user deploy
+2026-12-19 17:57:43.788 sshd[21815]: Failed password for root from 203.0.113.45 port 37859
+2026-12-19 17:57:50.352 sshd[20816]: Accepted publickey for backup from 10.4.3.189 port 44623
+2026-12-19 17:57:50.402 sshd[20816]: session opened for user backup
+2026-12-19 17:57:51.267 sshd[21815]: Failed password for root from 203.0.113.111 port 40797
+2026-12-19 17:58:08.233 sshd[21816]: Failed password for root from 203.0.113.22 port 59138
+2026-12-19 17:58:15.050 sshd[21815]: Failed password for root from 203.0.113.153 port 46621
+2026-12-19 17:58:17.051 sshd[20825]: Accepted publickey for jonas from 10.4.2.115 port 59498
+2026-12-19 17:58:17.101 sshd[20825]: session opened for user jonas
+2026-12-19 17:58:21.015 sshd[21816]: Failed password for root from 203.0.113.171 port 31759
+2026-12-19 17:58:21.835 sshd[20827]: Accepted publickey for deploy from 10.4.1.172 port 36787
+2026-12-19 17:58:21.885 sshd[20827]: session opened for user deploy
+2026-12-19 17:58:25.851 sshd[21827]: Failed password for root from 203.0.113.143 port 40639
+2026-12-19 17:58:26.767 sshd[20834]: Accepted publickey for jonas from 10.4.2.10 port 58220
+2026-12-19 17:58:26.817 sshd[20834]: session opened for user jonas
+2026-12-19 17:58:39.144 sshd[21816]: Failed password for root from 203.0.113.16 port 41331
+2026-12-19 17:58:49.047 sshd[21834]: Failed password for root from 203.0.113.61 port 38748
+2026-12-19 17:58:49.395 sshd[20842]: Accepted publickey for maria from 10.4.1.210 port 54989
+2026-12-19 17:58:49.445 sshd[20842]: session opened for user maria
+2026-12-19 17:59:01.095 sshd[21827]: Failed password for root from 203.0.113.59 port 34073
+2026-12-19 17:59:11.032 sshd[21827]: Failed password for root from 203.0.113.79 port 41844
+2026-12-19 17:59:34.938 sshd[21842]: Failed password for root from 203.0.113.36 port 49524
+2026-12-19 17:59:49.922 sshd[20808]: Disconnected from 10.4.3.97 port 48890
+2026-12-19 17:59:49.962 sshd[20808]: session closed for user maria
+2026-12-19 18:00:19.038 sshd[20827]: Disconnected from 10.4.1.172 port 36787
+2026-12-19 18:00:19.078 sshd[20827]: session closed for user deploy
+2026-12-19 18:00:22.805 sshd[20825]: Disconnected from 10.4.2.115 port 59498
+2026-12-19 18:00:22.845 sshd[20825]: session closed for user jonas
+2026-12-19 18:00:38.743 sshd[20815]: Disconnected from 10.4.3.196 port 60675
+2026-12-19 18:00:38.783 sshd[20815]: session closed for user deploy
+2026-12-19 18:01:07.391 sshd[20848]: Accepted publickey for jonas from 10.4.0.50 port 39950
+2026-12-19 18:01:07.441 sshd[20848]: session opened for user jonas
+2026-12-19 18:01:08.442 sshd[20852]: Accepted publickey for jonas from 10.4.2.79 port 46356
+2026-12-19 18:01:08.492 sshd[20852]: session opened for user jonas
+2026-12-19 18:01:21.561 sshd[21848]: Failed password for root from 203.0.113.209 port 33282
+2026-12-19 18:01:36.296 sshd[20834]: Disconnected from 10.4.2.10 port 58220
+2026-12-19 18:01:36.336 sshd[20834]: session closed for user jonas
+2026-12-19 18:01:40.686 sshd[21848]: Failed password for root from 203.0.113.100 port 37558
+2026-12-19 18:01:44.558 sshd[21848]: Failed password for root from 203.0.113.83 port 30422
+2026-12-19 18:01:47.465 sshd[20859]: Accepted publickey for backup from 10.4.3.148 port 41668
+2026-12-19 18:01:47.515 sshd[20859]: session opened for user backup
+2026-12-19 18:02:16.942 sshd[20859]: Disconnected from 10.4.3.148 port 41668
+2026-12-19 18:02:16.982 sshd[20859]: session closed for user backup
+2026-12-19 18:02:44.245 sshd[20816]: Disconnected from 10.4.3.189 port 44623
+2026-12-19 18:02:44.285 sshd[20816]: session closed for user backup
+2026-12-19 18:03:21.670 sshd[20865]: Accepted publickey for deploy from 10.4.3.163 port 55227
+2026-12-19 18:03:21.720 sshd[20865]: session opened for user deploy
+2026-12-19 18:03:33.405 sshd[20842]: Disconnected from 10.4.1.210 port 54989
+2026-12-19 18:03:33.445 sshd[20842]: session closed for user maria
+2026-12-19 18:04:02.391 sshd[20852]: Disconnected from 10.4.2.79 port 46356
+2026-12-19 18:04:02.431 sshd[20852]: session closed for user jonas
+2026-12-19 18:04:07.009 sshd[21865]: Failed password for root from 203.0.113.127 port 31199
+2026-12-19 18:04:08.715 sshd[21865]: Failed password for root from 203.0.113.142 port 49597
+2026-12-19 18:04:30.683 sshd[20848]: Disconnected from 10.4.0.50 port 39950
+2026-12-19 18:04:30.723 sshd[20848]: session closed for user jonas
+2026-12-19 18:04:31.416 sshd[20866]: Accepted publickey for maria from 10.4.2.122 port 55475
+2026-12-19 18:04:31.466 sshd[20866]: session opened for user maria
+2026-12-19 18:05:11.353 sshd[21866]: Failed password for root from 203.0.113.197 port 34487
+2026-12-19 18:05:53.543 sshd[20865]: Disconnected from 10.4.3.163 port 55227
+2026-12-19 18:05:53.583 sshd[20865]: session closed for user deploy
+2026-12-19 18:06:22.716 sshd[20874]: Accepted publickey for jonas from 10.4.1.74 port 47535
+2026-12-19 18:06:22.766 sshd[20874]: session opened for user jonas
+2026-12-19 18:08:01.491 sshd[20866]: Disconnected from 10.4.2.122 port 55475
+2026-12-19 18:08:01.531 sshd[20866]: session closed for user maria
+2026-12-19 18:09:24.085 sshd[20874]: Disconnected from 10.4.1.74 port 47535
+2026-12-19 18:09:24.125 sshd[20874]: session closed for user jonas
+2026-12-19 18:14:28.226 sshd[20879]: Accepted publickey for jonas from 10.4.2.7 port 33143
+2026-12-19 18:14:28.276 sshd[20879]: session opened for user jonas
+2026-12-19 18:16:03.024 sshd[20881]: Accepted publickey for maria from 10.4.3.189 port 39352
+2026-12-19 18:16:03.074 sshd[20881]: session opened for user maria
+2026-12-19 18:16:11.887 sshd[21881]: Failed password for root from 203.0.113.26 port 39941
+2026-12-19 18:16:16.027 sshd[20879]: Disconnected from 10.4.2.7 port 33143
+2026-12-19 18:16:16.067 sshd[20879]: session closed for user jonas
+2026-12-19 18:16:18.128 sshd[21881]: Failed password for root from 203.0.113.133 port 43548
+2026-12-19 18:16:19.227 sshd[21881]: Failed password for root from 203.0.113.228 port 44909
+2026-12-19 18:17:58.197 sshd[20881]: Disconnected from 10.4.3.189 port 39352
+2026-12-19 18:17:58.237 sshd[20881]: session closed for user maria
+2026-12-19 18:21:09.550 sshd[20882]: Accepted publickey for backup from 10.4.2.67 port 51572
+2026-12-19 18:21:09.600 sshd[20882]: session opened for user backup
+2026-12-19 18:21:52.139 sshd[20888]: Accepted publickey for maria from 10.4.3.69 port 59431
+2026-12-19 18:21:52.189 sshd[20888]: session opened for user maria
+2026-12-19 18:22:04.184 sshd[20888]: Disconnected from 10.4.3.69 port 59431
+2026-12-19 18:22:04.224 sshd[20888]: session closed for user maria
+2026-12-19 18:22:09.054 sshd[21888]: Failed password for root from 203.0.113.133 port 59480
+2026-12-19 18:22:20.115 sshd[20882]: Disconnected from 10.4.2.67 port 51572
+2026-12-19 18:22:20.155 sshd[20882]: session closed for user backup
+2026-12-19 18:27:30.598 sshd[20894]: Accepted publickey for maria from 10.4.1.95 port 33823
+2026-12-19 18:27:30.648 sshd[20894]: session opened for user maria
+2026-12-19 18:27:41.380 sshd[21894]: Failed password for root from 203.0.113.66 port 32841
+2026-12-19 18:27:48.899 sshd[21894]: Failed password for root from 203.0.113.136 port 46951
+2026-12-19 18:28:05.298 sshd[21894]: Failed password for root from 203.0.113.116 port 46345
+2026-12-19 18:29:16.571 sshd[20894]: Disconnected from 10.4.1.95 port 33823
+2026-12-19 18:29:16.611 sshd[20894]: session closed for user maria
+2026-12-19 18:30:14.256 sshd[20899]: Accepted publickey for deploy from 10.4.2.109 port 60080
+2026-12-19 18:30:14.306 sshd[20899]: session opened for user deploy
+2026-12-19 18:30:28.911 sshd[21899]: Failed password for root from 203.0.113.68 port 49933
+2026-12-19 18:30:44.186 sshd[21899]: Failed password for root from 203.0.113.235 port 34394
+2026-12-19 18:32:22.996 sshd[20900]: Accepted publickey for maria from 10.4.1.229 port 38090
+2026-12-19 18:32:23.046 sshd[20900]: session opened for user maria
+2026-12-19 18:32:37.288 sshd[21900]: Failed password for root from 203.0.113.139 port 52306
+2026-12-19 18:32:46.492 sshd[20904]: Accepted publickey for maria from 10.4.3.134 port 45603
+2026-12-19 18:32:46.542 sshd[20904]: session opened for user maria
+2026-12-19 18:32:48.963 sshd[21904]: Failed password for root from 203.0.113.72 port 41444
+2026-12-19 18:32:52.896 sshd[21900]: Failed password for root from 203.0.113.172 port 31894
+2026-12-19 18:33:00.270 sshd[20906]: Accepted publickey for maria from 10.4.1.246 port 56043
+2026-12-19 18:33:00.320 sshd[20906]: session opened for user maria
+2026-12-19 18:33:04.806 sshd[20904]: Disconnected from 10.4.3.134 port 45603
+2026-12-19 18:33:04.846 sshd[20904]: session closed for user maria
+2026-12-19 18:33:04.977 sshd[20899]: Disconnected from 10.4.2.109 port 60080
+2026-12-19 18:33:05.017 sshd[20899]: session closed for user deploy
+2026-12-19 18:33:13.048 sshd[21900]: Failed password for root from 203.0.113.91 port 58209
+2026-12-19 18:33:26.126 sshd[20900]: Disconnected from 10.4.1.229 port 38090
+2026-12-19 18:33:26.166 sshd[20900]: session closed for user maria
+2026-12-19 18:35:37.753 sshd[20906]: Disconnected from 10.4.1.246 port 56043
+2026-12-19 18:35:37.793 sshd[20906]: session closed for user maria
+2026-12-19 18:36:37.333 sshd[20912]: Accepted publickey for maria from 10.4.2.57 port 49092
+2026-12-19 18:36:37.383 sshd[20912]: session opened for user maria
+2026-12-19 18:36:57.610 sshd[21912]: Failed password for root from 203.0.113.103 port 36789
+2026-12-19 18:37:34.786 sshd[21912]: Failed password for root from 203.0.113.90 port 30654
+2026-12-19 18:39:01.052 sshd[20912]: Disconnected from 10.4.2.57 port 49092
+2026-12-19 18:39:01.092 sshd[20912]: session closed for user maria
+2026-12-19 18:42:50.363 sshd[20921]: Accepted publickey for jonas from 10.4.1.52 port 47884
+2026-12-19 18:42:50.413 sshd[20921]: session opened for user jonas
+2026-12-19 18:44:58.896 sshd[20923]: Accepted publickey for jonas from 10.4.1.155 port 55053
+2026-12-19 18:44:58.946 sshd[20923]: session opened for user jonas
+2026-12-19 18:45:10.774 sshd[20930]: Accepted publickey for backup from 10.4.2.177 port 32561
+2026-12-19 18:45:10.824 sshd[20930]: session opened for user backup
+2026-12-19 18:45:13.375 sshd[21930]: Failed password for root from 203.0.113.240 port 50491
+2026-12-19 18:45:33.841 sshd[21930]: Failed password for root from 203.0.113.207 port 45167
+2026-12-19 18:45:39.069 sshd[21930]: Failed password for root from 203.0.113.209 port 41229
+2026-12-19 18:45:46.531 sshd[20930]: Disconnected from 10.4.2.177 port 32561
+2026-12-19 18:45:46.571 sshd[20930]: session closed for user backup
+2026-12-19 18:45:50.190 sshd[20932]: Accepted publickey for deploy from 10.4.1.127 port 35819
+2026-12-19 18:45:50.240 sshd[20932]: session opened for user deploy
+2026-12-19 18:46:30.828 sshd[21932]: Failed password for root from 203.0.113.110 port 36167
+2026-12-19 18:46:43.316 sshd[20923]: Disconnected from 10.4.1.155 port 55053
+2026-12-19 18:46:43.356 sshd[20923]: session closed for user jonas
+2026-12-19 18:46:55.443 sshd[20932]: Disconnected from 10.4.1.127 port 35819
+2026-12-19 18:46:55.483 sshd[20932]: session closed for user deploy
+2026-12-19 18:47:33.024 sshd[20921]: Disconnected from 10.4.1.52 port 47884
+2026-12-19 18:47:33.064 sshd[20921]: session closed for user jonas
+2026-12-19 18:52:32.907 sshd[20933]: Accepted publickey for deploy from 10.4.0.137 port 53072
+2026-12-19 18:52:32.957 sshd[20933]: session opened for user deploy
+2026-12-19 18:53:55.199 sshd[20938]: Accepted publickey for jonas from 10.4.3.242 port 49497
+2026-12-19 18:53:55.249 sshd[20938]: session opened for user jonas
+2026-12-19 18:54:53.331 sshd[20946]: Accepted publickey for backup from 10.4.0.71 port 34478
+2026-12-19 18:54:53.381 sshd[20946]: session opened for user backup
+2026-12-19 18:55:21.386 sshd[20938]: Disconnected from 10.4.3.242 port 49497
+2026-12-19 18:55:21.426 sshd[20938]: session closed for user jonas
+2026-12-19 18:55:23.971 sshd[20953]: Accepted publickey for deploy from 10.4.2.35 port 45948
+2026-12-19 18:55:24.021 sshd[20953]: session opened for user deploy
+2026-12-19 18:55:36.656 sshd[20933]: Disconnected from 10.4.0.137 port 53072
+2026-12-19 18:55:36.696 sshd[20933]: session closed for user deploy
+2026-12-19 18:56:26.723 sshd[20954]: Accepted publickey for deploy from 10.4.0.129 port 49152
+2026-12-19 18:56:26.773 sshd[20954]: session opened for user deploy
+2026-12-19 18:57:15.719 sshd[20953]: Disconnected from 10.4.2.35 port 45948
+2026-12-19 18:57:15.759 sshd[20953]: session closed for user deploy
+2026-12-19 18:57:41.435 sshd[20963]: Accepted publickey for jonas from 10.4.1.39 port 55478
+2026-12-19 18:57:41.485 sshd[20963]: session opened for user jonas
+2026-12-19 18:58:31.258 sshd[20954]: Disconnected from 10.4.0.129 port 49152
+2026-12-19 18:58:31.298 sshd[20954]: session closed for user deploy
+2026-12-19 18:58:58.470 sshd[20967]: Accepted publickey for jonas from 10.4.2.70 port 32785
+2026-12-19 18:58:58.520 sshd[20967]: session opened for user jonas
+2026-12-19 18:59:32.661 sshd[21967]: Failed password for root from 203.0.113.229 port 57882
+2026-12-19 18:59:37.472 sshd[20967]: Disconnected from 10.4.2.70 port 32785
+2026-12-19 18:59:37.512 sshd[20967]: session closed for user jonas
+2026-12-19 18:59:45.604 sshd[20963]: Disconnected from 10.4.1.39 port 55478
+2026-12-19 18:59:45.644 sshd[20963]: session closed for user jonas
+2026-12-19 18:59:51.802 sshd[20946]: Disconnected from 10.4.0.71 port 34478
+2026-12-19 18:59:51.842 sshd[20946]: session closed for user backup
+2026-12-19 19:00:17.267 sshd[20969]: Accepted publickey for maria from 10.4.1.37 port 30543
+2026-12-19 19:00:17.317 sshd[20969]: session opened for user maria
+2026-12-19 19:00:30.978 sshd[21969]: Failed password for root from 203.0.113.14 port 43702
+2026-12-19 19:00:39.270 sshd[20973]: Accepted publickey for deploy from 10.4.3.125 port 58491
+2026-12-19 19:00:39.320 sshd[20973]: session opened for user deploy
+2026-12-19 19:00:56.276 sshd[20979]: Accepted publickey for jonas from 10.4.3.44 port 31390
+2026-12-19 19:01:24.304 sshd[21973]: Failed password for root from 203.0.113.164 port 36752
+2026-12-19 19:01:59.172 sshd[20969]: Disconnected from 10.4.1.37 port 30543
+2026-12-19 19:01:59.212 sshd[20969]: session closed for user maria
+2026-12-19 19:03:45.172 sshd[20979]: Disconnected from 10.4.3.44 port 31390
+2026-12-19 19:03:45.212 sshd[20979]: session closed for user jonas
+2026-12-19 19:03:55.848 sshd[20981]: Accepted publickey for deploy from 10.4.1.114 port 33493
+2026-12-19 19:03:55.898 sshd[20981]: session opened for user deploy
+2026-12-19 19:04:28.044 sshd[20973]: Disconnected from 10.4.3.125 port 58491
+2026-12-19 19:04:28.084 sshd[20973]: session closed for user deploy
+2026-12-19 19:04:34.734 sshd[21981]: Failed password for root from 203.0.113.201 port 60928
+2026-12-19 19:05:15.661 sshd[20982]: Accepted publickey for maria from 10.4.0.169 port 38812
+2026-12-19 19:05:15.711 sshd[20982]: session opened for user maria
+2026-12-19 19:05:41.212 sshd[21982]: Failed password for root from 203.0.113.109 port 32193
+2026-12-19 19:05:50.016 sshd[21982]: Failed password for root from 203.0.113.35 port 40802
+2026-12-19 19:06:17.933 sshd[20987]: Accepted publickey for backup from 10.4.3.39 port 43986
+2026-12-19 19:06:17.983 sshd[20987]: session opened for user backup
+2026-12-19 19:06:23.353 sshd[21987]: Failed password for root from 203.0.113.6 port 40595
+2026-12-19 19:06:44.867 sshd[21987]: Failed password for root from 203.0.113.153 port 33929
+2026-12-19 19:07:01.223 sshd[21987]: Failed password for root from 203.0.113.103 port 46244
+2026-12-19 19:07:08.234 sshd[20988]: Accepted publickey for maria from 10.4.0.40 port 58632
+2026-12-19 19:07:08.284 sshd[20988]: session opened for user maria
+2026-12-19 19:07:34.343 sshd[20981]: Disconnected from 10.4.1.114 port 33493
+2026-12-19 19:07:34.383 sshd[20981]: session closed for user deploy
+2026-12-19 19:07:46.363 sshd[20982]: Disconnected from 10.4.0.169 port 38812
+2026-12-19 19:07:46.403 sshd[20982]: session closed for user maria
+2026-12-19 19:08:00.445 sshd[21988]: Failed password for root from 203.0.113.174 port 40611
+2026-12-19 19:08:12.506 sshd[20987]: Disconnected from 10.4.3.39 port 43986
+2026-12-19 19:08:12.546 sshd[20987]: session closed for user backup
+2026-12-19 19:11:32.862 sshd[20996]: Accepted publickey for maria from 10.4.1.116 port 38350
+2026-12-19 19:11:32.912 sshd[20996]: session opened for user maria
+2026-12-19 19:11:50.239 sshd[20988]: Disconnected from 10.4.0.40 port 58632
+2026-12-19 19:11:50.279 sshd[20988]: session closed for user maria
+2026-12-19 19:12:02.117 sshd[21004]: Accepted publickey for backup from 10.4.0.91 port 49455
+2026-12-19 19:12:02.167 sshd[21004]: session opened for user backup
+2026-12-19 19:13:02.918 sshd[21012]: Accepted publickey for maria from 10.4.0.187 port 56507
+2026-12-19 19:13:02.968 sshd[21012]: session opened for user maria
+2026-12-19 19:13:48.805 sshd[22012]: Failed password for root from 203.0.113.35 port 33266
+2026-12-19 19:13:48.940 sshd[20996]: Disconnected from 10.4.1.116 port 38350
+2026-12-19 19:13:48.980 sshd[20996]: session closed for user maria
+2026-12-19 19:13:50.210 sshd[22012]: Failed password for root from 203.0.113.241 port 60559
+2026-12-19 19:15:13.871 sshd[21021]: Accepted publickey for deploy from 10.4.3.106 port 38178
+2026-12-19 19:15:13.921 sshd[21021]: session opened for user deploy
+2026-12-19 19:16:24.286 sshd[21012]: Disconnected from 10.4.0.187 port 56507
+2026-12-19 19:16:24.326 sshd[21012]: session closed for user maria
+2026-12-19 19:16:37.027 sshd[21004]: Disconnected from 10.4.0.91 port 49455
+2026-12-19 19:16:37.067 sshd[21004]: session closed for user backup
+2026-12-19 19:16:51.289 sshd[21027]: Accepted publickey for jonas from 10.4.2.57 port 48773
+2026-12-19 19:16:51.339 sshd[21027]: session opened for user jonas
+2026-12-19 19:17:22.924 sshd[21027]: Disconnected from 10.4.2.57 port 48773
+2026-12-19 19:17:22.964 sshd[21027]: session closed for user jonas
+2026-12-19 19:17:34.496 sshd[22027]: Failed password for root from 203.0.113.86 port 60951
+2026-12-19 19:17:34.888 sshd[22027]: Failed password for root from 203.0.113.18 port 40730
+2026-12-19 19:17:40.091 sshd[22027]: Failed password for root from 203.0.113.48 port 53856
+2026-12-19 19:19:52.829 sshd[21021]: Disconnected from 10.4.3.106 port 38178
+2026-12-19 19:19:52.869 sshd[21021]: session closed for user deploy
+2026-12-19 19:20:37.469 sshd[21030]: Accepted publickey for deploy from 10.4.0.66 port 43448
+2026-12-19 19:20:37.519 sshd[21030]: session opened for user deploy
+2026-12-19 19:21:20.222 sshd[21039]: Accepted publickey for maria from 10.4.1.223 port 40030
+2026-12-19 19:21:20.272 sshd[21039]: session opened for user maria
+2026-12-19 19:21:28.050 sshd[22030]: Failed password for root from 203.0.113.116 port 34070
+2026-12-19 19:21:36.270 sshd[22039]: Failed password for root from 203.0.113.235 port 49198
+2026-12-19 19:22:01.252 sshd[22039]: Failed password for root from 203.0.113.116 port 55634
+2026-12-19 19:22:03.768 sshd[22039]: Failed password for root from 203.0.113.77 port 38585
+2026-12-19 19:23:33.099 sshd[21047]: Accepted publickey for maria from 10.4.1.152 port 36303
+2026-12-19 19:23:33.149 sshd[21047]: session opened for user maria
+2026-12-19 19:23:50.727 sshd[21030]: Disconnected from 10.4.0.66 port 43448
+2026-12-19 19:23:50.767 sshd[21030]: session closed for user deploy
+2026-12-19 19:24:16.949 sshd[21047]: Disconnected from 10.4.1.152 port 36303
+2026-12-19 19:24:16.989 sshd[21047]: session closed for user maria
+2026-12-19 19:24:27.645 sshd[21039]: Disconnected from 10.4.1.223 port 40030
+2026-12-19 19:24:27.685 sshd[21039]: session closed for user maria
+2026-12-19 19:25:55.177 sshd[21052]: Accepted publickey for maria from 10.4.3.211 port 54892
+2026-12-19 19:25:55.227 sshd[21052]: session opened for user maria
+2026-12-19 19:26:17.083 sshd[22052]: Failed password for root from 203.0.113.14 port 43942
+2026-12-19 19:26:54.022 sshd[22052]: Failed password for root from 203.0.113.41 port 55369
+2026-12-19 19:27:59.296 sshd[21052]: Disconnected from 10.4.3.211 port 54892
+2026-12-19 19:27:59.336 sshd[21052]: session closed for user maria
+2026-12-19 19:29:07.748 sshd[21058]: Accepted publickey for backup from 10.4.1.236 port 47214
+2026-12-19 19:29:07.798 sshd[21058]: session opened for user backup
+2026-12-19 19:29:15.460 sshd[22058]: Failed password for root from 203.0.113.235 port 41782
+2026-12-19 19:30:06.606 sshd[22058]: Failed password for root from 203.0.113.213 port 34428
+2026-12-19 19:32:33.924 sshd[21058]: Disconnected from 10.4.1.236 port 47214
+2026-12-19 19:32:33.964 sshd[21058]: session closed for user backup
+2026-12-19 19:41:06.235 sshd[21064]: Accepted publickey for jonas from 10.4.1.37 port 35802
+2026-12-19 19:41:06.285 sshd[21064]: session opened for user jonas
+2026-12-19 19:41:18.940 sshd[21068]: Accepted publickey for backup from 10.4.3.85 port 49602
+2026-12-19 19:41:18.990 sshd[21068]: session opened for user backup
+2026-12-19 19:41:22.146 sshd[22064]: Failed password for root from 203.0.113.174 port 53290
+2026-12-19 19:41:51.089 sshd[22064]: Failed password for root from 203.0.113.49 port 32259
+2026-12-19 19:42:03.953 sshd[22064]: Failed password for root from 203.0.113.25 port 36934
+2026-12-19 19:42:06.175 sshd[22068]: Failed password for root from 203.0.113.175 port 55909
+2026-12-19 19:43:30.250 sshd[21069]: Accepted publickey for deploy from 10.4.0.148 port 31458
+2026-12-19 19:43:30.300 sshd[21069]: session opened for user deploy
+2026-12-19 19:44:22.195 sshd[22069]: Failed password for root from 203.0.113.22 port 56936
+2026-12-19 19:44:23.720 sshd[21069]: Disconnected from 10.4.0.148 port 31458
+2026-12-19 19:44:23.760 sshd[21069]: session closed for user deploy
+2026-12-19 19:45:19.364 sshd[21078]: Accepted publickey for jonas from 10.4.1.63 port 46016
+2026-12-19 19:45:19.414 sshd[21078]: session opened for user jonas
+2026-12-19 19:45:46.627 sshd[22078]: Failed password for root from 203.0.113.219 port 40003
+2026-12-19 19:45:51.903 sshd[21084]: Accepted publickey for deploy from 10.4.3.169 port 55551
+2026-12-19 19:45:51.953 sshd[21084]: session opened for user deploy
+2026-12-19 19:46:01.745 sshd[21064]: Disconnected from 10.4.1.37 port 35802
+2026-12-19 19:46:01.785 sshd[21064]: session closed for user jonas
+2026-12-19 19:46:03.835 sshd[22084]: Failed password for root from 203.0.113.208 port 57924
+2026-12-19 19:46:09.727 sshd[22084]: Failed password for root from 203.0.113.27 port 54459
+2026-12-19 19:46:14.732 sshd[21068]: Disconnected from 10.4.3.85 port 49602
+2026-12-19 19:46:14.772 sshd[21068]: session closed for user backup
+2026-12-19 19:46:50.619 sshd[22084]: Failed password for root from 203.0.113.166 port 53288
+2026-12-19 19:47:57.857 sshd[21086]: Accepted publickey for backup from 10.4.2.71 port 49991
+2026-12-19 19:47:57.907 sshd[21086]: session opened for user backup
+2026-12-19 19:48:07.613 sshd[21093]: Accepted publickey for jonas from 10.4.2.149 port 36117
+2026-12-19 19:48:07.663 sshd[21093]: session opened for user jonas
+2026-12-19 19:48:22.478 sshd[22093]: Failed password for root from 203.0.113.44 port 58363
+2026-12-19 19:49:06.604 sshd[21078]: Disconnected from 10.4.1.63 port 46016
+2026-12-19 19:49:06.644 sshd[21078]: session closed for user jonas
+2026-12-19 19:49:11.915 sshd[21086]: Disconnected from 10.4.2.71 port 49991
+2026-12-19 19:49:11.955 sshd[21086]: session closed for user backup
+2026-12-19 19:49:47.701 sshd[21084]: Disconnected from 10.4.3.169 port 55551
+2026-12-19 19:49:47.741 sshd[21084]: session closed for user deploy
+2026-12-19 19:49:52.826 sshd[21093]: Disconnected from 10.4.2.149 port 36117
+2026-12-19 19:49:52.866 sshd[21093]: session closed for user jonas
+2026-12-19 19:49:56.816 sshd[21095]: Accepted publickey for backup from 10.4.1.149 port 58644
+2026-12-19 19:49:56.866 sshd[21095]: session opened for user backup
+2026-12-19 19:50:27.260 sshd[21102]: Accepted publickey for jonas from 10.4.1.143 port 53822
+2026-12-19 19:50:27.310 sshd[21102]: session opened for user jonas
+2026-12-19 19:50:32.428 sshd[22102]: Failed password for root from 203.0.113.168 port 40419
+2026-12-19 19:50:37.184 sshd[22102]: Failed password for root from 203.0.113.97 port 57225
+2026-12-19 19:52:44.892 sshd[21095]: Disconnected from 10.4.1.149 port 58644
+2026-12-19 19:52:44.932 sshd[21095]: session closed for user backup
+2026-12-19 19:53:46.586 sshd[21105]: Accepted publickey for deploy from 10.4.0.202 port 36017
+2026-12-19 19:53:46.636 sshd[21105]: session opened for user deploy
+2026-12-19 19:54:55.998 sshd[21102]: Disconnected from 10.4.1.143 port 53822
+2026-12-19 19:54:56.038 sshd[21102]: session closed for user jonas
+2026-12-19 19:55:04.270 sshd[21114]: Accepted publickey for maria from 10.4.3.168 port 35088
+2026-12-19 19:55:04.320 sshd[21114]: session opened for user maria
+2026-12-19 19:55:14.810 sshd[22114]: Failed password for root from 203.0.113.116 port 35397
+2026-12-19 19:55:21.375 sshd[21105]: Disconnected from 10.4.0.202 port 36017
+2026-12-19 19:55:21.415 sshd[21105]: session closed for user deploy
+2026-12-19 19:56:09.102 sshd[21117]: Accepted publickey for maria from 10.4.1.79 port 42619
+2026-12-19 19:56:09.152 sshd[21117]: session opened for user maria
+2026-12-19 19:56:23.510 sshd[22117]: Failed password for root from 203.0.113.96 port 56219
+2026-12-19 19:56:45.467 sshd[22117]: Failed password for root from 203.0.113.118 port 58321
+2026-12-19 19:56:56.421 sshd[22117]: Failed password for root from 203.0.113.137 port 40806
+2026-12-19 19:58:23.676 sshd[21114]: Disconnected from 10.4.3.168 port 35088
+2026-12-19 19:58:23.716 sshd[21114]: session closed for user maria
+2026-12-19 19:58:40.204 sshd[21119]: Accepted publickey for deploy from 10.4.0.147 port 38368
+2026-12-19 19:58:40.254 sshd[21119]: session opened for user deploy
+2026-12-19 19:58:56.770 sshd[21117]: Disconnected from 10.4.1.79 port 42619
+2026-12-19 19:58:56.810 sshd[21117]: session closed for user maria
+2026-12-19 19:58:59.526 sshd[22119]: Failed password for root from 203.0.113.106 port 30619
+2026-12-19 19:59:30.030 sshd[21119]: Disconnected from 10.4.0.147 port 38368
+2026-12-19 19:59:30.070 sshd[21119]: session closed for user deploy
+2026-12-19 20:00:05.196 sshd[21126]: Accepted publickey for deploy from 10.4.1.182 port 60706
+2026-12-19 20:00:05.246 sshd[21126]: session opened for user deploy
+2026-12-19 20:00:24.235 sshd[22126]: Failed password for root from 203.0.113.39 port 54519
+2026-12-19 20:02:42.907 sshd[21129]: Accepted publickey for deploy from 10.4.2.90 port 41249
+2026-12-19 20:02:42.957 sshd[21129]: session opened for user deploy
+2026-12-19 20:03:03.290 sshd[22129]: Failed password for root from 203.0.113.84 port 53232
+2026-12-19 20:03:10.545 sshd[22129]: Failed password for root from 203.0.113.209 port 31432
+2026-12-19 20:04:02.107 sshd[21138]: Accepted publickey for backup from 10.4.0.92 port 53305
+2026-12-19 20:04:02.157 sshd[21138]: session opened for user backup
+2026-12-19 20:04:05.051 sshd[21126]: Disconnected from 10.4.1.182 port 60706
+2026-12-19 20:04:05.091 sshd[21126]: session closed for user deploy
+2026-12-19 20:04:47.712 sshd[22138]: Failed password for root from 203.0.113.144 port 49357
+2026-12-19 20:04:51.630 sshd[21143]: Accepted publickey for backup from 10.4.1.228 port 32304
+2026-12-19 20:04:51.680 sshd[21143]: session opened for user backup
+2026-12-19 20:06:06.196 sshd[21138]: Disconnected from 10.4.0.92 port 53305
+2026-12-19 20:06:06.236 sshd[21138]: session closed for user backup
+2026-12-19 20:06:49.294 sshd[21152]: Accepted publickey for jonas from 10.4.0.12 port 56541
+2026-12-19 20:06:49.344 sshd[21152]: session opened for user jonas
+2026-12-19 20:07:00.129 sshd[22152]: Failed password for root from 203.0.113.235 port 48261
+2026-12-19 20:07:04.245 sshd[22152]: Failed password for root from 203.0.113.176 port 34546
+2026-12-19 20:07:20.477 sshd[21129]: Disconnected from 10.4.2.90 port 41249
+2026-12-19 20:07:20.517 sshd[21129]: session closed for user deploy
+2026-12-19 20:07:21.602 sshd[22152]: Failed password for root from 203.0.113.36 port 60141
+2026-12-19 20:08:02.011 sshd[21143]: Disconnected from 10.4.1.228 port 32304
+2026-12-19 20:08:02.051 sshd[21143]: session closed for user backup
+2026-12-19 20:08:17.752 sshd[21152]: Disconnected from 10.4.0.12 port 56541
+2026-12-19 20:08:17.792 sshd[21152]: session closed for user jonas
+2026-12-19 20:12:27.250 sshd[21153]: Accepted publickey for jonas from 10.4.0.240 port 37804
+2026-12-19 20:12:27.300 sshd[21153]: session opened for user jonas
+2026-12-19 20:13:38.737 sshd[21153]: Disconnected from 10.4.0.240 port 37804
+2026-12-19 20:13:38.777 sshd[21153]: session closed for user jonas
+2026-12-19 20:15:01.552 sshd[21156]: Accepted publickey for maria from 10.4.3.138 port 58839
+2026-12-19 20:15:01.602 sshd[21156]: session opened for user maria
+2026-12-19 20:15:36.122 sshd[22156]: Failed password for root from 203.0.113.249 port 45693
+2026-12-19 20:15:50.086 sshd[22156]: Failed password for root from 203.0.113.3 port 57413
+2026-12-19 20:15:52.648 sshd[21156]: Disconnected from 10.4.3.138 port 58839
+2026-12-19 20:15:52.688 sshd[21156]: session closed for user maria
+2026-12-19 20:15:53.034 sshd[22156]: Failed password for root from 203.0.113.196 port 54492
+2026-12-19 20:17:49.420 sshd[21164]: Accepted publickey for backup from 10.4.2.145 port 53980
+2026-12-19 20:17:49.470 sshd[21164]: session opened for user backup
+2026-12-19 20:18:39.176 sshd[21173]: Accepted publickey for maria from 10.4.3.35 port 48439
+2026-12-19 20:18:39.226 sshd[21173]: session opened for user maria
+2026-12-19 20:20:21.918 sshd[21173]: Disconnected from 10.4.3.35 port 48439
+2026-12-19 20:20:21.958 sshd[21173]: session closed for user maria
+2026-12-19 20:20:56.045 sshd[21181]: Accepted publickey for jonas from 10.4.1.4 port 41064
+2026-12-19 20:20:56.095 sshd[21181]: session opened for user jonas
+2026-12-19 20:21:18.419 sshd[22181]: Failed password for root from 203.0.113.9 port 51254
+2026-12-19 20:21:25.649 sshd[22181]: Failed password for root from 203.0.113.236 port 34035
+2026-12-19 20:22:05.677 sshd[21186]: Accepted publickey for deploy from 10.4.3.84 port 37625
+2026-12-19 20:22:05.727 sshd[21186]: session opened for user deploy
+2026-12-19 20:22:27.062 sshd[21164]: Disconnected from 10.4.2.145 port 53980
+2026-12-19 20:22:27.102 sshd[21164]: session closed for user backup
+2026-12-19 20:23:10.389 sshd[21195]: Accepted publickey for jonas from 10.4.2.137 port 49751
+2026-12-19 20:23:10.439 sshd[21195]: session opened for user jonas
+2026-12-19 20:24:31.648 sshd[21181]: Disconnected from 10.4.1.4 port 41064
+2026-12-19 20:24:31.688 sshd[21181]: session closed for user jonas
+2026-12-19 20:24:57.695 sshd[21195]: Disconnected from 10.4.2.137 port 49751
+2026-12-19 20:24:57.735 sshd[21195]: session closed for user jonas
+2026-12-19 20:25:23.872 sshd[21186]: Disconnected from 10.4.3.84 port 37625
+2026-12-19 20:25:23.912 sshd[21186]: session closed for user deploy
+2026-12-19 20:26:22.736 sshd[21201]: Accepted publickey for deploy from 10.4.3.33 port 46701
+2026-12-19 20:26:22.786 sshd[21201]: session opened for user deploy
+2026-12-19 20:26:35.251 sshd[22201]: Failed password for root from 203.0.113.63 port 37262
+2026-12-19 20:26:37.153 sshd[22201]: Failed password for root from 203.0.113.89 port 30766
+2026-12-19 20:26:48.088 sshd[22201]: Failed password for root from 203.0.113.172 port 57343
+2026-12-19 20:27:19.168 sshd[21208]: Accepted publickey for backup from 10.4.0.5 port 47306
+2026-12-19 20:27:19.218 sshd[21208]: session opened for user backup
+2026-12-19 20:27:42.545 sshd[22208]: Failed password for root from 203.0.113.188 port 39825
+2026-12-19 20:27:57.032 sshd[22208]: Failed password for root from 203.0.113.45 port 45437
+2026-12-19 20:28:04.794 sshd[22208]: Failed password for root from 203.0.113.148 port 52583
+2026-12-19 20:28:25.797 sshd[21216]: Accepted publickey for backup from 10.4.3.12 port 33195
+2026-12-19 20:28:25.847 sshd[21216]: session opened for user backup
+2026-12-19 20:28:36.964 sshd[22216]: Failed password for root from 203.0.113.222 port 46610
+2026-12-19 20:28:52.841 sshd[21208]: Disconnected from 10.4.0.5 port 47306
+2026-12-19 20:28:52.881 sshd[21208]: session closed for user backup
+2026-12-19 20:29:57.856 sshd[21201]: Disconnected from 10.4.3.33 port 46701
+2026-12-19 20:29:57.896 sshd[21201]: session closed for user deploy
+2026-12-19 20:32:18.119 sshd[21222]: Accepted publickey for jonas from 10.4.1.61 port 38884
+2026-12-19 20:32:18.169 sshd[21222]: session opened for user jonas
+2026-12-19 20:32:24.794 sshd[22222]: Failed password for root from 203.0.113.3 port 49070
+2026-12-19 20:32:39.316 sshd[22222]: Failed password for root from 203.0.113.91 port 42693
+2026-12-19 20:32:53.979 sshd[22222]: Failed password for root from 203.0.113.30 port 60993
+2026-12-19 20:33:10.247 sshd[21216]: Disconnected from 10.4.3.12 port 33195
+2026-12-19 20:33:10.287 sshd[21216]: session closed for user backup
+2026-12-19 20:35:42.381 sshd[21228]: Accepted publickey for backup from 10.4.2.234 port 53513
+2026-12-19 20:35:42.431 sshd[21228]: session opened for user backup
+2026-12-19 20:36:00.717 sshd[21222]: Disconnected from 10.4.1.61 port 38884
+2026-12-19 20:36:00.757 sshd[21222]: session closed for user jonas
+2026-12-19 20:36:03.654 sshd[21234]: Accepted publickey for deploy from 10.4.0.120 port 47790
+2026-12-19 20:36:03.704 sshd[21234]: session opened for user deploy
+2026-12-19 20:36:06.501 sshd[21243]: Accepted publickey for backup from 10.4.2.20 port 48925
+2026-12-19 20:36:06.551 sshd[21243]: session opened for user backup
+2026-12-19 20:36:09.887 sshd[22234]: Failed password for root from 203.0.113.97 port 37067
+2026-12-19 20:36:55.760 sshd[22243]: Failed password for root from 203.0.113.6 port 41347
+2026-12-19 20:36:59.123 sshd[22243]: Failed password for root from 203.0.113.67 port 59831
+2026-12-19 20:37:01.071 sshd[22234]: Failed password for root from 203.0.113.66 port 47529
+2026-12-19 20:37:03.579 sshd[22234]: Failed password for root from 203.0.113.138 port 38453
+2026-12-19 20:37:05.737 sshd[21244]: Accepted publickey for backup from 10.4.2.6 port 42032
+2026-12-19 20:37:05.787 sshd[21244]: session opened for user backup
+2026-12-19 20:38:34.011 sshd[21250]: Accepted publickey for jonas from 10.4.0.154 port 60150
+2026-12-19 20:38:34.061 sshd[21250]: session opened for user jonas
+2026-12-19 20:38:54.914 sshd[22250]: Failed password for root from 203.0.113.38 port 32555
+2026-12-19 20:39:00.104 sshd[21250]: Disconnected from 10.4.0.154 port 60150
+2026-12-19 20:39:00.144 sshd[21250]: session closed for user jonas
+2026-12-19 20:39:48.088 sshd[21228]: Disconnected from 10.4.2.234 port 53513
+2026-12-19 20:39:48.128 sshd[21228]: session closed for user backup
+2026-12-19 20:40:02.368 sshd[21244]: Disconnected from 10.4.2.6 port 42032
+2026-12-19 20:40:02.408 sshd[21244]: session closed for user backup
+2026-12-19 20:40:46.978 sshd[21243]: Disconnected from 10.4.2.20 port 48925
+2026-12-19 20:40:47.018 sshd[21243]: session closed for user backup
+2026-12-19 20:40:58.889 sshd[21234]: Disconnected from 10.4.0.120 port 47790
+2026-12-19 20:40:58.929 sshd[21234]: session closed for user deploy
+2026-12-19 20:41:03.095 sshd[21253]: Accepted publickey for jonas from 10.4.3.205 port 37736
+2026-12-19 20:41:03.145 sshd[21253]: session opened for user jonas
+2026-12-19 20:41:23.503 sshd[22253]: Failed password for root from 203.0.113.211 port 53928
+2026-12-19 20:41:31.552 sshd[22253]: Failed password for root from 203.0.113.201 port 57620
+2026-12-19 20:41:34.866 sshd[21262]: Accepted publickey for maria from 10.4.0.221 port 30806
+2026-12-19 20:41:34.916 sshd[21262]: session opened for user maria
+2026-12-19 20:41:38.312 sshd[22262]: Failed password for root from 203.0.113.206 port 60212
+2026-12-19 20:41:51.634 sshd[22253]: Failed password for root from 203.0.113.241 port 46991
+2026-12-19 20:41:59.363 sshd[22262]: Failed password for root from 203.0.113.218 port 49378
+2026-12-19 20:42:13.458 sshd[21271]: Accepted publickey for maria from 10.4.0.176 port 33027
+2026-12-19 20:42:13.508 sshd[21271]: session opened for user maria
+2026-12-19 20:42:24.482 sshd[22262]: Failed password for root from 203.0.113.89 port 36064
+2026-12-19 20:42:40.031 sshd[22271]: Failed password for root from 203.0.113.153 port 58233
+2026-12-19 20:42:57.356 sshd[21271]: Disconnected from 10.4.0.176 port 33027
+2026-12-19 20:42:57.396 sshd[21271]: session closed for user maria
+2026-12-19 20:44:18.299 sshd[21262]: Disconnected from 10.4.0.221 port 30806
+2026-12-19 20:44:18.339 sshd[21262]: session closed for user maria
+2026-12-19 20:44:18.576 sshd[21277]: Accepted publickey for maria from 10.4.0.195 port 30894
+2026-12-19 20:44:18.626 sshd[21277]: session opened for user maria
+2026-12-19 20:45:20.699 sshd[21285]: Accepted publickey for maria from 10.4.1.152 port 33469
+2026-12-19 20:45:20.749 sshd[21285]: session opened for user maria
+2026-12-19 20:45:41.381 sshd[21253]: Disconnected from 10.4.3.205 port 37736
+2026-12-19 20:45:41.421 sshd[21253]: session closed for user jonas
+2026-12-19 20:45:57.972 sshd[21277]: Disconnected from 10.4.0.195 port 30894
+2026-12-19 20:45:58.012 sshd[21277]: session closed for user maria
+2026-12-19 20:46:27.457 sshd[21285]: Disconnected from 10.4.1.152 port 33469
+2026-12-19 20:46:27.497 sshd[21285]: session closed for user maria
+2026-12-19 20:47:12.909 sshd[21287]: Accepted publickey for maria from 10.4.0.60 port 37305
+2026-12-19 20:47:12.959 sshd[21287]: session opened for user maria
+2026-12-19 20:47:56.034 sshd[21294]: Accepted publickey for backup from 10.4.3.241 port 35319
+2026-12-19 20:47:56.084 sshd[21294]: session opened for user backup
+2026-12-19 20:48:39.110 sshd[21296]: Accepted publickey for jonas from 10.4.1.139 port 33327
+2026-12-19 20:48:39.160 sshd[21296]: session opened for user jonas
+2026-12-19 20:48:45.418 sshd[22296]: Failed password for root from 203.0.113.193 port 37878
+2026-12-19 20:48:54.215 sshd[21299]: Accepted publickey for jonas from 10.4.3.122 port 42368
+2026-12-19 20:48:54.265 sshd[21299]: session opened for user jonas
+2026-12-19 20:49:11.485 sshd[22299]: Failed password for root from 203.0.113.26 port 59375
+2026-12-19 20:49:19.300 sshd[22296]: Failed password for root from 203.0.113.96 port 57946
+2026-12-19 20:49:23.981 sshd[22299]: Failed password for root from 203.0.113.240 port 45192
+2026-12-19 20:49:27.471 sshd[21287]: Disconnected from 10.4.0.60 port 37305
+2026-12-19 20:49:27.511 sshd[21287]: session closed for user maria
+2026-12-19 20:50:19.976 sshd[21294]: Disconnected from 10.4.3.241 port 35319
+2026-12-19 20:50:20.016 sshd[21294]: session closed for user backup
+2026-12-19 20:50:34.995 sshd[21303]: Accepted publickey for maria from 10.4.2.97 port 37298
+2026-12-19 20:50:35.045 sshd[21303]: session opened for user maria
+2026-12-19 20:50:51.978 sshd[21305]: Accepted publickey for maria from 10.4.2.215 port 40849
+2026-12-19 20:50:52.028 sshd[21305]: session opened for user maria
+2026-12-19 20:50:57.723 sshd[21296]: Disconnected from 10.4.1.139 port 33327
+2026-12-19 20:50:57.763 sshd[21296]: session closed for user jonas
+2026-12-19 20:51:05.209 sshd[22303]: Failed password for root from 203.0.113.128 port 44306
+2026-12-19 20:51:07.329 sshd[22303]: Failed password for root from 203.0.113.203 port 58396
+2026-12-19 20:51:17.945 sshd[21305]: Disconnected from 10.4.2.215 port 40849
+2026-12-19 20:51:17.985 sshd[21305]: session closed for user maria
+2026-12-19 20:51:53.094 sshd[21303]: Disconnected from 10.4.2.97 port 37298
+2026-12-19 20:51:53.134 sshd[21303]: session closed for user maria
+2026-12-19 20:51:58.983 sshd[21299]: Disconnected from 10.4.3.122 port 42368
+2026-12-19 20:51:59.023 sshd[21299]: session closed for user jonas
+2026-12-19 20:52:03.169 sshd[21307]: Accepted publickey for jonas from 10.4.3.2 port 43211
+2026-12-19 20:52:03.219 sshd[21307]: session opened for user jonas
+2026-12-19 20:52:29.068 sshd[22307]: Failed password for root from 203.0.113.8 port 47235
+2026-12-19 20:52:46.460 sshd[21311]: Accepted publickey for maria from 10.4.2.168 port 50314
+2026-12-19 20:52:46.510 sshd[21311]: session opened for user maria
+2026-12-19 20:52:48.510 sshd[22307]: Failed password for root from 203.0.113.90 port 43553
+2026-12-19 20:52:58.572 sshd[22311]: Failed password for root from 203.0.113.233 port 30131
+2026-12-19 20:52:59.544 sshd[22307]: Failed password for root from 203.0.113.34 port 36628
+2026-12-19 20:54:59.166 sshd[21307]: Disconnected from 10.4.3.2 port 43211
+2026-12-19 20:54:59.206 sshd[21307]: session closed for user jonas
+2026-12-19 20:55:31.314 sshd[21311]: Disconnected from 10.4.2.168 port 50314
+2026-12-19 20:55:31.354 sshd[21311]: session closed for user maria
+2026-12-19 20:57:58.643 sshd[21316]: Accepted publickey for backup from 10.4.0.11 port 51824
+2026-12-19 20:57:58.693 sshd[21316]: session opened for user backup
+2026-12-19 20:58:01.376 sshd[21322]: Accepted publickey for jonas from 10.4.3.193 port 44365
+2026-12-19 20:58:01.426 sshd[21322]: session opened for user jonas
+2026-12-19 20:58:07.697 sshd[21316]: Disconnected from 10.4.0.11 port 51824
+2026-12-19 20:58:07.737 sshd[21316]: session closed for user backup
+2026-12-19 21:02:36.399 sshd[21325]: Accepted publickey for jonas from 10.4.1.152 port 31155
+2026-12-19 21:02:36.449 sshd[21325]: session opened for user jonas
+2026-12-19 21:02:38.597 sshd[21327]: Accepted publickey for backup from 10.4.2.6 port 32215
+2026-12-19 21:02:38.647 sshd[21327]: session opened for user backup
+2026-12-19 21:02:55.162 sshd[22325]: Failed password for root from 203.0.113.70 port 55105
+2026-12-19 21:02:58.578 sshd[21322]: Disconnected from 10.4.3.193 port 44365
+2026-12-19 21:02:58.618 sshd[21322]: session closed for user jonas
+2026-12-19 21:03:31.650 sshd[22325]: Failed password for root from 203.0.113.138 port 45343
+2026-12-19 21:04:00.315 sshd[21329]: Accepted publickey for deploy from 10.4.3.209 port 57436
+2026-12-19 21:04:00.365 sshd[21329]: session opened for user deploy
+2026-12-19 21:04:34.766 sshd[21338]: Accepted publickey for jonas from 10.4.0.226 port 57602
+2026-12-19 21:04:34.816 sshd[21338]: session opened for user jonas
+2026-12-19 21:04:48.063 sshd[22338]: Failed password for root from 203.0.113.177 port 40647
+2026-12-19 21:05:11.223 sshd[22338]: Failed password for root from 203.0.113.178 port 47007
+2026-12-19 21:05:32.128 sshd[22338]: Failed password for root from 203.0.113.103 port 58081
+2026-12-19 21:05:33.743 sshd[21342]: Accepted publickey for maria from 10.4.0.23 port 35773
+2026-12-19 21:05:33.793 sshd[21342]: session opened for user maria
+2026-12-19 21:05:40.585 sshd[21350]: Accepted publickey for jonas from 10.4.1.130 port 57038
+2026-12-19 21:05:40.635 sshd[21350]: session opened for user jonas
+2026-12-19 21:06:11.792 sshd[22350]: Failed password for root from 203.0.113.198 port 36635
+2026-12-19 21:06:25.720 sshd[21354]: Accepted publickey for jonas from 10.4.1.192 port 44760
+2026-12-19 21:06:25.770 sshd[21354]: session opened for user jonas
+2026-12-19 21:06:33.612 sshd[22342]: Failed password for root from 203.0.113.102 port 58186
+2026-12-19 21:06:44.345 sshd[21350]: Disconnected from 10.4.1.130 port 57038
+2026-12-19 21:06:44.385 sshd[21350]: session closed for user jonas
+2026-12-19 21:06:45.491 sshd[21342]: Disconnected from 10.4.0.23 port 35773
+2026-12-19 21:06:45.531 sshd[21342]: session closed for user maria
+2026-12-19 21:06:46.509 sshd[21325]: Disconnected from 10.4.1.152 port 31155
+2026-12-19 21:06:46.549 sshd[21325]: session closed for user jonas
+2026-12-19 21:07:09.952 sshd[22354]: Failed password for root from 203.0.113.148 port 37524
+2026-12-19 21:07:09.963 sshd[21327]: Disconnected from 10.4.2.6 port 32215
+2026-12-19 21:07:10.003 sshd[21327]: session closed for user backup
+2026-12-19 21:07:23.411 sshd[21356]: Accepted publickey for jonas from 10.4.0.25 port 33181
+2026-12-19 21:07:23.461 sshd[21356]: session opened for user jonas
+2026-12-19 21:07:58.879 sshd[21329]: Disconnected from 10.4.3.209 port 57436
+2026-12-19 21:07:58.919 sshd[21329]: session closed for user deploy
+2026-12-19 21:08:01.955 sshd[21354]: Disconnected from 10.4.1.192 port 44760
+2026-12-19 21:08:01.995 sshd[21354]: session closed for user jonas
+2026-12-19 21:08:36.685 sshd[21359]: Accepted publickey for deploy from 10.4.0.54 port 31204
+2026-12-19 21:08:36.735 sshd[21359]: session opened for user deploy
+2026-12-19 21:08:44.383 sshd[21338]: Disconnected from 10.4.0.226 port 57602
+2026-12-19 21:08:44.423 sshd[21338]: session closed for user jonas
+2026-12-19 21:08:57.411 sshd[22359]: Failed password for root from 203.0.113.166 port 58338
+2026-12-19 21:09:00.253 sshd[21356]: Disconnected from 10.4.0.25 port 33181
+2026-12-19 21:09:00.293 sshd[21356]: session closed for user jonas
+2026-12-19 21:09:01.935 sshd[22359]: Failed password for root from 203.0.113.63 port 38813
+2026-12-19 21:09:08.441 sshd[22359]: Failed password for root from 203.0.113.160 port 48501
+2026-12-19 21:09:22.305 sshd[21368]: Accepted publickey for jonas from 10.4.1.116 port 38656
+2026-12-19 21:09:22.355 sshd[21368]: session opened for user jonas
+2026-12-19 21:09:35.382 sshd[22368]: Failed password for root from 203.0.113.60 port 45787
+2026-12-19 21:10:01.787 sshd[21371]: Accepted publickey for backup from 10.4.0.189 port 47766
+2026-12-19 21:10:01.837 sshd[21371]: session opened for user backup
+2026-12-19 21:10:28.474 sshd[21371]: Disconnected from 10.4.0.189 port 47766
+2026-12-19 21:10:28.514 sshd[21371]: session closed for user backup
+2026-12-19 21:11:44.890 sshd[21368]: Disconnected from 10.4.1.116 port 38656
+2026-12-19 21:11:44.930 sshd[21368]: session closed for user jonas
+2026-12-19 21:12:27.675 sshd[21374]: Accepted publickey for maria from 10.4.0.43 port 46192
+2026-12-19 21:12:27.725 sshd[21374]: session opened for user maria
+2026-12-19 21:12:34.480 sshd[21374]: Disconnected from 10.4.0.43 port 46192
+2026-12-19 21:12:34.520 sshd[21374]: session closed for user maria
+2026-12-19 21:12:45.307 sshd[21359]: Disconnected from 10.4.0.54 port 31204
+2026-12-19 21:12:45.347 sshd[21359]: session closed for user deploy
+2026-12-19 21:12:49.613 sshd[22374]: Failed password for root from 203.0.113.211 port 36724
+2026-12-19 21:13:40.388 sshd[21377]: Accepted publickey for backup from 10.4.1.221 port 40624
+2026-12-19 21:13:40.438 sshd[21377]: session opened for user backup
+2026-12-19 21:13:59.993 sshd[22377]: Failed password for root from 203.0.113.39 port 30627
+2026-12-19 21:14:57.792 sshd[21381]: Accepted publickey for backup from 10.4.3.171 port 30092
+2026-12-19 21:14:57.842 sshd[21381]: session opened for user backup
+2026-12-19 21:15:12.127 sshd[21384]: Accepted publickey for jonas from 10.4.0.3 port 40464
+2026-12-19 21:15:12.177 sshd[21384]: session opened for user jonas
+2026-12-19 21:15:25.225 sshd[22381]: Failed password for root from 203.0.113.54 port 57284
+2026-12-19 21:15:26.464 sshd[21381]: Disconnected from 10.4.3.171 port 30092
+2026-12-19 21:15:26.504 sshd[21381]: session closed for user backup
+2026-12-19 21:15:46.989 sshd[22381]: Failed password for root from 203.0.113.230 port 34448
+2026-12-19 21:15:47.663 sshd[21377]: Disconnected from 10.4.1.221 port 40624
+2026-12-19 21:15:47.703 sshd[21377]: session closed for user backup
+2026-12-19 21:17:01.038 sshd[21388]: Accepted publickey for jonas from 10.4.0.170 port 30529
+2026-12-19 21:17:01.088 sshd[21388]: session opened for user jonas
+2026-12-19 21:17:05.598 sshd[22388]: Failed password for root from 203.0.113.198 port 33785
+2026-12-19 21:17:21.777 sshd[21395]: Accepted publickey for backup from 10.4.0.53 port 48467
+2026-12-19 21:17:21.827 sshd[21395]: session opened for user backup
+2026-12-19 21:17:54.910 sshd[21402]: Accepted publickey for deploy from 10.4.3.61 port 38293
+2026-12-19 21:17:54.960 sshd[21402]: session opened for user deploy
+2026-12-19 21:18:03.070 sshd[22402]: Failed password for root from 203.0.113.73 port 34917
+2026-12-19 21:18:19.508 sshd[21384]: Disconnected from 10.4.0.3 port 40464
+2026-12-19 21:18:19.548 sshd[21384]: session closed for user jonas
+2026-12-19 21:18:42.708 sshd[22402]: Failed password for root from 203.0.113.49 port 35333
+2026-12-19 21:18:48.864 sshd[21395]: Disconnected from 10.4.0.53 port 48467
+2026-12-19 21:18:48.904 sshd[21395]: session closed for user backup
+2026-12-19 21:19:47.366 sshd[21405]: Accepted publickey for maria from 10.4.1.128 port 47520
+2026-12-19 21:19:47.416 sshd[21405]: session opened for user maria
+2026-12-19 21:20:01.134 sshd[21402]: Disconnected from 10.4.3.61 port 38293
+2026-12-19 21:20:01.174 sshd[21402]: session closed for user deploy
+2026-12-19 21:20:04.850 sshd[21411]: Accepted publickey for deploy from 10.4.3.91 port 52751
+2026-12-19 21:20:04.900 sshd[21411]: session opened for user deploy
+2026-12-19 21:20:53.377 sshd[21405]: Disconnected from 10.4.1.128 port 47520
+2026-12-19 21:20:53.417 sshd[21405]: session closed for user maria
+2026-12-19 21:21:13.119 sshd[21388]: Disconnected from 10.4.0.170 port 30529
+2026-12-19 21:21:13.159 sshd[21388]: session closed for user jonas
+2026-12-19 21:23:23.411 sshd[21411]: Disconnected from 10.4.3.91 port 52751
+2026-12-19 21:23:23.451 sshd[21411]: session closed for user deploy
+2026-12-19 21:27:02.026 sshd[21413]: Accepted publickey for deploy from 10.4.0.8 port 52086
+2026-12-19 21:27:02.076 sshd[21413]: session opened for user deploy
+2026-12-19 21:27:24.222 sshd[22413]: Failed password for root from 203.0.113.241 port 49308
+2026-12-19 21:27:27.290 sshd[22413]: Failed password for root from 203.0.113.248 port 41143
+2026-12-19 21:27:47.317 sshd[22413]: Failed password for root from 203.0.113.28 port 55322
+2026-12-19 21:27:53.578 sshd[21416]: Accepted publickey for jonas from 10.4.3.145 port 47702
+2026-12-19 21:27:53.628 sshd[21416]: session opened for user jonas
+2026-12-19 21:28:39.178 sshd[22416]: Failed password for root from 203.0.113.57 port 35388
+2026-12-19 21:28:48.164 sshd[22416]: Failed password for root from 203.0.113.207 port 50911
+2026-12-19 21:28:49.157 sshd[22416]: Failed password for root from 203.0.113.13 port 39802
+2026-12-19 21:29:26.032 sshd[21424]: Accepted publickey for jonas from 10.4.1.112 port 55606
+2026-12-19 21:29:26.082 sshd[21424]: session opened for user jonas
+2026-12-19 21:29:56.524 sshd[21413]: Disconnected from 10.4.0.8 port 52086
+2026-12-19 21:29:56.564 sshd[21413]: session closed for user deploy
+2026-12-19 21:30:36.270 sshd[21424]: Disconnected from 10.4.1.112 port 55606
+2026-12-19 21:30:36.310 sshd[21424]: session closed for user jonas
+2026-12-19 21:30:39.953 sshd[21429]: Accepted publickey for jonas from 10.4.3.182 port 38793
+2026-12-19 21:30:40.003 sshd[21429]: session opened for user jonas
+2026-12-19 21:31:20.104 sshd[22429]: Failed password for root from 203.0.113.128 port 52809
+2026-12-19 21:31:27.949 sshd[22429]: Failed password for root from 203.0.113.69 port 53270
+2026-12-19 21:31:45.599 sshd[21416]: Disconnected from 10.4.3.145 port 47702
+2026-12-19 21:31:45.639 sshd[21416]: session closed for user jonas
+2026-12-19 21:35:36.903 sshd[21429]: Disconnected from 10.4.3.182 port 38793
+2026-12-19 21:35:36.943 sshd[21429]: session closed for user jonas
+2026-12-19 21:35:50.234 sshd[21430]: Accepted publickey for jonas from 10.4.3.93 port 46400
+2026-12-19 21:35:50.284 sshd[21430]: session opened for user jonas
+2026-12-19 21:39:08.025 sshd[21430]: Disconnected from 10.4.3.93 port 46400
+2026-12-19 21:39:08.065 sshd[21430]: session closed for user jonas
