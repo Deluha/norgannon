@@ -2,12 +2,14 @@
 //! docs/scoreboard.md says what is measured and why.
 
 mod board;
+mod calendar;
 mod corpus;
 mod engine;
 mod fakes;
 #[cfg(test)]
 mod laws;
 mod measure;
+mod ordinary;
 mod rows;
 mod runs;
 mod trial;
@@ -32,6 +34,11 @@ cargo score --like FOLDER      compare recorded builds with each other, and with
                                them. score/runs/record.sh records such a folder. With --every,
                                each line is deleted, and not only 100 of each run
 cargo score --habits           compare quarters of service logs, in which no two lines are alike
+cargo score --calendar FILE:KEY:STEP:EVERY [...]
+                               check a real table against the calendar. KEY and STEP are columns,
+                               and KEY may be empty. EVERY is the distance between two steps: in
+                               days for dates, in seconds for dates with a time, else in numbers
+cargo score --ordinary LIST    what nor says about each table of a list of paths, to be read by you
 
 FILE is a name from the scoreboard, small:300-340 for small logs with other seeds, or the path
 of a log or table. small-tables:300-340 are small tables. Without a file, all are measured. A
@@ -49,6 +56,10 @@ fn main() -> ExitCode {
         ["--check"] => check(),
         ["--line", which] => explain(which),
         ["--habits"] => runs::habits(),
+        ["--calendar", files @ ..] if !files.is_empty() && no_flags(files) => {
+            calendar::run(&Nor, files)
+        }
+        ["--ordinary", list] => ordinary::run(&Nor, list),
         ["--like", folder] => {
             runs::run(folder.as_ref(), runs::Effort { single: 100, several: 10, traces: 3 })
         }
