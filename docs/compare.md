@@ -143,7 +143,7 @@ logfold was judged by reading its documentation and source, not by running it. S
 - **Asking the checked log whether it is familiar.** See section 2.
 - **Hiding whole words that contain a digit** when looking for changed lines. It paired unrelated tests such as `test_a[x1]` and `test_b[y2]`, and hid 78 absent tests as "changed". Hide the digits only.
 - **Letting one new line excuse every missing copy.** One for one.
-- **Equal lines in different words.** A shape may be required although some lines of it are required by name. When a line of the shape is lost, but only the named ones are in the first good run, it must still be counted. A test with 20,000 made-up runs found this, and four other ways to break a promise, before any build did.
+- **Equal lines in different words.** A shape may be required although some lines of it are required by name. When a line of the shape is lost, but only the named ones are in the first good run, it must still be counted. The test on made-up runs (`a_promise_is_kept` in `tests/like.rs`) found this, and no recorded build ever showed it.
 - **Good runs with a different cache.** A run that started with an empty one lists downloads that later runs skip. With one good run they look missing. Keep such a run as a test.
 - **Good runs from the same commit** share hashes and package counts, so these look constant. Suggest good runs from different commits.
 - **More good service logs do not always help.** OpenSSH got worse with five, because its traffic changes character.

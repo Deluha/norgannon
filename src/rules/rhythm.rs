@@ -6,7 +6,7 @@ use core::cell::OnceCell;
 
 use super::neighbours::Guard;
 use super::{Family, Fraction, Gap, Ghost, Gone, Model, Numbers, Rule, is_gone};
-use crate::groups::{ANY, NONE};
+use crate::groups::{ANY, Files, NONE};
 use crate::kinds::{Kind, Kinds, Part};
 use crate::settings::*;
 use crate::time::Times;
@@ -30,6 +30,8 @@ struct Beat {
     group: u32,
     line: u32,
     value: i64,
+    /// In which log it stands. Nothing beats across two of them.
+    file: u32,
 }
 
 /// The usual step of a rhythm, and how many of its steps are regular.
@@ -64,6 +66,7 @@ struct Hole {
 const FURTHEST: usize = 4096;
 
 pub struct Rhythms<'m> {
+    files: &'m Files,
     /// One for each line, if the file has times.
     ms: Option<&'m [i64]>,
     /// Times never run backwards.
@@ -176,17 +179,24 @@ pub fn steps_in(distance: i64, step: i64) -> i64 {
     (distance + step.abs() / 2).div_euclid(step)
 }
 
-/// The steps between neighbours in one group.
-fn steps(stream: &[Beat]) -> impl Iterator<Item = i64> {
-    let pairs = stream.windows(2).filter(|two| two[0].group == two[1].group);
-    pairs.map(|two| two[1].value - two[0].value)
+impl Beat {
+    fn is_beside(&self, other: &Beat) -> bool {
+        self.group == other.group && self.file == other.file
+    }
+}
+
+/// The steps between neighbours in one group, as far as they can teach something: those in the log
+/// number `from` and the later ones.
+fn steps(stream: &[Beat], from: u32) -> impl Iterator<Item = i64> {
+    let pairs = stream.windows(2).filter(move |two| two[0].is_beside(&two[1]));
+    pairs.filter(move |two| two[0].file >= from).map(|two| two[1].value - two[0].value)
 }
 
 impl Tempo {
-    fn find(family: Family, stream: &[Beat]) -> Option<Tempo> {
+    fn find(family: Family, stream: &[Beat], from: u32) -> Option<Tempo> {
         let tempo = match family {
-            Family::Clock => Tempo::of_clock(steps(stream).collect())?,
-            _ => Tempo::of_numbers(stream)?,
+            Family::Clock => Tempo::of_clock(steps(stream, from).collect())?,
+            _ => Tempo::of_numbers(stream, from)?,
         };
         let is_regular = tempo.regular >= REGULAR_STEPS;
         // One of the other steps may be the gap that is asked about.
@@ -196,16 +206,16 @@ impl Tempo {
 
     /// The usual step is the commonest one. Only one that most steps share can have the odds, and
     /// that one is found without sorting: each other step takes away one vote.
-    fn of_numbers(stream: &[Beat]) -> Option<Tempo> {
+    fn of_numbers(stream: &[Beat], from: u32) -> Option<Tempo> {
         let (mut step, mut votes) = (0, 0u32);
-        for one in steps(stream) {
+        for one in steps(stream, from) {
             if votes == 0 {
                 step = one;
             }
             votes = if one == step { votes + 1 } else { votes - 1 };
         }
-        let total = steps(stream).count() as u32;
-        let regular = steps(stream).filter(|&one| one == step).count() as u32;
+        let total = steps(stream, from).count() as u32;
+        let regular = steps(stream, from).filter(|&one| one == step).count() as u32;
         let range = (step, step);
         (step != 0).then_some(Tempo {
             step,
@@ -262,10 +272,11 @@ impl Tempo {
 }
 
 impl<'m> Rhythms<'m> {
-    pub fn new(kinds: &Kinds, times: Option<&'m Times>) -> Self {
+    pub fn new(kinds: &Kinds, times: Option<&'m Times>, files: &'m Files) -> Self {
         let ms = times.map(|times| &times.ms[..]);
         let numbers = kinds.values.iter().map(|value| number(value).unwrap_or(NO_NUMBER));
         let mut rhythms = Rhythms {
+            files,
             ms,
             is_sorted: ms.is_none_or(|ms| ms.is_sorted()),
             numbers: numbers.collect(),
@@ -285,6 +296,11 @@ impl<'m> Rhythms<'m> {
         rhythms
     }
 
+    /// The first log that teaches something. A log that is checked against others does not.
+    fn from(&self) -> u32 {
+        u32::from(self.files.checked() > 0)
+    }
+
     pub fn number_at(&self, kinds: &Kinds, line: u32, slot: usize) -> Option<i64> {
         let value = *kinds.slots(line).get(slot)?;
         Some(self.numbers[value as usize]).filter(|&number| number != NO_NUMBER)
@@ -293,7 +309,10 @@ impl<'m> Rhythms<'m> {
     /// The first numbers of all lines, whatever their kind.
     fn shared(&self, kinds: &Kinds, slot: usize) -> Vec<Beat> {
         let lines = 0..kinds.lines();
-        let beat = |line| Some(Beat { group: 0, line, value: self.number_at(kinds, line, slot)? });
+        let beat = |line| {
+            let value = self.number_at(kinds, line, slot)?;
+            Some(Beat { group: 0, line, value, file: self.files.of(line) })
+        };
         lines.filter_map(beat).collect()
     }
 
@@ -324,7 +343,8 @@ impl<'m> Rhythms<'m> {
             if !is_common(has, lines) {
                 return None;
             }
-            let Tempo { step, regular, total, .. } = Tempo::find(Family::Number(0), &stream)?;
+            let Tempo { step, regular, total, .. } =
+                Tempo::find(Family::Number(0), &stream, self.from())?;
             // Numbers that come again and again count something else. A count may begin anew a few
             // times.
             let mut different: Vec<i64> = stream.iter().map(|beat| beat.value).collect();
@@ -332,7 +352,7 @@ impl<'m> Rhythms<'m> {
             different.dedup();
             let different = different.len() as u64;
             let is_back = |&one: &i64| one.signum() != step.signum();
-            let back = steps(&stream).filter(is_back).count() as u64;
+            let back = steps(&stream, self.from()).filter(is_back).count() as u64;
             let runs_on = |different: u64, back: u64, has: u64| {
                 is_common(different, has) || 100 * back <= has
             };
@@ -375,7 +395,10 @@ impl<'m> Rhythms<'m> {
             let kind = of_kind[0].0;
             if let Some(ms) = self.ms {
                 stream.clear();
-                let beat = |&(_, group, line)| Beat { group, line, value: ms[line as usize] };
+                let beat = |&(_, group, line)| {
+                    let file = self.files.of(line);
+                    Beat { group, line, value: ms[line as usize], file }
+                };
                 stream.extend(of_kind.iter().map(beat));
                 heard(kind, Family::Clock, &stream);
             }
@@ -387,7 +410,8 @@ impl<'m> Rhythms<'m> {
                 }
                 stream.clear();
                 let beat = |&(_, group, line): &(Kind, u32, u32)| {
-                    Some(Beat { group, line, value: self.number_at(&model.kinds, line, slot)? })
+                    let value = self.number_at(&model.kinds, line, slot)?;
+                    Some(Beat { group, line, value, file: self.files.of(line) })
                 };
                 stream.extend(of_kind.iter().filter_map(beat));
                 heard(kind, Family::Number(slot as u32), &stream);
@@ -401,7 +425,7 @@ impl<'m> Rhythms<'m> {
         let mut tempos = Vec::new();
         for grouping in 0..model.groups.all.len() as u32 {
             self.each_stream(model, grouping, |kind, family, stream| {
-                let Some(tempo) = Tempo::find(family, stream) else { return };
+                let Some(tempo) = Tempo::find(family, stream, self.from()) else { return };
                 let rule = Rule { family, grouping, beside: NONE, expects: kind };
                 let known = ghosts.len();
                 for at in 1..stream.len() {
@@ -468,7 +492,7 @@ impl<'m> Rhythms<'m> {
                 Family::Number(slot) => self.number_at(&model.kinds, line, slot as usize)?,
                 _ => self.ms?[line as usize],
             };
-            is_one.then_some(Beat { group, line, value })
+            is_one.then_some(Beat { group, line, value, file: self.files.of(line) })
         };
         let hole = |lines: &[u32], at: usize, group: u32| -> Option<Hole> {
             let own = beat(group, line)?;
@@ -552,7 +576,7 @@ impl<'m> Rhythms<'m> {
     ) {
         let (before, after, step) = (stream[at - 1], stream[at], tempo.step);
         let distance = after.value - before.value;
-        if before.group != after.group || fits(rule.family, distance, step, step) {
+        if !before.is_beside(&after) || fits(rule.family, distance, step, step) {
             return;
         }
         let steps = steps_in(distance, step);
@@ -804,7 +828,7 @@ impl<'m> Rhythms<'m> {
             let [before, beat, after] = [stream[at - 2], stream[at - 1], stream[at]];
             let twice = after.value - before.value;
             let steps = [beat.value - before.value, after.value - beat.value];
-            if before.group != after.group
+            if !before.is_beside(&after)
                 || !fits(family, beat.value - before.value, step, step)
                 || !fits(family, after.value - beat.value, step, step)
                 || !fits(family, twice, 2 * step, step)

@@ -9,7 +9,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
 
-use crate::groups::{ANY, END, Groups, NONE, START};
+use crate::groups::{ANY, END, Files, Groups, NONE, START};
 use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds};
 use crate::settings::*;
@@ -635,14 +635,20 @@ pub fn hear(
     at_the_edge: &[Ghost],
     accounts: &mut Accounts,
     kinds: &Kinds,
-    checked: u32,
+    files: &Files,
     seed: Seed,
 ) -> Verdict {
+    let checked = files.checked();
     let counts = |ghost: &&Ghost| ghost.nth == 1 && !ghost.is_stop && ghost.gap.lo >= checked;
     for ghost in raw.iter().filter(counts) {
         accounts.entry(ghost.rule).or_default().ghosts += 1;
     }
-    let label = |accounts: &Accounts, rule: &Rule| accounts.get(rule)?.label(rule.family);
+    // A habit that never failed in the good runs must be worth the one ghost that it is asked about.
+    let least = u32::from(checked > 0);
+    let label = |accounts: &Accounts, rule: &Rule| {
+        let account = accounts.get(rule)?;
+        Account { ghosts: account.ghosts.max(least), ..*account }.label(rule.family)
+    };
     let speaks = |accounts: &Accounts, one: &Placed| {
         let mut rules = one.via.iter().chain([&one.ghost.rule]);
         rules.all(|rule| label(accounts, rule) == Some(Label::Missing))

@@ -342,7 +342,7 @@ impl<'m> Neighbours<'m> {
                     self.place_more(&gap, at, [sequence[at], sequence[at + 1]], &out[first..]);
                     self.find_close(&gap, at, ends);
                 }
-                let [start, end] = table.nearly_known(about, &model.kinds);
+                let [start, end] = table.nearly_known(about);
                 let last = lines.len();
                 if let Some(start) = start {
                     let gap = self.gap(grouping, group, None, Some(lines[0]));
@@ -569,10 +569,15 @@ impl<'m> Neighbours<'m> {
         let table = &self.model.groups.all[grouping as usize];
         let kinds = &self.model.kinds;
         let far = |side, line| table.longest_step(side, kinds.of(line), line);
-        let end = kinds.lines() + 1;
+        // Where its log begins and ends.
+        let (start, end) = match left.or(right) {
+            Some(line) => self.model.groups.files.around(line),
+            None => (0, kinds.lines()),
+        };
+        let end = end + 1;
         let lo = match (left, right) {
             (Some(left), _) => left + 1,
-            (None, Some(right)) => (right + 1).saturating_sub(far(1, right)),
+            (None, Some(right)) => (right + 1).saturating_sub(far(1, right)).max(start),
             (None, None) => 0,
         };
         let hi = match (right, left) {
@@ -1214,7 +1219,7 @@ mod tests {
     use alloc::string::String;
 
     use super::*;
-    use crate::groups::Groups;
+    use crate::groups::{Files, Groups};
     use crate::hash::mix;
     use crate::kinds::Kinds;
 
@@ -1240,7 +1245,7 @@ mod tests {
                 .collect();
             let lines: Vec<[&[u8]; 2]> = lines.iter().map(|x| [x.as_bytes(), b""]).collect();
             let kinds = Kinds::find(&lines, Seed(7));
-            let groups = Groups::find(&kinds, None, 0, Seed(7));
+            let groups = Groups::find(&kinds, None, &Files::one(kinds.lines()), Seed(7));
             let model = Model { kinds, groups };
             let kinds: Vec<Kind> = (0..lines.len() as u32).map(|at| model.kinds.of(at)).collect();
             let mut rules = Neighbours::new(&model, &[], Seed(1));
