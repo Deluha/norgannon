@@ -40,7 +40,17 @@ These words need exact meanings. In a trial build of the scorer, each of them co
 - **Extra** includes a report with the right words in the wrong place. **First** means the first missing line of the first report in the JSON. A report labelled `edge` counts for nothing.
 - **Every line counts,** the first and the last too. The prototype left those two out, so its figures are slightly higher.
 
-For a CSV, the row's key and date replace the place, and rebuilt means the key and date are right. This is not built yet: session 6 adds it with the first tables.
+**Tables.** For a CSV, the row's key and date replace the place, and rebuilt means the key and date are right. The scorer does this if the JSON says `csv`. It reads the rows itself, with the `csv` crate. Of nor's reading it takes only the separator, the header and the number of columns. In exact words:
+
+- **Which lines are deleted.** Every row that stands on one line and has a cell for each column. The header, blank lines, lines at the top that begin with `#`, torn rows and rows over several lines are not counted. nor marks them all `v`.
+- **Fits.** The columns in `by` are the key and the step. A report with a `by` names the row if it claims every one of these cells, each equals the row's, and no other row of the untouched file has the same. If another has, the report is vague and names neither. Its place does not matter, and it counts as close.
+- **A total** has an empty `by`. It names the row if it claims at least one cell, every cell it claims equals the row's, and its place contains the row. It never counts as rebuilt, because it does not say which row it means.
+- **Wrong value.** Any other cell that is claimed and differs.
+- **Rebuilt.** The key and the step are right, and nothing that is claimed is wrong. If nor had marked the row rebuild, every cell must be known and right: that word promises the whole row.
+- **A stretch of steps** that nobody has, with `steps` and `until`, is always unusual. It names a row if its first or its last step is the row's, and so counts for *mentioned* only. Steps in the middle are not compared.
+- **New.** A report is old if the untouched file has one with the same label and the same text. Each old one excuses one. Places are not compared, since the order of rows in a table often means nothing.
+- **Best.** As for a log. Of two that are equal, one with a key comes before a total.
+- Cells are compared as texts, without their quotes. `12.5` is not `12.50`.
 
 **Also reported, because one deleted line is the easy case**
 
@@ -59,6 +69,7 @@ For a CSV, the row's key and date replace the place, and rebuilt means the key a
 | The same, reported *unusual* | no limit, but always shown | 3.9 |
 | Lines reported *missing* on our own recordings, where nothing is, per 1,000 lines | at most 1 | 0.5 |
 | Promises broken, all files together | at most 1 in 1,000, and none in the page's sample | 0 of 14,155 |
+| Promises broken in tables | none | 0 of 100, in [tables.md](tables.md) section 5 |
 | Promises broken on the made-up `small` logs, seeds nobody has looked at | at most 1 in 1,000 | 0.9 in 1,000 |
 | Noticed lines that are close, in the worst file | at least 90% | 99% |
 | Noticed deletions where the right line is reported and nothing else | at least 95% | 99.2% |
@@ -70,6 +81,8 @@ For a CSV, the row's key and date replace the place, and rebuilt means the key a
 | Made-up `numbered` log | every line noticed but the first and the last, 200 random pieces of 10 to 300 lines all noticed, no report that the plain copy does not give | passes, on numbered copies of eight logs |
 | Made-up `noise` log | at most 1% noticed, 0 reports labelled missing | 0 and 0 |
 | The same file with a made-up vocabulary | within 2 points | no difference, five files |
+
+Tables enter no other limit of this list, no average and no worst file. Each table whose holes are known must report exactly those: see section 5.
 
 The five LogHub files are OpenSSH, Spark, Hadoop, OpenStack and Linux, 2,000 lines each. Apache, HDFS and Zookeeper are also run and always shown. nor finds little or nothing in them, and hiding that would be dishonest.
 
@@ -88,10 +101,23 @@ cargo score --fetch            download what may not be committed (section 5) in
 cargo score --line FILE:N      one deletion explained: the line, the new reports, why each counted or not
 cargo score --like FOLDER      compare recorded builds with each other, with lines deleted: compare.md section 5
 cargo score --habits           the same for quarters of service logs
+cargo score --calendar FILE:KEY:STEP:EVERY [...]
+                               a real table checked against the calendar (below)
+cargo score --ordinary LIST    what nor says about many tables, to be read by a person (below)
 cargo score --cards FILE...    cards for judging real reports by hand (section 6). Not built yet: session 9
 ```
 
-`FILE` is a name from the scoreboard, the path of any log, or `small:300-340` for small logs with seeds nobody has looked at. `--line small/chain-3:17` names one line of one small log.
+`FILE` is a name from the scoreboard, the path of any log, or `small:300-340` for small logs with seeds nobody has looked at. `--line small/chain-3:17` names one line of one small log. `small-tables:300-340` and `--line shops/plain-2:17` do the same for tables.
+
+**`--calendar`.** KEY and STEP are names of columns, and KEY may be empty for a file with one row for each step: `--calendar hour.csv:hr:dteday:1 temperatures.csv::date:1`. A step is an ISO date, a date with a time, a month or a whole number. EVERY is the true distance between two steps, counted in days, seconds, months or plain numbers. Every step between a key's first and last row that has no row is a true hole. The command
+
+1. compares these with the rows nor calls missing, for the keys that are at least 90% full,
+2. deletes 300 rows together, or 5% if that is fewer, from keys that are at least 95% full, and counts what is reported and what of it is false,
+3. deletes up to 200 rows one at a time that nor promises to notice, and 40 that it says would vanish.
+
+It ends with exit code 1 if a reported hole is none, if a true hole of a key that is 90% full is not reported, if a report is false after the 300, or if a promise breaks. How many of the 300 are reported is only printed: the limits of nor are cliffs.
+
+**`--ordinary`.** LIST is a text file with a path on each line. For each table with something missing or unusual it prints the path, the grid, the counts and the first six missing rows. At its end it says how many files were read as a table, had a grid, had missing rows and had something unusual. A file that nor refuses is named, and the work goes on. Exit code 1 means that nor's JSON contradicted itself somewhere.
 
 Without the downloaded files, `cargo score` runs the others and says which it left out.
 
@@ -99,7 +125,7 @@ Never sample when quoting a number. Samples of 120 lines vary by about four poin
 
 `score/results.txt` is committed. It holds one row per file, the averages, the worst file, every limit of section 2 with what was measured, and for each row the commit that produced it. A `+` behind the commit means there were changes on top of it. Nobody types a number into it by hand: the bare counts are at its end, everything above is worked out from them, and `--check` does that again.
 
-Both tables have a column for *the cheat*, the Oracle of section 4: how often it notices what was deleted. For single lines it must read 100%. If the scorer turns down one of those answers, the command stops, because then no other figure can be trusted. For several lines at once it may be slightly less: where the same lines stand twice in a file, down to the last byte, nobody can say which ones went. In the tables, *false* counts false reports, *alone* is the share of noticed lines with nothing extra beside them, and *best* is the share that any engine could notice, where the generator knows it.
+Both tables have a column for *the cheat*, the Oracle of section 4: how often it notices what was deleted. For single lines it must read 100%. If the scorer turns down one of those answers, the command stops, because then no other figure can be trusted. For several lines at once it may be slightly less: where the same lines stand twice in a file, down to the last byte, nobody can say which ones went. Tables have a block of their own below the logs, without the columns that say nothing about them. In all blocks, *false* counts false reports, *alone* is the share of noticed lines with nothing extra beside them, and *best* is the share that any engine could notice, where the generator knows it.
 
 A limit that is not met is printed as `FAILS`. `cargo score --check` names each of them and ends with exit code 1, and that stops CI. The limits are judged by the committed counts, so those about LogHub are judged as well, though CI cannot measure them again. A limit with nothing to judge does not hold either: an engine that promises nothing breaks no promise.
 
@@ -144,6 +170,28 @@ The fourteen left some rules untouched. More fakes catch those:
 | Fifty, Fifty-one | The Oracle, but its place still has 50 or 51 lines in it | 100% and 0% close |
 | Stretcher | Knows a long gap in the numbers beforehand. After a deletion the gap reaches further | 100% noticed |
 
+The rules for tables have their own fakes. They read invented tables of shops and days:
+
+| Fake | What it does | Must score |
+|---|---|---|
+| Oracle | Secretly knows the original, and names all cells. If the same row stands there twice, it gives the cells and the place, as for a total | 100% noticed. 100% rebuilt, but 0% where each row stands twice |
+| Key only | Promises to notice, and names only the key and the step | 100% noticed, 100% rebuilt. 0% noticed where each row stands twice |
+| Overpromise | The same, but it promised to rebuild | 100% noticed, 0% rebuilt |
+| Mute key | Names the step, and says that it does not know the key. Here the step alone would tell the row | 0% noticed |
+| Next door | The right amounts for another shop | 0% noticed |
+| Slip | The Oracle, but one amount is wrong | 100% noticed, 0% rebuilt, 100% wrong value |
+| Elsewhere | Names key and step, at the wrong end of the file | 100% noticed, 100% close |
+| Total | Names every cell, but with an empty `by` | 100% noticed, 0% rebuilt |
+| Lost total | Gives the amounts at the wrong end of the file | 0% noticed |
+| Wrong total | One amount right and one wrong | 0% noticed |
+| Blank total | A total that knows no amount | 0% noticed |
+| Bookkeeper | First the amounts as a total, then the key and the step | 100% rebuilt |
+| Drought | Calls a stretch unusual that begins or ends with the row's step | 0% noticed, 100% mentioned |
+| Desert | The same for a stretch elsewhere | 0% mentioned |
+| Drifter | Knows beforehand of another missing row, and puts it elsewhere afterwards. Beside it, the Oracle's row | 100% noticed, nothing extra |
+
+On the scoreboard the cheat reads a file as a table only if nor does, so both lose the same lines.
+
 `cargo test -p score taken_out -- --nocapture` lists every rule and the fakes that fail without it.
 
 ## 5. The files
@@ -160,6 +208,17 @@ The fourteen left some rules untouched. More fakes catch those:
 | `shuffled` | A real file with its line order destroyed. The times stay where they were |
 | `drift` | A habit that holds for half the file and then stops |
 | `renamed` | A real file with every word swapped for a made-up one of the same length, in the same small and capital letters. The times stay as they are. A UUID, or anything else with a digit in it, is a value and no word: its letters are swapped one by one, and hexadecimal ones for hexadecimal ones, so that it stays what it is |
+
+**Tables.** The first is committed, the others are made at run time from fixed seeds. They stand below the logs, in a block of their own.
+
+| Name | What it tests |
+|---|---|
+| `sales` | `examples/sales.csv`. Exactly 4 missing rows |
+| `shops` | 12 shops by 120 days, about 1% of the rows taken out. Five layouts, four tables of each: plain, one shop opens later, closed on Sundays, one bad day for eight shops, and a day on which nobody has a row. 377 rows are missing from all 20 together, and nothing is unusual. A shop's first and last row cannot be missed |
+| `shop-totals` | Four complete tables of 12 shops and 30 days, with a total after each day and a grand total. Nothing is missing |
+| `small-tables` | 120 tables of about 25 to 200 rows, each from its own seed. Three to nine keys, steps of six forms, one or two key columns, holes, rows that stand there twice, keys that come, go or are irregular, totals, running numbers, quotes and three separators. Here limits are near, and a promise breaks most easily. Nobody says how many rows are missing |
+
+A real table goes into `score/files/NAME.csv`, with its source in `SOURCES.md` and a line in `FILES` of `score/src/corpus/tables.rs`. Three are to come: `weather`, `bikes` and `rivers`, from the sources below.
 
 **Recorded by us, and complete.** [`score/files/`](../score/files/) holds five logs that real programs wrote on our machine: PostgreSQL, Redis, a second Redis that copies it, PHP's web server and git. Nothing was deleted from them. So here, and nowhere else among the real logs, a report on the untouched file is known to be false. `record.sh`, beside them, records such logs anew.
 
