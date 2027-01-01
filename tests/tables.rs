@@ -185,6 +185,22 @@ fn dates_that_are_not_read() {
     );
 }
 
+/// One row has lost its date, in the middle of a day, and others are missing further down.
+#[test]
+fn a_row_without_its_date_splits_a_day() {
+    let gone = [(0, 0), (0, 1), (0, 2), (5, 0), (5, 3), (6, 0)];
+    let mut table = String::from("date,shop,n\n");
+    for (at, shop) in (0..27).flat_map(|at| (0..7).map(move |shop| (at, shop))) {
+        if !gone.contains(&(at, shop)) {
+            let date = if (at, shop) == (4, 1) { String::new() } else { day(at) };
+            table += &format!("{date},shop-{shop},{}\n", sold(shop, at).0);
+        }
+    }
+    let screen = nor("a_row_without_its_date_splits_a_day", &table, &[]);
+    says(&screen, "?  2026-01-05,shop-1,{?}");
+    says(&screen, "Also: shop-3, 2026-01-06");
+}
+
 #[test]
 fn a_date_over_three_columns() {
     let table = sales(6, 40, |shop, day| (shop, day) != (103, 10));

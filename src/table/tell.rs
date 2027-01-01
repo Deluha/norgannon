@@ -518,7 +518,9 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
             };
             block.map(witness).collect()
         });
-        Some(block[position - start]).filter(|&row| row != NONE)
+        // A row whose step cannot be read splits its day in two, and the block ends before it. The rows
+        // behind it have no witness.
+        block.get(position - start).copied().filter(|&row| row != NONE)
     }
 
     fn by(&self) -> Vec<usize> {
