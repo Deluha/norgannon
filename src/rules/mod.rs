@@ -325,8 +325,8 @@ impl Model<'_> {
     ) -> Reasons {
         let reasons = self.moved(gap, at, ends, t, gone, pairs);
         match gap.grouping {
-            0 => self.next_in_its_job(gap, ends, t, gone).fold(reasons, Reasons::and),
-            _ => self.variants(gap, t, gone).take(Reasons::MOST).fold(reasons, Reasons::and),
+            0 => self.next_in_its_job(gap, ends, t, gone, reasons),
+            _ => self.variants(gap, t, gone, reasons),
         }
     }
 
@@ -386,52 +386,51 @@ impl Model<'_> {
 
     /// In the whole file the lines of several jobs mix. The missing line may simply be the next one
     /// in a job of the line before the gap, or the one before in a job of the line after it.
-    fn next_in_its_job<'g>(
-        &'g self,
+    fn next_in_its_job(
+        &self,
         gap: &Gap,
         [a, b]: [Kind; 2],
         t: Kind,
-        gone: Gone<'g>,
-    ) -> impl Iterator<Item = u32> + 'g {
-        let beside = move |line: u32, forward: bool| {
-            self.groups.places(line).iter().filter_map(move |place| {
+        gone: Gone,
+        mut reasons: Reasons,
+    ) -> Reasons {
+        for (line, end, step) in [(gap.left, a, 1), (gap.right, b, -1)] {
+            let Some(line) = line.filter(|_| end != NONE) else { continue };
+            for place in self.groups.places(line) {
                 let table = &self.groups.all[place.grouping as usize];
-                let group = table.lines(&table.groups[place.group as usize]);
-                let (earlier, later) = group.split_at(place.at as usize);
-                let is_other = |other: &&u32| !is_gone(gone, **other);
-                let next = match forward {
-                    true => later[1..].iter().find(is_other),
-                    false => earlier.iter().rev().find(is_other),
+                let about = &table.groups[place.group as usize];
+                let (lines, mut at) = (table.lines(about), place.at as usize);
+                let next = loop {
+                    at = at.wrapping_add_signed(step);
+                    match lines.get(at) {
+                        Some(&next) if is_gone(gone, next) => {}
+                        next => break next,
+                    }
                 };
-                next.copied().filter(|&next| self.kinds.of(next) == t)
-            })
-        };
-        let left = gap.left.filter(|_| a != NONE).into_iter();
-        let right = gap.right.filter(|_| b != NONE).into_iter();
-        let after = left.flat_map(move |line| beside(line, true));
-        after.chain(right.flat_map(move |line| beside(line, false)))
+                if let Some(&next) = next.filter(|_| table.kinds_of(about)[at] == t) {
+                    reasons = reasons.and(next);
+                }
+            }
+        }
+        reasons
     }
 
     /// Lines in the gap that have the same key and differ from `t` in one word. Their kind may be
     /// too rare to belong to any group.
-    fn variants<'g>(
-        &'g self,
-        gap: &Gap,
-        t: Kind,
-        gone: Gone<'g>,
-    ) -> impl Iterator<Item = u32> + 'g {
+    fn variants(&self, gap: &Gap, t: Kind, gone: Gone, reasons: Reasons) -> Reasons {
+        let sisters = self.kinds.sisters(t);
+        if sisters.is_empty() {
+            return reasons;
+        }
         let key = self.groups.all[gap.grouping as usize].groups[gap.group as usize].key;
-        let holders = match self.kinds.sisters(t) {
-            [] => &[],
-            _ => self.groups.holders(key),
-        };
-        let (lo, hi) = (gap.lo, gap.hi);
+        let holders = self.groups.holders(key);
         // Places count from 1 and lines from 0, so line `lo` itself is not one of them.
-        let from = holders.partition_point(|&line| line < lo);
-        let inside = holders[from..].iter().copied().take_while(move |&line| line + 1 < hi);
-        inside.filter(move |&line| {
-            !is_gone(gone, line) && are_sisters(&self.kinds, t, self.kinds.of(line))
-        })
+        let from = holders.partition_point(|&line| line < gap.lo);
+        let inside = holders[from..].iter().copied().take_while(|&line| line + 1 < gap.hi);
+        let is_one = |&line: &u32| {
+            !is_gone(gone, line) && sisters.binary_search(&self.kinds.of(line)).is_ok()
+        };
+        inside.filter(is_one).take(Reasons::MOST).fold(reasons, Reasons::and)
     }
 }
 
