@@ -232,6 +232,10 @@ pub struct Neighbours<'m> {
     known: Map<(Spot, Loss, Excuse), Option<Best>>,
     /// Spots where nothing can have the odds, whichever line is lost. Most spots in a busy file are.
     hopeless: Map<Spot, bool>,
+    /// For a spot with very many kinds: how often the most frequent one comes after `a`, and which
+    /// part of all lines of a kind stand before `b` at most.
+    best_after: Map<(u32, Kind), u64>,
+    best_before: Map<(u32, Kind), Fraction>,
     votes: Vec<Vote>,
     polls: Map<(Spot, Tone), Poll>,
     /// What came most often after a kind, or before it. Each with how often, the most frequent first.
@@ -282,6 +286,8 @@ impl<'m> Neighbours<'m> {
             suspects: seed.map(),
             known: seed.map(),
             hopeless: seed.map(),
+            best_after: seed.map(),
+            best_before: seed.map(),
             votes: Vec::new(),
             polls: seed.map(),
             frequent: seed.map(),
@@ -889,15 +895,34 @@ impl<'m> Neighbours<'m> {
         } else {
             let against = if z == NONE { table.pairs(a, b) } else { table.triples(z, a, b) };
             let ends = [a, b].into_iter().filter(|&t| t < NONE);
-            table.fitting(spot.key()).chain(ends).any(|t| {
+            let few = |all: u32| u64::from(all.saturating_sub(3).max(1));
+            let is_enough = |first: u64, Fraction(second, all): Fraction| {
+                let product = u128::from(2 * first) * u128::from(second);
+                product >= u128::from(ODDS) * u128::from(all) * u128::from(least(against))
+            };
+            let may_win = |t: Kind| {
                 let (first, second, all) = match z {
                     NONE => (table.pairs(a, t), table.pairs(t, b), table.count_of(t)),
                     z => (table.triples(z, a, t), table.triples(a, t, b), table.pairs(a, t)),
                 };
-                let product = u128::from(2 * most(first)) * u128::from(most(second));
-                let all = u64::from(all.saturating_sub(3).max(1));
-                product >= u128::from(ODDS) * u128::from(all) * u128::from(least(against))
-            })
+                is_enough(most(first), Fraction(most(second), few(all)))
+            };
+            // Where very many kinds fit, take the best after `a` and the best before `b`, as if they
+            // were one kind. If even that is too weak, nobody has to look at each.
+            let is_open = z != NONE || table.most_between(spot.key()) <= ASKED_EACH_TIME || {
+                let first = *self.best_after.entry((grouping, a)).or_insert_with(|| {
+                    let all = table.beside(a, true).0.iter().filter(|&&t| t < NONE);
+                    all.map(|&t| most(table.pairs(a, t))).max().unwrap_or(0)
+                });
+                let second = *self.best_before.entry((grouping, b)).or_insert_with(|| {
+                    let all = table.beside(b, false).0.iter().filter(|&&t| t < NONE);
+                    let part =
+                        |&t: &Kind| Fraction(most(table.pairs(t, b)), few(table.count_of(t)));
+                    all.map(part).max_by(|x, y| x.compare(*y)).unwrap_or(Fraction(0, 1))
+                });
+                is_enough(first, second)
+            };
+            ends.clone().any(may_win) || is_open && table.fitting(spot.key()).any(may_win)
         };
         self.hopeless.insert(spot, !has_hope);
         !has_hope
