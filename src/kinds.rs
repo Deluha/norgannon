@@ -259,6 +259,11 @@ impl<'a> Kinds<'a> {
         &self.slots[self.first_slot[line] as usize..self.first_slot[line + 1] as usize]
     }
 
+    /// How many slots the lines from `from` on have together, without line `to`.
+    pub fn slots_between(&self, from: u32, to: u32) -> usize {
+        (self.first_slot[to as usize] - self.first_slot[from as usize]) as usize
+    }
+
     /// The lines of a kind, in the order of the file.
     pub fn lines_of(&self, kind: Kind) -> &[u32] {
         &self.about[kind as usize].lines

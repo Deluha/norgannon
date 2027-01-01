@@ -530,8 +530,9 @@ fn places_of(
     grouping: u32,
 ) -> impl Iterator<Item = (u32, u32)> + Clone {
     let whole = line.filter(|_| grouping == 0).map(|line| (0, line));
-    let places = line.map_or(&[][..], |line| model.groups.places(line));
-    let places = places.iter().filter(move |place| place.grouping == grouping);
+    // If there is no line, any other will do, because nothing is taken from it.
+    let places = model.groups.places(line.unwrap_or(0)).iter();
+    let places = places.filter(move |place| line.is_some() && place.grouping == grouping);
     whole.into_iter().chain(places.map(|place| (place.group, place.at)))
 }
 
