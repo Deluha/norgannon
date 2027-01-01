@@ -7,20 +7,25 @@ use core::cell::OnceCell;
 use super::guards::Guards;
 use super::neighbours::Guard;
 use super::{Family, Fraction, Gap, Ghost, Gone, Model, Numbers, Rule, is_gone};
-use crate::groups::{ANY, Files, NONE};
-use crate::kinds::{Kind, Kinds, Part};
+use crate::groups::{ANY, Files, NONE, Place, gather};
+use crate::kinds::{Kind, Kinds, Part, Value};
 use crate::settings::*;
 use crate::sort::Sort;
 use crate::time::Times;
 
-/// Stands for a value that is no whole number.
-const NO_NUMBER: i64 = i64::MIN;
+/// Stands for a value that is no whole number, ...
+const NO_NUMBER: u32 = u32::MAX;
+/// ... and this for one that has no room in 32 bits. It is read from the text again.
+const LONG_NUMBER: u32 = u32::MAX - 1;
 /// A longer number is an identifier, and might not fit.
 const DIGITS: usize = 17;
 /// So many lines with the number that is due are looked at. If none of them settles it, the number is
 /// taken for present: then nothing is reported, and nothing promised.
 const LOOKED_AT: usize = 64;
 const PASSED_OVER: usize = 1024;
+/// A gap whose lines have no more slots than this is looked through without an index. That is faster,
+/// and most files never need the index. It changes no answer.
+const LOOKED_THROUGH: usize = 256;
 /// If times run backwards somewhere, places wider than this are not searched line by line.
 const SEARCHED: u32 = 2048;
 /// In a wider place than this nobody looks for the number that is absent.
@@ -32,8 +37,6 @@ struct Beat {
     group: u32,
     line: u32,
     value: i64,
-    /// In which log it stands. Nothing beats across two of them.
-    file: u32,
 }
 
 /// The usual step of a rhythm, and how many of its steps are regular.
@@ -74,15 +77,24 @@ pub struct Rhythms<'m> {
     /// Times never run backwards.
     is_sorted: bool,
     /// One for each value.
-    numbers: Vec<i64>,
-    /// Every number with the lines that have it, sorted. Made when it is first needed.
-    index: OnceCell<Vec<(i64, u32)>>,
+    numbers: Vec<u32>,
+    /// Made when it is first needed.
+    index: OnceCell<Index>,
     /// The number that runs through all kinds of line, if there is one: which slot, and its step.
     pub counter: Option<Counter>,
     /// Every rhythm that was found, sorted by what it expects. Known after `listen`.
     tempos: Vec<(Rule, Tempo)>,
     /// The numbers in that slot that more than one line has, sorted.
     repeated: Vec<i64>,
+}
+
+/// Finds the lines that have a number.
+struct Index {
+    /// The values that are numbers, in the order of the numbers. `7` and `007` are two values.
+    values: Vec<Value>,
+    /// The lines with value `v` are `lines[from[v]..from[v + 1]]`.
+    from: Vec<u32>,
+    lines: Vec<u32>,
 }
 
 #[derive(Clone, Copy)]
@@ -182,23 +194,25 @@ pub fn steps_in(distance: i64, step: i64) -> i64 {
 }
 
 impl Beat {
-    fn is_beside(&self, other: &Beat) -> bool {
-        self.group == other.group && self.file == other.file
+    /// Nothing beats across two logs.
+    fn is_beside(&self, other: &Beat, files: &Files) -> bool {
+        self.group == other.group && files.are_together(self.line, other.line)
     }
 }
 
-/// The steps between neighbours in one group, as far as they can teach something: those in the log
-/// number `from` and the later ones.
-fn steps(stream: &[Beat], from: u32) -> impl Iterator<Item = i64> {
-    let pairs = stream.windows(2).filter(move |two| two[0].is_beside(&two[1]));
-    pairs.filter(move |two| two[0].file >= from).map(|two| two[1].value - two[0].value)
+/// The steps between neighbours in one group, as far as they can teach something. A log that is
+/// checked against others teaches nothing.
+fn steps<'s>(stream: &'s [Beat], files: &'s Files) -> impl Iterator<Item = i64> + 's {
+    let pairs = stream.windows(2).filter(|two| two[0].is_beside(&two[1], files));
+    let first = files.checked();
+    pairs.filter(move |two| two[0].line >= first).map(|two| two[1].value - two[0].value)
 }
 
 impl Tempo {
-    fn find(family: Family, stream: &[Beat], from: u32) -> Option<Tempo> {
+    fn find(family: Family, stream: &[Beat], files: &Files) -> Option<Tempo> {
         let tempo = match family {
-            Family::Clock => Tempo::of_clock(steps(stream, from).collect())?,
-            _ => Tempo::of_numbers(stream, from)?,
+            Family::Clock => Tempo::of_clock(steps(stream, files).collect())?,
+            _ => Tempo::of_numbers(stream, files)?,
         };
         let is_regular = tempo.regular >= REGULAR_STEPS;
         // One of the other steps may be the gap that is asked about.
@@ -208,26 +222,21 @@ impl Tempo {
 
     /// The usual step is the commonest one. Only one that most steps share can have the odds, and
     /// that one is found without sorting: each other step takes away one vote.
-    fn of_numbers(stream: &[Beat], from: u32) -> Option<Tempo> {
+    fn of_numbers(stream: &[Beat], files: &Files) -> Option<Tempo> {
         let (mut step, mut votes) = (0, 0u32);
-        for one in steps(stream, from) {
+        for one in steps(stream, files) {
             if votes == 0 {
                 step = one;
             }
             votes = if one == step { votes + 1 } else { votes - 1 };
         }
-        let total = steps(stream, from).count() as u32;
-        let regular = steps(stream, from).filter(|&one| one == step).count() as u32;
+        if step == 0 {
+            return None;
+        }
+        let total = steps(stream, files).count() as u32;
+        let regular = steps(stream, files).filter(|&one| one == step).count() as u32;
         let range = (step, step);
-        (step != 0).then_some(Tempo {
-            step,
-            regular,
-            total,
-            range,
-            least: regular,
-            more_gaps: 0,
-            stops: 0,
-        })
+        Some(Tempo { step, regular, total, range, least: regular, more_gaps: 0, stops: 0 })
     }
 
     /// The usual step is the middle one.
@@ -274,7 +283,11 @@ impl Tempo {
 impl<'m> Rhythms<'m> {
     pub fn new(kinds: &Kinds, times: Option<&'m Times>, files: &'m Files) -> Self {
         let ms = times.map(|times| &times.ms[..]);
-        let numbers = kinds.values.iter().map(|value| number(value).unwrap_or(NO_NUMBER));
+        let short = |number| u32::try_from(number).ok().filter(|&x| x < LONG_NUMBER);
+        let numbers = kinds.values.iter().map(|value| match number(value) {
+            Some(number) => short(number).unwrap_or(LONG_NUMBER),
+            None => NO_NUMBER,
+        });
         let mut rhythms = Rhythms {
             files,
             ms,
@@ -296,23 +309,22 @@ impl<'m> Rhythms<'m> {
         rhythms
     }
 
-    /// The first log that teaches something. A log that is checked against others does not.
-    fn from(&self) -> u32 {
-        u32::from(self.files.checked() > 0)
+    fn number_of(&self, kinds: &Kinds, value: Value) -> Option<i64> {
+        match self.numbers[value as usize] {
+            NO_NUMBER => None,
+            LONG_NUMBER => number(kinds.values[value as usize]),
+            number => Some(i64::from(number)),
+        }
     }
 
     pub fn number_at(&self, kinds: &Kinds, line: u32, slot: usize) -> Option<i64> {
-        let value = *kinds.slots(line).get(slot)?;
-        Some(self.numbers[value as usize]).filter(|&number| number != NO_NUMBER)
+        self.number_of(kinds, *kinds.slots(line).get(slot)?)
     }
 
     /// The first numbers of all lines, whatever their kind.
     fn shared(&self, kinds: &Kinds, slot: usize) -> Vec<Beat> {
         let lines = 0..kinds.lines();
-        let beat = |line| {
-            let value = self.number_at(kinds, line, slot)?;
-            Some(Beat { group: 0, line, value, file: self.files.of(line) })
-        };
+        let beat = |line| Some(Beat { group: 0, line, value: self.number_at(kinds, line, slot)? });
         lines.filter_map(beat).collect()
     }
 
@@ -337,14 +349,15 @@ impl<'m> Rhythms<'m> {
     fn find_counter(&self, kinds: &Kinds) -> Option<Counter> {
         let lines = u64::from(kinds.lines());
         (0..SHARED_NUMBERS).find_map(|slot| {
-            let stream = self.shared(kinds, slot);
             let is_common = |has: u64, lines: u64| 100 * has >= SHARED_BY_PERCENT * lines;
-            let has = stream.len() as u64;
+            let has = |&line: &u32| self.number_at(kinds, line, slot).is_some();
+            let has = (0..kinds.lines()).filter(has).count() as u64;
             if !is_common(has, lines) {
                 return None;
             }
+            let stream = self.shared(kinds, slot);
             let Tempo { step, regular, total, .. } =
-                Tempo::find(Family::Number(0), &stream, self.from())?;
+                Tempo::find(Family::Number(0), &stream, self.files)?;
             // Numbers that come again and again count something else. A count may begin anew a few
             // times.
             let mut different: Vec<i64> = stream.iter().map(|beat| beat.value).collect();
@@ -352,7 +365,7 @@ impl<'m> Rhythms<'m> {
             different.dedup();
             let different = different.len() as u64;
             let is_back = |&one: &i64| one.signum() != step.signum();
-            let back = steps(&stream, self.from()).filter(is_back).count() as u64;
+            let back = steps(&stream, self.files).filter(is_back).count() as u64;
             let runs_on = |different: u64, back: u64, has: u64| {
                 is_common(different, has) || 100 * back <= has
             };
@@ -373,47 +386,62 @@ impl<'m> Rhythms<'m> {
         &self,
         model: &Model,
         grouping: u32,
+        numbers: &mut [u32],
         mut heard: impl FnMut(Kind, Family, &[Beat]),
     ) {
         let Model { kinds, groups } = model;
         if grouping == 0
             && let Some(Counter { slot, .. }) = self.counter
         {
-            heard(ANY, Family::Number(slot as u32), &self.shared(&model.kinds, slot));
+            heard(ANY, Family::Number(slot as u32), &self.shared(kinds, slot));
         }
         let table = &groups.all[grouping as usize];
-        let mut lines: Vec<(Kind, u32, u32)> = Vec::new();
-        for (group, about) in (0..).zip(&table.groups) {
-            lines.extend(table.lines(about).iter().map(|&line| (kinds.of(line), group, line)));
+        // The lines by kind. `numbers` has room for a number for each kind, NONE before and after.
+        let mut here: Vec<Kind> = Vec::new();
+        for &line in table.every_line() {
+            let number = &mut numbers[kinds.of(line) as usize];
+            if *number == NONE {
+                *number = 0;
+                here.push(kinds.of(line));
+            }
         }
-        lines.order();
-        let mut stream: Vec<Beat> = Vec::new();
-        for of_kind in lines.chunk_by(|x, y| x.0 == y.0) {
-            if of_kind.len() <= REGULAR_STEPS as usize {
+        here.order();
+        (0..).zip(&here).for_each(|(number, &kind)| numbers[kind as usize] = number);
+        let (from, lines) = gather(here.len(), &|add| {
+            for (group, about) in (0..).zip(&table.groups) {
+                for &line in table.lines(about) {
+                    add(numbers[kinds.of(line) as usize], (group, line));
+                }
+            }
+        });
+        here.iter().for_each(|&kind| numbers[kind as usize] = NONE);
+
+        let (mut heard_lines, mut stream): (Vec<(u32, u32)>, Vec<Beat>) = Default::default();
+        for (&kind, ends) in here.iter().zip(from.windows(2)) {
+            // A line that is alone in its group has no rhythm with any other.
+            let of_kind = lines[ends[0] as usize..ends[1] as usize].chunk_by(|x, y| x.0 == y.0);
+            heard_lines.clear();
+            of_kind.filter(|x| x.len() > 1).for_each(|group| heard_lines.extend(group));
+            if heard_lines.len() <= REGULAR_STEPS as usize {
                 continue;
             }
-            let kind = of_kind[0].0;
             if let Some(ms) = self.ms {
                 stream.clear();
-                let beat = |&(_, group, line)| {
-                    let file = self.files.of(line);
-                    Beat { group, line, value: ms[line as usize], file }
-                };
-                stream.extend(of_kind.iter().map(beat));
+                let beat = |&(group, line)| Beat { group, line, value: ms[line as usize] };
+                stream.extend(heard_lines.iter().map(beat));
                 heard(kind, Family::Clock, &stream);
             }
-            let slots = kinds.slots(of_kind[0].2).len();
+            let slots = kinds.slots(heard_lines[0].1).len();
             for slot in 0..if grouping > 0 { slots.min(HEARD_SLOTS) } else { slots } {
                 // No kind has a number for itself that runs through all of them.
                 if self.counter.is_some_and(|counter| counter.slot == slot) {
                     continue;
                 }
                 stream.clear();
-                let beat = |&(_, group, line): &(Kind, u32, u32)| {
-                    let value = self.number_at(&model.kinds, line, slot)?;
-                    Some(Beat { group, line, value, file: self.files.of(line) })
+                let beat = |&(group, line): &(u32, u32)| {
+                    Some(Beat { group, line, value: self.number_at(kinds, line, slot)? })
                 };
-                stream.extend(of_kind.iter().filter_map(beat));
+                stream.extend(heard_lines.iter().filter_map(beat));
                 heard(kind, Family::Number(slot as u32), &stream);
             }
         }
@@ -423,9 +451,10 @@ impl<'m> Rhythms<'m> {
     pub fn listen(&mut self, model: &Model, guards: &mut Guards) -> Vec<Ghost> {
         let mut ghosts = Vec::new();
         let mut tempos = Vec::new();
+        let mut numbers = alloc::vec![NONE; model.kinds.count()];
         for grouping in 0..model.groups.all.len() as u32 {
-            self.each_stream(model, grouping, |kind, family, stream| {
-                let Some(tempo) = Tempo::find(family, stream, self.from()) else { return };
+            self.each_stream(model, grouping, &mut numbers, |kind, family, stream| {
+                let Some(tempo) = Tempo::find(family, stream, self.files) else { return };
                 let rule = Rule { family, grouping, beside: NONE, expects: kind };
                 let known = ghosts.len();
                 for at in 1..stream.len() {
@@ -492,7 +521,7 @@ impl<'m> Rhythms<'m> {
                 Family::Number(slot) => self.number_at(&model.kinds, line, slot as usize)?,
                 _ => self.ms?[line as usize],
             };
-            is_one.then_some(Beat { group, line, value, file: self.files.of(line) })
+            is_one.then_some(Beat { group, line, value })
         };
         let hole = |lines: &[u32], at: usize, group: u32| -> Option<Hole> {
             let own = beat(group, line)?;
@@ -576,7 +605,7 @@ impl<'m> Rhythms<'m> {
     ) {
         let (before, after, step) = (stream[at - 1], stream[at], tempo.step);
         let distance = after.value - before.value;
-        if !before.is_beside(&after) || fits(rule.family, distance, step, step) {
+        if !before.is_beside(&after, self.files) || fits(rule.family, distance, step, step) {
             return;
         }
         let steps = steps_in(distance, step);
@@ -636,7 +665,7 @@ impl<'m> Rhythms<'m> {
     /// the whole file: a job may end.
     fn end(&self, rule: Rule, tempo: Tempo, stream: &[Beat], out: &mut Vec<Ghost>) {
         // Of several logs, only the one that is checked.
-        let last = stream.iter().rev().find(|beat| beat.file == 0);
+        let last = stream.iter().rev().find(|beat| self.files.of(beat.line) == 0);
         let (Some(ms), Some(last)) = (self.ms, last) else { return };
         if rule.family != Family::Clock || rule.grouping != 0 {
             return;
@@ -687,17 +716,19 @@ impl<'m> Rhythms<'m> {
         (lo < hi).then_some((lo + 1, hi + 1))
     }
 
-    fn index(&self, model: &Model) -> &[(i64, u32)] {
+    fn index(&self, kinds: &Kinds) -> &Index {
         self.index.get_or_init(|| {
-            let kinds = &model.kinds;
-            let mut all = Vec::new();
-            for line in 0..kinds.lines() {
-                let numbers = kinds.slots(line).iter().map(|&value| self.numbers[value as usize]);
-                all.extend(numbers.filter(|&x| x != NO_NUMBER).map(|number| (number, line)));
-            }
-            all.order();
-            all.dedup();
-            all
+            let is_number = |value: &Value| self.numbers[*value as usize] != NO_NUMBER;
+            let values = kinds.values.len();
+            let mut numbers: Vec<Value> = (0..values as Value).filter(is_number).collect();
+            numbers.order_by_key(|&value| (self.number_of(kinds, value), value));
+            let (from, lines) = gather(values, &|add| {
+                for line in 0..kinds.lines() {
+                    let slots = kinds.slots(line).iter().copied();
+                    slots.filter(is_number).for_each(|value| add(value, line));
+                }
+            });
+            Index { values: numbers, from, lines }
         })
     }
 
@@ -720,38 +751,51 @@ impl<'m> Rhythms<'m> {
         if earlier.chain(later).any(|beat| beat.value == due) {
             return true;
         }
-        if right.line - left.line <= 1 {
-            return false;
-        }
-        let index = self.index(model);
-        let from = index.partition_point(|&x| x <= (due, left.line));
-        let inside = index[from..].iter().take_while(|&&x| x < (due, right.line));
+        let Model { kinds, .. } = model;
         // Of a whole group that is tried, very many lines may have the number. They have a limit of
-        // their own, because after a real loss they are not there.
+        // their own, because after a real loss they are not there. In which order the lines are looked
+        // at makes no difference.
         let (mut looked_at, mut passed_over) = (0, 0);
-        for line in inside.map(|x| x.1) {
-            if is_gone(gone, line) {
+        let mut settles = |line: u32| match is_gone(gone, line) {
+            true => {
                 passed_over += 1;
-                if passed_over > PASSED_OVER {
-                    return true;
-                }
-                continue;
+                passed_over > PASSED_OVER
             }
-            looked_at += 1;
-            if looked_at > LOOKED_AT || self.is_loose(model, slot, left.line, line, due) {
-                return true;
+            false => {
+                looked_at += 1;
+                looked_at > LOOKED_AT || self.is_loose(model, slot, left.line, line, due)
             }
+        };
+        let is_due = |value: Value| self.number_of(kinds, value) == Some(due);
+        // The first of its values that is this number. So no line counts twice.
+        let shows = |line: u32| kinds.slots(line).iter().copied().find(|&value| is_due(value));
+        let mut inside = left.line + 1..right.line;
+        if kinds.slots_between(inside.start, inside.end) <= LOOKED_THROUGH {
+            return inside.any(|line| shows(line).is_some() && settles(line));
         }
-        false
+        let index = self.index(kinds);
+        let first = index.values.partition_point(|&x| self.number_of(kinds, x) < Some(due));
+        let same = || index.values[first..].iter().copied().take_while(|&value| is_due(value));
+        let is_only = same().nth(1).is_none();
+        same().any(|value| {
+            let [from, to] = [0, 1].map(|next| index.from[value as usize + next] as usize);
+            let lines = &index.lines[from..to];
+            let lines = &lines[lines.partition_point(|&line| line <= left.line)..];
+            let mut latest = None;
+            lines.iter().take_while(|&&line| line < right.line).any(|&line| {
+                latest.replace(line) != Some(line)
+                    && (is_only || shows(line) == Some(value))
+                    && settles(line)
+            })
+        })
     }
 
     /// Where the number is a key, the other lines of its group only show that the group was there.
     /// They say nothing about the line that is looked for. Does `line` have the number otherwise?
     fn is_loose(&self, model: &Model, slot: u32, witness: u32, line: u32, number: i64) -> bool {
         let Model { kinds, groups } = model;
-        let key_of = |place: &crate::groups::Place| {
-            groups.all[place.grouping as usize].groups[place.group as usize].key
-        };
+        let key_of =
+            |place: &Place| groups.all[place.grouping as usize].groups[place.group as usize].key;
         let key = kinds.slots(witness)[slot as usize];
         let tied = groups.places(witness).iter().find(|place| key_of(place) == key);
         let tied = tied.map(|place| place.grouping);
@@ -760,7 +804,7 @@ impl<'m> Rhythms<'m> {
             places.any(|place| Some(place.grouping) == tied && key_of(&place) == value)
         };
         let mut values = kinds.slots(line).iter();
-        values.any(|&value| self.numbers[value as usize] == number && !is_key(value))
+        values.any(|&value| self.number_of(kinds, value) == Some(number) && !is_key(value))
     }
 
     /// How many of the numbers due in a long gap stand near it.
@@ -784,8 +828,7 @@ impl<'m> Rhythms<'m> {
         let last = right.line.min(left.line.saturating_add(SEARCHED));
         for line in (left.line + 1..last).filter(|&line| !is_gone(gone, line)) {
             for &value in model.kinds.slots(line) {
-                let number = self.numbers[value as usize];
-                if number != NO_NUMBER
+                if let Some(number) = self.number_of(&model.kinds, value)
                     && is_due(number)
                     && self.is_loose(model, slot, left.line, line, number)
                 {
@@ -831,7 +874,7 @@ impl<'m> Rhythms<'m> {
             let [before, beat, after] = [stream[at - 2], stream[at - 1], stream[at]];
             let twice = after.value - before.value;
             let steps = [beat.value - before.value, after.value - beat.value];
-            if !before.is_beside(&after)
+            if !before.is_beside(&after, self.files)
                 || !fits(family, beat.value - before.value, step, step)
                 || !fits(family, after.value - beat.value, step, step)
                 || !fits(family, twice, 2 * step, step)
