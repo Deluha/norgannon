@@ -331,12 +331,28 @@ fn lack(good: &[&Run], bad: &Run, required: &Required, words: &Words, seed: Seed
         }
     }
 
-    // A line that a required shape accounts for is there as it always is, and excuses nothing.
+    // A line that a required shape accounts for is there as it always is, and excuses nothing. Of each
+    // such shape, so many lines have another number in every run. Only if there are more, one of them
+    // stands for a line that is required by its name.
+    let mut usual: Map<Id, u32> = seed.map();
+    for &key in required.order.iter().filter(|&&key| key % 2 == 1) {
+        let is_steady = required.of(key) == good[0].count(key);
+        usual.insert(key / 2, if is_steady { required.of(key) } else { u32::MAX });
+    }
+    for &key in required.order.iter().filter(|&&key| key % 2 == 0) {
+        let usual = usual.get_mut(&words.shapes[key as usize / 2].0);
+        if let Some(usual) = usual.filter(|usual| **usual < u32::MAX) {
+            *usual = usual.saturating_sub(required.of(key));
+        }
+    }
     let mut new: Map<Id, Vec<usize>> = seed.map();
     for (at, line) in bad.lines.iter().enumerate() {
-        let is_known =
-            good.iter().any(|run| run.has(line)) || required.of(by_shape(line.shape)) > 0;
-        if !is_known && words.has_letter[line.name as usize] {
+        if good.iter().any(|run| run.has(line)) || !words.has_letter[line.name as usize] {
+            continue;
+        }
+        if let Some(usual) = usual.get_mut(&line.shape).filter(|usual| **usual > 0) {
+            *usual -= u32::from(*usual < u32::MAX);
+        } else {
             new.entry(words.loose(line.name)).or_default().push(at);
         }
     }

@@ -71,15 +71,24 @@ fn joined<'a>(lines: impl IntoIterator<Item = &'a [u8]>) -> Vec<u8> {
     lines.into_iter().flatten().copied().collect()
 }
 
+fn contains(line: &[u8], part: &[u8]) -> bool {
+    part.is_empty() || line.windows(part.len()).any(|window| window == part)
+}
+
 /// Is this line one of those that the screen calls missing? A `{?}` may stand for anything, but what
 /// is left must be half of the letters and digits at least.
 fn is_shown(screen: &str, line: &[u8]) -> bool {
     let line = plain(line);
     screen.lines().filter_map(|row| row.trim_start().strip_prefix("?  ")).any(|row| {
         // A duration in brackets is not there in every run.
-        let row = row.replace(" ({?})", "\u{1}");
+        let row = row.replace(" ({?})", "\u{1}").replace("\\x0d", " ");
         let row = String::from_utf8(plain(row.as_bytes())).unwrap();
         let known = row.replace("{?}", "");
+        // Most rows are about quite another line, and a pattern is slow to make.
+        let has = |part: &str| contains(&line, part.as_bytes());
+        if !known.is_empty() && !row.replace("{?}", "\u{1}").split('\u{1}').all(has) {
+            return false;
+        }
         let count = |text: &[u8]| text.iter().filter(|byte| byte.is_ascii_alphanumeric()).count();
         let hidden = Regex::new(r"(?-u)[0-9][0-9a-z:.,-]*|\b[0-9a-f]{7,}\b")
             .unwrap()
@@ -326,8 +335,7 @@ fn names(screen: &str, word: &str) -> bool {
     let word = plain(word.as_bytes());
     let is_about = |row: &str| row.contains(" places, ") && row.contains("about ");
     let rows = screen.lines().filter(|row| row.trim_start().starts_with("?  ") || is_about(row));
-    rows.map(|row| plain(row.as_bytes()))
-        .any(|row| row.windows(word.len().max(1)).any(|part| part == word))
+    rows.map(|row| plain(row.as_bytes())).any(|row| contains(&row, &word))
 }
 
 fn share(part: u64, all: u64) -> String {

@@ -1,0 +1,204 @@
+2027-01-01T06:00:05.226080Z ##[group]Run cargo build --locked
+2027-01-01T06:00:05.238946Z warning: `package.homepage` is redundant with `package.repository`
+2027-01-01T06:00:05.239042Z   --> Cargo.toml:6:12
+2027-01-01T06:00:05.239055Z    |
+2027-01-01T06:00:05.239071Z  6 | homepage = "https://github.com/sharkdp/hexyl"
+2027-01-01T06:00:05.239085Z    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2027-01-01T06:00:05.239094Z ...
+2027-01-01T06:00:05.239107Z 10 | repository = "https://github.com/sharkdp/hexyl"
+2027-01-01T06:00:05.239121Z    |              ----------------------------------
+2027-01-01T06:00:05.239129Z    |
+2027-01-01T06:00:05.239140Z    = note: `cargo::redundant_homepage` is set to `warn` by default
+2027-01-01T06:00:05.239152Z help: consider removing `package.homepage`
+2027-01-01T06:00:05.239185Z warning: `hexyl` (manifest) generated 1 warning
+2027-01-01T06:00:05.336562Z    Compiling proc-macro2 v1.0.89
+2027-01-01T06:00:05.340302Z    Compiling unicode-ident v1.0.13
+2027-01-01T06:00:05.346152Z    Compiling rustix v0.38.38
+2027-01-01T06:00:05.346199Z    Compiling utf8parse v0.2.2
+2027-01-01T06:00:05.540283Z    Compiling linux-raw-sys v0.4.14
+2027-01-01T06:00:05.664958Z    Compiling bitflags v2.6.0
+2027-01-01T06:00:06.230158Z    Compiling anstyle-parse v0.2.6
+2027-01-01T06:00:06.502379Z    Compiling anstyle-query v1.1.2
+2027-01-01T06:00:06.786161Z    Compiling colorchoice v1.0.3
+2027-01-01T06:00:06.830107Z    Compiling is_terminal_polyfill v1.70.1
+2027-01-01T06:00:06.938132Z    Compiling anstyle v1.0.9
+2027-01-01T06:00:07.046438Z    Compiling clap_lex v0.7.2
+2027-01-01T06:00:07.325378Z    Compiling anstream v0.6.17
+2027-01-01T06:00:07.698157Z    Compiling strsim v0.11.1
+2027-01-01T06:00:08.478537Z    Compiling quote v1.0.37
+2027-01-01T06:00:08.914485Z    Compiling terminal_size v0.4.0
+2027-01-01T06:00:09.038519Z    Compiling heck v0.5.0
+2027-01-01T06:00:09.066056Z    Compiling clap_builder v4.5.20
+2027-01-01T06:00:09.488783Z    Compiling syn v2.0.85
+2027-01-01T06:00:09.495438Z    Compiling unicode-xid v0.2.6
+2027-01-01T06:00:09.514529Z    Compiling libc v0.2.161
+2027-01-01T06:00:09.692413Z    Compiling anyhow v1.0.91
+2027-01-01T06:00:10.226159Z    Compiling thiserror v1.0.65
+2027-01-01T06:00:10.370842Z    Compiling owo-colors v4.1.0
+2027-01-01T06:00:10.746581Z    Compiling const_format_proc_macros v0.2.33
+2027-01-01T06:00:10.807156Z    Compiling is_ci v1.2.0
+2027-01-01T06:00:11.082213Z    Compiling supports-color v3.0.1
+2027-01-01T06:00:12.946652Z    Compiling const_format v0.2.33
+2027-01-01T06:00:19.418120Z    Compiling clap_derive v4.5.18
+2027-01-01T06:00:19.530206Z    Compiling thiserror-impl v1.0.65
+2027-01-01T06:00:22.910770Z    Compiling clap v4.5.20
+2027-01-01T06:00:22.956704Z    Compiling clap_complete v4.5.55
+2027-01-01T06:00:23.454066Z    Compiling hexyl v0.17.0 (/work/trial/src/hexyl)
+2027-01-01T06:00:25.906841Z     Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.67s
+2027-01-01T06:00:25.926137Z ##[endgroup]
+2027-01-01T06:00:25.926268Z ##[group]Run cargo test --locked
+2027-01-01T06:00:25.954259Z warning: `package.homepage` is redundant with `package.repository`
+2027-01-01T06:00:25.954340Z   --> Cargo.toml:6:12
+2027-01-01T06:00:25.954345Z    |
+2027-01-01T06:00:25.954350Z  6 | homepage = "https://github.com/sharkdp/hexyl"
+2027-01-01T06:00:25.954355Z    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2027-01-01T06:00:25.954359Z ...
+2027-01-01T06:00:25.954368Z 10 | repository = "https://github.com/sharkdp/hexyl"
+2027-01-01T06:00:25.954372Z    |              ----------------------------------
+2027-01-01T06:00:25.954377Z    |
+2027-01-01T06:00:25.954380Z    = note: `cargo::redundant_homepage` is set to `warn` by default
+2027-01-01T06:00:25.954384Z help: consider removing `package.homepage`
+2027-01-01T06:00:25.954388Z warning: `hexyl` (manifest) generated 1 warning
+2027-01-01T06:00:26.020541Z    Compiling autocfg v1.4.0
+2027-01-01T06:00:26.022214Z    Compiling memchr v2.7.4
+2027-01-01T06:00:26.026025Z    Compiling regex-syntax v0.8.5
+2027-01-01T06:00:26.026079Z    Compiling predicates-core v1.0.8
+2027-01-01T06:00:26.508496Z    Compiling difflib v0.4.0
+2027-01-01T06:00:27.214177Z    Compiling num-traits v0.2.19
+2027-01-01T06:00:28.634871Z    Compiling aho-corasick v1.1.3
+2027-01-01T06:00:29.258017Z    Compiling float-cmp v0.9.0
+2027-01-01T06:00:29.387811Z    Compiling normalize-line-endings v0.3.0
+2027-01-01T06:00:29.402916Z    Compiling assert_cmd v2.1.2
+2027-01-01T06:00:29.490478Z    Compiling termtree v0.4.1
+2027-01-01T06:00:29.730859Z    Compiling wait-timeout v0.2.0
+2027-01-01T06:00:29.797264Z    Compiling predicates-tree v1.0.11
+2027-01-01T06:00:30.450533Z    Compiling yansi v1.0.1
+2027-01-01T06:00:30.590510Z    Compiling diff v0.1.13
+2027-01-01T06:00:31.558178Z    Compiling pretty_assertions v1.4.1
+2027-01-01T06:00:32.092609Z    Compiling regex-automata v0.4.8
+2027-01-01T06:00:37.166672Z    Compiling regex v1.11.1
+2027-01-01T06:00:37.167341Z    Compiling bstr v1.10.0
+2027-01-01T06:00:39.025200Z    Compiling predicates v3.1.2
+2027-01-01T06:00:41.982133Z    Compiling hexyl v0.17.0 (/work/trial/src/hexyl)
+2027-01-01T06:00:43.566622Z     Finished `test` profile [unoptimized + debuginfo] target(s) in 17.63s
+2027-01-01T06:00:43.578598Z      Running unittests src/lib.rs (target/debug/build/hexyl/62069944a4e16bc1/out/hexyl-62069944a4e16bc1)
+2027-01-01T06:00:43.583718Z 
+2027-01-01T06:00:43.583783Z running 10 tests
+2027-01-01T06:00:43.584308Z test tests::display_offset_in_last_line ... ok
+2027-01-01T06:00:43.584362Z test tests::empty_file_passes ... ok
+2027-01-01T06:00:43.584528Z test tests::multiple_panels ... ok
+2027-01-01T06:00:43.584661Z test tests::short_input_passes ... ok
+2027-01-01T06:00:43.584844Z test tests::squeeze_multiple_panels ... ok
+2027-01-01T06:00:43.585049Z test tests::squeeze_nonzero ... ok
+2027-01-01T06:00:43.585204Z test tests::squeeze_works ... ok
+2027-01-01T06:00:43.586294Z test tests::display_offset ... ok
+2027-01-01T06:00:43.586341Z test tests::include_mode_from_file ... ok
+2027-01-01T06:00:43.590159Z test tests::include_mode_from_stdin ... ok
+2027-01-01T06:00:43.590204Z 
+2027-01-01T06:00:43.590228Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T06:00:43.590235Z 
+2027-01-01T06:00:43.590670Z      Running unittests src/main.rs (target/debug/build/hexyl/fd9ffc8020cba2a0/out/hexyl-fd9ffc8020cba2a0)
+2027-01-01T06:00:43.595384Z 
+2027-01-01T06:00:43.595419Z running 5 tests
+2027-01-01T06:00:43.598257Z test tests::test_parse_as_hex ... ok
+2027-01-01T06:00:43.598293Z test tests::extract_num_and_unit ... ok
+2027-01-01T06:00:43.598299Z test tests::test_process_sign ... ok
+2027-01-01T06:00:43.599477Z test tests::test_parse_byte_offset ... ok
+2027-01-01T06:00:43.602598Z test tests::unit_multipliers ... ok
+2027-01-01T06:00:43.602636Z 
+2027-01-01T06:00:43.602655Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2027-01-01T06:00:43.602782Z 
+2027-01-01T06:00:43.602816Z      Running tests/integration_tests.rs (target/debug/build/hexyl/a3b1a7fd653585d8/out/integration_tests-a3b1a7fd653585d8)
+2027-01-01T06:00:43.608139Z 
+2027-01-01T06:00:43.608194Z running 41 tests
+2027-01-01T06:00:43.619357Z test basic::fails_on_non_existing_input ... ok
+2027-01-01T06:00:43.622102Z test basic::can_print_simple_ascii_file ... ok
+2027-01-01T06:00:43.625307Z test basic::prints_warning_on_empty_content ... ok
+2027-01-01T06:00:43.625660Z test basic::can_read_input_from_stdin ... ok
+2027-01-01T06:00:43.628739Z test character_table::ascii ... ok
+2027-01-01T06:00:43.629794Z test bytes::fail_if_bytes_and_count_options_are_used_simultaneously ... ok
+2027-01-01T06:00:43.630099Z test blocksize::fails_for_zero_or_negative_blocksize ... ok
+2027-01-01T06:00:43.637258Z test character_table::codepage_1047 ... ok
+2027-01-01T06:00:43.637771Z test base::base2 ... ok
+2027-01-01T06:00:43.641525Z test colors::hex_colors ... ok
+2027-01-01T06:00:43.641824Z test character_table::codepage_437 ... ok
+2027-01-01T06:00:43.646864Z test colors::groupsize_colors ... ok
+2027-01-01T06:00:43.649508Z test colors::binary_colors ... ok
+2027-01-01T06:00:43.649793Z test display_offset::display_offset_and_skip ... ok
+2027-01-01T06:00:43.652363Z test display_settings::no_chars ... ok
+2027-01-01T06:00:43.654425Z test display_offset::basic ... ok
+2027-01-01T06:00:43.655590Z test display_settings::no_position ... ok
+2027-01-01T06:00:43.660488Z test display_settings::plain ... ok
+2027-01-01T06:00:43.663262Z test group_and_endianness::group_2_bytes_le ... ok
+2027-01-01T06:00:43.663855Z test group_and_endianness::group_4_bytes_be ... ok
+2027-01-01T06:00:43.670418Z test group_and_endianness::group_4_bytes_le ... ok
+2027-01-01T06:00:43.674127Z test group_and_endianness::group_size_fill_space ... ok
+2027-01-01T06:00:43.674292Z test group_and_endianness::group_2_bytes_be ... ok
+2027-01-01T06:00:43.674531Z test group_and_endianness::group_8_bytes_le ... ok
+2027-01-01T06:00:43.674644Z test group_and_endianness::group_8_bytes_be ... ok
+2027-01-01T06:00:43.682770Z test group_and_endianness::squeeze_no_chars_one_panel ... ok
+2027-01-01T06:00:43.683104Z test group_and_endianness::group_size_invalid ... ok
+2027-01-01T06:00:43.685948Z test group_and_endianness::squeeze_no_chars ... ok
+2027-01-01T06:00:43.688213Z test group_and_endianness::squeeze_no_position_one_panel ... ok
+2027-01-01T06:00:43.688584Z test group_and_endianness::group_size_plain ... ok
+2027-01-01T06:00:43.698254Z test group_and_endianness::squeeze_no_position ... ok
+2027-01-01T06:00:43.698311Z test group_and_endianness::squeeze_odd_panels_remainder_bytes ... ok
+2027-01-01T06:00:43.702553Z test group_and_endianness::squeeze_plain ... ok
+2027-01-01T06:00:43.706239Z test length::fail_if_length_and_bytes_options_are_used_simultaneously ... ok
+2027-01-01T06:00:43.706965Z test group_and_endianness::squeeze_plain_remainder ... ok
+2027-01-01T06:00:43.707051Z test length::fail_if_length_and_count_options_are_used_simultaneously ... ok
+2027-01-01T06:00:43.713394Z test skip::basic ... ok
+2027-01-01T06:00:43.718405Z test skip::fails_if_negative_offset_is_too_large ... ok
+2027-01-01T06:00:43.718466Z test skip::negative_offset ... ok
+2027-01-01T06:00:43.722525Z test skip::prints_warning_when_skipping_past_the_end ... ok
+2027-01-01T06:00:43.722594Z test length::length_restricts_output_size ... ok
+2027-01-01T06:00:43.722611Z 
+2027-01-01T06:00:43.722635Z test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+2027-01-01T06:00:43.722641Z 
+2027-01-01T06:00:43.723113Z    Doc-tests hexyl
+2027-01-01T06:00:43.814247Z 
+2027-01-01T06:00:43.814316Z running 0 tests
+2027-01-01T06:00:43.814352Z 
+2027-01-01T06:00:43.817112Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027-01-01T06:00:43.817168Z 
+2027-01-01T06:00:43.822129Z ##[endgroup]
+2027-01-01T06:00:43.822345Z ##[group]Run cargo doc --no-deps --locked
+2027-01-01T06:00:43.842026Z warning: `package.homepage` is redundant with `package.repository`
+2027-01-01T06:00:43.842089Z   --> Cargo.toml:6:12
+2027-01-01T06:00:43.842099Z    |
+2027-01-01T06:00:43.842103Z  6 | homepage = "https://github.com/sharkdp/hexyl"
+2027-01-01T06:00:43.842107Z    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2027-01-01T06:00:43.842110Z ...
+2027-01-01T06:00:43.842114Z 10 | repository = "https://github.com/sharkdp/hexyl"
+2027-01-01T06:00:43.842117Z    |              ----------------------------------
+2027-01-01T06:00:43.842120Z    |
+2027-01-01T06:00:43.842124Z    = note: `cargo::redundant_homepage` is set to `warn` by default
+2027-01-01T06:00:43.842127Z help: consider removing `package.homepage`
+2027-01-01T06:00:43.842130Z warning: `hexyl` (manifest) generated 1 warning
+2027-01-01T06:00:43.885498Z     Checking utf8parse v0.2.2
+2027-01-01T06:00:43.885617Z     Checking bitflags v2.6.0
+2027-01-01T06:00:43.885672Z     Checking linux-raw-sys v0.4.14
+2027-01-01T06:00:43.885968Z     Checking anstyle v1.0.9
+2027-01-01T06:00:44.044435Z     Checking anstyle-parse v0.2.6
+2027-01-01T06:00:44.202477Z     Checking anstyle-query v1.1.2
+2027-01-01T06:00:44.227224Z     Checking colorchoice v1.0.3
+2027-01-01T06:00:44.258893Z     Checking rustix v0.38.38
+2027-01-01T06:00:44.263755Z     Checking is_terminal_polyfill v1.70.1
+2027-01-01T06:00:44.314287Z     Checking strsim v0.11.1
+2027-01-01T06:00:44.362173Z     Checking clap_lex v0.7.2
+2027-01-01T06:00:44.395210Z     Checking anstream v0.6.17
+2027-01-01T06:00:44.642697Z     Checking is_ci v1.2.0
+2027-01-01T06:00:44.650440Z     Checking thiserror v1.0.65
+2027-01-01T06:00:44.746103Z     Checking const_format v0.2.33
+2027-01-01T06:00:44.754568Z     Checking supports-color v3.0.1
+2027-01-01T06:00:44.767369Z     Checking anyhow v1.0.91
+2027-01-01T06:00:44.892751Z     Checking libc v0.2.161
+2027-01-01T06:00:45.199564Z     Checking owo-colors v4.1.0
+2027-01-01T06:00:45.390775Z     Checking terminal_size v0.4.0
+2027-01-01T06:00:45.459382Z     Checking clap_builder v4.5.20
+2027-01-01T06:00:47.181108Z     Checking clap v4.5.20
+2027-01-01T06:00:47.206428Z     Checking clap_complete v4.5.55
+2027-01-01T06:00:47.388526Z  Documenting hexyl v0.17.0 (/work/trial/src/hexyl)
+2027-01-01T06:00:47.642401Z     Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.81s
+2027-01-01T06:00:47.645331Z    Generated /work/trial/src/hexyl/target/doc/hexyl/index.html
+2027-01-01T06:00:47.658167Z ##[endgroup]

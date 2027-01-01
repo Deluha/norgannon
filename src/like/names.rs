@@ -28,16 +28,26 @@ pub fn without_time(line: &[u8]) -> [&[u8]; 2] {
         .map_or([text[0].trim_ascii_end(), b""], |last| [text[0], &text[1][..=last]])
 }
 
+/// Of the same mark, no more than so many behind one another count.
+const FILLED: usize = 3;
+
 /// Two lines with the same name say the same.
 pub fn name(text: &[u8]) -> Vec<u8> {
     let mut out: Vec<u8> = Vec::with_capacity(text.len());
-    for part in parts(text) {
+    let parts = parts(text);
+    let is_variable = parts.iter().any(|part| matches!(part, Part::Hidden(_)));
+    for part in parts {
         match part {
             Part::Text(text) => {
                 for &byte in text {
+                    // `==== 3 passed in 9s ====` is filled up to the width of a terminal.
+                    let is_filled = is_variable
+                        && byte.is_ascii_punctuation()
+                        && out.ends_with(&[byte; FILLED]);
                     match is_space(byte) {
                         true if out.last() == Some(&b' ') => {}
                         true => out.push(b' '),
+                        false if is_filled => {}
                         false => out.push(byte),
                     }
                 }
@@ -239,6 +249,12 @@ fn parts(text: &[u8]) -> Vec<Part<'_>> {
             at += spaces.max(1);
             continue;
         }
+        if let Some(length) = bar(&text[at..]) {
+            out.extend((done < at).then(|| Part::Text(&text[done..at])));
+            out.push(Part::Hidden(b"<bar>"));
+            (at, done) = (at + length, at + length);
+            continue;
+        }
         let is_start = at == 0 || byte == b'[' || !is_word(text[at - 1]);
         if !is_start {
             at += 1;
@@ -330,6 +346,13 @@ fn is_hex(word: &[u8]) -> bool {
     !word.is_empty()
         && word.iter().all(u8::is_ascii_hexdigit)
         && !(word.iter().any(u8::is_ascii_lowercase) && word.iter().any(u8::is_ascii_uppercase))
+}
+
+/// A bar that grows, drawn with the blocks from U+2580 to U+259F.
+fn bar(text: &[u8]) -> Option<usize> {
+    let (blocks, _) = text.as_chunks();
+    let count = blocks.iter().take_while(|x| matches!(x, [0xe2, 0x96, 0x80..=0x9f])).count();
+    (count > 0).then_some(3 * count)
 }
 
 /// `[gw3]`, a label of one of several test workers.
@@ -466,6 +489,10 @@ mod tests {
             ("no Region: westus2", "no Region: westus2"),
             ("[gw3] [ 42%] PASSED a", "<worker> [<percent>] PASSED a"),
             ("a\t  b   c", "a b c"),
+            ("==== 3 passed in 9s ====", "=== 3 passed in <duration> ==="),
+            ("==== 3 passed ====", "==== 3 passed ===="),
+            ("== 3 passed in 10s ===", "== 3 passed in <duration> ==="),
+            (" 7/90 [\u{2593}\u{2593}\u{2591}\u{2591}]   7%", " 7/90 [<bar>] <percent>"),
             ("v1.2.3 (a)", "v1.2.3 (a)"),
         ];
         for (line, expected) in cases {

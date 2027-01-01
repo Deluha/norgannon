@@ -423,6 +423,25 @@ fn a_number_that_passes_a_million() {
     assert_says(&ran, 0, &["Changed: 1 line\n        wrote {?} bytes\n"]);
 }
 
+/// Two good runs may share a step of a progress bar by chance.
+#[test]
+fn a_progress_bar() {
+    let with = |steps: [usize; 4]| {
+        let bar = |step: usize| {
+            let (full, empty) = ("\u{2593}".repeat(step / 10), "\u{2591}".repeat(10 - step / 10));
+            format!("  {step:>3}/100 [{full}{empty}] {step:>3}%")
+        };
+        let bars = steps.map(bar);
+        after_build(&[&bars[0], &bars[1], &bars[2], &bars[3], "the end"])
+    };
+    let good = [with([0, 11, 40, 100]), with([0, 11, 52, 100])];
+    let ran = said("bar", &[&good[0], &good[1]], &with([0, 17, 46, 100]));
+    assert_says(&ran, 0, &["Nothing missing. Some lines have other numbers.\n"]);
+    // But one step fewer is one line fewer.
+    let bad = without(&with([0, 17, 46, 100]), |line| line.contains(" 46/"));
+    assert_says(&said("bar-gone", &[&good[0], &good[1]], &bad), 1, &["Missing: 1 line\n"]);
+}
+
 /// A line whose number differs each time is there, so the run has not stopped before it.
 #[test]
 fn the_place_of_lines_with_other_numbers() {
@@ -582,7 +601,7 @@ fn bytes_that_are_not_text() {
     assert_says(&ran, 1, &[r"     ?  caf\xe9 opens"]);
 }
 
-const WORDS: [&str; 27] = [
+const WORDS: [&str; 31] = [
     "PASS test_a",
     "PASS test_b (3ms)",
     "PASS test_b",
@@ -609,6 +628,10 @@ const WORDS: [&str; 27] = [
     "wrote 999999 bytes",
     "wrote 1000000 bytes",
     "wrote 12 bytes",
+    "==== 2 in 3s ====",
+    "=== 2 in 10s ====",
+    " 7/9 [\u{2593}\u{2591}]  7%",
+    " 8/9 [\u{2593}\u{2593}]  8%",
     "\x1b[31mred\x1b[0m \u{202e}\x07",
 ];
 

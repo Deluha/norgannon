@@ -22,6 +22,8 @@ Apply these in order. The result is the line's **name**.
 6. Replace parallel worker labels such as `[gw3]`, and squeeze runs of spaces into one.
 7. Replace the last word of a line `Region: westus2`. GitHub begins its log with the place of the machine, and that changes from run to run.
 
+8. Replace a progress bar drawn with block characters, and in a line where something else varies, count no more than three of the same mark behind one another. pytest fills its last line with `=` up to the width of a terminal, so a longer duration leaves fewer of them.
+
 The line's **shape** is its name with every run of digits hidden.
 
 Steps 3 and 5 look like trivia. Together they caused every false report in the first five projects. Make both of them tests.
@@ -72,7 +74,7 @@ Ignore order completely. Two clean runs of the same build gave 25 to 43 false li
 ## 4. What is absent
 
 1. A required name or shape that falls below its count is short by the difference. Take away from a shape what its names already explain.
-2. **Changed, not missing.** A line of the checked log that no good run has may excuse *one* missing copy, if the two differ only in their numbers. A version such as `1.2.3` counts as one number. `running 36 tests` became `running 30 tests`. A new line whose shape is itself required excuses nothing.
+2. **Changed, not missing.** A line of the checked log that no good run has may excuse *one* missing copy, if the two differ only in their numbers. A version such as `1.2.3` counts as one number. `running 36 tests` became `running 30 tests`. A new line whose shape is itself required excuses nothing, unless there are more such lines than in the good runs: of the steps `11/173` and `29/173` of a progress bar, two good runs may share one by chance.
 3. A name or shape with no copy left is **gone**. Join gone lines that stand next to each other in the first good run, allowing a gap of one line. Take in a line between or behind them that is merely short, such as `##[endgroup]`.
 4. Title each block with its first gone line that occurs only once in the good run. Never use a repeated line.
 5. Join blocks by file: find a file name or path that is mentioned on at least three lines, all of them gone, and join the blocks where most lines mention it, if there are two or more. A test file that never ran went from 17 scattered places to one item, `tests/test_chain.py`.
