@@ -485,7 +485,10 @@ pub mod tests {
 
     impl TestFile {
         pub fn new(name: &str, text: &str) -> TestFile {
-            let path = std::env::temp_dir().join(format!("nor-{}-{name}", std::process::id()));
+            // The rows to delete are drawn by the name of the file, so that must not change.
+            let folder = std::env::temp_dir().join(format!("nor-{}", std::process::id()));
+            std::fs::create_dir_all(&folder).unwrap();
+            let path = folder.join(name);
             std::fs::write(&path, text).unwrap();
             TestFile(path)
         }
@@ -529,7 +532,9 @@ pub mod tests {
             "grid: shop by date, every day: 4 keys, 40 steps",
             "true holes of those keys 2, called missing 21, both 2",
             "19 more are true holes of keys that are less full",
-            "5 rows deleted together: 5 reported, 0 false",
+            // One of the five is the first row of ada. Without it she begins a day later, and nobody
+            // can know that.
+            "5 rows deleted together: 4 reported, 0 false",
             "130 promised to be noticed, 0 broken. 8 said to vanish, 0 noticed after all",
         ] {
             assert!(text.contains(line), "{line} is not in {text}");
