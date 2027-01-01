@@ -324,22 +324,34 @@ impl Model<'_> {
         pairs: &impl Fn(Kind, Kind) -> u32,
     ) -> Reasons {
         let table = &self.groups.all[gap.grouping as usize];
-        let group = table.lines(&table.groups[gap.group as usize]);
-        let stays = |&line: &u32| !is_gone(gone, line);
-        let kind_of = |line: &u32| self.kinds.of(*line);
+        let about = &table.groups[gap.group as usize];
+        let (group, kinds) = (table.lines(about), table.kinds_of(about));
+        let stays = |&i: &usize| !is_gone(gone, group[i]);
+        // The lines under test are not among the places to search. Nearly always there are none, or the
+        // gap is where the only one stood.
+        let (mut from, mut to) = (at.saturating_sub(MOVED), at + MOVED);
+        match gone {
+            [] => {}
+            [only] if group.get(at) == Some(only) => to += 1,
+            _ => {
+                from = (0..at).rev().filter(stays).take(MOVED).last().unwrap_or(at);
+                to = (at..group.len()).filter(stays).take(MOVED).last().map_or(at, |last| last + 1);
+            }
+        }
+        let to = to.min(group.len());
+        if !kinds[from..to].contains(&t) {
+            return Reasons::default();
+        }
         let is_astray = |&i: &usize| {
-            let previous = group[..i].iter().rev().find(|line| stays(line)).map_or(START, kind_of);
-            let next = group[i + 1..].iter().find(|line| stays(line)).map_or(END, kind_of);
+            let previous = (0..i).rev().find(stays).map_or(START, |i| kinds[i]);
+            let next = (i + 1..group.len()).find(stays).map_or(END, |i| kinds[i]);
             let is_rarer = |x: u32, y: u32| 2 * u64::from(x) < u64::from(y);
             match a {
                 NONE => next != b && is_rarer(pairs(t, next), pairs(t, b)),
                 _ => previous != a && next != b && is_rarer(pairs(previous, t), pairs(a, t)),
             }
         };
-        // The lines under test are not among the places to search.
-        let before = (0..at).rev().filter(|&i| stays(&group[i])).take(MOVED);
-        let after = (at..group.len()).filter(|&i| stays(&group[i])).take(MOVED);
-        let all = before.chain(after).filter(|&i| kind_of(&group[i]) == t);
+        let all = (from..at).rev().chain(at..to).filter(|&i| kinds[i] == t).filter(stays);
         let astray = all.filter(is_astray).map(|i| group[i]).take(Reasons::MOST);
         astray.fold(Reasons::default(), Reasons::and)
     }

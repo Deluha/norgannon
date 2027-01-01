@@ -76,6 +76,8 @@ pub struct Grouping {
     pub groups: Vec<Group>,
     files: Files,
     lines: Vec<u32>,
+    /// The kind of each of these lines, side by side: what stands near a line is asked very often.
+    kinds: Vec<Kind>,
     /// Nearly all steps inside a group are at most this many lines long. 0 for the whole file.
     reach: u32,
     /// What may be left of the reach when a line goes and takes its steps with it.
@@ -412,8 +414,8 @@ impl Grouping {
         let all = Group { key: Value::MAX, from: 0, to: n };
         // The only line of a file may be half written. Then there is nothing to learn from.
         let groups = if n > 0 { Vec::from([all]) } else { Vec::new() };
-        let mut table = Grouping::empty(groups, (0..n).collect(), files, seed);
-        table.count(kinds);
+        let mut table = Grouping::empty(groups, (0..n).collect(), kinds, files, seed);
+        table.count();
         table
     }
 
@@ -424,13 +426,19 @@ impl Grouping {
         files: &Files,
         seed: Seed,
     ) -> Grouping {
-        let mut table = Grouping::empty(groups, lines, files, seed);
+        let mut table = Grouping::empty(groups, lines, kinds, files, seed);
         table.measure_steps(kinds);
-        table.count(kinds);
+        table.count();
         table
     }
 
-    fn empty(groups: Vec<Group>, lines: Vec<u32>, files: &Files, seed: Seed) -> Grouping {
+    fn empty(
+        groups: Vec<Group>,
+        lines: Vec<u32>,
+        kinds: &Kinds,
+        files: &Files,
+        seed: Seed,
+    ) -> Grouping {
         let counts = Counts {
             of: seed.map(),
             pairs: seed.map(),
@@ -445,6 +453,7 @@ impl Grouping {
         Grouping {
             groups,
             files: files.clone(),
+            kinds: lines.iter().map(|&line| kinds.of(line)).collect(),
             lines,
             reach: 0,
             least_reach: 0,
@@ -459,6 +468,11 @@ impl Grouping {
 
     pub fn lines(&self, group: &Group) -> &[u32] {
         &self.lines[group.from as usize..group.to as usize]
+    }
+
+    /// The kinds of these lines.
+    pub fn kinds_of(&self, group: &Group) -> &[Kind] {
+        &self.kinds[group.from as usize..group.to as usize]
     }
 
     /// How many groups have two lines or more.
@@ -707,16 +721,21 @@ impl Grouping {
 
     /// The kinds of a group in order, between START and END. The first and the last are NONE if the
     /// edge of the file is so near that more lines may lie beyond it.
-    pub fn sequence(&self, group: &Group, kinds: &Kinds) -> Vec<Kind> {
+    fn sequence(&self, group: &Group) -> Vec<Kind> {
+        let [start, end] = self.edges(group);
+        [&[start], self.kinds_of(group), &[end]].concat()
+    }
+
+    /// The first and the last of them.
+    pub fn edges(&self, group: &Group) -> [Kind; 2] {
+        if self.reach == 0 {
+            return [NONE; 2];
+        }
         let lines = self.lines(group);
         let (first, last) = (lines[0], lines[lines.len() - 1]);
-        let starts = self.reach > 0 && first - self.files.around(first).0 > self.reach;
-        let ends = self.reach > 0 && self.files.around(last).1 - last > self.reach;
-        let mut out = Vec::with_capacity(lines.len() + 2);
-        out.push(if starts { START } else { NONE });
-        out.extend(lines.iter().map(|&line| kinds.of(line)));
-        out.push(if ends { END } else { NONE });
-        out
+        let starts = first - self.files.around(first).0 > self.reach;
+        let ends = self.files.around(last).1 - last > self.reach;
+        [if starts { START } else { NONE }, if ends { END } else { NONE }]
     }
 
     /// START and END of a group for which the first or the last kind of `sequence` is NONE only just:
@@ -732,7 +751,7 @@ impl Grouping {
     /// Counts what follows what. Of a log that is checked against good runs, each pair counts once, and
     /// only if the good runs do not have it: a log that lacks many lines must not turn that into a
     /// habit. A rule leaves out one pair for the gap that it looks at, so it must find one.
-    fn count(&mut self, kinds: &Kinds) {
+    fn count(&mut self) {
         let checked = self.files.checked();
         for is_checked in [false, true] {
             if is_checked && checked == 0 {
@@ -740,7 +759,7 @@ impl Grouping {
             }
             for at in 0..self.groups.len() {
                 let group = &self.groups[at];
-                let sequence = self.sequence(group, kinds);
+                let sequence = self.sequence(group);
                 let lines = &self.lines[group.from as usize..group.to as usize];
                 // Is this the turn of so many kinds from this place of the sequence on?
                 let is_due = |at: usize, count: usize| {
