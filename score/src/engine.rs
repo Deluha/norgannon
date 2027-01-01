@@ -2,7 +2,7 @@
 
 mod answer;
 
-pub use answer::{Absent, Answer, Label, Name, Part};
+pub use answer::{Absent, Answer, Label, Name, Part, Row, Table};
 
 pub trait Engine: Sync {
     /// The output of `nor --json`, or of `nor --audit --json` if `marks` is set. A file that the

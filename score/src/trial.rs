@@ -7,6 +7,7 @@ mod explain;
 mod fit;
 mod pairs;
 mod rules;
+mod table;
 #[cfg(test)]
 mod tests;
 
@@ -14,10 +15,11 @@ pub use fit::digits;
 pub use rules::{Rule, Rules};
 
 use crate::corpus::{Sample, Time};
-use crate::engine::{Absent, Answer, Engine, Label};
+use crate::engine::{Absent, Answer, Engine, Label, Table};
 use fit::{Fit, Holders, Line, fit};
 use pairs::pair_off;
 use std::collections::BTreeMap;
+use table::Sheet;
 
 /// The widest place that still counts as close, in lines.
 const CLOSE: usize = 50;
@@ -33,6 +35,8 @@ pub struct Intact<'a> {
     /// The last line has a line end.
     whole_end: bool,
     lines: Vec<Line>,
+    /// The rows, if the engine takes the file for a table.
+    sheet: Option<Sheet>,
     holders: Holders,
     /// For each line, the first and the last number of the run of equal lines it stands in.
     runs: Vec<(usize, usize)>,
@@ -128,12 +132,15 @@ pub fn without_colour(text: &str) -> String {
 impl<'a> Intact<'a> {
     pub fn open(engine: &'a dyn Engine, sample: &'a Sample, rules: Rules) -> Result<Self, String> {
         let raw = split(&sample.bytes);
-        let whole = Time(None);
-        let time = if rules.on(Rule::TimeCut) { &sample.time } else { &whole };
-        let lines: Vec<Line> = raw.iter().map(|raw| Line::new(cut(raw, time), &rules)).collect();
         let answer = engine.json(&sample.bytes, true).and_then(|json| Answer::read(&json, true));
         let answer = answer.and_then(|answer| same_lines(answer, raw.len()));
         let mut answer = answer.map_err(|error| format!("{}: {error}", sample.name))?;
+        let sheet = answer.table.as_ref().map(|table| Sheet::read(&sample.bytes, table));
+        // In a table the time is a cell like any other.
+        let whole = Time(None);
+        let cuts = rules.on(Rule::TimeCut) && sheet.is_none();
+        let time = if cuts { &sample.time } else { &whole };
+        let lines: Vec<Line> = raw.iter().map(|raw| Line::new(cut(raw, time), &rules)).collect();
         let numbers: Vec<usize> = (0..=raw.len() + 1).collect();
         let known = entries(&mut answer, &numbers);
         Ok(Intact {
@@ -144,6 +151,7 @@ impl<'a> Intact<'a> {
             runs: runs(&lines),
             raw,
             lines,
+            sheet,
             answer,
             known,
         })
@@ -152,6 +160,17 @@ impl<'a> Intact<'a> {
     /// How many lines the file has.
     pub fn len(&self) -> usize {
         self.lines.len()
+    }
+
+    /// What the engine says about the table, if it takes the file for one.
+    pub fn table(&self) -> Option<&Table> {
+        self.answer.table.as_ref()
+    }
+
+    /// Is this a line whose loss is counted? In a table the header is not, nor is a blank line, nor
+    /// a row that is no whole line with a cell for each column.
+    pub fn is_judged(&self, i: usize) -> bool {
+        self.sheet.as_ref().is_none_or(|sheet| sheet.row(i).is_some())
     }
 
     pub fn mark(&self, i: usize) -> u8 {
@@ -204,9 +223,9 @@ impl<'a> Intact<'a> {
         let promised = mark != b'v';
         One {
             noticed,
-            close: hits.iter().any(|hit| self.is_close(hit.1)),
+            close: hits.iter().any(|hit| self.any_place(hit.0) || self.is_close(hit.1)),
             mentioned,
-            rebuilt: best.is_some_and(|fit| self.is_rebuilt(fit)),
+            rebuilt: best.is_some_and(|fit| self.is_rebuilt(fit, i)),
             wrong: best.is_some_and(|fit| fit.wrong > 0),
             first,
             extra,
@@ -290,9 +309,11 @@ impl<'a> Intact<'a> {
             }
             (old, new) => old.is_some() == new.is_some() || !self.rules.on(Rule::OldNumbers),
         };
+        // The order of the rows in a table often means nothing.
+        let may_move = self.sheet.is_some() && self.rules.on(Rule::OldRow);
         let overlap = |x: &Entry, y: &Entry| {
             let (from, to) = (x.place.0.max(y.place.0), x.place.1.min(y.place.1));
-            from < to || !self.rules.on(Rule::OldPlace)
+            from < to || !self.rules.on(Rule::OldPlace) || may_move
         };
         let excuses = |entry: &Entry| -> Vec<usize> {
             let same = old.get(&self.kind(entry)).into_iter().flatten().copied();
@@ -345,11 +366,21 @@ impl<'a> Intact<'a> {
 
     /// Does this report name line `i`, in its place?
     fn names(&self, entry: &Entry, i: usize) -> Option<Fit> {
-        self.fit(entry, i).ok().filter(|_| self.holds(entry.place, i))
+        self.fit(entry, i).ok().filter(|fit| self.any_place(*fit) || self.holds(entry.place, i))
     }
 
     fn fit(&self, entry: &Entry, i: usize) -> Result<Fit, Rule> {
+        if let Some(sheet) = &self.sheet {
+            // Once a line is gone, the engine may take the rest for a log, and name no cells.
+            let row = entry.absent.row.as_ref().ok_or(Rule::KeyClaimed)?;
+            return table::fit(row, i, sheet, &self.rules);
+        }
         fit(&entry.absent, &self.lines[i], &self.holders, &self.rules)
+    }
+
+    /// A row of a table is known by its key and step, and its place does not matter.
+    fn any_place(&self, fit: Fit) -> bool {
+        self.sheet.is_some() && fit.keyed && self.rules.on(Rule::KeyPlace)
     }
 
     /// In a run of equal lines nobody can tell which one went, so any place in the run will do.
@@ -369,10 +400,15 @@ impl<'a> Intact<'a> {
         width <= CLOSE || !self.rules.on(Rule::CloseWidth)
     }
 
-    fn is_rebuilt(&self, fit: Fit) -> bool {
+    fn is_rebuilt(&self, fit: Fit, i: usize) -> bool {
+        // Of a row the key and the step are enough, unless nor promised all of it.
+        let is_enough = self.sheet.is_some()
+            && self.rules.on(Rule::KeyEnough)
+            && (self.mark(i) != b'r' || !self.rules.on(Rule::KeyWhole));
         fit.wrong == 0
-            && (fit.unknown == 0 || !self.rules.on(Rule::EveryWord))
+            && (fit.unknown == 0 || is_enough || !self.rules.on(Rule::EveryWord))
             && (fit.names == 1 || !self.rules.on(Rule::OneName))
+            && (fit.keyed || !self.rules.on(Rule::TotalVague))
     }
 
     /// Other lines, the same ones each time. A line equal to the deleted one and beside it is left

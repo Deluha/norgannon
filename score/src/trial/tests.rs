@@ -1,6 +1,8 @@
 //! The test of the tests: every fake engine gets exactly the score it deserves, and with any one
 //! rule switched off, some fake does not.
 
+mod table;
+
 use super::{Intact, One, PLACEBOS, Rule, Rules};
 use crate::corpus::{Sample, Time};
 use crate::engine::Engine;
@@ -99,11 +101,11 @@ fn percent(part: usize, of: usize) -> usize {
 }
 
 /// Deletes every line and says what is not as deserved.
-fn differences(act: Act, log: &Sample, deserved: &str, rules: Rules) -> Vec<String> {
-    let fake = Fake::new(act, &log.bytes, &log.time);
-    let intact = Intact::open(&fake, log, rules).unwrap();
-    let n = intact.len();
-    let trials: Vec<One> = (0..n).map(|i| intact.delete_one(i).unwrap()).collect();
+fn differences(fake: &dyn Engine, log: &Sample, deserved: &str, rules: Rules) -> Vec<String> {
+    let intact = Intact::open(fake, log, rules).unwrap();
+    let judged: Vec<usize> = (0..intact.len()).filter(|&i| intact.is_judged(i)).collect();
+    let n = judged.len();
+    let trials: Vec<One> = judged.iter().map(|&i| intact.delete_one(i).unwrap()).collect();
     let share = |is: fn(&One) -> bool| percent(trials.iter().filter(|x| is(x)).count(), n);
     let score = |word: &str| match word {
         "noticed" => share(|x| x.noticed),
@@ -117,8 +119,7 @@ fn differences(act: Act, log: &Sample, deserved: &str, rules: Rules) -> Vec<Stri
         "placebo" => percent(trials.iter().map(|x| x.placebo).sum(), n * PLACEBOS),
         "extra" => percent(trials.iter().map(|x| x.extra).sum(), n),
         "three" => {
-            let starts = (0..n).step_by(3);
-            let gone = starts.map(|i| intact.delete_many(&[i, i + 1, i + 2]).unwrap());
+            let gone = judged.chunks(3).map(|lines| intact.delete_many(lines).unwrap());
             percent(gone.map(|x| x.named).sum(), n)
         }
         _ => panic!("no score is called {word}"),
@@ -131,10 +132,15 @@ fn differences(act: Act, log: &Sample, deserved: &str, rules: Rules) -> Vec<Stri
     wanted.filter_map(check).collect()
 }
 
+fn of_log(act: Act, name: &str, deserved: &str, rules: Rules) -> Vec<String> {
+    let log = log(name);
+    differences(&Fake::new(act, &log.bytes, &log.time), &log, deserved, rules)
+}
+
 #[test]
 fn every_fake_gets_the_score_it_deserves() {
     for &(act, name, deserved) in DESERVED {
-        let wrong = differences(act, &log(name), deserved, Rules::default());
+        let wrong = of_log(act, name, deserved, Rules::default());
         assert!(wrong.is_empty(), "{act:?} on {name}: {}", wrong.join(", "));
     }
     for act in Act::ALL {
@@ -147,10 +153,11 @@ fn every_fake_gets_the_score_it_deserves() {
 fn no_rule_can_be_taken_out_unseen() {
     let failing = |rule: Rule| -> Vec<String> {
         let fails = |&(act, name, deserved): &(Act, &str, &str)| {
-            let wrong = differences(act, &log(name), deserved, Rules::without(rule));
+            let wrong = of_log(act, name, deserved, Rules::without(rule));
             (!wrong.is_empty()).then(|| format!("{act:?} on {name}: {}", wrong.join(", ")))
         };
-        DESERVED.iter().filter_map(fails).collect()
+        let of_tables = table::failing(|| Rules::without(rule));
+        DESERVED.iter().filter_map(fails).chain(of_tables).collect()
     };
     let lists: Vec<Vec<String>> = std::thread::scope(|scope| {
         let start = |&rule: &Rule| scope.spawn(move || failing(rule));

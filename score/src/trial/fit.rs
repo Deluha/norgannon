@@ -29,16 +29,19 @@ pub struct Fit {
     pub wrong: usize,
     pub unknown: usize,
     pub names: usize,
+    /// False only for a total in a table, which does not say which row it means.
+    pub keyed: bool,
 }
 
 impl Fit {
     /// The smallest is the best.
-    pub fn order(self, rules: &Rules) -> (usize, usize, usize) {
+    pub fn order(self, rules: &Rules) -> (usize, usize, usize, usize) {
         let count = |n: usize, rule: Rule| if rules.on(rule) { n } else { 0 };
         (
             count(self.wrong, Rule::FewestWrong),
             count(self.unknown, Rule::FewestUnknown),
             count(self.names, Rule::FewestNames),
+            count(!self.keyed as usize, Rule::TotalLast),
         )
     }
 }
@@ -108,7 +111,8 @@ pub fn fit(entry: &Absent, line: &Line, holders: &Holders, rules: &Rules) -> Res
     let others = entry.or.iter().filter(|_| rules.on(Rule::AnyName));
     let others = others.filter_map(|name| fit_name(name, None, line, holders, rules).ok());
     let best = main.iter().copied().chain(others).min();
-    best.map(|(wrong, unknown)| Fit { wrong, unknown, names }).ok_or_else(|| main.unwrap_err())
+    let fit = best.map(|(wrong, unknown)| Fit { wrong, unknown, names, keyed: true });
+    fit.ok_or_else(|| main.unwrap_err())
 }
 
 /// How many words are wrong and how many parts unknown.

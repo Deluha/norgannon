@@ -8,6 +8,7 @@ mod fakes;
 #[cfg(test)]
 mod laws;
 mod measure;
+mod rows;
 mod runs;
 mod trial;
 

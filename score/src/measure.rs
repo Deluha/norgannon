@@ -2,7 +2,7 @@
 
 use crate::corpus::{Random, Row, Sample};
 use crate::engine::Engine;
-use crate::fakes::{Act, Fake};
+use crate::fakes::oracle;
 use crate::trial::{Intact, PLACEBOS, Rules};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -102,14 +102,15 @@ impl Task {
 /// Measures one row. With `every`, each line is deleted in turn, and then several at once.
 pub fn measure(engine: &dyn Engine, row: &Row, every: bool) -> Result<Counts, String> {
     let samples = (row.samples)()?;
-    let oracle = |sample: &Sample| Fake::new(Act::Oracle, &sample.bytes, &sample.time);
-    let oracles: Vec<Fake> = samples.iter().map(oracle).collect();
-    let opened = in_parallel(samples.len(), |s| {
-        let real = Intact::open(engine, &samples[s], Rules::default())?;
-        let cheat = Intact::open(&oracles[s], &samples[s], Rules::default())?;
-        Ok::<_, String>((real, cheat))
-    });
-    let opened = opened.into_iter().collect::<Result<Vec<_>, _>>()?;
+    let open = |engine, s: usize| Intact::open(engine, &samples[s], Rules::default());
+    let reals = in_parallel(samples.len(), |s| open(engine, s));
+    let reals = reals.into_iter().collect::<Result<Vec<_>, _>>()?;
+    // The cheat takes the file for a table only if the engine does, so both are judged alike.
+    let oracles = samples.iter().zip(&reals).map(|(sample, real)| oracle(sample, real.table()));
+    let oracles: Vec<Box<dyn Engine>> = oracles.collect();
+    let cheats = in_parallel(samples.len(), |s| open(&*oracles[s], s));
+    let cheats = cheats.into_iter().collect::<Result<Vec<_>, _>>()?;
+    let opened: Vec<(Intact, Intact)> = reals.into_iter().zip(cheats).collect();
 
     let mut total = Counts::default();
     let mut tasks = vec![];
@@ -121,7 +122,8 @@ pub fn measure(engine: &dyn Engine, row: &Row, every: bool) -> Result<Counts, St
         let known = samples[s].protectable.as_deref().unwrap_or_default();
         total.known += known.len() as u64;
         total.protectable += known.iter().filter(|&&is| is).count() as u64;
-        tasks.extend((0..real.len()).map(|i| (s, Task::One(i))));
+        let judged = (0..real.len()).filter(|&i| real.is_judged(i));
+        tasks.extend(judged.map(|i| (s, Task::One(i))));
     }
     // A renamed file loses the same lines as the original, so that the two can be compared.
     let original = row.name.strip_prefix("renamed-").unwrap_or(&row.name);
