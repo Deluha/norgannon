@@ -89,16 +89,16 @@ Then the two group numbers: every row of one step deleted, and every row of one 
 
 ## 5. What was measured
 
-With the real engine, in session 6, and the two rows about gauges and the half year of bike hire in session 9. Every missing row it reports was checked against a calendar that knows nothing of nor, and then rows were really deleted. The command is `cargo score --calendar FILE:KEY:STEP:EVERY`, such as `vermont.csv:station:date:1`.
+With the real engine, in session 6, and the rows about gauges and the quarter of a year of bike hire in session 9. Every missing row it reports was checked against a calendar that knows nothing of nor, and then rows were really deleted. The command is `cargo score --calendar FILE:KEY:STEP:EVERY`, such as `vermont.csv:station:date:1`.
 
 | File | Rows | Grid | Holes in truth | Reported | More rows deleted at once, and reported | Promises kept |
 |---|---|---|---|---|---|---|
 | Weather stations, Vermont | 109,017 | station by day | 2,004 | 2,004, all true | 300 of 300 | 200 of 200 |
 | Weather stations, Australia | 39,310 | station by day | 765 | 765, all true | 300 of 300 | 200 of 200 |
 | Bike hire by the hour | 17,379 | hour by day | 165 | 165, all true | 299 of 300 | 200 of 200 |
-| Bike hire, July to December 2012 (`bikes.csv`) | 4,376 | hour by day | 40 | 40, all true | 216 of 218 | 200 of 200 |
+| Bike hire, October to December 2012 (`bikes.csv`) | 2,168 | hour by day | 40 | 40, all true | 89 of 104 | 200 of 200 |
 | River gauges, Alaska | 108,716 | gauge by day | 212 | 212, all true | 300 of 300 | 200 of 200 |
-| Eleven of them (`gauges.csv`) | 9,308 | gauge by day | 96 | 96, all true | 300 of 300 | 200 of 200 |
+| Six of them (`gauges.csv`) | 5,094 | gauge by day | 96 | 96, all true | 164 of 164 | 200 of 200 |
 | US elections by state | 1,097 | state by year | 2 | 2, all true | 28 of 53 | 200 of 200 |
 | Melbourne temperatures | 3,650 | one row per day | 2 | 2, all true | 0 of 182 | 200 of 200 |
 

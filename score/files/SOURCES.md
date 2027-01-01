@@ -43,8 +43,8 @@ The MIT licence of this repository does not cover these four. `cargo score --cal
 |---|---|---|---|
 | `weather.csv` | 5,803 | `c2873e8fe4aaf7b0f4693c23aac5e41e3b27b0b8f9c713595ae6d4b5a2422f21` | 1 January 2027 |
 | `rivers.csv` | 5,710 | `d2c2b5db59080bf56688a00f2dfa0d54b5f6118b29ae863012285b823eff0712` | 1 January 2027 |
-| `bikes.csv` | 4,376 | `09f19cab50180d9af14dcbdf21b214b8623b3e79e8d765de56c92fe81b6fd619` | 1 January 2027 |
-| `gauges.csv` | 9,308 | `99157cad4f96d947b729d289ab4bfd024f82c04fe46e0c51401a0044536e6dbc` | 1 January 2027 |
+| `bikes.csv` | 2,168 | `35ca279da692be9cf55c99bfe8fc7fc9fd98e58e1468a87a98a4947aa02e9185` | 1 January 2027 |
+| `gauges.csv` | 5,094 | `061ca7dc3bb49f37f96257238b37a4e6e3b41b6b5acbbf75e1f614faa28e17e4` | 1 January 2027 |
 
 **`weather.csv`: weather stations in Vermont, 2023.** Cut from the Global Historical Climatology Network Daily of NOAA, version 3.35, in the public bucket `https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/`.
 
@@ -60,17 +60,17 @@ The MIT licence of this repository does not cover these four. `cargo score --cal
 - *Credit.* U.S. Geological Survey, National Water Information System, https://doi.org/10.5066/F7P55KJN.
 - *No gauge here has a gap.* `gauges.csv` has some that are silent every winter.
 
-**`bikes.csv`: bike hire in Washington, D.C., by the hour, July to December 2012.** From the [Bike Sharing Dataset](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset) of the UCI Machine Learning Repository, file `hour.csv`, whose SHA-256 is `e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f`.
+**`bikes.csv`: bike hire in Washington, D.C., by the hour, October to December 2012.** From the [Bike Sharing Dataset](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset) of the UCI Machine Learning Repository, file `hour.csv`, whose SHA-256 is `e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f`.
 
-- *What was done to it.* The header and every row from 1 July 2012 on, unchanged, with all columns. Its lines end with a carriage return and a line feed, as in the original. The whole file, two years, is a little too large to be kept here.
-- *What a hole means.* No row for that hour. By the calendar 40 of 4,416 hours have none. 36 of them are on 29 and 30 October, during Hurricane Sandy.
+- *What was done to it.* The header and every row from 1 October 2012 on, unchanged, with all columns. Its lines end with a carriage return and a line feed, as in the original. The whole file, two years, would take too long to check each time: every row of a table here is deleted once.
+- *What a hole means.* No row for that hour. By the calendar 40 of 2,208 hours have none. 36 of them are on 29 and 30 October, during Hurricane Sandy.
 - *Licence.* "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license." Read on 1 January 2027 on the page of the dataset, linked above. The Readme in the download asks to cite the article below.
 - *Credit.* Fanaee-T, Hadi, and Gama, Joao, "Event labeling combining ensemble detectors and background knowledge", Progress in Artificial Intelligence (2013): pp. 1-15, Springer Berlin Heidelberg, https://doi.org/10.1007/s13748-013-0040-3.
 
 **`gauges.csv`: river gauges in Alaska, 2021 to 2023.** Mean flow of each day in cubic feet per second, from the [daily values service](https://waterservices.usgs.gov/nwis/dv/) of the U.S. Geological Survey.
 
-- *What was done to it.* The eleven gauges with the numbers from 15227090 to 15239060, and every day that they have. The service knows 116 in Alaska. The codes beside each value are left out: they say whether it was estimated and whether it was approved. If a gauge has two instruments, the first value of a day is taken.
-- *What a hole means.* The service gives no value for that day. Four of the eleven gauges measure nothing for about half a year, every winter, or in one of the winters. They are less than 90% full, so nor must not list those days. Of the other seven, two have holes: 95 days at 15239060, and one day at 15238986.
+- *What was done to it.* The six gauges with the numbers from 15238648 to 15239060, and every day that they have. The service knows 116 in Alaska. The codes beside each value are left out: they say whether it was estimated and whether it was approved. If a gauge has two instruments, the first value of a day is taken.
+- *What a hole means.* The service gives no value for that day. Two of the six gauges measure nothing for about seven months, every winter. They are less than 90% full, so nor must not list those days. Of the other four, two have holes: 95 days at 15239060, and one day at 15238986.
 - *Provisional values.* The USGS marks some values as provisional: they may still be revised, and nobody is liable for them. On the day of the download all of this part were marked as approved.
 - *Licence.* A work of the United States Government, in the public domain. The network refused the page of the USGS that says so, as in session 6. The service's own answers state no restriction. They say only what stands above about provisional values.
 - *Credit.* U.S. Geological Survey, National Water Information System, https://doi.org/10.5066/F7P55KJN.

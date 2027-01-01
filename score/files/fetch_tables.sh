@@ -72,8 +72,9 @@ build weather 2023 2023 $(printf '%s\n' $vermont | tail -n 23)
 # carries it. The service of the USGS itself has the same and far more.
 commit=b7766ed974b4c8f49d5fee03208273fe7abf87c7
 [ -s "$out/gauges.zip" ] ||
-  curl -fsS --retry 3 -o "$out/gauges.zip" \
-    "https://raw.githubusercontent.com/DOI-USGS/EflowStats/$commit/inst/extdata/old_code_example/ObservedStreamflowByBasin.zip"
+  { curl -fsS --retry 3 -o "$out/gauges.part" \
+      "https://raw.githubusercontent.com/DOI-USGS/EflowStats/$commit/inst/extdata/old_code_example/ObservedStreamflowByBasin.zip" &&
+    mv "$out/gauges.part" "$out/gauges.zip"; }
 python3 -I - "$out" <<'PYTHON'
 import re, sys, zipfile
 
@@ -93,11 +94,12 @@ with open(f"{folder}/rivers.csv", "w", newline="") as handle:
 print(f"rivers.csv: {len(rows):,} rows")
 PYTHON
 
-# --- bikes: bike hire in Washington by the hour, from the UCI Machine Learning Repository. The second
-# half of 2012, with every column. It holds the days of Hurricane Sandy.
+# --- bikes: bike hire in Washington by the hour, from the UCI Machine Learning Repository. The last
+# quarter of 2012, with every column. It holds the days of Hurricane Sandy.
 [ -s "$out/bikes.zip" ] ||
-  curl -fsSL --retry 3 -o "$out/bikes.zip" \
-    "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip"
+  { curl -fsSL --retry 3 -o "$out/bikes.part" \
+      "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip" &&
+    mv "$out/bikes.part" "$out/bikes.zip"; }
 python3 -I - "$out" <<'PYTHON'
 import hashlib, sys, zipfile
 
@@ -107,7 +109,7 @@ with zipfile.ZipFile(f"{folder}/bikes.zip") as bikes:
 if hashlib.sha256(hours).hexdigest() != "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f":
     sys.exit("hour.csv is not the file that was measured")
 header, *rows = hours.splitlines(keepends=True)
-part = [row for row in rows if row.split(b",")[1] >= b"2012-07-01"]
+part = [row for row in rows if row.split(b",")[1] >= b"2012-10-01"]
 for name, some in ("hour", rows), ("bikes", part):
     with open(f"{folder}/{name}.csv", "wb") as handle:
         handle.writelines([header, *some])
@@ -115,7 +117,7 @@ for name, some in ("hour", rows), ("bikes", part):
 PYTHON
 
 # --- gauges: daily discharge in Alaska, from the service of the USGS. One request for each year. The
-# part is the eleven gauges with the numbers from 15227090 to 15239060. Four of them measure nothing in
+# part is the six gauges with the numbers from 15238648 to 15239060. Two of them measure nothing in
 # winter. The USGS may revise its records, so counts can move a little.
 for year in 2021 2022 2023; do
   [ -s "$out/alaska-$year.json" ] ||
@@ -137,7 +139,7 @@ for year in 2021, 2022, 2023:
                 for one in instrument["value"]:
                     flow.setdefault((site, one["dateTime"][:10]), one["value"])
 rows = sorted((*key, value) for key, value in flow.items())
-part = [row for row in rows if "15227090" <= row[0] <= "15239060"]
+part = [row for row in rows if "15238648" <= row[0] <= "15239060"]
 for name, some in ("alaska", rows), ("gauges", part):
     with open(f"{folder}/{name}.csv", "w", newline="") as handle:
         handle.write("site,date,discharge\n")
