@@ -501,16 +501,11 @@ fn drop_neighbours(ghosts: &[Ghost], keep: &mut [bool], seed: Seed) {
 /// last one that knows a number only. Between them one that is sure of its every fixed word, then the
 /// one with the better odds.
 pub fn who_speaks(x: &Ghost, y: &Ghost) -> Ordering {
-    who_is_louder(x, y).then_with(|| x.place().cmp(&y.place()))
-}
-
-/// The same, but it may be undecided: it does not look at where they are.
-pub fn who_is_louder(x: &Ghost, y: &Ghost) -> Ordering {
     let is_many = |ghost: &Ghost| ghost.is_long() && ghost.kind() != ANY;
     let order = is_many(y).cmp(&is_many(x));
     let order = order.then_with(|| (x.kind() == ANY).cmp(&(y.kind() == ANY)));
     let order = order.then_with(|| y.is_clear().cmp(&x.is_clear()));
-    order.then_with(|| y.odds.compare(x.odds))
+    order.then_with(|| y.odds.compare(x.odds)).then_with(|| x.place().cmp(&y.place()))
 }
 
 /// Ghosts that stand for one missing line. The first is reported whole: narrowing its place to the

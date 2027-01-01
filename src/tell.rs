@@ -1,6 +1,5 @@
 //! From missing lines to reports: their words, their times, and the sentence that says why.
 
-use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -804,7 +803,6 @@ impl Writer<'_, '_> {
         };
         let witnesses: Vec<_> = absent.reason.because().map(words).collect();
         let pieces = &absent.name.pieces;
-        let mut known = BTreeSet::new();
         let mut out: Vec<String> = Vec::new();
         for (at, piece) in pieces.iter().enumerate() {
             let Piece::Value(word) = piece else { continue };
@@ -812,7 +810,7 @@ impl Writer<'_, '_> {
                 let (before, after) = beside(pieces, at);
                 let name = slot_name(&before, &after, rhythm::number(word).is_some());
                 let name = name.unwrap_or_else(|| string(word));
-                if known.insert(name.clone()) {
+                if !out.contains(&name) {
                     out.push(name);
                 }
             }
@@ -854,22 +852,23 @@ fn around(line: &[u8], stamp: Stamp) -> [String; 2] {
 
 /// What the lines of a group share, named by the characters beside it: `job {?}`, `sshd[{?}]`. The
 /// slot that holds the most keys gives the grouping its name.
-pub fn shared_value(model: &Model, grouping: u32) -> Option<String> {
+pub fn shared_value(model: &Model, grouping: u32, seed: Seed) -> Option<String> {
     let Model { kinds, groups } = model;
     let table = &groups.all[grouping as usize];
     if grouping == 0 {
         return None;
     }
-    let mut often: BTreeMap<(Kind, usize), u32> = BTreeMap::new();
+    let mut often: Map<(Kind, u32), u32> = seed.map();
     for group in &table.groups {
         for &line in table.lines(group) {
-            for (slot, _) in kinds.slots(line).iter().enumerate().filter(|x| *x.1 == group.key) {
+            for (slot, _) in (0..).zip(kinds.slots(line)).filter(|x| *x.1 == group.key) {
                 *often.entry((kinds.of(line), slot)).or_default() += 1;
             }
         }
     }
     let commonest = often.iter().max_by_key(|(column, count)| (**count, Reverse(**column)));
     let (&(kind, slot), _) = commonest?;
+    let slot = slot as usize;
     let parts: Vec<Part> = kinds.parts(kind).collect();
     let at = parts.iter().position(|part| *part == Part::Slot(slot))?;
     let text = |part: &Part| match part {

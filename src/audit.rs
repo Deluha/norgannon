@@ -18,10 +18,9 @@ use crate::rules::neighbours::Guard;
 use crate::rules::rhythm::{Counted, Rhythms};
 use crate::rules::{
     Account, Accounts, Family, Gap, Ghost, Gone, Line, Model, Numbers, Rule, is_same_line, is_tied,
-    settle, who_is_louder, who_speaks,
+    settle, who_speaks,
 };
 use crate::settings::{KIN, MOST_GUARDS, SPARE_GUARDS, WIDEST};
-use crate::sort::Sort;
 use crate::tell::{Brief, Reason};
 
 /// What nor would say if a line were gone.
@@ -85,8 +84,6 @@ struct About {
     gaps: u32,
     /// The ghosts of the other kinds that it names.
     rivals: u32,
-    /// Of two, the one with the smaller number speaks. Between equal ones their places decide.
-    voice: u32,
     /// Its place in `Learned::habits`.
     habit: u32,
 }
@@ -98,7 +95,6 @@ fn about_all(
     habits: &mut Vec<Reason>,
 ) -> Vec<Option<About>> {
     let &Heard { guards, accounts, .. } = heard;
-    let mut first: Vec<(usize, Guard)> = Vec::new();
     let mut out: Vec<Option<About>> = vec![None; guards.commons()];
     for packed in guards.iter() {
         let at = guards.common_id(packed);
@@ -120,20 +116,9 @@ fn about_all(
             is_recounted: account.is_some_and(|account| is_at_limit(&rule, &account)),
             gaps: *gaps,
             rivals: ghost.others().filter_map(ghosts_of).map(|a| a.ghosts).sum(),
-            voice: 0,
             habit: habits.len() as u32,
         });
         habits.push(Reason::anywhere(ghost));
-        first.push((at, guard));
-    }
-    first.order_by(|x, y| who_is_louder(&x.1.ghost, &y.1.ghost));
-    let mut voice = 0;
-    for (i, (at, guard)) in first.iter().enumerate() {
-        let before = i.checked_sub(1).map(|i| &first[i].1.ghost);
-        voice += u32::from(before.is_some_and(|x| who_is_louder(x, &guard.ghost).is_lt()));
-        if let Some(about) = &mut out[*at] {
-            about.voice = voice;
-        }
     }
     out
 }
@@ -176,8 +161,7 @@ fn compare(said: &mut [Speaker]) {
                 one.same |= 1 << other_at;
                 other.same |= 1 << at;
             }
-            let order = other.about.voice.cmp(&one.about.voice);
-            match order.then_with(|| other_ghost.place().cmp(&ghost.place())) {
+            match who_speaks(other_ghost, ghost) {
                 Ordering::Less => one.first |= 1 << other_at,
                 Ordering::Greater => other.first |= 1 << at,
                 Ordering::Equal => {}
