@@ -8,14 +8,14 @@ use memchr::memrchr;
 
 use crate::audit::{self, Heard, Promise, Promises, best_known};
 use crate::groups::{ANY, Files, Groups};
-use crate::hash::{self, Seed};
+use crate::hash::{self, Map, Seed};
 use crate::kinds::{Kind, Kinds};
 use crate::rebuild::Sources;
 use crate::recount::{self, Evidence};
-use crate::rules::neighbours::{Neighbours, count_guards};
+use crate::rules::neighbours::{Guard, Neighbours, count_guards};
 use crate::rules::rhythm::Rhythms;
 use crate::rules::{
-    Family, Gap, Ghost, Label, Line, Model, Shelf, Verdict, hear, merge, price, rank,
+    Family, Gap, Ghost, Label, Line, Model, Rule, Shelf, Verdict, hear, merge, price, rank,
 };
 use crate::tell::{Reason, Report, Said, Vanish, Writer, shared_value};
 use crate::text;
@@ -171,8 +171,10 @@ fn learn_from(
     raw.retain(|ghost| !is_torn(&ghost.gap));
     done(65);
     guards.extend(more_guards);
-    guards.retain(|guard| guard.line >= checked && !is_torn(&guard.ghost.gap));
+    guards.retain(|guard| !is_torn(&guard.ghost.gap));
     guards.sort_by_key(|guard| guard.line);
+    let of_others = guards.split_off(guards.partition_point(|guard| guard.line < checked));
+    let guards_here = core::mem::replace(&mut guards, of_others);
     let mut accounts = count_guards(&guards, &model, seed);
     for rule in &nearly {
         accounts.entry(*rule).or_default().nearly += 1;
@@ -185,6 +187,8 @@ fn learn_from(
     if checked > 0 {
         // Only what the good runs hold 20 times as often as not. A weaker habit of theirs is no news.
         missing.retain(|ghost| is_inside(ghost, checked, &model));
+        let holds_here = habits_that_hold(&raw, &guards_here, checked, &model, seed);
+        missing.retain(|ghost| holds_here(&ghost.rule));
         // Where a job ends, nothing but the end of its log limits the place. The good runs begin there.
         missing.iter_mut().for_each(|ghost| ghost.gap.hi = ghost.gap.hi.min(checked));
         // But a clock that stops is never more than unusual.
@@ -314,6 +318,29 @@ fn learn_from(
         has_habits,
         ignored,
     }
+}
+
+/// Traffic changes: the login attempts of one hour come every two seconds, and those of another do not.
+/// A habit of the good runs that fails in the checked log more often than it holds there is none of
+/// its habits. But if it has no such line at all, they have all been lost, or are not written any more,
+/// and that is worth a word.
+fn habits_that_hold(
+    raw: &[Ghost],
+    guards: &[Guard],
+    checked: u32,
+    model: &Model,
+    seed: Seed,
+) -> impl Fn(&Rule) -> bool {
+    let mut balance: Map<Rule, (u32, u32)> = seed.map();
+    for (rule, account) in count_guards(guards, model, seed) {
+        balance.entry(rule).or_default().0 = account.guards;
+    }
+    for ghost in raw.iter().filter(|ghost| ghost.gap.lo < checked && !ghost.is_stop) {
+        balance.entry(ghost.rule).or_default().1 += 1;
+    }
+    let is_here = |kind: Kind| kind == ANY || model.kinds.lines_of(kind)[0] < checked;
+    balance.retain(|rule, (held, failed)| held < failed && is_here(rule.expects));
+    move |rule| !balance.contains_key(rule)
 }
 
 /// Does this line belong into the log that is checked, and does the reasoning rest on its lines only?

@@ -48,11 +48,11 @@ Never make this a flag that users can get wrong. Line by line, service logs gave
 
 ### 2.1 Comparing habits
 
-The checked log and the good runs are read as one text, the checked log first. So its lines keep their numbers, and all files have the same kinds of line and the same keys.
+The checked log and the good runs are read as one text, the checked log first. So its lines keep their numbers, and all files have the same kinds of line, and keys in the same columns. Apart from that each file stands for itself. Two programs may both begin with job 1, a job may be cut off where a file ends, and a clock does not beat from one file into the next.
 
-- What a rule guards, and how often it fails, is counted in the good runs only. So a habit that failed 60 times in the checked log is still a habit.
+- What a rule guards, and how often it fails, is counted in the good runs only. Without this, a log that lost many lines would prove that the habit does not hold.
+- But a habit that fails in the checked log more often than it holds there is none of its habits, and nothing is said. Traffic changes its character: in one quarter of an SSH log a login was tried every two seconds, in the next it was not, and without this rule nor called 465 lines of the untouched log unusual. If the checked log has no line of that kind at all, it is told.
 - What follows what is counted in the good runs too. A pair that only the checked log has counts once. Each rule leaves out one pair for the gap it looks at, so it must find one. Before this was done, a log that had lost half of the lines of one kind was told that nothing was unusual.
-- Nothing is said about a gap that reaches into the next file, nor about a group that may simply go on after the end of the checked log.
 - Nothing is promised.
 
 ## 3. What the good runs require

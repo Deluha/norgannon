@@ -359,7 +359,10 @@ impl Writer<'_, '_> {
                 let lines = table.lines(&table.groups[group as usize]);
                 let other = if is_after { at.checked_sub(1) } else { Some(at + 1) };
                 let other = other.and_then(|at| lines.get(at)).copied();
-                let Some(other) = other.filter(|&other| kinds.of(other) == beside) else { return };
+                let files = &self.model.groups.files;
+                let is_beside =
+                    |&other: &u32| kinds.of(other) == beside && files.are_together(line, other);
+                let Some(other) = other.filter(is_beside) else { return };
                 steps.push(line.abs_diff(other));
                 if let Some(times) = self.times {
                     let ms = times.ms[line as usize] - times.ms[other as usize];

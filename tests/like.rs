@@ -498,12 +498,35 @@ fn clocks_of_good_runs() {
         all.map(|at| format!("{} health check of day {day} is fine", time(at))).collect()
     };
     let good = [beats(1, 100, |_| false), beats(2, 100, |_| false)];
-    let bad = beats(3, 300, |at| at % 4 == 2);
+    let bad = beats(3, 300, |at| at % 5 == 2);
     let ran = said("clocks", &[&good[0], &good[1]], &bad);
     assert_says(
         &ran,
         0,
-        &["Unusual: 75 lines\n", "come every 30 seconds, 198 times out of 198. ["],
+        &["Unusual: 60 lines\n", "come every 30 seconds, 198 times out of 198. ["],
+    );
+}
+
+/// A habit that fails more often than it holds is none of this log. A line that never comes is told.
+#[test]
+fn another_day_may_have_other_habits() {
+    let day = |day: usize, gone: &dyn Fn(usize) -> bool| -> Vec<String> {
+        let gone: Vec<usize> = (0..100).filter(|&at| gone(at)).map(|at| 3 * at + 3).collect();
+        busy_day(day, 1000 * day, &gone)
+    };
+    let good = [day(1, &|_| false), day(2, &|_| false)];
+    let ran = said("rare-here", &[&good[0], &good[1]], &day(3, &|at| at % 3 > 0));
+    assert_says(&ran, 0, &["Nothing unusual.\n"]);
+    let ran = said("never-here", &[&good[0], &good[1]], &day(3, &|_| true));
+    assert_says(
+        &ran,
+        0,
+        &[
+            "?  2026-12-03 {",
+            "finished on host",
+            "come after this one within 1 second.",
+            "and 98 more like this: ",
+        ],
     );
 }
 
