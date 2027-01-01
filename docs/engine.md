@@ -386,7 +386,7 @@ The same sum in floating point gave different bits in the browser and on the com
 
 ## 13. Size and speed
 
-The prototype, on a made-up log of one million lines and 92 MB, on one thread: 21 seconds and 1.5 GB. The target is 10 seconds and 500 MB. After session 2, with the neighbour rules only, a made-up log of one million lines and 76 MB takes 4.6 seconds and 536 MB. With all rules, the promise and the words, another one of 94 MB takes 16 seconds and 1.3 GB. What will get it there:
+The prototype, on a made-up log of one million lines and 92 MB, on one thread: 21 seconds and 1.5 GB. The target is 10 seconds and 500 MB. After session 2, with the neighbour rules only, a made-up log of one million lines and 76 MB takes 4.6 seconds and 536 MB. With all rules, the promise and the words, another one of 94 MB takes 18 seconds and 1.3 GB. What will get it there:
 
 - Store values as places in the file, not as strings. Store slots in one flat list, not one list per line.
 - **Keep the best four candidates for each pair `(a, b)`**, the sum of all votes, and the sum for each group of sisters among the four. `c(a,b)` divides every candidate alike, so the winner is the same for every gap between that pair. The others are needed when a report names three kinds, and when a promise weighs the line's own kind again and has to compare it with the rest.
