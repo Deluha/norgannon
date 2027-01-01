@@ -793,4 +793,42 @@ mod tests {
         assert_eq!(kinds.values.iter().collect::<Vec<_>>(), [b"5", b"7"]);
         assert_eq!((kinds.slots(0), kinds.slots(1)), (&[0, 1][..], &[1][..]));
     }
+
+    /// Words that became values are numbered with the others, in the order of the file.
+    #[test]
+    fn words_among_the_values() {
+        let long = "a_word_that_is_longer_than_the_others";
+        let names = ["7", "ann", long, "7", "123456789012345", "ann", "12345678901234", long];
+        let lines = names.map(|name| [&b"for "[..], name.as_bytes()]);
+        let kinds = Kinds::find(lines.into_iter(), Seed(7));
+        assert_eq!(kinds.count(), 1);
+        let expected = [names[0], names[1], names[2], names[4], names[6]].map(str::as_bytes);
+        assert_eq!(kinds.values.iter().collect::<Vec<_>>(), expected);
+        let slots: Vec<&[Value]> = (0..8).map(|line| kinds.slots(line)).collect();
+        assert_eq!(slots, [[0], [1], [2], [0], [3], [1], [4], [2]]);
+    }
+
+    #[test]
+    fn many_texts() {
+        let all: Vec<String> = (0..3000).map(|n| "x".repeat(n % 20) + &format!("{n}")).collect();
+        let mut texts = Texts::new(Seed(7));
+        for _ in 0..2 {
+            for (text, at) in all.iter().zip(0..) {
+                assert_eq!(texts.find_or_add(text.as_bytes()), at);
+            }
+        }
+        assert!(texts.iter().eq(all.iter().map(|text| text.as_bytes())));
+    }
+
+    /// Where the line was parted, and how a word was cut, must not be mixed up with another line.
+    #[test]
+    fn lines_that_only_look_alike() {
+        let uuid = "req-0123abcd-0123-0123-0123-0123456789ab";
+        let lines = [["a ", "b"], ["a b", ""], ["I", "x"], ["Ix", ""], [uuid, ""], ["req-5", ""]];
+        let kinds = Kinds::find(lines.iter().map(|x| x.map(str::as_bytes)), Seed(7));
+        let found: Vec<Kind> = (0..6).map(|line| kinds.of(line)).collect();
+        assert_eq!(found, [0, 0, 1, 1, 2, 2]);
+        let parts = |line| kinds.parts(kinds.of(line)).count();
+        assert_eq!([0, 2, 4].map(parts), [3, 2, 2]);
+    }
 }

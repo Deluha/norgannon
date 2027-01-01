@@ -228,7 +228,7 @@ impl Sources {
         Sources {
             own,
             seed,
-            numbers: kinds.values.iter().map(|value| number(value)).collect(),
+            numbers: kinds.values.iter().map(number).collect(),
             rank,
             of_kind: (0..kinds.count()).map(|_| None).collect(),
             pairs: model.groups.all.iter().map(|_| None).collect(),
