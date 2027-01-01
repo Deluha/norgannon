@@ -20,6 +20,7 @@ mod report;
 mod rules;
 mod screen;
 mod settings;
+mod table;
 mod tell;
 mod text;
 mod time;
@@ -103,6 +104,8 @@ pub struct Findings<'a> {
     learned: Learned,
     /// Only if it was compared with good runs.
     like: Option<Like>,
+    /// Only if it is a CSV, read as a table.
+    table: Option<table::Sheet>,
 }
 
 pub fn examine<'a>(file: &'a [u8], options: &Options) -> Result<Findings<'a>, Problem> {
@@ -126,8 +129,16 @@ pub fn examine_with_seed<'a>(
     };
     let seed = hash::Seed(seed);
     if options.like.is_empty() {
+        let table = if options.lines {
+            None
+        } else {
+            table::examine(text, lines, options.ignore, &done, seed)
+        };
+        if table.is_some() {
+            return Ok(Findings { text, lines, learned: Learned::default(), like: None, table });
+        }
         let learned = learn::learn(text, lines, options.ignore, &done, seed);
-        return Ok(Findings { text, lines, learned, like: None });
+        return Ok(Findings { text, lines, learned, like: None, table: None });
     }
     let like = like::compare(text, options.like, options.ignore, &done, seed)?;
     let learned = match &like.lines {
@@ -135,7 +146,7 @@ pub fn examine_with_seed<'a>(
         None => learn::with_habits_of(options.like, text, options.ignore, &done, seed)?,
     };
     let learned = Learned { span: learn::span_of(text), ..learned };
-    Ok(Findings { text, lines, learned, like: Some(like) })
+    Ok(Findings { text, lines, learned, like: Some(like), table: None })
 }
 
 impl Findings<'_> {
@@ -147,11 +158,17 @@ impl Findings<'_> {
 
     /// For each line, what nor would say if it were gone.
     fn promises(&self) -> &[audit::Promise] {
+        if let Some(sheet) = &self.table {
+            return &sheet.promises;
+        }
         self.compared().map_or(&self.learned.promises, |(_, lines)| &lines.promises)
     }
 
     /// Lines labelled missing. More than 0 means exit code 1.
     pub fn missing(&self) -> u64 {
+        if let Some(sheet) = &self.table {
+            return sheet.missing();
+        }
         match self.compared() {
             // One good run cannot tell always from once.
             Some((like, lines)) if like.runs > 1 => lines.missing() + lines.stopped(),
@@ -163,6 +180,9 @@ impl Findings<'_> {
     /// Whether some kind of line in this file has this code, which was to be ignored. If not,
     /// ignoring it did nothing.
     pub fn ignored(&self, code: &str) -> bool {
+        if let Some(sheet) = &self.table {
+            return sheet.ignored.iter().any(|(known, _)| known == code);
+        }
         match self.compared() {
             Some((_, lines)) => lines.ignored.iter().any(|(known, _)| known == code),
             None => self.learned.ignored.iter().any(|(known, ..)| known == code),

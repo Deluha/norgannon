@@ -2,6 +2,8 @@
 //! docs/command.md sections 2 to 4 and 7.
 
 mod like;
+mod table;
+pub use table::why_lost;
 
 use alloc::borrow::ToOwned;
 use alloc::collections::BTreeMap;
@@ -166,6 +168,9 @@ pub fn screen(found: &Findings, look: &Look) -> String {
     if let Some(compared) = &found.like {
         return like::screen(found, compared, look);
     }
+    if let Some(sheet) = &found.table {
+        return table::screen(found, sheet, look);
+    }
     let learned = &found.learned;
     let lines = u64::from(found.lines);
     let times = match &learned.span {
@@ -217,27 +222,17 @@ pub fn screen(found: &Findings, look: &Look) -> String {
 /// What would happen if something were deleted.
 fn audit(found: &Findings, look: &Look) -> Vec<Row> {
     let learned = &found.learned;
-    let promised = [
-        (Promise::Rebuild, "rebuild", "nor would put it back, all but the exact time"),
-        (Promise::Notice, "notice", "nor would know it was gone, not all it said"),
-        (Promise::Vanish, "vanish", "nor would never know"),
+    let promised = [Promise::Rebuild, Promise::Notice, Promise::Vanish];
+    let counts = promised
+        .map(|promise| learned.promises.iter().filter(|other| **other == promise).count() as u64);
+    let meanings = [
+        "nor would put it back, all but the exact time",
+        "nor would know it was gone, not all it said",
+        "nor would never know",
     ];
-    let counts = promised.map(|(promise, ..)| {
-        learned.promises.iter().filter(|other| **other == promise).count() as u64
-    });
-    let shares = percentages(counts);
-    let wide = if shares.iter().any(|share| share.len() > 4) { 9 } else { 6 };
-    let count_width = thousands(counts.into_iter().max().unwrap_or(0)).len().max(5) + 2;
     let mut rows = vec![Row::of("If any one line were deleted:")];
-    for (((promise, word, meaning), count), share) in promised.into_iter().zip(counts).zip(shares) {
-        let style = if promise == Promise::Vanish { Style::Red } else { Style::Plain };
-        // `1 line ` keeps the columns straight.
-        let s = if count == 1 { " " } else { "s" };
-        let rest = format!("{share:>wide$}{:>count_width$} line{s}  {meaning}", thousands(count));
-        let gap = " ".repeat(7 - word.len());
-        rows.push(Row::of("  ").and(style, word).and(Style::Plain, gap + &rest));
-    }
-    let column = 2 + 7 + wide + count_width - 3;
+    let (table, column) = promise_rows(counts, "line", &meanings.map(String::from));
+    rows.extend(table);
     let counted = |kind: &Vanish| {
         format!("{} of {}", thousands(kind.lines.into()), thousands(kind.of.into()))
     };
@@ -288,6 +283,25 @@ fn audit(found: &Findings, look: &Look) -> Vec<Row> {
         rows.push(Row::of("That catches accidents, not forgers."));
     }
     rows
+}
+
+/// How many could be rebuilt, would be noticed and could vanish, in three rows. Also the column in
+/// which the counts end, less ten places.
+fn promise_rows(counts: [u64; 3], what: &str, meanings: &[String; 3]) -> (Vec<Row>, usize) {
+    let shares = percentages(counts);
+    let wide = if shares.iter().any(|share| share.len() > 4) { 9 } else { 6 };
+    let count_width = thousands(counts.into_iter().max().unwrap_or(0)).len().max(5) + 2;
+    let mut rows = Vec::new();
+    for (at, word) in ["rebuild", "notice", "vanish"].into_iter().enumerate() {
+        let (count, share, meaning) = (counts[at], &shares[at], &meanings[at]);
+        let style = if at == 2 { Style::Red } else { Style::Plain };
+        // `1 line ` keeps the columns straight.
+        let s = if count == 1 { " " } else { "s" };
+        let rest = format!("{share:>wide$}{:>count_width$} {what}{s}  {meaning}", thousands(count));
+        let gap = " ".repeat(7 - word.len());
+        rows.push(Row::of("  ").and(style, word).and(Style::Plain, gap + &rest));
+    }
+    (rows, 2 + 7 + wide + count_width - 3)
 }
 
 /// Of the groups in several groupings, how many would be noticed, and how many were tried. Each
@@ -459,6 +473,9 @@ pub fn why(found: &Findings, code: &str, look: &Look) -> Option<String> {
     if let Some((compared, lines)) = found.compared() {
         return like::why(found, compared, lines, code, look);
     }
+    if let Some(sheet) = &found.table {
+        return table::why(found, sheet, code, look);
+    }
     let of_code = || found.learned.reports.iter().filter(|report| report.code == code);
     let first = of_code().next()?;
     let file = Numbered::new(found);
@@ -548,7 +565,7 @@ struct Numbered<'a> {
 
 impl<'a> Numbered<'a> {
     fn new(found: &Findings<'a>) -> Self {
-        let is_needed = !found.learned.reports.is_empty();
+        let is_needed = !found.learned.reports.is_empty() || found.table.is_some();
         let lines = if is_needed { text::lines(found.text).collect() } else { Vec::new() };
         Numbered { lines, width: number_width(found) }
     }
