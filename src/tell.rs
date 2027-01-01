@@ -2,11 +2,12 @@
 
 use alloc::format;
 use alloc::string::{String, ToString};
+use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Reverse;
 
 use crate::audit::{Clue, Promise};
-use crate::groups::{ANY, NONE};
+use crate::groups::{ANY, Grouping, NONE};
 use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Part};
 use crate::learn::{code_of, is_stopped_clock};
@@ -850,25 +851,34 @@ fn around(line: &[u8], stamp: Stamp) -> [String; 2] {
     [text(stamp.start, stamp.from), text(stamp.to, stamp.end)]
 }
 
-/// What the lines of a group share, named by the characters beside it: `job {?}`, `sshd[{?}]`. The
-/// slot that holds the most keys gives the grouping its name.
-pub fn shared_value(model: &Model, grouping: u32, seed: Seed) -> Option<String> {
+/// What the lines of a group share in each grouping, named by the characters beside it: `job {?}`,
+/// `sshd[{?}]`. The slot that holds the most keys gives the grouping its name.
+pub fn shared_values(model: &Model, seed: Seed) -> Vec<Option<String>> {
     let Model { kinds, groups } = model;
-    let table = &groups.all[grouping as usize];
-    if grouping == 0 {
-        return None;
-    }
-    let mut often: Map<(Kind, u32), u32> = seed.map();
-    for group in &table.groups {
-        for &line in table.lines(group) {
-            for (slot, _) in (0..).zip(kinds.slots(line)).filter(|x| *x.1 == group.key) {
-                *often.entry((kinds.of(line), slot)).or_default() += 1;
+    let mut often: Map<(u32, Kind, u32), u32> = seed.map();
+    for line in 0..kinds.lines() {
+        for place in groups.places(line) {
+            let key = groups.all[place.grouping as usize].groups[place.group as usize].key;
+            for (slot, _) in (0..).zip(kinds.slots(line)).filter(|x| *x.1 == key) {
+                *often.entry((place.grouping, kinds.of(line), slot)).or_default() += 1;
             }
         }
     }
-    let commonest = often.iter().max_by_key(|(column, count)| (**count, Reverse(**column)));
-    let (&(kind, slot), _) = commonest?;
-    let slot = slot as usize;
+    let mut commonest = vec![None; groups.all.len()];
+    for (&(grouping, kind, slot), count) in &often {
+        let best = &mut commonest[grouping as usize];
+        *best = (*best).max(Some((*count, Reverse((kind, slot)))));
+    }
+    let name = |(table, best): (&Grouping, Option<(u32, Reverse<(Kind, u32)>)>)| {
+        let (kind, slot) = best?.1.0;
+        shared_name(model, table, kind, slot as usize)
+    };
+    groups.all.iter().zip(commonest).map(name).collect()
+}
+
+/// What the lines of a grouping share, by the name of this slot of a kind.
+fn shared_name(model: &Model, table: &Grouping, kind: Kind, slot: usize) -> Option<String> {
+    let kinds = &model.kinds;
     let parts: Vec<Part> = kinds.parts(kind).collect();
     let at = parts.iter().position(|part| *part == Part::Slot(slot))?;
     let text = |part: &Part| match part {

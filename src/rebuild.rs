@@ -659,12 +659,14 @@ impl Draft<'_, '_> {
 
     /// The value of another line, or a number so many steps away from it.
     fn offer_from(&mut self, given: Value, step: i64, slot: usize, source: Source, held: [u32; 2]) {
-        let word = match (step, self.numbers[given as usize]) {
-            (0, _) => Word::Seen(given),
-            (_, NO_NUMBER) => return,
-            (step, number) => {
-                Word::Number(number + step, width(self.model, self.numbers, self.beside, slot))
-            }
+        let word = match step {
+            0 => Word::Seen(given),
+            step => match self.numbers[given as usize] {
+                NO_NUMBER => return,
+                number => {
+                    Word::Number(number + step, width(self.model, self.numbers, self.beside, slot))
+                }
+            },
         };
         self.offer(slot, word, source, held[0], held[1]);
     }
@@ -986,11 +988,11 @@ impl OfKind {
             let (gone, new) = count(&|x, y| x == y);
             let same = [self.same[slot] + new - gone, pairs];
             let (step, held) = self.steps[slot];
-            let (gone, new) = count(&|x, y| step_between(numbers, x, y) == step);
-            let moved = if step == 0 { [0, pairs] } else { [held + new - gone, pairs] };
             let sides = [(Source::Previous, previous), (Source::Next, next)];
             let sides = sides.map(|(source, given)| (source, given.map(|given| given[slot])));
             if !in_silence && step != 0 {
+                let (gone, new) = count(&|x, y| step_between(numbers, x, y) == step);
+                let moved = [held + new - gone, pairs];
                 for ((source, given), step) in sides.into_iter().zip([step, -step]) {
                     if let Some(given) = given {
                         draft.offer_from(given, step, slot, source, moved);

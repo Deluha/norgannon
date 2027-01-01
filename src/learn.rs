@@ -21,7 +21,7 @@ use crate::rules::{
     rank,
 };
 use crate::sort::Sort;
-use crate::tell::{Brief, Reason, Report, Said, Vanish, Writer, shared_value};
+use crate::tell::{Brief, Reason, Report, Said, Vanish, Writer, shared_values};
 use crate::text;
 use crate::time::{self, Moment};
 use crate::whole::{self, Tried};
@@ -248,9 +248,7 @@ fn learn_from(
         ignored.push((code.clone(), 0, 0));
     }
     ignored.order();
-    let groupings: Vec<Option<String>> = (0..model.groups.all.len() as u32)
-        .map(|grouping| shared_value(&model, grouping, seed))
-        .collect();
+    let groupings = shared_values(&model, seed);
     let stamps = times.as_ref().map_or(&[][..], |times| &times.stamps);
     let stamped = (0..).zip(stamps).filter(|x| x.1.is_some()).map(|x| x.0);
     let stamped: Vec<u32> = stamped.collect();

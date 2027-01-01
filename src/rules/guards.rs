@@ -52,7 +52,7 @@ pub struct Guards {
     common: Vec<Common>,
     ids: Map<Common, u32>,
     numbers: Vec<i64>,
-    /// Where the guards of every 64th line begin, or of the next line that has any. Made when one line
+    /// Where the guards of every 16th line begin, or of the next line that has any. Made when one line
     /// is first asked for: millions of guards are too many to search for each of them.
     blocks: OnceCell<Vec<usize>>,
 }
@@ -178,13 +178,13 @@ impl Guards {
         let blocks = self.blocks.get_or_init(|| {
             let mut blocks = Vec::new();
             for (at, guard) in self.all.iter().enumerate() {
-                while blocks.len() <= guard.line as usize / 64 {
+                while blocks.len() <= guard.line as usize / 16 {
                     blocks.push(at);
                 }
             }
             blocks
         });
-        let block = line as usize / 64;
+        let block = line as usize / 16;
         let Some(&from) = blocks.get(block) else { return &[] };
         let to = blocks.get(block + 1).copied().unwrap_or(self.all.len());
         let from = from + self.all[from..to].partition_point(|guard| guard.line < line);
