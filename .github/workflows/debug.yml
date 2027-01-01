@@ -20,4 +20,3 @@ jobs:
         run: node web/debug.mjs
       - if: always()
         run: ONLY=removing node web/file.mjs firefox | grep -v "^ok"
-      - if: always()
