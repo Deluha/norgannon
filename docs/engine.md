@@ -401,7 +401,7 @@ The prototype, on a made-up log of one million lines and 92 MB, on one thread: 2
 | 1,600 jobs at once, 2% of the lines lost | 1.2 MB | 10 s | 0.4 s | Of all reports that do the same to a line, one stands for the others |
 | 60,000 missing heartbeats and one session that never closed | 1.5 MB | 19 s | 0.3 s | What overlaps a place is found by where it lies |
 
-- The limits are the six rows of section 16 that say so. Where one is reached, nor looks at less and promises nothing. They are far from any log we have: the largest number of rules that see one line is 21 there, and the limit is 64. The slowest shapes that we could still find take 3 to 4 seconds for each megabyte.
+- The limits are the rows of section 16 that say so. Where one is reached, nor looks at less, or promises nothing. A limit on what nor *listens to* must rest on something that no loss can change, such as the number of slots of a kind. One that rested on the groups was tried, and broke 144 of 200 promises: the loss of one line joined two columns, the limit was reached, and the rule that should have missed the line fell silent. They are far from any log we have: the largest number of rules that see one line is 21 there, and the limit is 64. The slowest shapes that we could still find take 3 to 4 seconds for each megabyte.
 - What is left: a file whose every line is guarded by dozens of rules needs about 600 bytes of memory for each byte of its own. And a report looks back for the last line with a time, one line at a time, which is slow if a long part of the file has none.
 - Merge ghosts in one sweep over their sorted places. Comparing each with every other is the same trap.
 - Sort before breaking ties, and never let the order of a hash map decide anything. The prototype broke this twice before anybody noticed, and scores moved by up to 24 points between two equal runs.
@@ -503,7 +503,9 @@ Counting numbers adds little here because these logs carry no running number. Wi
 | 2 million | Gaps and guards that are asked about again in one file, for single lines and once more for whole groups. Rules that are left over promise nothing. Our logs need 100,000 |
 | 64 | Rules that see one line. If there are more, nor promises nothing for it. Our logs reach 21 |
 | 3,000 | Reports that lie over one line, before nor promises nothing for it. Our logs reach 7 |
-| 128 | Slots of a line that tie it to others, times all its slots. With more, its numbers are heard in the whole file only, and nor promises nothing for it. Our logs reach 33 |
+| 128 | Reports over one line that each do something else to what the rules say about it. With more, nor promises nothing for it |
+| 24 | Slots of a line. With more, its numbers are heard in the whole file only, and not once more in each group |
+| 128 | Slots of a line, times the groups in which it stands. With more, nor promises nothing for it. Our logs reach no more than 33 |
 | 32 | Groups in which the lines of a group stand on average, for that group to be tried. Our logs reach 4 |
 | 40 | Places searched on either side for a line that moved, not counting the line under test |
 | 0.9 | Least confidence for claiming a word, and least share of the votes |

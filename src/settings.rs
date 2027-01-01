@@ -56,8 +56,10 @@ pub const MOST_ASKED_AGAIN: usize = 2_000_000;
 pub const KIN: usize = 2;
 /// If more rules than this would miss one line, nobody compares them all, and nothing is promised.
 pub const MOST_GUARDS: usize = 64;
-/// The same if so many lines are reported missing already where the line stands.
+/// The same if so many lines are reported missing already where the line stands, ...
 pub const MOST_REPORTS: usize = 3000;
+/// ... or if so many of them would each do something else to what the rules say.
+pub const MOST_RIVALS: usize = 128;
 /// So many different kinds may be named in one report.
 pub const NAMES: usize = 3;
 /// The least confidence for claiming a word, and the least share of the votes, in tenths.
@@ -78,8 +80,12 @@ pub const STOPPED: i64 = 5;
 pub const CLEAR_STEPS: i64 = 6;
 /// A clock that stood still more often than this has a habit of it.
 pub const STOPS: usize = 2;
-/// A line with so many slots that tie it to others, times all its slots, has more numbers than anybody
-/// can listen to in each of its groups. Then they are heard in the whole file only.
+/// A line with more slots than this has more numbers than anybody can listen to in each of its groups.
+/// Then they are heard in the whole file only. It must not depend on anything that the loss of a line
+/// can change, or else a promise made before the loss is broken after it.
+pub const HEARD_SLOTS: usize = 24;
+/// A line with so many slots, times the groups in which it stands, has more numbers than anybody can
+/// ask about in time. nor promises nothing for it.
 pub const MOST_NUMBERS: usize = 128;
 /// So many leading numbers are tried as one sequence through all kinds of line, ...
 pub const SHARED_NUMBERS: usize = 3;

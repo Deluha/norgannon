@@ -379,7 +379,7 @@ impl<'m> Rhythms<'m> {
                 stream.extend(of_kind.iter().map(beat));
                 heard(kind, Family::Clock, &stream);
             }
-            if grouping > 0 && groups.is_crowded(kinds, of_kind[0].2) {
+            if grouping > 0 && kinds.slots(of_kind[0].2).len() > HEARD_SLOTS {
                 continue;
             }
             for slot in 0..kinds.slots(of_kind[0].2).len() {

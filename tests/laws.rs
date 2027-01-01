@@ -135,11 +135,14 @@ fn codes(json: &str) -> BTreeSet<&str> {
 /// Has nor say all it can about a file, and checks every character of it. Gives the screen.
 fn say_everything(file: &[u8]) -> String {
     assert_clean("printable", &printable(file));
+    // A name must never begin a line of its own: it could pass for something that nor says.
+    assert!(!printable(NAME.as_bytes()).contains('\n'), "the name breaks the line");
     let found = match examine(file, &Options::default()) {
         Ok(found) => found,
         Err(problem) => {
             let message = problem.message(NAME);
             assert_clean("the message", &message);
+            assert!(!message.trim_end().contains('\n'), "the message has several lines: {message}");
             return message;
         }
     };
@@ -168,6 +171,8 @@ fn say_all_but_why(found: &Findings) -> (String, String) {
     assert_clean("the narrow screen", &screen(found, Some(40)));
     let shown = screen(found, None);
     assert_clean("the screen", &shown);
+    let first = shown.lines().next().unwrap_or_default();
+    assert!(first.contains("b\\.log"), "the name breaks the first line: {first}");
     assert_clean("the marks", &found.marks(&HOSTILE));
     for marks in [false, true] {
         let json = found.json(NAME, marks);
@@ -667,4 +672,63 @@ fn all_lines_different() {
         words.collect::<Vec<_>>().join(["-", " ", "/", ": ", "="][at % 5]) + "\n"
     };
     says_all_in_time((0..1700).map(all).collect::<String>().into_bytes());
+}
+
+/// A log of 12 jobs at once that number their blocks. The seven keys of a block come back in one line,
+/// and its last one, `ref`, in another: in just under 30 of 100 blocks, so nor does not know yet that
+/// it is a key. With one block fewer it does.
+fn blocks_on_the_edge() -> Vec<String> {
+    let mut state = 7u64;
+    let mut random = move |below: u64| {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (state >> 33) % below
+    };
+    let (mut out, mut later) = (Vec::new(), Vec::new());
+    let mut next = [0; 12].map(|_| 10 * random(9000) + 1000);
+    for block in 0..401 {
+        let job = random(12) as usize;
+        next[job] += 1;
+        let keys: Vec<String> =
+            (0..7).map(|_| (10_000_000 + random(90_000_000)).to_string()).collect();
+        let (keys, last) = (keys.join(" "), 10_000_000 + random(90_000_000));
+        let (number, block_number) = (5000 + 37 * job, next[job]);
+        out.push(format!("job {number} block {block_number} {keys} ref {last} 0 0 0 0 0"));
+        later.push(format!("with {keys} end"));
+        // 120 of 401 are too few, 120 of 400 are enough.
+        if block * 120 / 401 != (block + 1) * 120 / 401 {
+            later.push(format!("seen {last} again"));
+        }
+        for _ in 0..2 {
+            out.push(format!("seen {} again", 10_000_000 + random(90_000_000)));
+        }
+        while !later.is_empty() && random(5) < 3 {
+            out.push(later.swap_remove(random(later.len() as u64) as usize));
+        }
+    }
+    out.append(&mut later);
+    out
+}
+
+/// What nor listens to must not change with the loss of a line, or else the rule that was to miss the
+/// line is gone with it.
+#[test]
+fn a_limit_reached_by_the_loss_breaks_no_promise() {
+    let lines = blocks_on_the_edge();
+    let missing = |lines: &[String]| {
+        let file = lines.join("\n") + "\n";
+        examine(file.as_bytes(), &Options::default()).unwrap().missing()
+    };
+    let file = lines.join("\n") + "\n";
+    let marks = examine(file.as_bytes(), &Options::default()).unwrap().marks(&LOOK);
+    let marks: Vec<char> = marks.lines().filter_map(|line| line.chars().next()).collect();
+    assert_eq!(marks.len(), lines.len());
+    let before = missing(&lines);
+    let is_promised = |&at: &usize| marks[at] != 'v' && lines[at].starts_with("job");
+    let promised: Vec<usize> = (0..lines.len()).filter(is_promised).collect();
+    assert!(promised.len() > 100, "{} lines promised", promised.len());
+    for at in promised.into_iter().step_by(40) {
+        let mut without = lines.clone();
+        without.remove(at);
+        assert!(missing(&without) > before, "line {}: {}", at + 1, lines[at]);
+    }
 }

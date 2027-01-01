@@ -175,8 +175,6 @@ pub struct Groups {
     /// The places of line `i` are `places[first_place[i]..first_place[i + 1]]`.
     first_place: Vec<u32>,
     places: Vec<Place>,
-    /// For each kind, how many of its slots tie lines together.
-    tying_slots: Vec<u32>,
     /// For each value that may be a key, every line that has it: `holders[from[v]..from[v + 1]]`.
     from: Vec<u32>,
     holders: Vec<u32>,
@@ -189,7 +187,7 @@ impl Groups {
         let n = kinds.lines();
         let is_key: Vec<bool> = kinds.values.iter().map(|value| may_be_key(value)).collect();
         let mut all = Vec::from([Grouping::whole(kinds, seed)]);
-        let (found, tying_slots) = linked_columns(kinds, &is_key, counted, seed);
+        let found = linked_columns(kinds, &is_key, counted, seed);
         for (groups, lines) in found {
             all.push(Grouping::new(groups, lines, kinds, seed));
         }
@@ -214,14 +212,14 @@ impl Groups {
         held.dedup();
         let from = starts(held.iter().map(|x| x.0), kinds.values.len());
         let holders = held.into_iter().map(|x| x.1).collect();
-        Groups { all, first_place, places, tying_slots, from, holders }
+        Groups { all, first_place, places, from, holders }
     }
 
-    /// Does this line stand in so many groups, with so many slots, that nobody can listen to each of
-    /// its numbers in each of its groups? It is the same for all lines of a kind.
+    /// Does this line stand in so many groups, with so many slots, that it would take too long to ask
+    /// what each of its numbers says about it in each of its groups? The loss of a line can change the
+    /// answer, so it may only keep nor from promising, never from listening.
     pub fn is_crowded(&self, kinds: &Kinds, line: u32) -> bool {
-        let tying = self.tying_slots[kinds.of(line) as usize] as usize;
-        tying * kinds.slots(line).len() > MOST_NUMBERS
+        self.places(line).len() * kinds.slots(line).len() > MOST_NUMBERS
     }
 
     /// Where a line stands in each grouping but the whole file.
@@ -255,13 +253,13 @@ fn may_be_key(value: &[u8]) -> bool {
 type Found = (Vec<Group>, Vec<u32>);
 
 /// Links the columns that hold the same keys, and gathers the lines of each key. A column is one
-/// slot of one kind. Also counts the linked columns of each kind.
+/// slot of one kind.
 fn linked_columns(
     kinds: &Kinds,
     is_key: &[bool],
     counted: Option<usize>,
     seed: Seed,
-) -> (Vec<Found>, Vec<u32>) {
+) -> Vec<Found> {
     // The slots of a kind have numbers that follow each other, beginning here.
     let mut first_column = Vec::with_capacity(kinds.count());
     let mut columns = 0;
@@ -321,7 +319,6 @@ fn linked_columns(
     members.sort_unstable();
     members.dedup();
     let mut out = Vec::new();
-    let mut is_grouping = vec![false; columns as usize];
     for grouping in members.chunk_by(|a, b| a.0 == b.0) {
         let of_one_key = || grouping.chunk_by(|a, b| a.1 == b.1);
         // A key that is nearly everywhere ties nothing together.
@@ -336,15 +333,8 @@ fn linked_columns(
             groups.push(Group { key: group[0].1, from, to: lines.len() as u32 });
         }
         out.push((groups, lines));
-        is_grouping[grouping[0].0 as usize] = true;
     }
-    let mut tying = Vec::with_capacity(kinds.count());
-    for (kind, &from) in first_column.iter().enumerate() {
-        let to = first_column.get(kind + 1).copied().unwrap_or(columns);
-        let linked = (from..to).filter(|&c| is_grouping[root(&mut parent, c) as usize]);
-        tying.push(linked.count() as u32);
-    }
-    (out, tying)
+    out
 }
 
 fn root(parent: &mut [u32], mut at: u32) -> u32 {

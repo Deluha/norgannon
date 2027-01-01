@@ -10,7 +10,7 @@ use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds};
 use crate::rules::places::Ends;
 use crate::rules::{Gap, Ghost, Line, Model, Rule, turn};
-use crate::settings::{MOST_GUARDS, MOST_REPORTS, NAMES};
+use crate::settings::{MOST_REPORTS, MOST_RIVALS, NAMES};
 
 pub struct Known<'m> {
     missing: &'m [Line],
@@ -197,7 +197,7 @@ impl<'m> Known<'m> {
             let mut last = None;
             for mark in shelf.overlapping(lo, hi) {
                 looked_at += 1;
-                if looked_at > MOST_REPORTS || alike.len() > MOST_GUARDS {
+                if looked_at > MOST_REPORTS || alike.len() > MOST_RIVALS {
                     return None;
                 }
                 let is_beside = groups.binary_search(&(mark.grouping, mark.group)).is_ok();
