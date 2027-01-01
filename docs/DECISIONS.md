@@ -29,7 +29,10 @@ The brief was open: anything original, loosely inspired by Norgannon, the titan 
 | Exit codes 0, 1 and 2, with 1 only for "missing" | A CI step must pass when all is well | grep's order |
 | `--like` compares text and hides only what always varies | Comparing kinds of line hid which test never ran | Reusing the engine |
 | `--like` compares line by line only if the good runs repeat each other | Asking whether the broken run looks familiar fails when it prints a long stack trace, which is when it is needed | Measuring the checked log |
+| `--ignore` with `--like` leaves out one line, not the whole block that it gives its name | A neighbour that goes missing later would be hidden with it, although nor had promised to notice it | Leaving out the block |
 | With one good run, reports are "unusual" and exit 0; with two, "missing" and exit 1 | One run cannot tell always from once | Demanding three runs |
+| `--like` stays, although logfold can name absent lines too | On 40 defects logfold named 25 as it comes, and all of them with five options and a file of masks that we chose for it. It gives no place, no block and no exit code for an absent line: [compare.md](compare.md) section 6 | Dropping the feature |
+| If the good runs do not repeat each other, their habits are counted without the checked log | A log that lost half the lines of one kind would otherwise count as proof that the habit does not hold | Learning from all files together |
 | Tables have their own method | In a table every row is the same kind, so neighbours say nothing | Treating rows as log lines |
 | `--lines` reads a CSV as plain lines | Deciding what a file is can go wrong, and the user must be able to correct it | Guessing without a way out |
 | One line of advice instead of a `harden` command | The answer is always the same: start each line with a running number | A command that simulates changes |

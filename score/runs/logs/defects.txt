@@ -1,0 +1,6 @@
+zlib dropstep ##[group]Run ctest --test-dir /work/trial/build/zlib
+zlib skiptest zlib_example64 .
+fmt dropstep ##[group]Run cmake --install /work/trial/build/fmt
+fmt dropfile chrono-test .
+hexyl dropstep ##[group]Run cargo doc --no-deps --locked
+hexyl skiptest test tests::display_offset_in_last_line ...

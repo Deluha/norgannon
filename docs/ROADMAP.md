@@ -18,7 +18,7 @@ If you own this project, read the table, and under each session *You will see* a
 | [x] | 2. Learning | nor points at its first missing line by itself | 1 |
 | [x] | 3. The promise | nor says which lines it would miss, and is right | 2 |
 | [x] | 4. The screen | The real tool, on your own log | 3 |
-| [ ] | 5. Good runs | Which step of a failed build never ran | 4 |
+| [x] | 5. Good runs | Which step of a failed build never ran | 4 |
 | [ ] | 6. Tables | The rows missing from a spreadsheet export | 4 |
 | [ ] | 7. The page: the dare | A public address where a stranger removes a line, and nor already knew | 4 |
 | [ ] | 8. The page: your own file | The same page opens your own log, and nothing leaves your browser | 7 |
@@ -148,7 +148,7 @@ Sessions 11 to 13 were added on 31 December 2026 and change nothing in the ten b
 
 **You will see** `nor bad.log --like good-1.log good-2.log` name the step that never ran.
 
-**Read first:** [compare.md](compare.md). [command.md](command.md) sections 2 and 5. `research/compare/`, a working script with the same method.
+**Read first:** [compare.md](compare.md). [command.md](command.md) sections 2 and 5.
 
 **Build:** everything in compare.md, a committed set of small build logs we recorded ourselves, and a widened trial of at least ten projects. Run [logfold](https://github.com/AndreyKilanov/logfold) on the same defects and record what each tool names.
 

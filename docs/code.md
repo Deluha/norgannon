@@ -24,9 +24,11 @@ src/audit.rs            the promise for each line
 src/audit/known.rs      what is reported already where a line stands
 src/whole.rs            the promise for whole groups
 src/rebuild.rs          filling in the words of a missing line
-src/like.rs             comparing with good runs
+src/like.rs             comparing with good runs, line by line
+src/like/names.rs       what a line is called when runs are compared: what varies is left out
 src/table.rs            CSV: reading, grids, totals, numbering gaps
 src/screen.rs           the screen, --why and --audit
+src/screen/like.rs      the same after comparing with good runs
 src/report.rs           the JSON
 src/main.rs             the nor command: arguments, reading input, exit codes
 score/                  the scoreboard (never published)
@@ -117,7 +119,11 @@ pub struct Look<'a> {
     pub width: Option<usize>,       // cut lines of the file here
     pub colour: bool,
 }
-pub enum Problem { Empty, Binary { at: u64 }, TooLong { limit: u32 } }
+pub enum Problem {
+    Empty, Binary { at: u64 }, TooLong { limit: u32 },
+    Unlike { percent: u32 },                        // it shares hardly a line with the good runs
+    Good { at: usize, problem: Box<Problem> },      // the fault lies with this good run
+}
 
 pub fn examine(file: &[u8], options: &Options) -> Result<Findings, Problem>;
 
@@ -191,6 +197,7 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 |---|---|---|
 | Unit tests beside the code | Words, timestamps, CSV splitting | always |
 | `tests/screens.rs` | Every screen in the README and in command.md, run in `examples/`, and the exact screen and JSON for each folder in `tests/cases/`, on all three systems | always |
+| `tests/like.rs` | Comparing with good runs, the traps of [compare.md](compare.md), and laws 1 to 3 for it, on made-up builds | always |
 | `tests/laws.rs` | The laws below, on generated input, but for 1 and 5 | always |
 | `score/src/laws.rs` | Laws 1 and 5. They need the scorer's made-up logs, and its judge: a second one could be wrong unnoticed | always |
 | `cargo score` | How much nor finds, and whether its promises hold: [scoreboard.md](scoreboard.md) | after every engine change |

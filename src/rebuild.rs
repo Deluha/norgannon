@@ -190,6 +190,9 @@ pub struct Sources {
     search: u32,
     cells: Vec<Cell>,
     draft: Vec<Option<Guess>>,
+    /// If a log is checked against good runs: which values it has itself. A number of another run, such
+    /// as that of its process, says nothing about this one.
+    own: Option<Vec<bool>>,
 }
 
 /// The line that is to be filled in.
@@ -215,7 +218,14 @@ impl Sources {
                 rank[line as usize] = at;
             }
         }
+        let own = (model.groups.files.checked() > 0).then(|| {
+            let mut own = vec![false; kinds.values.len()];
+            let lines = 0..model.groups.files.checked();
+            lines.flat_map(|line| kinds.slots(line)).for_each(|&value| own[value as usize] = true);
+            own
+        });
         Sources {
+            own,
             seed,
             numbers: kinds.values.iter().map(|value| number(value)).collect(),
             rank,
@@ -241,7 +251,11 @@ impl Sources {
     ) -> Vec<Option<Vec<u8>>> {
         self.think(model, Blank { kind, gap, in_silence, counted, mine });
         let text = |guess: &Guess| Text::new(guess.word, model).as_bytes().to_vec();
-        self.draft.iter().map(|guess| guess.as_ref().map(text)).collect()
+        let is_own = |guess: &&Guess| match (guess.word, &self.own) {
+            (Word::Seen(value), Some(own)) => own[value as usize],
+            _ => true,
+        };
+        self.draft.iter().map(|guess| guess.as_ref().filter(is_own).map(text)).collect()
     }
 
     /// For each slot of the line under test, whether its word would be right. None where unknown.
@@ -275,7 +289,11 @@ impl Sources {
             return;
         }
         let own = own.map(|line| self.rank[line as usize] as usize);
-        let [previous, next] = self.beside(rows, gap, own);
+        let files = &model.groups.files;
+        let is_near = |line: &u32| {
+            gap.left.or(gap.right).is_none_or(|beside| files.are_together(beside, *line))
+        };
+        let [previous, next] = self.beside(rows, gap, own).map(|line| line.filter(is_near));
         let mut draft = Draft {
             model,
             numbers: &self.numbers,
@@ -1012,7 +1030,7 @@ mod tests {
     fn model<'a>(lines: &[&'a str]) -> Model<'a> {
         let lines: Vec<[&[u8]; 2]> = lines.iter().map(|line| [line.as_bytes(), b""]).collect();
         let kinds = Kinds::find(&lines, Seed(7));
-        let groups = Groups::find(&kinds, None, Seed(7));
+        let groups = Groups::find(&kinds, None, &crate::groups::Files::one(kinds.lines()), Seed(7));
         Model { kinds, groups }
     }
 

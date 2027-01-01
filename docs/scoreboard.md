@@ -86,6 +86,8 @@ cargo score --check            recompute what is committed or generated, and com
                                Used by CI
 cargo score --fetch            download what may not be committed (section 5) into score/fetched
 cargo score --line FILE:N      one deletion explained: the line, the new reports, why each counted or not
+cargo score --like FOLDER      compare recorded builds with each other, with lines deleted: compare.md section 5
+cargo score --habits           the same for quarters of service logs
 cargo score --cards FILE...    cards for judging real reports by hand (section 6). Not built yet: session 9
 ```
 
@@ -181,7 +183,7 @@ The fourteen left some rules untouched. More fakes catch those:
 | [LogHub](https://github.com/logpai/loghub) | "freely available for research or academic work". Cite Zhu et al., ISSRE 2023. Some re-uploads elsewhere carry a freer licence label; do not trust it. `cargo score --fetch` gets the raw `NAME_2k.log` and the labelled `NAME_2k.log_structured.csv` of each of the eight samples, with the system's `curl`, always from the same commit. The scorer knows a hash of each file and refuses anything else |
 | [NASA-HTTP](https://ita.ee.lbl.gov/html/contrib/NASA-HTTP.html) | Large. Contains one documented hole of 37 hours, during a hurricane shutdown |
 
-**Build logs.** The captured ones behind [compare.md](compare.md) are our own recordings of public projects. Session 5 commits a small set.
+**Build logs.** Those behind [compare.md](compare.md) are our own recordings of public projects. Three small projects are in [`score/runs/logs/`](../score/runs/SOURCES.md), and a script records all sixteen. They are for `--like` only and have their own judge in `score/src/runs.rs`. They add no row to `score/results.txt`.
 
 ## 6. Judging reports on real files
 

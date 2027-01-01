@@ -8,7 +8,7 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-use norgannon::{Findings, Look, Options, examine, examine_with_seed, printable};
+use norgannon::{Findings, Good, Look, Options, examine, examine_with_seed, printable};
 use proptest::prelude::*;
 
 const LOOK: Look = Look { name: "log", again: "nor log", width: None, colour: false };
@@ -163,7 +163,28 @@ fn say_everything(file: &[u8]) -> String {
         assert!(why(&found, code).is_none(), "{code} was to be left out");
         found.ignored(code);
     }
+
+    compare_everything(file);
     shown
+}
+
+/// Compares a file with itself, and with its halves, which share little.
+fn compare_everything(file: &[u8]) {
+    let half = file.len() / 2;
+    let half = file[half..].iter().position(|&byte| byte == b'\n').map_or(0, |end| half + end + 1);
+    let (first, second) = file.split_at(half);
+    for (bad, good) in [(first, [file, file]), (file, [first, second]), (second, [first, file])] {
+        let good = good.map(|bytes| Good { name: NAME, bytes });
+        match examine(bad, &Options { like: &good, ..Options::default() }) {
+            Ok(found) => {
+                let (_, json) = say_all_but_why(&found);
+                let codes = codes(&json);
+                let all: Vec<String> = codes.iter().filter_map(|code| why(&found, code)).collect();
+                all.iter().for_each(|why| assert_clean("why", why));
+            }
+            Err(problem) => assert_clean("the message", &problem.message(NAME)),
+        }
+    }
 }
 
 /// The screen, and the JSON with marks.

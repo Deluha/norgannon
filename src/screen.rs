@@ -1,6 +1,8 @@
 //! What a person reads: the screen, the evidence behind one report, and the list of every line.
 //! docs/command.md sections 2 to 4 and 7.
 
+mod like;
+
 use alloc::borrow::ToOwned;
 use alloc::collections::BTreeMap;
 use alloc::format;
@@ -161,6 +163,9 @@ fn written(rows: &[Row], look: &Look) -> String {
 }
 
 pub fn screen(found: &Findings, look: &Look) -> String {
+    if let Some(compared) = &found.like {
+        return like::screen(found, compared, look);
+    }
     let learned = &found.learned;
     let lines = u64::from(found.lines);
     let times = match &learned.span {
@@ -451,6 +456,9 @@ fn is_at_the_end(absent: &Absent) -> bool {
 }
 
 pub fn why(found: &Findings, code: &str, look: &Look) -> Option<String> {
+    if let Some((compared, lines)) = found.compared() {
+        return like::why(found, compared, lines, code, look);
+    }
     let of_code = || found.learned.reports.iter().filter(|report| report.code == code);
     let first = of_code().next()?;
     let file = Numbered::new(found);
@@ -736,7 +744,7 @@ fn missing_text(fold: &[Absent]) -> String {
 pub fn marks(found: &Findings, look: &Look) -> String {
     let width = number_width(found);
     let mut out = String::new();
-    let lines = text::lines(found.text).zip(&found.learned.promises);
+    let lines = text::lines(found.text).zip(found.promises());
     for ((line, promise), number) in lines.zip(1u32..) {
         let (mark, style) = match promise {
             Promise::Rebuild => ("rebuild", Style::Plain),

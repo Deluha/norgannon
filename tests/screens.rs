@@ -75,7 +75,7 @@ fn quoted(block: &str, found: &str) -> String {
     }
 }
 
-/// Every block that begins with `$ nor` is run as it stands. Tables and good runs are not built yet.
+/// Every block that begins with `$ nor` is run as it stands. Tables are not built yet.
 #[test]
 fn every_screen_in_the_documents() {
     let notes = Path::new(env!("CARGO_TARGET_TMPDIR")).join("notes");
@@ -94,7 +94,7 @@ fn every_screen_in_the_documents() {
                 out += block;
                 continue;
             };
-            if line.contains("--like") || line.contains(".csv") {
+            if line.contains(".csv") {
                 out += block;
                 continue;
             }
@@ -112,5 +112,5 @@ fn every_screen_in_the_documents() {
             fs::write(here(document), out).unwrap();
         }
     }
-    assert_eq!(tried, 9);
+    assert_eq!(tried, 11);
 }

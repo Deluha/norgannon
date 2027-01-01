@@ -1,0 +1,223 @@
+2027-01-01T06:27:13.538950Z ##[group]Run cmake -S . -B /work/trial/build/fmt -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=/work/trial/build/fmt/inst
+2027-01-01T06:27:13.550464Z -- CMake version: 3.28.3
+2027-01-01T06:27:13.607130Z -- The CXX compiler identification is GNU 13.3.0
+2027-01-01T06:27:13.622637Z -- Detecting CXX compiler ABI info
+2027-01-01T06:27:13.733974Z -- Detecting CXX compiler ABI info - done
+2027-01-01T06:27:13.737082Z -- Check for working CXX compiler: /usr/bin/c++ - skipped
+2027-01-01T06:27:13.737310Z -- Detecting CXX compile features
+2027-01-01T06:27:13.737729Z -- Detecting CXX compile features - done
+2027-01-01T06:27:13.739977Z -- {fmt} version: 12.2.2
+2027-01-01T06:27:13.740032Z -- Build type: Debug
+2027-01-01T06:27:13.742255Z -- Target 'doc' disabled because doxygen not found
+2027-01-01T06:27:13.743506Z -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+2027-01-01T06:27:13.867760Z -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+2027-01-01T06:27:13.868579Z -- Found Threads: TRUE  
+2027-01-01T06:27:13.930450Z -- FMT_PEDANTIC: OFF
+2027-01-01T06:27:13.977007Z -- The C compiler identification is GNU 13.3.0
+2027-01-01T06:27:13.995462Z -- Detecting C compiler ABI info
+2027-01-01T06:27:14.089794Z -- Detecting C compiler ABI info - done
+2027-01-01T06:27:14.097330Z -- Check for working C compiler: /usr/bin/cc - skipped
+2027-01-01T06:27:14.097572Z -- Detecting C compile features
+2027-01-01T06:27:14.097958Z -- Detecting C compile features - done
+2027-01-01T06:27:14.104246Z -- Configuring done (0.6s)
+2027-01-01T06:27:14.129809Z -- Generating done (0.0s)
+2027-01-01T06:27:14.131573Z -- Build files have been written to: /work/trial/build/fmt
+2027-01-01T06:27:14.138392Z ##[endgroup]
+2027-01-01T06:27:14.138443Z ##[group]Run cmake --build /work/trial/build/fmt -j4
+2027-01-01T06:27:14.201895Z [  1%] Building CXX object test/gtest/CMakeFiles/gtest.dir/gmock-gtest-all.cc.o
+2027-01-01T06:27:14.203712Z [  2%] Building CXX object CMakeFiles/fmt.dir/src/os.cc.o
+2027-01-01T06:27:14.204465Z [  3%] Building CXX object CMakeFiles/fmt.dir/src/format.cc.o
+2027-01-01T06:27:16.057978Z [  4%] Linking CXX static library libfmtd.a
+2027-01-01T06:27:16.159454Z [  4%] Built target fmt
+2027-01-01T06:27:16.205114Z [  6%] Building CXX object CMakeFiles/fmt-c.dir/src/fmt-c.cc.o
+2027-01-01T06:27:16.215262Z [  7%] Building CXX object test/CMakeFiles/perf-sanity.dir/perf-sanity.cc.o
+2027-01-01T06:27:16.412898Z [  8%] Linking CXX static library libfmt-cd.a
+2027-01-01T06:27:16.479544Z [  8%] Built target fmt-c
+2027-01-01T06:27:16.506446Z [  9%] Building C object test/CMakeFiles/c-test.dir/c-test.c.o
+2027-01-01T06:27:16.517585Z In file included from /work/trial/src/fmt/test/c-test.c:8:
+2027-01-01T06:27:16.517637Z /work/trial/src/fmt/include/fmt/fmt-c.h: In function ‘fmt_from_int’:
+2027-01-01T06:27:16.517687Z /work/trial/src/fmt/include/fmt/fmt-c.h:80:1: note: the ABI of passing union with ‘long double’ has changed in GCC 4.4
+2027-01-01T06:27:16.517693Z    80 | static inline fmt_arg fmt_from_int(long long x) {
+2027-01-01T06:27:16.517696Z       | ^~~~~~
+2027-01-01T06:27:16.549062Z [ 11%] Linking CXX executable ../bin/c-test
+2027-01-01T06:27:16.661441Z [ 11%] Built target c-test
+2027-01-01T06:27:16.932261Z [ 12%] Linking CXX executable ../bin/perf-sanity
+2027-01-01T06:27:17.047647Z [ 12%] Built target perf-sanity
+2027-01-01T06:27:19.821214Z [ 13%] Linking CXX static library libgtest.a
+2027-01-01T06:27:19.953511Z [ 13%] Built target gtest
+2027-01-01T06:27:19.996595Z [ 14%] Building CXX object test/CMakeFiles/no-builtin-types-test.dir/no-builtin-types-test.cc.o
+2027-01-01T06:27:19.997187Z [ 16%] Building CXX object test/CMakeFiles/format-impl-test.dir/format-impl-test.cc.o
+2027-01-01T06:27:20.000562Z [ 17%] Building CXX object test/CMakeFiles/scan-test.dir/scan-test.cc.o
+2027-01-01T06:27:20.017182Z [ 18%] Building CXX object test/CMakeFiles/test-main.dir/test-main.cc.o
+2027-01-01T06:27:21.752880Z [ 19%] Building CXX object test/CMakeFiles/test-main.dir/gtest-extra.cc.o
+2027-01-01T06:27:24.137452Z [ 20%] Building CXX object test/CMakeFiles/test-main.dir/util.cc.o
+2027-01-01T06:27:24.529440Z [ 22%] Building CXX object test/CMakeFiles/no-builtin-types-test.dir/test-main.cc.o
+2027-01-01T06:27:24.865447Z [ 23%] Linking CXX static library libtest-main.a
+2027-01-01T06:27:25.013422Z [ 23%] Built target test-main
+2027-01-01T06:27:25.071186Z [ 24%] Building CXX object test/CMakeFiles/unicode-test.dir/unicode-test.cc.o
+2027-01-01T06:27:25.926029Z [ 25%] Building CXX object test/CMakeFiles/no-builtin-types-test.dir/gtest-extra.cc.o
+2027-01-01T06:27:27.302689Z [ 27%] Building CXX object test/CMakeFiles/format-impl-test.dir/header-only-test.cc.o
+2027-01-01T06:27:27.857689Z [ 28%] Building CXX object test/CMakeFiles/scan-test.dir/test-main.cc.o
+2027-01-01T06:27:30.157161Z [ 29%] Building CXX object test/CMakeFiles/scan-test.dir/gtest-extra.cc.o
+2027-01-01T06:27:30.545698Z [ 30%] Building CXX object test/CMakeFiles/no-builtin-types-test.dir/util.cc.o
+2027-01-01T06:27:31.983274Z [ 32%] Building CXX object test/CMakeFiles/unicode-test.dir/test-main.cc.o
+2027-01-01T06:27:32.269635Z [ 33%] Building CXX object test/CMakeFiles/format-impl-test.dir/test-main.cc.o
+2027-01-01T06:27:33.797496Z [ 34%] Building CXX object test/CMakeFiles/format-impl-test.dir/gtest-extra.cc.o
+2027-01-01T06:27:34.218316Z [ 35%] Building CXX object test/CMakeFiles/no-builtin-types-test.dir/__/src/os.cc.o
+2027-01-01T06:27:34.401986Z [ 37%] Building CXX object test/CMakeFiles/unicode-test.dir/gtest-extra.cc.o
+2027-01-01T06:27:35.619621Z [ 38%] Building CXX object test/CMakeFiles/scan-test.dir/util.cc.o
+2027-01-01T06:27:37.218324Z [ 39%] Linking CXX executable ../bin/no-builtin-types-test
+2027-01-01T06:27:37.250141Z [ 40%] Building CXX object test/CMakeFiles/format-impl-test.dir/util.cc.o
+2027-01-01T06:27:37.485449Z [ 40%] Built target no-builtin-types-test
+2027-01-01T06:27:37.510004Z [ 41%] Building CXX object test/CMakeFiles/unicode-test.dir/util.cc.o
+2027-01-01T06:27:37.902956Z [ 43%] Building CXX object test/CMakeFiles/scan-test.dir/__/src/os.cc.o
+2027-01-01T06:27:38.276898Z [ 44%] Building CXX object test/CMakeFiles/xchar-test.dir/xchar-test.cc.o
+2027-01-01T06:27:39.695019Z [ 45%] Building CXX object test/CMakeFiles/unicode-test.dir/__/src/os.cc.o
+2027-01-01T06:27:39.759592Z [ 46%] Building CXX object test/CMakeFiles/format-impl-test.dir/__/src/os.cc.o
+2027-01-01T06:27:39.791848Z [ 48%] Linking CXX executable ../bin/scan-test
+2027-01-01T06:27:40.083025Z [ 48%] Built target scan-test
+2027-01-01T06:27:40.137441Z [ 49%] Building CXX object test/CMakeFiles/enforce-checks-test.dir/enforce-checks-test.cc.o
+2027-01-01T06:27:41.609004Z [ 50%] Linking CXX executable ../bin/format-impl-test
+2027-01-01T06:27:41.856115Z [ 50%] Built target format-impl-test
+2027-01-01T06:27:41.916400Z [ 51%] Building CXX object test/CMakeFiles/posix-mock-test.dir/posix-mock-test.cc.o
+2027-01-01T06:27:41.958004Z [ 53%] Linking CXX executable ../bin/unicode-test
+2027-01-01T06:27:42.253023Z [ 53%] Built target unicode-test
+2027-01-01T06:27:42.302166Z [ 54%] Building CXX object test/CMakeFiles/os-test.dir/os-test.cc.o
+2027-01-01T06:27:43.646102Z [ 55%] Linking CXX executable ../bin/enforce-checks-test
+2027-01-01T06:27:43.759504Z [ 55%] Built target enforce-checks-test
+2027-01-01T06:27:43.767655Z [ 56%] Building CXX object test/CMakeFiles/posix-mock-test.dir/__/src/format.cc.o
+2027-01-01T06:27:44.460864Z [ 58%] Building CXX object test/CMakeFiles/args-test.dir/args-test.cc.o
+2027-01-01T06:27:45.456981Z [ 59%] Linking CXX executable ../bin/os-test
+2027-01-01T06:27:45.699669Z [ 59%] Built target os-test
+2027-01-01T06:27:45.709358Z [ 60%] Building CXX object test/CMakeFiles/posix-mock-test.dir/test-main.cc.o
+2027-01-01T06:27:46.045134Z [ 61%] Building CXX object test/CMakeFiles/core-test.dir/core-test.cc.o
+2027-01-01T06:27:46.900760Z [ 62%] Building CXX object test/CMakeFiles/posix-mock-test.dir/gtest-extra.cc.o
+2027-01-01T06:27:48.398685Z [ 64%] Linking CXX executable ../bin/xchar-test
+2027-01-01T06:27:48.958007Z [ 64%] Built target xchar-test
+2027-01-01T06:27:49.003725Z [ 65%] Building CXX object test/CMakeFiles/assert-test.dir/assert-test.cc.o
+2027-01-01T06:27:49.533320Z [ 66%] Building CXX object test/CMakeFiles/posix-mock-test.dir/util.cc.o
+2027-01-01T06:27:50.629298Z [ 67%] Linking CXX executable ../bin/posix-mock-test
+2027-01-01T06:27:51.098573Z [ 67%] Built target posix-mock-test
+2027-01-01T06:27:51.121895Z [ 69%] Linking CXX executable ../bin/assert-test
+2027-01-01T06:27:51.131187Z [ 70%] Building CXX object test/CMakeFiles/chrono-test.dir/chrono-test.cc.o
+2027-01-01T06:27:51.597100Z [ 70%] Built target assert-test
+2027-01-01T06:27:51.673310Z [ 71%] Building CXX object test/CMakeFiles/color-test.dir/color-test.cc.o
+2027-01-01T06:27:52.201298Z [ 72%] Linking CXX executable ../bin/args-test
+2027-01-01T06:27:52.636100Z [ 72%] Built target args-test
+2027-01-01T06:27:52.656729Z [ 74%] Building CXX object test/CMakeFiles/enum-test.dir/enum-test.cc.o
+2027-01-01T06:27:55.152042Z [ 75%] Linking CXX executable ../bin/enum-test
+2027-01-01T06:27:55.478864Z [ 75%] Built target enum-test
+2027-01-01T06:27:55.531729Z [ 76%] Building CXX object test/CMakeFiles/struct-test.dir/struct-test.cc.o
+2027-01-01T06:27:55.768997Z [ 77%] Linking CXX executable ../bin/color-test
+2027-01-01T06:27:56.159408Z [ 77%] Built target color-test
+2027-01-01T06:27:56.249997Z [ 79%] Building CXX object test/CMakeFiles/gtest-extra-test.dir/gtest-extra-test.cc.o
+2027-01-01T06:27:58.457471Z [ 80%] Linking CXX executable ../bin/struct-test
+2027-01-01T06:27:58.845377Z [ 80%] Built target struct-test
+2027-01-01T06:27:58.905650Z [ 81%] Building CXX object test/CMakeFiles/format-test.dir/format-test.cc.o
+2027-01-01T06:28:00.729190Z [ 82%] Linking CXX executable ../bin/gtest-extra-test
+2027-01-01T06:28:00.929034Z [ 82%] Built target gtest-extra-test
+2027-01-01T06:28:00.948222Z [ 83%] Building CXX object test/CMakeFiles/ostream-test.dir/ostream-test.cc.o
+2027-01-01T06:28:01.317119Z [ 85%] Linking CXX executable ../bin/core-test
+2027-01-01T06:28:01.714639Z [ 85%] Built target core-test
+2027-01-01T06:28:01.782527Z [ 86%] Building CXX object test/CMakeFiles/compile-test.dir/compile-test.cc.o
+2027-01-01T06:28:06.313132Z [ 87%] Linking CXX executable ../bin/ostream-test
+2027-01-01T06:28:06.546044Z [ 87%] Built target ostream-test
+2027-01-01T06:28:06.559760Z [ 88%] Building CXX object test/CMakeFiles/printf-test.dir/printf-test.cc.o
+2027-01-01T06:28:10.217848Z [ 90%] Linking CXX executable ../bin/chrono-test
+2027-01-01T06:28:10.757395Z [ 90%] Built target chrono-test
+2027-01-01T06:28:10.801661Z [ 91%] Building CXX object test/CMakeFiles/ranges-test.dir/ranges-test.cc.o
+2027-01-01T06:28:14.747516Z [ 92%] Linking CXX executable ../bin/compile-test
+2027-01-01T06:28:15.324971Z [ 92%] Built target compile-test
+2027-01-01T06:28:15.365245Z [ 93%] Building CXX object test/CMakeFiles/std-test.dir/std-test.cc.o
+2027-01-01T06:28:19.089761Z [ 95%] Linking CXX executable ../bin/format-test
+2027-01-01T06:28:19.745810Z [ 95%] Built target format-test
+2027-01-01T06:28:19.769996Z [ 96%] Building CXX object test/CMakeFiles/ranges-test.dir/ranges-odr-test.cc.o
+2027-01-01T06:28:19.818000Z [ 97%] Linking CXX executable ../bin/printf-test
+2027-01-01T06:28:20.272945Z [ 97%] Built target printf-test
+2027-01-01T06:28:21.320870Z [ 98%] Linking CXX executable ../bin/ranges-test
+2027-01-01T06:28:21.551025Z [ 98%] Built target ranges-test
+2027-01-01T06:28:22.247209Z [100%] Linking CXX executable ../bin/std-test
+2027-01-01T06:28:22.445846Z [100%] Built target std-test
+2027-01-01T06:28:22.467467Z ##[endgroup]
+2027-01-01T06:28:22.467553Z ##[group]Run cmake --install /work/trial/build/fmt
+2027-01-01T06:28:22.475112Z -- Install configuration: "Debug"
+2027-01-01T06:28:22.475323Z -- Installing: /work/trial/build/fmt/inst/lib/libfmtd.a
+2027-01-01T06:28:22.476978Z -- Installing: /work/trial/build/fmt/inst/include/fmt/args.h
+2027-01-01T06:28:22.477083Z -- Installing: /work/trial/build/fmt/inst/include/fmt/base.h
+2027-01-01T06:28:22.477127Z -- Installing: /work/trial/build/fmt/inst/include/fmt/chrono.h
+2027-01-01T06:28:22.477212Z -- Installing: /work/trial/build/fmt/inst/include/fmt/color.h
+2027-01-01T06:28:22.477264Z -- Installing: /work/trial/build/fmt/inst/include/fmt/compile.h
+2027-01-01T06:28:22.477318Z -- Installing: /work/trial/build/fmt/inst/include/fmt/core.h
+2027-01-01T06:28:22.477418Z -- Installing: /work/trial/build/fmt/inst/include/fmt/enum.h
+2027-01-01T06:28:22.477465Z -- Installing: /work/trial/build/fmt/inst/include/fmt/format.h
+2027-01-01T06:28:22.477593Z -- Installing: /work/trial/build/fmt/inst/include/fmt/format-inl.h
+2027-01-01T06:28:22.477698Z -- Installing: /work/trial/build/fmt/inst/include/fmt/os.h
+2027-01-01T06:28:22.477747Z -- Installing: /work/trial/build/fmt/inst/include/fmt/ostream.h
+2027-01-01T06:28:22.477790Z -- Installing: /work/trial/build/fmt/inst/include/fmt/printf.h
+2027-01-01T06:28:22.477839Z -- Installing: /work/trial/build/fmt/inst/include/fmt/ranges.h
+2027-01-01T06:28:22.477895Z -- Installing: /work/trial/build/fmt/inst/include/fmt/std.h
+2027-01-01T06:28:22.478002Z -- Installing: /work/trial/build/fmt/inst/include/fmt/struct.h
+2027-01-01T06:28:22.478047Z -- Installing: /work/trial/build/fmt/inst/include/fmt/xchar.h
+2027-01-01T06:28:22.478146Z -- Installing: /work/trial/build/fmt/inst/lib/libfmt-cd.a
+2027-01-01T06:28:22.478251Z -- Installing: /work/trial/build/fmt/inst/include/fmt/fmt-c.h
+2027-01-01T06:28:22.478343Z -- Installing: /work/trial/build/fmt/inst/lib/cmake/fmt/fmt-config.cmake
+2027-01-01T06:28:22.478383Z -- Installing: /work/trial/build/fmt/inst/lib/cmake/fmt/fmt-config-version.cmake
+2027-01-01T06:28:22.478457Z -- Installing: /work/trial/build/fmt/inst/lib/cmake/fmt/fmt-targets.cmake
+2027-01-01T06:28:22.478530Z -- Installing: /work/trial/build/fmt/inst/lib/cmake/fmt/fmt-targets-debug.cmake
+2027-01-01T06:28:22.478601Z -- Installing: /work/trial/build/fmt/inst/lib/pkgconfig/fmt.pc
+2027-01-01T06:28:22.478641Z -- Installing: /work/trial/build/fmt/inst/lib/pkgconfig/fmt-c.pc
+2027-01-01T06:28:22.485367Z ##[endgroup]
+2027-01-01T06:28:22.485414Z ##[group]Run ctest --test-dir /work/trial/build/fmt -j4
+2027-01-01T06:28:22.486653Z Internal ctest changing into directory: /work/trial/build/fmt
+2027-01-01T06:28:22.486808Z Test project /work/trial/build/fmt
+2027-01-01T06:28:22.487845Z       Start  1: args-test
+2027-01-01T06:28:22.489961Z       Start  2: core-test
+2027-01-01T06:28:22.489990Z       Start  3: assert-test
+2027-01-01T06:28:22.490433Z       Start  4: chrono-test
+2027-01-01T06:28:22.491287Z  1/23 Test  #1: args-test ........................   Passed    0.00 sec
+2027-01-01T06:28:22.491488Z       Start  5: color-test
+2027-01-01T06:28:22.493590Z  2/23 Test  #2: core-test ........................   Passed    0.00 sec
+2027-01-01T06:28:22.493727Z       Start  6: enum-test
+2027-01-01T06:28:22.497468Z  3/23 Test  #3: assert-test ......................   Passed    0.01 sec
+2027-01-01T06:28:22.497505Z       Start  7: struct-test
+2027-01-01T06:28:22.497511Z  4/23 Test  #5: color-test .......................   Passed    0.01 sec
+2027-01-01T06:28:22.497514Z       Start  8: gtest-extra-test
+2027-01-01T06:28:22.500290Z  5/23 Test  #6: enum-test ........................   Passed    0.01 sec
+2027-01-01T06:28:22.500411Z       Start  9: format-test
+2027-01-01T06:28:22.501265Z  6/23 Test  #7: struct-test ......................   Passed    0.00 sec
+2027-01-01T06:28:22.501382Z       Start 10: format-impl-test
+2027-01-01T06:28:22.506377Z  7/23 Test  #8: gtest-extra-test .................   Passed    0.01 sec
+2027-01-01T06:28:22.506504Z       Start 11: ostream-test
+2027-01-01T06:28:22.510078Z  8/23 Test #11: ostream-test .....................   Passed    0.00 sec
+2027-01-01T06:28:22.510113Z       Start 12: compile-test
+2027-01-01T06:28:22.518374Z  9/23 Test #12: compile-test .....................   Passed    0.01 sec
+2027-01-01T06:28:22.518661Z       Start 13: printf-test
+2027-01-01T06:28:22.528434Z 10/23 Test  #9: format-test ......................   Passed    0.03 sec
+2027-01-01T06:28:22.529031Z       Start 14: ranges-test
+2027-01-01T06:28:22.532540Z 11/23 Test #14: ranges-test ......................   Passed    0.00 sec
+2027-01-01T06:28:22.532655Z       Start 15: no-builtin-types-test
+2027-01-01T06:28:22.538217Z 12/23 Test #13: printf-test ......................   Passed    0.02 sec
+2027-01-01T06:28:22.538371Z       Start 16: scan-test
+2027-01-01T06:28:22.539292Z 13/23 Test #15: no-builtin-types-test ............   Passed    0.01 sec
+2027-01-01T06:28:22.539397Z       Start 17: std-test
+2027-01-01T06:28:22.542495Z 14/23 Test #17: std-test .........................   Passed    0.00 sec
+2027-01-01T06:28:22.542621Z       Start 18: unicode-test
+2027-01-01T06:28:22.545060Z 15/23 Test #18: unicode-test .....................   Passed    0.00 sec
+2027-01-01T06:28:22.545158Z       Start 19: xchar-test
+2027-01-01T06:28:22.546537Z 16/23 Test #16: scan-test ........................   Passed    0.01 sec
+2027-01-01T06:28:22.546652Z       Start 20: enforce-checks-test
+2027-01-01T06:28:22.550302Z 17/23 Test #19: xchar-test .......................   Passed    0.00 sec
+2027-01-01T06:28:22.550331Z       Start 21: posix-mock-test
+2027-01-01T06:28:22.555479Z 18/23 Test #20: enforce-checks-test ..............   Passed    0.00 sec
+2027-01-01T06:28:22.555511Z       Start 22: os-test
+2027-01-01T06:28:22.567153Z 19/23 Test #21: posix-mock-test ..................   Passed    0.02 sec
+2027-01-01T06:28:22.567192Z       Start 23: c-test
+2027-01-01T06:28:22.571589Z 20/23 Test #22: os-test ..........................   Passed    0.02 sec
+2027-01-01T06:28:22.572066Z 21/23 Test #23: c-test ...........................   Passed    0.01 sec
+2027-01-01T06:28:22.581862Z 22/23 Test  #4: chrono-test ......................   Passed    0.09 sec
+2027-01-01T06:28:22.699963Z 23/23 Test #10: format-impl-test .................   Passed    0.20 sec
+2027-01-01T06:28:22.700423Z 
+2027-01-01T06:28:22.700435Z 100% tests passed, 0 tests failed out of 23
+2027-01-01T06:28:22.702586Z 
+2027-01-01T06:28:22.702645Z Total Test time (real) =   0.21 sec
+2027-01-01T06:28:22.704240Z ##[endgroup]

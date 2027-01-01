@@ -1,0 +1,165 @@
+2027-01-01T06:04:41.159417Z ##[group]Run cmake -S . -B /work/trial/build/zlib -DCMAKE_INSTALL_PREFIX=/work/trial/build/zlib/inst
+2027-01-01T06:04:41.208501Z -- The C compiler identification is GNU 13.3.0
+2027-01-01T06:04:41.224721Z -- Detecting C compiler ABI info
+2027-01-01T06:04:41.310071Z -- Detecting C compiler ABI info - done
+2027-01-01T06:04:41.318122Z -- Check for working C compiler: /usr/bin/cc - skipped
+2027-01-01T06:04:41.318355Z -- Detecting C compile features
+2027-01-01T06:04:41.318727Z -- Detecting C compile features - done
+2027-01-01T06:04:41.329333Z -- Looking for sys/types.h
+2027-01-01T06:04:41.409913Z -- Looking for sys/types.h - found
+2027-01-01T06:04:41.410154Z -- Looking for stdint.h
+2027-01-01T06:04:41.492373Z -- Looking for stdint.h - found
+2027-01-01T06:04:41.492436Z -- Looking for stddef.h
+2027-01-01T06:04:41.571217Z -- Looking for stddef.h - found
+2027-01-01T06:04:41.571282Z -- Check size of off64_t
+2027-01-01T06:04:41.656130Z -- Check size of off64_t - done
+2027-01-01T06:04:41.656261Z -- Looking for fseeko
+2027-01-01T06:04:41.734937Z -- Looking for fseeko - found
+2027-01-01T06:04:41.735038Z -- Looking for stdarg.h
+2027-01-01T06:04:41.820599Z -- Looking for stdarg.h - found
+2027-01-01T06:04:41.820664Z -- Looking for unistd.h
+2027-01-01T06:04:41.902201Z -- Looking for unistd.h - found
+2027-01-01T06:04:41.902289Z -- Performing Test HAVE___ATTR__VIS_HIDDEN
+2027-01-01T06:04:41.978235Z -- Performing Test HAVE___ATTR__VIS_HIDDEN - Success
+2027-01-01T06:04:41.978328Z -- Performing Test HAVE___ATTR__RETAIN
+2027-01-01T06:04:42.057190Z -- Performing Test HAVE___ATTR__RETAIN - Success
+2027-01-01T06:04:42.060923Z -- Configuring done (0.9s)
+2027-01-01T06:04:42.071188Z -- Generating done (0.0s)
+2027-01-01T06:04:42.072009Z -- Build files have been written to: /work/trial/build/zlib
+2027-01-01T06:04:42.075015Z ##[endgroup]
+2027-01-01T06:04:42.075063Z ##[group]Run cmake --build /work/trial/build/zlib -j4
+2027-01-01T06:04:42.129561Z [  2%] Building C object CMakeFiles/zlib.dir/crc32.c.o
+2027-01-01T06:04:42.129628Z [  4%] Building C object CMakeFiles/zlibstatic.dir/adler32.c.o
+2027-01-01T06:04:42.129634Z [  6%] Building C object CMakeFiles/zlib.dir/compress.c.o
+2027-01-01T06:04:42.130759Z [  8%] Building C object CMakeFiles/zlib.dir/adler32.c.o
+2027-01-01T06:04:42.184735Z [ 10%] Building C object CMakeFiles/zlib.dir/deflate.c.o
+2027-01-01T06:04:42.197645Z [ 13%] Building C object CMakeFiles/zlibstatic.dir/compress.c.o
+2027-01-01T06:04:42.242218Z [ 15%] Building C object CMakeFiles/zlib.dir/gzclose.c.o
+2027-01-01T06:04:42.245026Z [ 17%] Building C object CMakeFiles/zlibstatic.dir/crc32.c.o
+2027-01-01T06:04:42.307876Z [ 19%] Building C object CMakeFiles/zlib.dir/gzlib.c.o
+2027-01-01T06:04:42.314023Z [ 21%] Building C object CMakeFiles/zlibstatic.dir/deflate.c.o
+2027-01-01T06:04:42.367070Z [ 23%] Building C object CMakeFiles/zlibstatic.dir/gzclose.c.o
+2027-01-01T06:04:42.399949Z [ 26%] Building C object CMakeFiles/zlib.dir/gzread.c.o
+2027-01-01T06:04:42.452096Z [ 28%] Building C object CMakeFiles/zlibstatic.dir/gzlib.c.o
+2027-01-01T06:04:42.499608Z [ 30%] Building C object CMakeFiles/zlib.dir/gzwrite.c.o
+2027-01-01T06:04:42.535636Z [ 32%] Building C object CMakeFiles/zlibstatic.dir/gzread.c.o
+2027-01-01T06:04:42.538727Z [ 34%] Building C object CMakeFiles/zlibstatic.dir/gzwrite.c.o
+2027-01-01T06:04:42.568418Z [ 36%] Building C object CMakeFiles/zlib.dir/inflate.c.o
+2027-01-01T06:04:42.582402Z [ 39%] Building C object CMakeFiles/zlib.dir/infback.c.o
+2027-01-01T06:04:42.633382Z [ 41%] Building C object CMakeFiles/zlibstatic.dir/inflate.c.o
+2027-01-01T06:04:42.636776Z [ 43%] Building C object CMakeFiles/zlibstatic.dir/infback.c.o
+2027-01-01T06:04:42.641440Z [ 45%] Building C object CMakeFiles/zlib.dir/inftrees.c.o
+2027-01-01T06:04:42.644862Z [ 47%] Building C object CMakeFiles/zlibstatic.dir/inftrees.c.o
+2027-01-01T06:04:42.686036Z [ 50%] Building C object CMakeFiles/zlibstatic.dir/inffast.c.o
+2027-01-01T06:04:42.696793Z [ 52%] Building C object CMakeFiles/zlib.dir/inffast.c.o
+2027-01-01T06:04:42.711927Z [ 54%] Building C object CMakeFiles/zlibstatic.dir/trees.c.o
+2027-01-01T06:04:42.734240Z [ 56%] Building C object CMakeFiles/zlibstatic.dir/uncompr.c.o
+2027-01-01T06:04:42.761113Z [ 58%] Building C object CMakeFiles/zlib.dir/trees.c.o
+2027-01-01T06:04:42.762790Z [ 60%] Building C object CMakeFiles/zlibstatic.dir/zutil.c.o
+2027-01-01T06:04:42.794021Z [ 63%] Building C object CMakeFiles/zlib.dir/uncompr.c.o
+2027-01-01T06:04:42.794087Z [ 65%] Building C object CMakeFiles/zlib.dir/zutil.c.o
+2027-01-01T06:04:42.812232Z [ 67%] Linking C static library libz.a
+2027-01-01T06:04:42.883654Z [ 67%] Built target zlibstatic
+2027-01-01T06:04:42.887645Z [ 69%] Linking C shared library libz.so
+2027-01-01T06:04:42.909783Z [ 71%] Building C object test/CMakeFiles/zlib_examplestatic.dir/example.c.o
+2027-01-01T06:04:42.920409Z [ 76%] Building C object test/CMakeFiles/infcover.dir/infcover.c.o
+2027-01-01T06:04:42.921085Z [ 73%] Building C object test/CMakeFiles/minigzipstatic.dir/minigzip.c.o
+2027-01-01T06:04:42.954132Z [ 76%] Built target zlib
+2027-01-01T06:04:42.968193Z [ 78%] Building C object test/CMakeFiles/zlib_example64static.dir/example.c.o
+2027-01-01T06:04:43.001828Z [ 80%] Linking C executable infcover
+2027-01-01T06:04:43.004426Z [ 82%] Linking C executable minigzipstatic
+2027-01-01T06:04:43.014858Z [ 84%] Linking C executable zlib_examplestatic
+2027-01-01T06:04:43.039164Z [ 86%] Linking C executable zlib_example64static
+2027-01-01T06:04:43.055448Z [ 86%] Built target minigzipstatic
+2027-01-01T06:04:43.059047Z [ 86%] Built target infcover
+2027-01-01T06:04:43.062133Z [ 86%] Built target zlib_examplestatic
+2027-01-01T06:04:43.084095Z [ 89%] Building C object test/CMakeFiles/zlib_example.dir/example.c.o
+2027-01-01T06:04:43.092879Z [ 91%] Building C object test/CMakeFiles/minigzip.dir/minigzip.c.o
+2027-01-01T06:04:43.099436Z [ 93%] Building C object test/CMakeFiles/zlib_example64.dir/example.c.o
+2027-01-01T06:04:43.100116Z [ 93%] Built target zlib_example64static
+2027-01-01T06:04:43.133569Z [ 95%] Linking C executable minigzip
+2027-01-01T06:04:43.155007Z [ 97%] Linking C executable zlib_example
+2027-01-01T06:04:43.168824Z [ 97%] Built target minigzip
+2027-01-01T06:04:43.169719Z [100%] Linking C executable zlib_example64
+2027-01-01T06:04:43.193172Z [100%] Built target zlib_example
+2027-01-01T06:04:43.205672Z [100%] Built target zlib_example64
+2027-01-01T06:04:43.221407Z ##[endgroup]
+2027-01-01T06:04:43.221486Z ##[group]Run ctest --test-dir /work/trial/build/zlib
+2027-01-01T06:04:43.229260Z Internal ctest changing into directory: /work/trial/build/zlib
+2027-01-01T06:04:43.229353Z Test project /work/trial/build/zlib
+2027-01-01T06:04:43.230499Z       Start  1: zlib_example
+2027-01-01T06:04:43.519147Z  1/18 Test  #1: zlib_example ...................................   Passed    0.29 sec
+2027-01-01T06:04:43.519367Z       Start  2: zlib_example64
+2027-01-01T06:04:43.815082Z  2/18 Test  #2: zlib_example64 .................................   Passed    0.30 sec
+2027-01-01T06:04:43.815324Z       Start  3: zlib_examplestatic
+2027-01-01T06:04:44.181146Z  3/18 Test  #3: zlib_examplestatic .............................   Passed    0.37 sec
+2027-01-01T06:04:44.181404Z       Start  4: zlib_coverage
+2027-01-01T06:04:44.183915Z  4/18 Test  #4: zlib_coverage ..................................   Passed    0.00 sec
+2027-01-01T06:04:44.184279Z       Start  5: zlib_coverage-summary
+2027-01-01T06:04:44.186881Z  5/18 Test  #5: zlib_coverage-summary ..........................   Passed    0.00 sec
+2027-01-01T06:04:44.187435Z       Start  6: zlib_example64static
+2027-01-01T06:04:44.550027Z  6/18 Test  #6: zlib_example64static ...........................   Passed    0.36 sec
+2027-01-01T06:04:44.550100Z       Start  7: zlib_install
+2027-01-01T06:04:44.565483Z  7/18 Test  #7: zlib_install ...................................   Passed    0.02 sec
+2027-01-01T06:04:44.565689Z       Start  8: zlib_find_package_configure
+2027-01-01T06:04:44.766327Z  8/18 Test  #8: zlib_find_package_configure ....................   Passed    0.20 sec
+2027-01-01T06:04:44.766461Z       Start  9: zlib_find_package_build
+2027-01-01T06:04:45.076508Z  9/18 Test  #9: zlib_find_package_build ........................   Passed    0.31 sec
+2027-01-01T06:04:45.076655Z       Start 10: zlib_find_package_test
+2027-01-01T06:04:45.086850Z 10/18 Test #10: zlib_find_package_test .........................   Passed    0.01 sec
+2027-01-01T06:04:45.087143Z       Start 11: zlib_find_package_no_components_configure
+2027-01-01T06:04:45.277441Z 11/18 Test #11: zlib_find_package_no_components_configure ......   Passed    0.19 sec
+2027-01-01T06:04:45.277533Z       Start 12: zlib_find_package_wrong_components_configure
+2027-01-01T06:04:45.459783Z 12/18 Test #12: zlib_find_package_wrong_components_configure ...   Passed    0.18 sec
+2027-01-01T06:04:45.460016Z       Start 13: zlib_add_subdirectory_configure
+2027-01-01T06:04:46.481166Z 13/18 Test #13: zlib_add_subdirectory_configure ................   Passed    1.02 sec
+2027-01-01T06:04:46.481351Z       Start 14: zlib_add_subdirectory_build
+2027-01-01T06:04:49.274285Z 14/18 Test #14: zlib_add_subdirectory_build ....................   Passed    2.79 sec
+2027-01-01T06:04:49.274620Z       Start 15: zlib_add_subdirectory_test
+2027-01-01T06:04:49.285308Z 15/18 Test #15: zlib_add_subdirectory_test .....................   Passed    0.01 sec
+2027-01-01T06:04:49.285450Z       Start 16: zlib_add_subdirectory_exclude_configure
+2027-01-01T06:04:50.289381Z 16/18 Test #16: zlib_add_subdirectory_exclude_configure ........   Passed    1.00 sec
+2027-01-01T06:04:50.289611Z       Start 17: zlib_add_subdirectory_exclude_build
+2027-01-01T06:04:53.092779Z 17/18 Test #17: zlib_add_subdirectory_exclude_build ............   Passed    2.80 sec
+2027-01-01T06:04:53.093014Z       Start 18: zlib_add_subdirectory_exclude_test
+2027-01-01T06:04:53.104814Z 18/18 Test #18: zlib_add_subdirectory_exclude_test .............   Passed    0.01 sec
+2027-01-01T06:04:53.106639Z 
+2027-01-01T06:04:53.106692Z 100% tests passed, 0 tests failed out of 18
+2027-01-01T06:04:53.106700Z 
+2027-01-01T06:04:53.106704Z Total Test time (real) =   9.88 sec
+2027-01-01T06:04:53.107057Z ##[endgroup]
+2027-01-01T06:04:53.107101Z ##[group]Run cmake --install /work/trial/build/zlib
+2027-01-01T06:04:53.114363Z -- Install configuration: ""
+2027-01-01T06:04:53.114532Z -- Installing: /work/trial/build/zlib/inst/lib/libz.so.1.4.0.1
+2027-01-01T06:04:53.114719Z -- Installing: /work/trial/build/zlib/inst/lib/libz.so.1
+2027-01-01T06:04:53.114808Z -- Installing: /work/trial/build/zlib/inst/lib/libz.so
+2027-01-01T06:04:53.114855Z -- Installing: /work/trial/build/zlib/inst/include/zconf.h
+2027-01-01T06:04:53.114930Z -- Installing: /work/trial/build/zlib/inst/include/zlib.h
+2027-01-01T06:04:53.115109Z -- Installing: /work/trial/build/zlib/inst/lib/cmake/zlib/ZLIB-shared.cmake
+2027-01-01T06:04:53.115168Z -- Installing: /work/trial/build/zlib/inst/lib/cmake/zlib/ZLIB-shared-noconfig.cmake
+2027-01-01T06:04:53.115228Z -- Installing: /work/trial/build/zlib/inst/lib/libz.a
+2027-01-01T06:04:53.115406Z -- Up-to-date: /work/trial/build/zlib/inst/include/zconf.h
+2027-01-01T06:04:53.115416Z -- Up-to-date: /work/trial/build/zlib/inst/include/zlib.h
+2027-01-01T06:04:53.115454Z -- Installing: /work/trial/build/zlib/inst/lib/cmake/zlib/ZLIB-static.cmake
+2027-01-01T06:04:53.115516Z -- Installing: /work/trial/build/zlib/inst/lib/cmake/zlib/ZLIB-static-noconfig.cmake
+2027-01-01T06:04:53.115579Z -- Installing: /work/trial/build/zlib/inst/lib/cmake/zlib/ZLIBConfig.cmake
+2027-01-01T06:04:53.115622Z -- Installing: /work/trial/build/zlib/inst/lib/cmake/zlib/ZLIBConfigVersion.cmake
+2027-01-01T06:04:53.115720Z -- Installing: /work/trial/build/zlib/inst/share/man/man3/zlib.3
+2027-01-01T06:04:53.115817Z -- Installing: /work/trial/build/zlib/inst/share/doc/zlib/zlib/LICENSE
+2027-01-01T06:04:53.115869Z -- Installing: /work/trial/build/zlib/inst/share/doc/zlib/zlib/algorithm.txt
+2027-01-01T06:04:53.115922Z -- Installing: /work/trial/build/zlib/inst/share/doc/zlib/zlib/crc-doc.1.0.pdf
+2027-01-01T06:04:53.116619Z -- Installing: /work/trial/build/zlib/inst/share/doc/zlib/zlib/rfc1950.txt
+2027-01-01T06:04:53.116668Z -- Installing: /work/trial/build/zlib/inst/share/doc/zlib/zlib/rfc1951.txt
+2027-01-01T06:04:53.116684Z -- Installing: /work/trial/build/zlib/inst/share/doc/zlib/zlib/rfc1952.txt
+2027-01-01T06:04:53.116688Z -- Installing: /work/trial/build/zlib/inst/share/doc/zlib/zlib/txtvsbin.txt
+2027-01-01T06:04:53.116696Z -- Installing: /work/trial/build/zlib/inst/lib/pkgconfig/zlib.pc
+2027-01-01T06:04:53.118500Z ##[endgroup]
+2027-01-01T06:04:53.118543Z ##[group]Run ls -l /work/trial/build/zlib/inst/lib
+2027-01-01T06:04:53.119879Z total 376
+2027-01-01T06:04:53.119903Z drwxr-xr-x 3 builder builder   4096 Jan  1 06:04 cmake
+2027-01-01T06:04:53.119909Z -rw-r--r-- 1 builder builder 197280 Jan  1 06:04 libz.a
+2027-01-01T06:04:53.119914Z lrwxrwxrwx 1 builder builder      9 Jan  1 06:04 libz.so -> libz.so.1
+2027-01-01T06:04:53.119918Z lrwxrwxrwx 1 builder builder     15 Jan  1 06:04 libz.so.1 -> libz.so.1.4.0.1
+2027-01-01T06:04:53.119923Z -rw-r--r-- 1 builder builder 173232 Jan  1 06:04 libz.so.1.4.0.1
+2027-01-01T06:04:53.119927Z drwxr-xr-x 2 builder builder   4096 Jan  1 06:04 pkgconfig
+2027-01-01T06:04:53.120174Z ##[endgroup]

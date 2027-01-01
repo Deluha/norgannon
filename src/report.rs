@@ -6,13 +6,15 @@ use alloc::vec::Vec;
 
 use crate::audit::Promise;
 use crate::learn::Learned;
+use crate::like::{Change, Form, Like, Lines, Missing};
 use crate::rules::Label;
 use crate::tell::{self, Absent, Name, Piece, Reason, Report, thousands};
 use crate::text::{self, printable};
 use crate::{Findings, Problem};
 
 pub fn json(found: &Findings, name: &str, marks: bool) -> String {
-    let Learned { reports, promises, vanish, span, ignored, .. } = &found.learned;
+    let Learned { reports, vanish, span, ignored, .. } = &found.learned;
+    let promises = found.promises();
     let mut out = String::from(r#"{"schema":1,"file":"#);
     push_json(&mut out, name);
     out.push_str(&format!(r#","format":"log","lines":{}"#, found.lines));
@@ -57,11 +59,21 @@ pub fn json(found: &Findings, name: &str, marks: bool) -> String {
         out.push('}');
     });
     out.push_str(&format!(r#"}},"missing":{},"reports":"#, found.missing()));
-    push_list(&mut out, reports, push_report);
+    match found.compared() {
+        Some((like, lines)) => push_missing(&mut out, like, lines),
+        None => push_list(&mut out, reports, push_report),
+    }
     out.push_str(r#","ignored":"#);
-    push_list(&mut out, ignored, |out, (code, lines, _)| {
+    let ignored: Vec<(&String, u64)> = match found.compared() {
+        Some((_, lines)) => lines.ignored.iter().map(|x| (&x.0, x.1)).collect(),
+        None => ignored.iter().map(|x| (&x.0, x.1)).collect(),
+    };
+    push_list(&mut out, &ignored, |out, (code, lines)| {
         out.push_str(&format!(r#"{{"code":"{code}","lines":{lines}}}"#));
     });
+    if let Some(like) = &found.like {
+        push_like(&mut out, like);
+    }
     if marks {
         out.push_str(r#","marks":""#);
         out.extend(promises.iter().map(|promise| match promise {
@@ -69,8 +81,10 @@ pub fn json(found: &Findings, name: &str, marks: bool) -> String {
             Promise::Notice => 'n',
             Promise::Vanish => 'v',
         }));
-        out.push_str(r#"","held_by":"#);
-        out.push('[');
+        out.push('"');
+    }
+    if marks && found.like.is_none() {
+        out.push_str(r#","held_by":["#);
         for (line, more) in found.learned.more.iter().enumerate() {
             out.push_str(if line == 0 { r#"{"reasons":"# } else { r#",{"reasons":"# });
             push_list(&mut out, found.learned.reasons_of(line), |out, reason| {
@@ -82,6 +96,61 @@ pub fn json(found: &Findings, name: &str, marks: bool) -> String {
     }
     out.push('}');
     out
+}
+
+/// What was compared, and how.
+fn push_like(out: &mut String, like: &Like) {
+    let (runs, percent) = (like.runs, like.shared.percent());
+    out.push_str(&format!(r#","like":{{"runs":{runs},"shared_percent":{percent},"by":"#));
+    match &like.lines {
+        None => out.push_str(r#""habits""#),
+        Some(lines) => {
+            let Lines { places, required, changed, .. } = lines;
+            let stopped = lines.stopped();
+            out.push_str(&format!(
+                r#""lines","places":{places},"required":{required},"stopped_early":{stopped},"changed":"#
+            ));
+            push_list(out, changed, |out, Change { from, to, .. }| {
+                for (key, text) in [("{\"from\":", from), (",\"to\":", to)] {
+                    out.push_str(key);
+                    push_json(out, &String::from_utf8_lossy(text));
+                }
+                out.push('}');
+            });
+        }
+    }
+    out.push('}');
+}
+
+/// One report for each place where something is missing, and one for the end of a run that stopped.
+fn push_missing(out: &mut String, like: &Like, lines: &Lines) {
+    let all: Vec<&Missing> = lines.found.iter().chain(&lines.stopped).collect();
+    let label = if like.runs > 1 { "missing" } else { "unusual" };
+    push_list(out, &all, |out, missing| {
+        let code = missing.code.as_ref().map_or("null".into(), |code| format!("\"{code}\""));
+        let (count, runs) = (missing.lines.len(), like.runs);
+        out.push_str(&format!(r#"{{"label":"{label}","code":{code},"count":{count},"why":"#));
+        push_json(out, &missing.why(like));
+        out.push_str(&format!(
+            r#","because":[],"held":{runs},"of":{runs},"stopped_early":{},"absent":"#,
+            missing.form == Form::Stopped
+        ));
+        let (lo, hi) = missing.place;
+        push_list(out, &missing.lines, |out, absent| {
+            out.push('{');
+            push_json_name(out, &absent.name);
+            out.push_str(&format!(
+                r#","place":[{lo},{hi}],"time":null,"likely":{lo},"is_gone":{},"at":"#,
+                absent.is_gone
+            ));
+            push_list(out, &absent.at, |out, line| match line {
+                0 => out.push_str("null"),
+                line => out.push_str(&line.to_string()),
+            });
+            out.push('}');
+        });
+        out.push('}');
+    });
 }
 
 fn push_list<T>(out: &mut String, all: &[T], mut push: impl FnMut(&mut String, &T)) {
@@ -193,6 +262,11 @@ pub fn problem(problem: &Problem, name: &str) -> String {
             let limit = thousands(u64::from(limit));
             format!("{name} has more than {limit} lines. Split it by time and check each part.")
         }
+        Problem::Unlike { percent } => format!(
+            "{name} shares only {percent}% of its lines with the good runs. \
+             It looks like a log of something else."
+        ),
+        Problem::Good { ref problem, .. } => problem.message(&name),
     }
 }
 

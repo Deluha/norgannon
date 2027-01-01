@@ -9,7 +9,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering;
 
-use crate::groups::{ANY, END, Groups, NONE, START};
+use crate::groups::{ANY, END, Files, Groups, NONE, START};
 use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds};
 use crate::settings::*;
@@ -627,26 +627,35 @@ pub struct Verdict {
 }
 
 /// Counts the ghosts of every rule, and keeps those of the rules that may speak. A gap in a rhythm
-/// is one ghost, however many lines are missing from it. Those at the edge count against no rule.
+/// is one ghost, however many lines are missing from it. Those at the edge count against no rule, and
+/// neither do those among the first lines, if the habits are those of good runs behind them.
 pub fn hear(
     raw: &[Ghost],
     placed: &[Placed],
     at_the_edge: &[Ghost],
     accounts: &mut Accounts,
     kinds: &Kinds,
+    files: &Files,
     seed: Seed,
 ) -> Verdict {
-    for ghost in raw.iter().filter(|ghost| ghost.nth == 1 && !ghost.is_stop) {
+    let checked = files.checked();
+    let counts = |ghost: &&Ghost| ghost.nth == 1 && !ghost.is_stop && ghost.gap.lo >= checked;
+    for ghost in raw.iter().filter(counts) {
         accounts.entry(ghost.rule).or_default().ghosts += 1;
     }
-    let label = |accounts: &Accounts, rule: &Rule| accounts.get(rule)?.label(rule.family);
+    // A habit that never failed in the good runs must be worth the one ghost that it is asked about.
+    let least = u32::from(checked > 0);
+    let label = |accounts: &Accounts, rule: &Rule| {
+        let account = accounts.get(rule)?;
+        Account { ghosts: account.ghosts.max(least), ..*account }.label(rule.family)
+    };
     let speaks = |accounts: &Accounts, one: &Placed| {
         let mut rules = one.via.iter().chain([&one.ghost.rule]);
         rules.all(|rule| label(accounts, rule) == Some(Label::Missing))
     };
     // A rule is first judged by what it says by itself.
     let placed: Vec<&Placed> = placed.iter().filter(|one| speaks(accounts, one)).collect();
-    for one in &placed {
+    for one in placed.iter().filter(|one| one.ghost.gap.lo >= checked) {
         accounts.entry(one.ghost.rule).or_default().ghosts += 1;
     }
     let placed = placed.into_iter().filter(|one| speaks(accounts, one)).map(|one| one.ghost);

@@ -103,11 +103,13 @@ fn like() {
     let dir = folder("like");
     let no_file = "no file to check. Put it first: nor bad.log --like good.log";
     assert_eq!(dir.nor(&["--like", "app.log", "app.log"]), refused(no_file));
-    let not_built = "--like is not built yet";
-    assert_eq!(dir.nor(&["app.log", "--like", "a", "b"]), refused(not_built));
-    assert_eq!(dir.nor(&["--like", "a", "b", "--json", "app.log"]), refused(not_built));
-    assert_eq!(dir.nor(&["--like", "a", "--", "app.log"]), refused(not_built));
-    assert_eq!(dir.nor(&["-", "--like", "a"]), refused(not_built));
+    let refused_pipe = "only the file to check can be a pipe: command | nor - --like good.log";
+    assert_eq!(dir.nor(&["app.log", "--like", "a", "-"]), refused(refused_pipe));
+    let screen = |args: &[&str]| dir.nor(args).1;
+    let expected = screen(&["app.log", "--like", "app.log", "app.log"]);
+    assert!(expected.contains("compared with 2 good runs"), "{expected}");
+    assert_eq!(screen(&["--like", "app.log", "app.log", "--", "app.log"]), expected);
+    assert_eq!(screen(&["--like", "app.log", "app.log", "--audit", "app.log"]).lines().count(), 2);
 }
 
 #[test]
