@@ -8,6 +8,7 @@ use alloc::vec::Vec;
 use memchr::{memchr, memchr_iter, memchr3};
 
 use crate::hash::{Map, Seed};
+use crate::sort::Sort;
 use crate::time;
 
 const SEPARATORS: [u8; 3] = *b",;\t";
@@ -145,7 +146,7 @@ pub fn separator(text: &[u8]) -> Option<u8> {
     let count = |separator: u8| memchr_iter(separator, &text[..end]).count();
     let mut order: Vec<(usize, u8)> =
         SEPARATORS.iter().map(|&separator| (count(separator), separator)).collect();
-    order.sort_by_key(|(count, _)| usize::MAX - count);
+    order.order_stably_by_key(|(count, _)| usize::MAX - count);
     let mut possible = order.into_iter().filter(|(count, _)| *count > 0);
     possible.find(|&(_, separator)| is_table(text, separator)).map(|(_, separator)| separator)
 }

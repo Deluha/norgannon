@@ -72,13 +72,13 @@ pub fn json(found: &Findings, name: &str, marks: bool) -> String {
     push_list(&mut out, &ignored, |out, (code, lines)| {
         out.push_str(&format!(r#"{{"code":"{code}","lines":{lines}}}"#));
     });
-    if let Some(like) = &found.like {
+    if let Some(like) = found.like() {
         push_like(&mut out, like);
     }
     if marks {
         push_marks(&mut out, promises);
     }
-    if marks && found.like.is_none() {
+    if marks && found.like().is_none() {
         out.push_str(r#","held_by":["#);
         for line in 0..found.learned.more.len() {
             out.push_str(if line == 0 { "" } else { "," });
@@ -92,7 +92,7 @@ pub fn json(found: &Findings, name: &str, marks: bool) -> String {
 
 /// What holds one line, which is counted from 1, if the JSON of this file says it.
 pub fn held_by(found: &Findings, line: u32) -> Option<String> {
-    if found.table.is_some() || found.like.is_some() {
+    if found.table.is_some() || found.like().is_some() {
         return None;
     }
     let line = (line as usize).checked_sub(1).filter(|&line| line < found.learned.more.len())?;

@@ -6,6 +6,7 @@ use alloc::vec::Vec;
 use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds, Value};
 use crate::settings::*;
+use crate::sort::Sort;
 use crate::words::is_fraction;
 
 /// Stands before the first line of a group, if the file begins early enough to be sure of that.
@@ -31,6 +32,7 @@ impl Files {
     }
 
     /// `starts` begins with 0.
+    #[cfg(feature = "like")]
     pub fn several(starts: Vec<u32>, lines: u32) -> Files {
         Files { starts, lines }
     }
@@ -256,7 +258,7 @@ impl Groups {
                 found.extend(lines.map(|(at, &line)| (line, Place { grouping, group, at })));
             }
         }
-        found.sort_by_key(|(line, place)| (*line, place.grouping, place.group));
+        found.order_stably_by_key(|(line, place)| (*line, place.grouping, place.group));
         let first_place = starts(found.iter().map(|x| x.0), n as usize);
         let places = found.into_iter().map(|x| x.1).collect();
 
@@ -265,7 +267,7 @@ impl Groups {
             let keys = kinds.slots(line).iter().filter(|&&value| is_key[value as usize]);
             held.extend(keys.map(|&value| (value, line)));
         }
-        held.sort_unstable();
+        held.order();
         held.dedup();
         let from = starts(held.iter().map(|x| x.0), kinds.values.len());
         let holders = held.into_iter().map(|x| x.1).collect();
@@ -344,7 +346,7 @@ fn linked_columns(
         }
     }
     drop(known);
-    seen.sort_unstable();
+    seen.order();
     let near = (kinds.lines() as usize / NEAR_PART).max(NEAR_LINES) as u32;
     let mut shared: Map<(u32, u32), u32> = seed.map();
     for one_key in seen.chunk_by(|a, b| a.0 == b.0) {
@@ -357,7 +359,7 @@ fn linked_columns(
     }
     drop(seen);
     let mut shared: Vec<((u32, u32), u32)> = shared.into_iter().collect();
-    shared.sort_unstable();
+    shared.order();
     let mut parent: Vec<u32> = (0..columns).collect();
     for ((a, b), common) in shared {
         let smaller = keys_in[a as usize].min(keys_in[b as usize]) as usize;
@@ -373,7 +375,7 @@ fn linked_columns(
     for line in 0..kinds.lines() {
         members.extend(keys_of(line).map(|(value, c)| (root(&mut parent, c), value, line)));
     }
-    members.sort_unstable();
+    members.order();
     members.dedup();
     let mut out = Vec::new();
     for grouping in members.chunk_by(|a, b| a.0 == b.0) {
@@ -518,7 +520,7 @@ impl Grouping {
                 }
             }
         }
-        steps.sort_unstable();
+        steps.order();
         let usual = steps.len() * REACH_PERCENT / 100;
         let step = |at: usize| steps.get(at).map_or(0, |&step| step).max(LEAST_REACH);
         self.reach = step(usual);
@@ -572,7 +574,7 @@ impl Grouping {
         }
         let counts = &mut self.counts;
         for list in [&mut twos, &mut threes] {
-            list.sort_unstable();
+            list.order();
             list.dedup();
         }
         for at in twos.drain(..) {
@@ -624,7 +626,7 @@ impl Grouping {
             threes.extend(before(last));
         }
         for list in [&mut twos, &mut threes] {
-            list.sort_unstable();
+            list.order();
             list.dedup();
         }
         for at in twos {
@@ -772,9 +774,9 @@ impl Grouping {
             }
         }
         let mut pairs: Vec<(Kind, Kind)> = self.counts.pairs.keys().copied().collect();
-        pairs.sort_unstable();
+        pairs.order();
         let mut triples: Vec<(Kind, Kind, Kind)> = self.counts.triples.keys().copied().collect();
-        triples.sort_unstable();
+        triples.order();
         for (a, b, c) in triples {
             self.counts.after_two.entry((a, b)).or_default().push(c);
         }

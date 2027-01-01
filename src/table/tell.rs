@@ -18,6 +18,7 @@ use super::grid::{COLUMNS, Grid, Kind, LEAST_ROWS, NONE, is_share};
 use super::read::{DAY, Unit, looks_like_date, written};
 use super::totals::{Block, Split};
 use super::{Analysis, Text};
+use crate::sort::Sort;
 
 /// Names listed before `and 5 more`.
 pub const NAMES: usize = 5;
@@ -44,9 +45,15 @@ pub fn count_of(count: u64, what: &str) -> String {
     format!("{} {what}", thousands(count))
 }
 
+/// Each character by itself. The library's own way also knows that a Greek sigma looks different at
+/// the end of a word. That does not matter here, and the page would have to download it.
+fn lower_case(text: &str) -> String {
+    text.chars().flat_map(char::to_lowercase).collect()
+}
+
 /// The name of a column, for several of what it holds: `stores`, `countries`, `pairs of a and b`.
 fn plural(name: &str) -> String {
-    let lower = name.to_lowercase();
+    let lower = lower_case(name);
     let is_upper = name.len() > 1 && !name.chars().any(char::is_lowercase);
     match lower.strip_suffix('y') {
         Some(rest) if !rest.is_empty() && !rest.ends_with(['a', 'e', 'i', 'o', 'u']) => {
@@ -335,7 +342,7 @@ pub fn findings(
         out.push(numbering.finding(found, code, lines));
     }
     // What is missing comes first.
-    out.sort_by_key(|finding| !finding.is_missing);
+    out.order_stably_by_key(|finding| !finding.is_missing);
     out
 }
 
@@ -416,7 +423,7 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
         let text = |&column: &usize| {
             let (name, text) = (name_of(self.found, column), string(self.cell_text(row, column)));
             // `shop 3` needs no "shop" before it.
-            let is_said = text.to_lowercase().starts_with(&name.to_lowercase());
+            let is_said = lower_case(&text).starts_with(&lower_case(&name));
             if is_said { text } else { format!("{name} {text}") }
         };
         self.grid.keys.columns.iter().map(text).collect::<Vec<String>>().join(", ")
@@ -533,17 +540,19 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
         let grid = self.grid;
         // Step by step: that way each block of rows is gone through once.
         let mut order = grid.holes.clone();
-        order.sort_unstable_by_key(|&(key, step)| (step, key));
+        order.order_by_key(|&(key, step)| (step, key));
         let mut holes: Vec<(Entry, (u32, i64))> =
             order.iter().map(|&hole| (self.hole(hole, lines), hole)).collect();
-        holes.sort_by_key(|(entry, (key, step))| (entry.place, *step, *key));
+        holes.order_stably_by_key(|(entry, (key, step))| (entry.place, *step, *key));
         if holes.is_empty() {
             return None;
         }
         let mut remarks = Vec::new();
         if let Some(totals) = &self.found.totals {
-            let position: BTreeMap<(u32, i64), usize> =
-                (0..).zip(&holes).map(|(at, hole)| (hole.1, at)).collect();
+            let mut position: BTreeMap<(u32, i64), usize> = BTreeMap::new();
+            for (at, hole) in (0..).zip(&holes) {
+                position.insert(hole.1, at);
+            }
             for (block, of_block) in totals.blocks.iter().zip(of_blocks) {
                 if !block.is_short() || of_block.is_empty() {
                     continue;
@@ -657,11 +666,11 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
             axis.extend(
                 steps.flat_map(|x| (0..x.count as i64).map(|nth| x.first + nth * grid.size)),
             );
-            axis.sort_unstable();
+            axis.order();
         }
         let position = |step: i64| axis.partition_point(|&other| other < step);
         let mut by_key = holes.to_vec();
-        by_key.sort_unstable();
+        by_key.order();
         let follows = |a: &(u32, i64), b: &(u32, i64)| {
             let key = &grid.of_key[a.0 as usize];
             let between = &axis[position(a.1) + 1..position(b.1).max(position(a.1) + 1)];
@@ -680,7 +689,7 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
             return ranges.into_iter().map(line).collect();
         }
         let line = |(step, mut keys): (i64, Vec<u32>)| {
-            keys.sort_unstable();
+            keys.order();
             let many = count(keys.len() as u64);
             format!("{}, {}{many}", string(&self.step(step)), self.several(&keys))
         };
@@ -702,7 +711,7 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
         let numbers: Option<Vec<(i64, String)>> = texts.iter().map(number).collect();
         let parts: Vec<String> = match numbers {
             Some(mut numbers) => {
-                numbers.sort_unstable();
+                numbers.order();
                 let runs = numbers.chunk_by(|a, b| a.0.checked_add(1) == Some(b.0));
                 runs.map(|run| match run {
                     [one] => one.1.clone(),
@@ -716,7 +725,7 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
         };
         let mark = if self.grid.keys.columns.len() > 1 { "; " } else { ", " };
         let name = &self.words.key;
-        let is_said = parts[0].to_lowercase().starts_with(&name.to_lowercase());
+        let is_said = lower_case(&parts[0]).starts_with(&lower_case(name));
         let names = named(&parts, mark);
         if is_said { names } else { format!("{name} {names}") }
     }
@@ -930,7 +939,7 @@ impl Numbering {
                 (0..values.values.len() as u32).map(|id| values.step(id, Unit::Whole)).collect();
             let number = |&row: &u32| Some((steps[values.ids[row as usize] as usize]?, row));
             let mut numbers: Vec<(i64, u32)> = view.rows.iter().filter_map(number).collect();
-            numbers.sort_unstable();
+            numbers.order();
             numbers.dedup_by_key(|number| number.0);
             let (first, last) = (numbers.first()?.0, numbers.last()?.0);
             let range = (last - first) as u64 + 1;

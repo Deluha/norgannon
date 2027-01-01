@@ -4,6 +4,7 @@ use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
 
+#[cfg(feature = "like")]
 use memchr::memrchr;
 
 use crate::audit::{self, Heard, Promise, Promises, best_known};
@@ -17,10 +18,12 @@ use crate::rules::rhythm::Rhythms;
 use crate::rules::{
     Family, Gap, Ghost, Label, Line, Model, Rule, Shelf, Verdict, hear, merge, price, rank,
 };
+use crate::sort::Sort;
 use crate::tell::{Reason, Report, Said, Vanish, Writer, shared_value};
 use crate::text;
 use crate::time::{self, Moment};
 use crate::whole::{self, Tried};
+#[cfg(feature = "like")]
 use crate::{Good, Problem};
 
 /// Everything is ready to be printed.
@@ -61,6 +64,7 @@ pub struct Learned {
 /// Applies the habits of good runs to a log: the runs do not repeat each other, so it makes no sense to
 /// compare their lines. Everything found is only unusual. Nothing is promised. docs/compare.md
 /// section 2.
+#[cfg(feature = "like")]
 pub fn with_habits_of(
     good: &[Good],
     file: &[u8],
@@ -95,6 +99,7 @@ pub fn with_habits_of(
 }
 
 /// The first and the last time in a log.
+#[cfg(feature = "like")]
 pub fn span_of(file: &[u8]) -> Option<(Moment, Moment)> {
     let plain = text::without_colour(file);
     let mut lines: Vec<&[u8]> = text::lines(&plain).collect();
@@ -172,7 +177,7 @@ fn learn_from(
     done(65);
     guards.extend(more_guards);
     guards.retain(|guard| !is_torn(&guard.ghost.gap));
-    guards.sort_by_key(|guard| guard.line);
+    guards.order_stably_by_key(|guard| guard.line);
     let of_others = guards.split_off(guards.partition_point(|guard| guard.line < checked));
     let guards_here = core::mem::replace(&mut guards, of_others);
     let mut accounts = count_guards(&guards, &model, seed);
@@ -230,7 +235,7 @@ fn learn_from(
     for code in codes.iter().filter(|code| ignore.contains(&code.as_str())) {
         ignored.push((code.clone(), 0, 0));
     }
-    ignored.sort_unstable();
+    ignored.order();
     let groupings: Vec<Option<String>> =
         (0..model.groups.all.len() as u32).map(|grouping| shared_value(&model, grouping)).collect();
     let stamps = times.as_ref().map_or(&[][..], |times| &times.stamps);
@@ -388,7 +393,7 @@ pub fn codes(hashes: impl Iterator<Item = u64>) -> Vec<String> {
         })
         .collect();
     let mut order: Vec<usize> = (0..long.len()).collect();
-    order.sort_unstable_by(|&x, &y| long[x].cmp(&long[y]));
+    order.order_by(|&x, &y| long[x].cmp(&long[y]));
     let shared = |x: usize, y: usize| {
         long[x].bytes().zip(long[y].bytes()).take_while(|(a, b)| a == b).count()
     };

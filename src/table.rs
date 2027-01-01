@@ -11,13 +11,13 @@ mod tests;
 pub mod totals;
 
 use alloc::borrow::Cow;
-use alloc::collections::BTreeSet;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::Part;
 use crate::audit::Promise;
 use crate::hash::{Map, Seed};
+use crate::sort::Sort;
 use crate::whole::{TRIED, Tried};
 
 use audit::Fate;
@@ -145,7 +145,7 @@ impl Unread {
         for (rows, &column) in self.keys.iter().zip(&grid.keys.columns) {
             lists.push(rows.get(&table.columns[column].ids[example])?);
         }
-        lists.sort_by_key(|rows| rows.len());
+        lists.order_stably_by_key(|rows| rows.len());
         Some(lists)
     }
 
@@ -258,7 +258,7 @@ pub fn examine(
         counts[2] += count;
     }
     let mut fates: Vec<(Fate, u64)> = fates.into_iter().collect();
-    fates.sort_by_key(|&(fate, count)| (u64::MAX - count, fate));
+    fates.order_stably_by_key(|&(fate, count)| (u64::MAX - count, fate));
     let words = found.grid.as_ref().map(|grid| tell::Words::new(&found, grid));
     let what = |finding: &Finding| match (finding.form, &words) {
         (tell::Form::Stretches, Some(words)) => words.step.clone(),
@@ -273,12 +273,12 @@ pub fn examine(
             known.push((code.clone(), 0, "row".into()));
         }
     }
-    known.sort();
+    known.order();
     done(100);
     let shape = Shape::new(&found);
     let records = table.rows.iter().chain(&table.unread).map(|span| (span.first, span.last));
     let mut long: Vec<(u32, u32)> = records.filter(|(first, last)| first < last).collect();
-    long.sort_unstable();
+    long.order();
     Some(Sheet {
         shape,
         findings,
@@ -379,11 +379,11 @@ fn is_noticed(
         let step = grid.steps.ids[found.at[row as usize] as usize];
         (step != NONE).then(|| (key_of(row), grid.steps.values[step as usize]))
     });
-    let was: BTreeSet<_> = was.collect();
-    after
-        .holes
-        .iter()
-        .any(|&(key, step)| was.contains(&(key_of(after.keys.examples[key as usize]), step)))
+    let mut was: Vec<_> = was.collect();
+    was.order();
+    after.holes.iter().any(|&(key, step)| {
+        was.binary_search(&(key_of(after.keys.examples[key as usize]), step)).is_ok()
+    })
 }
 
 /// A cell's text, to be printed or compared.

@@ -10,6 +10,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { availableParallelism, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { gzipSync } from 'node:zlib';
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -24,9 +25,13 @@ function fromPage() {
   const frame = page.match(/<iframe\b[^>]*?\ssrcdoc="([^"]*)"/)?.[1];
   if (!frame) throw new Error('web/dist/index.html has no frame with a srcdoc');
   const inside = frame.replaceAll('&quot;', '"').replaceAll('&amp;', '&');
-  const engine = inside.match(/<script type="text\/plain" id="engine">([^<]*)<\/script>/)?.[1];
-  if (!engine) throw new Error('the frame of web/dist/index.html has no engine');
-  return Buffer.from(engine, 'base64');
+  const [, size, text] = inside.match(/<script type="text\/plain" id="engine"(?: data-size="(\d+)")?>([^<]+)<\/script>/) ?? [];
+  if (!text) throw new Error('the frame of web/dist/index.html has no engine');
+  const engine = Buffer.from(text, 'base64');
+  if (!size) return engine;
+  // It is packed, and the page unpacks it with this function.
+  const unpack = runInNewContext(`${readFileSync(here('unpack.js'), 'utf8')}; unpack`, { Uint8Array, Uint16Array });
+  return Buffer.from(unpack(engine, Number(size)));
 }
 
 const source = process.env.ENGINE ? readFileSync(process.env.ENGINE) : fromPage();

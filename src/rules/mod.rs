@@ -13,6 +13,7 @@ use crate::groups::{ANY, END, Files, Groups, NONE, START};
 use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds};
 use crate::settings::*;
+use crate::sort::Sort;
 use places::{Blocks, Ends};
 
 /// All that was learned from the file.
@@ -409,7 +410,7 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     let is_between = |&at: &usize| ghosts[at].takes_turns();
     drop_neighbours(ghosts, &mut keep, seed);
     let mut order: Vec<usize> = (0..ghosts.len()).filter(is_between).collect();
-    order.sort_by(|&x, &y| turn(&ghosts[x], &ghosts[y]));
+    order.order_stably_by(|&x, &y| turn(&ghosts[x], &ghosts[y]));
     let mut in_gap: Map<Gap, Kind> = seed.map();
     // The ghosts that stay, by their kind, and by the other kinds that they offer.
     let mut leading: Map<Kind, Blocks> = seed.map();
@@ -565,7 +566,7 @@ pub fn merge(ghosts: &[Ghost], seed: Seed) -> Vec<Line> {
     let mut ghosts: Vec<&Ghost> = ghosts.iter().collect();
     // Those that know a group come before those that only know the whole file.
     let is_last = |ghost: &Ghost| (ghost.kind() == ANY, !ghost.is_long(), ghost.gap.grouping == 0);
-    ghosts.sort_by(|x, y| is_last(x).cmp(&is_last(y)).then_with(|| who_speaks(x, y)));
+    ghosts.order_stably_by(|x, y| is_last(x).cmp(&is_last(y)).then_with(|| who_speaks(x, y)));
     let mut lines: Vec<Line> = Vec::new();
     // Under ANY stand all lines.
     let mut of_kind: Map<Kind, Blocks> = seed.map();
@@ -589,7 +590,7 @@ pub fn merge(ghosts: &[Ghost], seed: Seed) -> Vec<Line> {
             of_kind.entry(ghost.kind()).or_default().insert(lo, hi, at);
         }
     }
-    lines.iter_mut().for_each(|line| line.ghosts.sort_by(who_speaks));
+    lines.iter_mut().for_each(|line| line.ghosts.order_stably_by(who_speaks));
     lines
 }
 
@@ -715,7 +716,7 @@ pub struct Shelf {
 impl Shelf {
     pub fn new(ghosts: impl Iterator<Item = (Ghost, u32)>) -> Shelf {
         let mut sorted: Vec<(Ghost, u32)> = ghosts.collect();
-        sorted.sort_by_key(|(ghost, _)| ghost.place());
+        sorted.order_stably_by_key(|(ghost, _)| ghost.place());
         Shelf { ends: Ends::new(sorted.iter().map(|x| x.0.gap.hi).collect()), sorted }
     }
 
@@ -731,7 +732,7 @@ pub fn rank(lines: &mut [Line], accounts: &Accounts) {
         let account = accounts[&ghost.rule];
         Fraction(u64::from(account.guards), u64::from(account.ghosts.max(1)))
     };
-    lines.sort_by(|x, y| {
+    lines.order_stably_by(|x, y| {
         let (x, y) = (&x.ghosts[0], &y.ghosts[0]);
         let order = worth(y).compare(worth(x));
         order.then_with(|| y.odds.compare(x.odds)).then_with(|| x.place().cmp(&y.place()))

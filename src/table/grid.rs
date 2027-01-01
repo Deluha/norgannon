@@ -7,6 +7,7 @@ use alloc::vec::Vec;
 use crate::hash::{Map, Seed};
 
 use super::read::{Column, DAY, Table, Unit, flag};
+use crate::sort::Sort;
 
 /// Fewer rows or steps or keys say nothing.
 pub const LEAST_ROWS: usize = 20;
@@ -197,7 +198,7 @@ impl<'t, 'a> View<'t, 'a> {
         };
         let of_id: Vec<Option<i64>> = (0..count.len()).map(step).collect();
         let mut values: Vec<i64> = of_id.iter().flatten().copied().collect();
-        values.sort_unstable();
+        values.order();
         values.dedup();
         let at = |step: &Option<i64>| {
             step.map_or(NONE, |step| values.binary_search(&step).map_or(NONE, |at| at as u32))
@@ -567,7 +568,7 @@ pub fn steady_share(unit: Unit) -> u64 {
 /// The commonest distance between neighbours, how many have it, and how many there are.
 fn rhythm(steps: &[i64]) -> (i64, u64, u64) {
     let mut gaps: Vec<i64> = steps.windows(2).map(|pair| pair[1] - pair[0]).collect();
-    gaps.sort_unstable();
+    gaps.order();
     let runs = gaps.chunk_by(|a, b| a == b).map(|run| (run.len() as u64, run[0]));
     let most = runs.max_by_key(|&(count, size)| (count, i64::MAX - size));
     most.map_or((1, 0, 0), |(count, size)| (size, count, gaps.len() as u64))
@@ -598,7 +599,7 @@ fn count_twice<'p>(
     }
     let mut all: Vec<u64> = pairs.map(|(&key, &step)| cell(key, step)).collect();
     let rows = all.len();
-    all.sort_unstable();
+    all.order();
     all.dedup();
     (rows - all.len()) as u64
 }
@@ -617,7 +618,7 @@ fn fit(keys: &Keys, steps: &Steps, one_row: bool, slack: u64) -> Option<Grid> {
         return None;
     }
     let mut cells: Vec<u64> = pairs().map(|(&key, &step)| cell(key, step)).collect();
-    cells.sort_unstable();
+    cells.order();
     let copies: Vec<u32> = cells.chunk_by(|a, b| a == b).map(|run| run.len() as u32).collect();
     cells.dedup();
 
@@ -709,7 +710,7 @@ fn row_by_row(keys: &Keys, steps: &Steps, slack: u64) -> Option<Grid> {
     let n = steps.values.len();
     let mut cells: Vec<u64> =
         steps.ids.iter().filter(|&&step| step != NONE).map(|&step| cell(0, step)).collect();
-    cells.sort_unstable();
+    cells.order();
     let copies = cells.chunk_by(|a, b| a == b).map(|run| run.len() as u32).collect();
     cells.dedup();
     if !is_share(n as u64 + slack, all, 995) || n < 2 {
@@ -865,7 +866,7 @@ impl Grid {
             let here = here.iter().take_while(|&&step| step < last);
             holes.extend(here.filter(|step| self.is_open(key, **step)).map(|&x| (id as u32, x)));
         }
-        holes.sort_unstable();
+        holes.order();
         self.holes = holes;
     }
 }

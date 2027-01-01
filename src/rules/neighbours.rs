@@ -15,6 +15,7 @@ use crate::groups::{END, Grouping, Hole, NONE, START};
 use crate::hash::{Map, Seed};
 use crate::kinds::Kind;
 use crate::settings::*;
+use crate::sort::Sort;
 
 const FAMILIES: [Family; 4] =
     [Family::Between, Family::BetweenAfterTwo, Family::After, Family::Before];
@@ -302,7 +303,7 @@ impl<'m> Neighbours<'m> {
     /// reason for that gap, or because the line before the gap would be another. Sorted by the line.
     /// To be called after `guards`.
     pub fn held_back(&mut self) -> Vec<(u32, Ghost)> {
-        self.held_back.sort_by_key(|(line, _)| *line);
+        self.held_back.order_stably_by_key(|(line, _)| *line);
         core::mem::take(&mut self.held_back)
     }
 
@@ -469,7 +470,7 @@ impl<'m> Neighbours<'m> {
                 count_kin(&mut out[first..], &places);
             }
         }
-        out.sort_by_key(|guard| guard.line);
+        out.order_stably_by_key(|guard| guard.line);
         out
     }
 
@@ -1094,11 +1095,8 @@ impl<'m> Neighbours<'m> {
         let sisters = kinds.sisters(winner.kind);
         // Only the first few are looked at one by one: the winner, its sisters, and those to name.
         let leading = NAMES + sisters.len();
-        if self.votes.len() > leading {
-            self.votes.select_nth_unstable_by(leading, order);
-        }
+        self.votes.order_part_by(0..leading, order);
         let first = leading.min(self.votes.len());
-        self.votes[..first].sort_unstable_by(order);
         let is_sister = |vote: &&Vote| sisters.binary_search(&vote.kind).is_ok();
         let sum = |votes: &mut dyn Iterator<Item = &Vote>| {
             votes.fold(0u64, |sum, vote| sum.saturating_add(vote.weight))
@@ -1155,11 +1153,8 @@ fn heavier(model: &Model, x: &Vote, y: &Vote) -> Ordering {
 
 /// Keeps so many of them, the first ones in this order, and sorts them.
 fn keep_first<T>(all: &mut Vec<T>, most: usize, order: impl Fn(&T, &T) -> Ordering) {
-    if all.len() > most {
-        all.select_nth_unstable_by(most, &order);
-        all.truncate(most);
-    }
-    all.sort_unstable_by(order);
+    all.order_part_by(0..most, order);
+    all.truncate(most);
 }
 
 /// What a rule of this family looks at, out of the kinds before the gap and the one after it.
@@ -1202,7 +1197,7 @@ pub fn count_guards(guards: &[Guard], model: &Model, seed: Seed) -> Accounts {
             .filter(|guard| guard.holds && guard.ghost.names(kind, &model.kinds))
             .map(|guard| (guard.ghost.rule, !(guard.firm && guard.inside)))
             .collect();
-        rules.sort_unstable();
+        rules.order();
         rules.dedup_by_key(|(rule, _)| *rule);
         for (rule, is_loose) in rules {
             let account = accounts.entry(rule).or_default();

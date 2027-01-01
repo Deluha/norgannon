@@ -13,6 +13,7 @@ mod groups;
 mod hash;
 mod kinds;
 mod learn;
+#[cfg_attr(not(feature = "like"), allow(dead_code))]
 mod like;
 pub mod name;
 mod rebuild;
@@ -21,6 +22,7 @@ mod report;
 mod rules;
 mod screen;
 mod settings;
+mod sort;
 mod table;
 mod tell;
 mod text;
@@ -46,7 +48,8 @@ pub struct Good<'a> {
 
 #[derive(Clone, Copy, Default)]
 pub struct Options<'a> {
-    /// Good runs, already read.
+    /// Good runs, already read. Without this feature the program is smaller: the page has no use for it.
+    #[cfg(feature = "like")]
     pub like: &'a [Good<'a>],
     /// Codes of the reports to leave out.
     pub ignore: &'a [&'a str],
@@ -152,33 +155,35 @@ pub fn examine_with_seed<'a>(
         }
     };
     let seed = hash::Seed(seed);
-    let index = OnceCell::new();
-    if options.like.is_empty() {
-        let table = if options.lines {
-            None
-        } else {
-            table::examine(text, lines, options.ignore, &done, seed)
-        };
-        if table.is_some() {
-            return Ok(Findings {
-                text,
-                lines,
-                learned: Learned::default(),
-                like: None,
-                table,
-                index,
-            });
-        }
-        let learned = learn::learn(text, lines, options.ignore, &done, seed);
-        return Ok(Findings { text, lines, learned, like: None, table: None, index });
+    #[cfg(feature = "like")]
+    if !options.like.is_empty() {
+        return compare(text, lines, options, &done, seed);
     }
-    let like = like::compare(text, options.like, options.ignore, &done, seed)?;
+    let table =
+        if options.lines { None } else { table::examine(text, lines, options.ignore, &done, seed) };
+    let learned = match table {
+        Some(_) => Learned::default(),
+        None => learn::learn(text, lines, options.ignore, &done, seed),
+    };
+    Ok(Findings { text, lines, learned, like: None, table, index: OnceCell::new() })
+}
+
+/// The same with good runs to learn from.
+#[cfg(feature = "like")]
+fn compare<'a>(
+    text: &'a [u8],
+    lines: u32,
+    options: &Options,
+    done: &dyn Fn(u32),
+    seed: hash::Seed,
+) -> Result<Findings<'a>, Problem> {
+    let like = like::compare(text, options.like, options.ignore, done, seed)?;
     let learned = match &like.lines {
         Some(_) => Learned::default(),
-        None => learn::with_habits_of(options.like, text, options.ignore, &done, seed)?,
+        None => learn::with_habits_of(options.like, text, options.ignore, done, seed)?,
     };
     let learned = Learned { span: learn::span_of(text), ..learned };
-    Ok(Findings { text, lines, learned, like: Some(like), table: None, index })
+    Ok(Findings { text, lines, learned, like: Some(like), table: None, index: OnceCell::new() })
 }
 
 /// Only for a test, which compares our reader with the `csv` crate. Where each record of a CSV
@@ -194,9 +199,15 @@ pub fn records(text: &[u8], separator: u8) -> Vec<(usize, usize, Vec<Vec<u8>>)> 
 }
 
 impl Findings<'_> {
+    /// What came of comparing with good runs, if there were any.
+    fn like(&self) -> Option<&Like> {
+        // Without the feature there never are. Said like this, the compiler leaves out the rest.
+        if cfg!(feature = "like") { self.like.as_ref() } else { None }
+    }
+
     /// What came of comparing lines, if that made sense.
     fn compared(&self) -> Option<(&Like, &Lines)> {
-        let like = self.like.as_ref()?;
+        let like = self.like()?;
         Some((like, like.lines.as_ref()?))
     }
 

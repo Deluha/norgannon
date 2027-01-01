@@ -12,6 +12,7 @@ use crate::hash::{Map, Seed};
 use crate::rules::neighbours::{Guard, Neighbours};
 use crate::rules::{Account, Accounts, Ghost, Gone, Label, Model, Rule, is_gone, price};
 use crate::settings::{MOST_ASKED_AGAIN, MOST_COUNTED_ANEW, SPARE_GUARDS};
+use crate::sort::Sort;
 
 /// Whether a rule would say that a line is missing, for each rule at its limit and each of its lines.
 pub type Recount = Map<(Rule, u32), bool>;
@@ -52,7 +53,7 @@ pub fn count_anew(
         }
     }
     lines.values_mut().for_each(|lines| lines.dedup());
-    todo.sort_unstable_by_key(|(line, rule)| (*line, rule.grouping, *rule));
+    todo.order_by_key(|(line, rule)| (*line, rule.grouping, *rule));
     todo.dedup();
 
     let mut out: Recount = seed.map();
@@ -62,7 +63,7 @@ pub fn count_anew(
     for (rule, lines) in &lines {
         costs.push((lines.len() * (lines.len() + gaps[&place(rule)].len()), *rule));
     }
-    costs.sort_unstable();
+    costs.order();
     let mut asked = 0;
     let late = costs.iter().position(|(cost, _)| {
         asked += cost;
@@ -182,7 +183,7 @@ impl Evidence {
             gaps.push((group, right));
             gaps.extend(right.map(|right| (group, table.after(group, right, gone))));
         }
-        gaps.sort_unstable();
+        gaps.order();
         gaps.dedup();
         let needs = |ghosts: u32| {
             let ghosts = ghosts.max(account.ghosts) + account.nearly;
@@ -221,7 +222,7 @@ fn would_speak(
         gaps.push((group, next));
         gaps.extend(next.map(|next| (group, table.after(group, next, &gone))));
     }
-    gaps.sort_unstable();
+    gaps.order();
     gaps.dedup();
     let mut rules = Neighbours::new(model, &gone, seed);
     let (ghosts, guards) = rules.count_anew(rule, &gaps, lines, |_| u32::MAX);

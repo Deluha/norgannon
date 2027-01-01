@@ -13,6 +13,7 @@ use crate::recount::Evidence;
 use crate::rules::neighbours::Neighbours;
 use crate::rules::{Account, Ghost, Label, Model, Placed, Rule, Shelf, is_same_line, settle};
 use crate::settings::MOST_GROUPS;
+use crate::sort::Sort;
 
 /// Groups tried in each grouping.
 pub const TRIED: usize = 200;
@@ -58,7 +59,7 @@ fn to_try(model: &Model, grouping: usize) -> Vec<Vec<u32>> {
     let all = table.groups.iter().map(|group| table.lines(group));
     let mut all: Vec<&[u32]> =
         all.filter(|x| x.len() >= 2 && x[0] != 0 && x[x.len() - 1] != last).collect();
-    all.sort_unstable();
+    all.order();
     let tries = all.len().min(TRIED);
     (0..tries).map(|at| all[at * all.len() / tries].to_vec()).collect()
 }
@@ -85,7 +86,7 @@ fn is_noticed(
     for &line in gone {
         touched.extend(model.groups.places(line).iter().map(|x| (x.grouping, x.group)));
     }
-    touched.sort_unstable();
+    touched.order();
     touched.dedup();
 
     let (holes, undo) = take_out(model, &touched, gone);
@@ -195,7 +196,7 @@ fn is_heard(
         let guards = heard.guards[from..].iter().take_while(|guard| guard.line == line);
         let mut rules: Vec<Rule> =
             guards.filter(|guard| guard.holds).map(|guard| guard.ghost.rule).collect();
-        rules.sort_unstable();
+        rules.order();
         rules.dedup();
         for rule in rules {
             if let Some(account) = accounts.get_mut(&rule) {

@@ -11,6 +11,7 @@ use crate::kinds::{Kind, Kinds};
 use crate::rules::places::Ends;
 use crate::rules::{Gap, Ghost, Line, Model, Rule, turn};
 use crate::settings::{MOST_REPORTS, MOST_RIVALS, NAMES};
+use crate::sort::Sort;
 
 pub struct Known<'m> {
     missing: &'m [Line],
@@ -80,10 +81,10 @@ impl<'m> Known<'m> {
         let all = (0..).zip(missing);
         let all = all.flat_map(|(at, line)| line.ghosts.iter().map(move |ghost| (ghost, at)));
         let mut ghosts: Vec<(&Ghost, u32)> = all.collect();
-        ghosts.sort_by_key(|(ghost, _)| ghost.place());
+        ghosts.order_stably_by_key(|(ghost, _)| ghost.place());
 
         let mut order: Vec<u32> = (0..ghosts.len() as u32).collect();
-        order.sort_by(|&x, &y| turn(ghosts[x as usize].0, ghosts[y as usize].0));
+        order.order_stably_by(|&x, &y| turn(ghosts[x as usize].0, ghosts[y as usize].0));
         let mut turns = vec![0; ghosts.len()];
         for (turn, &at) in (0..).zip(&order) {
             turns[at as usize] = turn;
@@ -152,7 +153,7 @@ impl<'m> Known<'m> {
     ) -> Option<Vec<&'m Ghost>> {
         let mut groups: Vec<(u32, u32)> =
             ghosts.iter().map(|ghost| (ghost.gap.grouping, ghost.gap.group)).collect();
-        groups.sort_unstable();
+        groups.order();
         groups.dedup();
         // Only these kinds can drive out another.
         let mut rivals: Vec<Kind> = Vec::new();
@@ -160,7 +161,7 @@ impl<'m> Known<'m> {
             rivals.extend(kinds.sisters(ghost.kind()));
             rivals.extend(ghost.others().flat_map(|other| [other, ghost.kind()]));
         }
-        rivals.sort_unstable();
+        rivals.order();
         rivals.dedup();
 
         // Which ghosts ask for which kind, one bit for each. One that names any kind asks for all: None.
@@ -174,7 +175,7 @@ impl<'m> Known<'m> {
             let same = same.chain(kinds.sisters(ghost.kind()).iter().copied());
             asked.extend(same.map(|kind| (Some(kind), 1 << at)));
         }
-        asked.sort_unstable();
+        asked.order();
 
         // A place that goes from the last beginning to the first end overlaps them all.
         let ends = ghosts.iter().map(|ghost| (ghost.gap.lo, ghost.gap.hi));

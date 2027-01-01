@@ -14,6 +14,7 @@ use alloc::vec::Vec;
 
 use crate::audit::Promise;
 use crate::rules::Label;
+use crate::sort::Sort;
 use crate::tell::{Absent, Name, Piece, Report, Vanish, duration, string, thousands};
 use crate::text::{self, printable};
 use crate::{Findings, Look};
@@ -165,7 +166,7 @@ fn written(rows: &[Row], look: &Look) -> String {
 }
 
 pub fn screen(found: &Findings, look: &Look) -> String {
-    if let Some(compared) = &found.like {
+    if let Some(compared) = found.like() {
         return like::screen(found, compared, look);
     }
     if let Some(sheet) = &found.table {
@@ -261,7 +262,7 @@ fn audit(found: &Findings, look: &Look) -> Vec<Row> {
     }
     let mut named: Vec<(&str, Vec<usize>)> = named.into_iter().collect();
     let size = |all: &[usize]| all.iter().map(|&at| u64::from(learned.tied[at])).sum::<u64>();
-    named.sort_by_key(|(_, all)| (u64::MAX - size(all), all[0]));
+    named.order_stably_by_key(|(_, all)| (u64::MAX - size(all), all[0]));
     for (by, all) in named.into_iter().take(GROUPINGS) {
         let (noticed, all) = tried_of(found, &all);
         let [share, _] = percentages([noticed, all - noticed]);
@@ -334,7 +335,7 @@ fn percentages<const N: usize>(counts: [u64; N]) -> [String; N] {
     let mut shares = counts.map(|count| if is_small(count) { 0 } else { 100 * count / all.max(1) });
     // The largest remainders get what rounding down has left. What is rounded up to 1 has had its.
     let mut order: Vec<usize> = (0..N).filter(|&at| shares[at] > 0).collect();
-    order.sort_by_key(|&at| (u64::MAX - 100 * counts[at] % all, at));
+    order.order_stably_by_key(|&at| (u64::MAX - 100 * counts[at] % all, at));
     for at in 0..N {
         if counts[at] > 0 && shares[at] == 0 && !is_small(counts[at]) {
             shares[at] = 1;
@@ -651,7 +652,7 @@ impl<'a> Numbered<'a> {
         }
         for list in [&mut before, &mut after] {
             list.retain(|&line| line > 0 && line <= last);
-            list.sort_unstable();
+            list.order();
             list.dedup();
         }
         let mut rows: Vec<Row> = before.into_iter().map(|line| self.line(line)).collect();
