@@ -4,13 +4,15 @@
 use std::fs;
 use std::path::PathBuf;
 
-use norgannon::{Options, examine_with_seed};
+use norgannon::{Look, Options, examine_with_seed};
 use proptest::prelude::*;
+
+const LOOK: Look = Look { name: "log", again: "nor log", width: None, colour: false };
 
 /// All that nor says about a file. The seed changes the order in which equal things are stored.
 fn said(file: &[u8], seed: u64) -> String {
     let found = examine_with_seed(file, &Options::default(), seed).unwrap();
-    found.screen("log", None, false) + &found.json("log", true)
+    found.screen(&LOOK) + &found.json("log", true)
 }
 
 /// One step of a job that is written into a log: which job, which step, which user.

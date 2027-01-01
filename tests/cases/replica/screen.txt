@@ -1,1 +1,16 @@
-replica.log  343 lines
+replica.log  343 lines, 24 Dec 2026 11:23:14 to 11:24:34
+
+If any one line were deleted:
+  rebuild    6%     21 lines  nor would put it back, all but the exact time
+  notice     0%      0 lines  nor would know it was gone, not all it said
+  vanish    94%    322 lines  nor would never know
+                     21 of 21  23706:S * Connecting to MASTER 127.0.0.1:16399
+                     20 of 20  23706:S # Error condition on socket for SYNC: Connection refused
+                     15 of 15  23706:S * Non blocking connect for SYNC fired the event.
+                   and 32 more kinds. To see every line: nor replica.log --audit
+If every line sharing one "master: {?}" were deleted, nor would notice 0% (0 of 14 tried)
+Start each line with a running number, and only the first and last could vanish.
+That catches accidents, not forgers.
+
+Nothing missing that nor can prove.
+322 lines could vanish without a trace, so this does not show that the file is complete.

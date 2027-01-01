@@ -4,13 +4,13 @@ mod common;
 
 use std::fs::{self, File};
 
-use common::{Folder, good, jobs, refused};
+use common::{Folder, few, good, jobs, refused};
 
 #[test]
 fn a_path() {
     let dir = Folder::new("a_path");
     dir.put("app.log", "one\ntwo\n");
-    assert_eq!(dir.nor(&["app.log"]), good("app.log  2 lines\n"));
+    assert_eq!(dir.nor(&["app.log"]), good(&few("app.log  2 lines")));
     // Reading changes nothing.
     assert_eq!(fs::read(dir.0.join("app.log")).unwrap(), b"one\ntwo\n");
 }
@@ -18,18 +18,18 @@ fn a_path() {
 #[test]
 fn a_pipe() {
     let dir = Folder::new("a_pipe");
-    let expected = good("standard input  3 lines\n");
+    let expected = good(&few("standard input  3 lines"));
     assert_eq!(dir.pipe(b"a\nb\nc\n", &["-"]), expected);
     assert_eq!(dir.pipe(b"a\nb\nc\n", &[] as &[&str]), expected);
     let long = "a line\n".repeat(100_000);
-    assert_eq!(dir.pipe(long.as_bytes(), &["-"]), good("standard input  100,000 lines\n"));
+    assert_eq!(dir.pipe(long.as_bytes(), &["-"]), good(&few("standard input  100,000 lines")));
 }
 
 #[test]
 fn windows_line_endings() {
     let dir = Folder::new("windows_line_endings");
     dir.put("app.log", "one\r\ntwo\r\n");
-    assert_eq!(dir.nor(&["app.log"]), good("app.log  2 lines\n"));
+    assert_eq!(dir.nor(&["app.log"]), good(&few("app.log  2 lines")));
     let marked = "vanish       1  one\nvanish       2  two\n";
     assert_eq!(dir.nor(&["app.log", "--audit"]), good(marked));
 }
@@ -67,7 +67,7 @@ fn the_form_of_a_file_changes_nothing_that_is_learned() {
 fn a_utf8_mark() {
     let dir = Folder::new("a_utf8_mark");
     dir.put("app.log", b"\xef\xbb\xbfone\ntwo\n");
-    assert_eq!(dir.nor(&["app.log"]), good("app.log  2 lines\n"));
+    assert_eq!(dir.nor(&["app.log"]), good(&few("app.log  2 lines")));
     let marked = "vanish       1  one\nvanish       2  two\n";
     assert_eq!(dir.nor(&["app.log", "--audit"]), good(marked));
     dir.put("mark.log", b"\xef\xbb\xbf");
@@ -83,10 +83,10 @@ fn utf16() {
     let big: Vec<u8> = units.iter().flat_map(|unit| unit.to_be_bytes()).collect();
     for bytes in [little, big] {
         dir.put("app.log", &bytes);
-        assert_eq!(dir.nor(&["app.log"]), good("app.log  2 lines\n"));
+        assert_eq!(dir.nor(&["app.log"]), good(&few("app.log  2 lines")));
         let marked = "vanish       1  a \u{10a}\nvanish       2  b\n";
         assert_eq!(dir.nor(&["app.log", "--audit"]), good(marked));
-        assert_eq!(dir.pipe(&bytes, &["-"]), good("standard input  2 lines\n"));
+        assert_eq!(dir.pipe(&bytes, &["-"]), good(&few("standard input  2 lines")));
     }
 }
 
@@ -94,7 +94,7 @@ fn utf16() {
 fn bytes_that_are_not_utf8() {
     let dir = Folder::new("bytes_that_are_not_utf8");
     dir.put("app.log", b"caf\xe9\n\xff\n");
-    assert_eq!(dir.nor(&["app.log"]), good("app.log  2 lines\n"));
+    assert_eq!(dir.nor(&["app.log"]), good(&few("app.log  2 lines")));
     let marked = "vanish       1  caf\\xe9\nvanish       2  \\xff\n";
     assert_eq!(dir.nor(&["app.log", "--audit"]), good(marked));
 }
@@ -110,7 +110,7 @@ fn a_zero_byte() {
     bytes[8191] = b'a';
     bytes[8192] = 0;
     dir.put("dump.bin", &bytes);
-    assert_eq!(dir.nor(&["dump.bin"]), good("dump.bin  1 line\n"));
+    assert_eq!(dir.nor(&["dump.bin"]), good(&few("dump.bin  1 line")));
 }
 
 #[test]
@@ -128,18 +128,24 @@ fn gzip() {
 fn no_newline_at_the_end() {
     let dir = Folder::new("no_newline_at_the_end");
     dir.put("app.log", "one\ntwo");
-    assert_eq!(dir.nor(&["app.log"]), good("app.log  2 lines\n"));
+    assert_eq!(dir.nor(&["app.log"]), good(&few("app.log  2 lines")));
 
     // Job 4413 lacks its third line. If its last one may be half written, nobody can say so.
     let mut lines = jobs(60, &[239]);
     dir.put("app.log", lines.join("\n") + "\n");
     assert_eq!(dir.nor(&["app.log"]).0, 1);
     dir.put("app.log", lines.join("\n"));
-    assert_eq!(dir.nor(&["app.log"]), good("app.log  239 lines\n"));
+    let only_at_the_edge = |(code, out, _): (i32, String, String)| {
+        assert_eq!(code, 0);
+        assert!(out.contains("\n\nNothing missing that nor can prove.\n"), "{out}");
+        let edge = "\n\nNot counted: 1 line that may just fall after the end of the file.\n";
+        assert!(out.contains(edge), "{out}");
+    };
+    only_at_the_edge(dir.nor(&["app.log"]));
     // The same with a last line that is cut short.
     lines.last_mut().unwrap().truncate(26);
     dir.put("app.log", lines.join("\n"));
-    assert_eq!(dir.nor(&["app.log"]), good("app.log  239 lines\n"));
+    only_at_the_edge(dir.nor(&["app.log"]));
 }
 
 #[test]

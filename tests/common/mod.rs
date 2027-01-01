@@ -68,3 +68,19 @@ pub fn jobs(count: usize, gone: &[usize]) -> Vec<String> {
     });
     (1..).zip(lines).filter(|(number, _)| !gone.contains(number)).map(|(_, line)| line).collect()
 }
+
+/// The screen for a file without times that is too short to learn from, or has no habits. It starts
+/// with the name and the number of lines.
+#[allow(dead_code, reason = "not every test file uses it")]
+pub fn few(start: &str) -> String {
+    let (_, count) = start.rsplit_once("  ").unwrap();
+    let (count, _) = count.split_once(' ').unwrap();
+    let why = match count {
+        "1" => "1 line is too few to learn from; it could vanish.".into(),
+        _ if count.len() < 3 && count.parse::<u32>().unwrap() < 23 => {
+            format!("{count} lines are too few to learn from; any of them could vanish.")
+        }
+        _ => "nor found no habits in this file, so any line could vanish.".into(),
+    };
+    format!("{start}, no times\n\nNothing to report. {why}\n")
+}

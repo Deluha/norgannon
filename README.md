@@ -6,19 +6,21 @@ A log shows you what happened. It does not show you the job that started and nev
 
 It also tells you how far to trust it. Before it reports anything, it says which lines of your file could disappear without it noticing.
 
-> **nor is half built.** The engine works: it learns the habits of a log, points at lines that are missing, fills in the words it can be sure of, and says for every line whether it would notice its loss. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). For now it prints a plain list. The screen below is the design for the next step, and the numbers on it come from the prototype. `checkout.log` is an invented file from which five lines were left out on purpose, and nor names all five.
+> **nor is not finished.** It reads logs, and everything on the screen below is real: the command printed it from [`examples/checkout.log`](examples/README.md), an invented file from which five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). Comparing with good runs, CSV tables and the web page are still to come.
+
+To try it, install Rust from [rustup.rs](https://rustup.rs), then `cargo install --git https://github.com/deluha/norgannon`, then `nor your.log`.
 
 ```
 $ nor checkout.log
 checkout.log  2,229 lines, 2026-12-19 14:00:00 to 14:31:29
 
 If any one line were deleted:
-  rebuild   37%    835 lines  nor would put it back, all but the exact time
-  notice    41%    904 lines  nor would know it was gone, not all it said
-  vanish    22%    490 lines  nor would never know
+  rebuild   38%    835 lines  nor would put it back, all but the exact time
+  notice    40%    901 lines  nor would know it was gone, not all it said
+  vanish    22%    493 lines  nor would never know
                    431 of 431  api POST /orders 201 {?}
                      47 of 47  cache evicted {?} entries
-                     7 of 845  worker-{?} job {?} finished in {?} ms
+                     8 of 845  worker-{?} job {?} finished in {?} ms
                    and 2 more kinds. To see every line: nor checkout.log --audit
 If every line sharing one "job {?}" were deleted, nor would notice 100% (200 of 200 tried)
 Start each line with a running number, and only the first and last could vanish.
@@ -27,15 +29,18 @@ That catches accidents, not forgers.
 Missing: 5 lines
   1392  2026-12-19 14:19:16.601 worker-6 job 9128 started
      ?  2026-12-19 {14:19:16..14:19:25} worker-6 job 9128 finished in {?} ms
-        Why: 845 of 846 lines like 1392 are followed by this one within 9 seconds. [q7d2]
+        Why: 845 of 846 lines like 1392 are followed by this one within 9 seconds. [ch2m]
 
   1451  2026-12-19 14:20:00.160 queue depth 33
      ?  2026-12-19 {14:20:30..14:22:00} queue depth {?}   (4 lines)
   1608  2026-12-19 14:22:30.294 queue depth 11
-        Why: lines like 1451 come every 30 seconds, 57 times out of 58. [m3xf]
+        Why: lines like 1451 come every 30 seconds, 57 times out of 58. [qmm6]
+
+Not counted: 1 line that may just fall after the end of the file.
+More on one of these: nor checkout.log --why ch2m
 ```
 
-How to read it: `1392` is a line of the file, with its number. The line marked `?` is one that is not in the file. `{?}` is a part nor cannot know. `431 of 431` means that every line of that kind could go without a trace. `[q7d2]` is a short name for the report, for asking more about it or for switching it off.
+How to read it: `1392` is a line of the file, with its number. The line marked `?` is one that is not in the file. `{?}` is a part nor cannot know. `431 of 431` means that every line of that kind could go without a trace. `[ch2m]` is a short name for the report: `nor checkout.log --why ch2m` shows the evidence, and `--ignore ch2m` switches it off.
 
 ## Does it work?
 

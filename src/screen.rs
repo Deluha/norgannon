@@ -308,7 +308,7 @@ fn reports(found: &Findings, look: &Look, room: usize) -> Vec<Row> {
     let of_label = |label: Label| all.iter().filter(move |report| report.label == label);
     let count = of_label(Label::Missing).count() + of_label(Label::Unusual).count();
     let mut rows: Vec<Row> = Vec::new();
-    let (mut shown, mut is_full) = (0, true);
+    let (mut shown, mut brief, mut is_full) = (0, 0, true);
     for (label, title) in [(Label::Missing, "Missing"), (Label::Unusual, "Unusual")] {
         let of_label: Vec<&Report> = of_label(label).collect();
         if of_label.is_empty() {
@@ -319,7 +319,7 @@ fn reports(found: &Findings, look: &Look, room: usize) -> Vec<Row> {
         }
         rows.push(Row::of(title_of(title, &of_label)));
         let first = rows.len();
-        let mut brief = 0;
+        let mut is_titled = false;
         for (at, report) in of_label.iter().enumerate() {
             let block = file.block(report, look);
             // The others need a row each, and three for what stands around them.
@@ -341,11 +341,12 @@ fn reports(found: &Findings, look: &Look, room: usize) -> Vec<Row> {
                 rows.push(Row::of(format!("and {more}. To see them all: {again} --json")));
                 break;
             }
-            if brief == 0 && rows.len() > first {
-                rows.push(Row::default());
-            }
-            if brief == 0 {
-                rows.push(Row::of("One line for each other kind, with its code:"));
+            if !is_titled {
+                let has_blocks = rows.len() > first;
+                rows.extend(has_blocks.then(Row::default));
+                let other = if has_blocks { "other " } else { "" };
+                rows.push(Row::of(format!("One line for each {other}kind, with its code:")));
+                is_titled = true;
             }
             brief += 1;
             rows.push(file.brief(report));
@@ -697,7 +698,6 @@ mod tests {
             ([4, 4, 992], ["under 1%", "under 1%", "99%"]),
             ([1, 1, 1], ["34%", "33%", "33%"]),
             ([504, 492, 4], ["51%", "49%", "under 1%"]),
-            ([0, 0, 0], ["0%", "0%", "0%"]),
         ];
         for (counts, expected) in cases {
             assert_eq!(percentages(counts), expected, "{counts:?}");

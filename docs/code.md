@@ -10,6 +10,7 @@ src/lib.rs              the library's public functions, nothing else
 src/hash.rs             our own 64-bit hash
 src/settings.rs         every number that was chosen
 src/learn.rs            all steps in order, from the text to the reports
+src/tell.rs             what a report says: the words, the time, and the sentence that says why
 src/text.rs             lines, and making them safe to print
 src/words.rs            words and slots
 src/time.rs             finding and reading timestamps
@@ -23,7 +24,8 @@ src/whole.rs            the promise for whole groups
 src/rebuild.rs          filling in the words of a missing line
 src/like.rs             comparing with good runs
 src/table.rs            CSV: reading, grids, totals, numbering gaps
-src/report.rs           the screen and the JSON
+src/screen.rs           the screen, --why and --audit
+src/report.rs           the JSON
 src/main.rs             the nor command: arguments, reading input, exit codes
 score/                  the scoreboard (never published)
 web/                    the page (never published)
@@ -105,6 +107,13 @@ pub struct Options<'a> {
     pub like: &'a [Good<'a>],       // good runs, already read
     pub ignore: &'a [&'a str],      // codes to leave out
     pub lines: bool,                // read a CSV as plain lines (--lines)
+    pub progress: Option<&'a dyn Fn(u32)>,  // told after each step how much is behind, in percent
+}
+pub struct Look<'a> {
+    pub name: &'a str,
+    pub again: &'a str,             // "nor app.log", for the commands that the screen suggests
+    pub width: Option<usize>,       // cut lines of the file here
+    pub colour: bool,
 }
 pub enum Problem { Empty, Binary { at: u64 }, TooLong { limit: u32 } }
 
@@ -113,9 +122,9 @@ pub fn examine(file: &[u8], options: &Options) -> Result<Findings, Problem>;
 impl Findings {
     pub fn missing(&self) -> u64;                   // lines labelled missing: decides between exit 0 and 1
     pub fn ignored(&self, code: &str) -> bool;      // did this code, to be left out, name a kind of line here?
-    pub fn screen(&self, name: &str, width: Option<usize>, colour: bool) -> String;
-    pub fn why(&self, code: &str) -> Option<String>;
-    pub fn marks(&self) -> String;                  // one line per input line, for --audit
+    pub fn screen(&self, look: &Look) -> String;
+    pub fn why(&self, code: &str, look: &Look) -> Option<String>;
+    pub fn marks(&self, look: &Look) -> String;     // one line per input line, for --audit
     pub fn json(&self, name: &str, marks: bool) -> String;
 }
 
@@ -179,7 +188,7 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 | Test | What it protects | When it runs |
 |---|---|---|
 | Unit tests beside the code | Words, timestamps, CSV splitting | always |
-| `tests/screens.rs` | Exact screen and JSON for each folder in `tests/cases/`, on all three systems | always |
+| `tests/screens.rs` | Every screen in the README and in command.md, run in `examples/`, and the exact screen and JSON for each folder in `tests/cases/`, on all three systems | always |
 | `tests/laws.rs` | The laws below, on generated input, but for 1 and 5 | always |
 | `score/src/laws.rs` | Laws 1 and 5. They need the scorer's made-up logs, and its judge: a second one could be wrong unnoticed | always |
 | `cargo score` | How much nor finds, and whether its promises hold: [scoreboard.md](scoreboard.md) | after every engine change |

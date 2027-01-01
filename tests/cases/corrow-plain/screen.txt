@@ -1,6 +1,22 @@
-corrow-plain.log  339 lines
+corrow-plain.log  339 lines, 16:30 to 08:08
+
+If any one line were deleted:
+  rebuild   57%    192 lines  nor would put it back, all but the exact time
+  notice    25%     86 lines  nor would know it was gone, not all it said
+  vanish    18%     61 lines  nor would never know
+                      5 of 33  lamp: put out after {?}
+                      4 of 33  door: closed after {?} with key {?}
+                      3 of 45  plate: disc {?} heard, {?} minutes
+                   and 46 more kinds. To see every line: nor corrow-plain.log --audit
+If every line sharing one "by {?}" were deleted, nor would notice 97% (32 of 33 tried)
+If every line sharing one "disc {?}" were deleted, nor would notice 0% (0 of 45 tried)
+Start each line with a running number, and only the first and last could vanish.
+That catches accidents, not forgers.
 
 Missing: 1 line
    328  06:00 plate: disc 001 heard, 11 minutes
-     ?  shelf: disc 001 put back
-        Why: 44 of 45 times, this one comes after a line like 328 and ends its group. [w7ht]
+     ?  {06:00..06:01} shelf: disc 001 put back
+   329  06:01 lamp: put out after Corrow
+        Why: 21 of 22 times, this one stands between lines like 328 and 329. [w7ht]
+
+More on one of these: nor corrow-plain.log --why w7ht

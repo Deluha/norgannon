@@ -4,7 +4,7 @@ mod common;
 
 use std::fs;
 
-use common::{Folder, good, jobs, refused};
+use common::{Folder, few, good, jobs, refused};
 
 const HELP: &str = "\
 nor: grep for what isn't there
@@ -121,25 +121,55 @@ fn why() {
 fn ignoring_a_code_that_matches_nothing() {
     let dir = folder("ignoring_a_code_that_matches_nothing");
     let (code, out, err) = dir.nor(&["app.log", "--ignore", "m3xf", "--ignore", "q7d2"]);
-    assert_eq!((code, out.as_str()), (0, "app.log  2 lines\n"));
+    assert_eq!((0, out), (code, few("app.log  2 lines")));
     let expected = "nor: --ignore m3xf did nothing: no line of this file has that code\n\
                     nor: --ignore q7d2 did nothing: no line of this file has that code\n";
     assert_eq!(err, expected);
 }
 
 /// Job 4210 lacks its second line, and nothing else is missing.
-const FOUND: &str = "app.log  239 lines
+const FOUND: &str = "app.log  239 lines, 2026-12-19 00:00:00 to 00:03:59
+
+If any one line were deleted:
+  rebuild   98%    235 lines  nor would put it back, all but the exact time
+  notice     0%      0 lines  nor would know it was gone, not all it said
+  vanish     2%      4 lines  nor would never know
+                      2 of 59  job {?} read 7 rows
+                      1 of 60  job {?} started
+                      1 of 60  job {?} finished
+If every line sharing one \"job {?}\" were deleted, nor would notice 100% (58 of 58 tried)
 
 Missing: 1 line
    121  2026-12-19 00:02:00 job 4210 started
-     ?  job 4210 read 7 rows
+     ?  2026-12-19 {00:02:00..00:02:01} job 4210 read 7 rows
    122  2026-12-19 00:02:02 job 4210 wrote the caf\u{e9} report
         Why: 59 of 60 times, this one stands between lines like 121 and 122. [CODE]
+
+More on one of these: nor app.log --why CODE
 ";
 
+const EVIDENCE: &str = "CODE  job {?} read 7 rows
+
+Expected after      job {?} started
+Expected before     job {?} wrote the caf\u{e9} report
+Same in all         the job number
+Held                59 of 60 times
+Delay               1 second at most
+Cannot be known     the exact time
+
+Missing: 1 line
+   120  2026-12-19 00:01:59 job 4203 finished
+   121  2026-12-19 00:02:00 job 4210 started
+     ?  2026-12-19 {00:02:00..00:02:01} job 4210 read 7 rows
+   122  2026-12-19 00:02:02 job 4210 wrote the caf\u{e9} report
+   123  2026-12-19 00:02:03 job 4210 finished
+
+If this is a false report: nor app.log --ignore CODE
+";
+
+/// The code that the last line of a screen suggests.
 fn code_in(screen: &str) -> &str {
-    let (_, code) = screen.rsplit_once('[').unwrap();
-    code.trim_end().trim_end_matches(']')
+    screen.rsplit_once("--why ").unwrap().1.trim_end()
 }
 
 #[test]
@@ -150,21 +180,35 @@ fn a_missing_line() {
     let code = code_in(&screen);
     assert_eq!((exit, err.as_str()), (1, ""));
     assert_eq!(screen, FOUND.replace("CODE", code));
-
-    let (exit, why, _) = dir.nor(&["app.log", "--why", code]);
-    let expected = FOUND.replace("CODE", code);
-    let expected =
-        expected.replacen("app.log  239 lines", &format!("{code}  job 4210 read 7 rows"), 1);
-    assert_eq!((exit, why), (0, expected));
+    assert_eq!(dir.nor(&["app.log", "--why", code]), good(&EVIDENCE.replace("CODE", code)));
 
     // Nothing is left to report, and no line of that kind is promised any more.
-    let ignored = format!("app.log  239 lines\n\nIgnored: {code} (1 line)\n");
-    assert_eq!(dir.nor(&["app.log", "--ignore", code]), good(&ignored));
+    let (exit, ignored, _) = dir.nor(&["app.log", "--ignore", code]);
+    assert_eq!(exit, 0);
+    assert!(ignored.contains("  vanish    26%     61 lines"), "{ignored}");
+    assert!(ignored.contains("\nNothing missing that nor can prove.\n61 lines could"), "{ignored}");
+    assert!(ignored.ends_with(&format!("\n\nIgnored: {code} (1 line)\n")), "{ignored}");
     let (exit, marked, _) = dir.nor(&["app.log", "--audit", "--ignore", code]);
     assert_eq!(exit, 0);
     let mut of_kind = marked.lines().filter(|line| line.contains("read 7 rows")).peekable();
     assert!(of_kind.peek().is_some() && of_kind.all(|line| line.starts_with("vanish ")));
     assert!(marked.contains("rebuild "), "{marked}");
+}
+
+/// The commands that nor suggests work as they stand, whatever the file is called.
+#[test]
+fn suggested_commands() {
+    let dir = folder("suggested_commands");
+    let lines = jobs(60, &[122]).join("\n") + "\n";
+    fs::create_dir(dir.0.join("my logs")).unwrap();
+    dir.put("my logs/a b.log", &lines);
+    let (_, out, _) = dir.nor(&["my logs/a b.log"]);
+    assert!(out.starts_with("a b.log  239 lines"), "{out}");
+    assert!(out.contains("\nMore on one of these: nor 'my logs/a b.log' --why "), "{out}");
+    let (_, out, _) = dir.nor(&["my logs/a b.log", "--lines"]);
+    assert!(out.contains("nor 'my logs/a b.log' --lines --why "), "{out}");
+    let (_, out, _) = dir.pipe(lines.as_bytes(), &["-"]);
+    assert!(out.contains("\nMore on one of these: ... | nor --why "), "{out}");
 }
 
 #[test]
@@ -182,7 +226,8 @@ fn something_unusual() {
     dir.put("app.log", jobs(62, &[42, 90, 138, 186]).join("\n") + "\n");
     let (code, out, _) = dir.nor(&["app.log"]);
     assert_eq!(code, 0, "{out}");
-    assert!(out.starts_with("app.log  244 lines\n\nUnusual: 4 lines\n"), "{out}");
+    assert!(out.contains("\nNothing missing that nor can prove.\n\nUnusual: 4 lines\n"), "{out}");
+    assert!(out.contains("\n        and 3 more like this: nor app.log --why "), "{out}");
     let (_, out, _) = dir.nor(&["app.log", "--json"]);
     assert!(out.contains(r#""missing":0,"reports":[{"label":"unusual""#), "{out}");
 }
@@ -206,7 +251,7 @@ fn several_names_for_one_line() {
     dir.put("app.log", jobs_with_a_choice(|job| 4000 + 10 * job + 7 * job * job % 10));
     let (code, out, _) = dir.nor(&["app.log"]);
     assert_eq!(code, 1);
-    assert!(out.starts_with("app.log  269 lines\n\nMissing: 1 line\n"), "{out}");
+    assert!(out.contains("\n\nMissing: 1 line\n"), "{out}");
     assert_eq!(out.matches("\n          or job 4300 ").count(), 2, "{out}");
     assert!(out.contains("89 of 90 times"), "{out}");
     let (_, out, _) = dir.nor(&["app.log", "--json"]);
@@ -283,8 +328,9 @@ fn ignoring_what_is_not_missing_today() {
     let screen = dir.nor(&["app.log"]).1;
     dir.put("app.log", jobs(60, &[]).join("\n") + "\n");
     let code = code_in(&screen);
-    let ignored = format!("app.log  240 lines\n\nIgnored: {code} (0 lines)\n");
-    assert_eq!(dir.nor(&["app.log", "--ignore", code]), good(&ignored));
+    let (exit, out, err) = dir.nor(&["app.log", "--ignore", code]);
+    assert_eq!((exit, err.as_str()), (0, ""));
+    assert!(out.ends_with(&format!("\n\nIgnored: {code} (0 lines)\n")), "{out}");
 }
 
 #[test]
@@ -292,7 +338,7 @@ fn flags_that_change_nothing_yet() {
     let dir = folder("flags_that_change_nothing_yet");
     let flags = [&["--lines"][..], &["--color", "auto"], &["--color=always"], &["--color=never"]];
     for flags in flags {
-        assert_eq!(dir.nor(&[flags, &["app.log"]].concat()), good("app.log  2 lines\n"));
+        assert_eq!(dir.nor(&[flags, &["app.log"]].concat()), good(&few("app.log  2 lines")));
     }
 }
 
@@ -309,7 +355,7 @@ fn json() {
     let start = concat!(
         r#"{"schema":1,"file":"app.log","format":"log","lines":2,"from":null,"to":null,"#,
         r#""audit":{"one_line":{"rebuild":0,"notice":0,"vanish":2},"vanish_kinds":["#,
-        r#"{"code":"mxp8","text":"one","lines":1},{"code":"whmc","text":"two","lines":1}],"groups":[]},"#,
+        r#"{"code":"mxp8","text":"one","lines":1,"of":1},{"code":"whmc","text":"two","lines":1,"of":1}],"groups":[]},"#,
         r#""missing":0,"reports":[],"ignored":[]"#,
     );
     assert_eq!(dir.nor(&["app.log", "--json"]), good(&format!("{start}}}\n")));
@@ -326,7 +372,7 @@ fn the_folder_is_shown_only_in_messages() {
     fs::create_dir(dir.0.join("logs")).unwrap();
     dir.put("logs/app.log", "one\n");
     dir.put("logs/empty.log", "");
-    assert_eq!(dir.nor(&["logs/app.log"]), good("app.log  1 line\n"));
+    assert_eq!(dir.nor(&["logs/app.log"]), good(&few("app.log  1 line")));
     let (_, out, _) = dir.nor(&["logs/app.log", "--json"]);
     assert!(out.starts_with(r#"{"schema":1,"file":"app.log","#), "{out}");
     assert_eq!(dir.nor(&["logs/empty.log"]), refused("logs/empty.log is empty"));
@@ -336,7 +382,7 @@ fn the_folder_is_shown_only_in_messages() {
 fn a_name_that_starts_with_a_dash() {
     let dir = folder("a_name_that_starts_with_a_dash");
     dir.put("-x.log", "one\n");
-    assert_eq!(dir.nor(&["--", "-x.log"]), good("-x.log  1 line\n"));
+    assert_eq!(dir.nor(&["--", "-x.log"]), good(&few("-x.log  1 line")));
 }
 
 #[test]
@@ -363,13 +409,13 @@ fn hostile_names() {
 
     let dir = folder("hostile_names");
     dir.put("a\n\u{1b}[2J\"b", "one\n");
-    assert_eq!(dir.nor(&["a\n\u{1b}[2J\"b"]), good("a\\x0a\\x1b[2J\"b  1 line\n"));
+    assert_eq!(dir.nor(&["a\n\u{1b}[2J\"b"]), good(&few("a\\x0a\\x1b[2J\"b  1 line")));
     let (_, out, _) = dir.nor(&["a\n\u{1b}[2J\"b", "--json"]);
     assert!(out.starts_with(r#"{"schema":1,"file":"a\u000a\u001b[2J\"b","#), "{out}");
 
     let name = OsStr::from_bytes(b"caf\xe9.log");
     dir.put(name, "one\n");
-    assert_eq!(dir.nor(&[name]), good("caf\\xe9.log  1 line\n"));
+    assert_eq!(dir.nor(&[name]), good(&few("caf\\xe9.log  1 line")));
     assert_eq!(dir.nor(&[OsStr::from_bytes(b"\xff")]), refused("\\xff: no such file"));
 
     dir.put("a; reboot.gz", b"\x1f\x8b");
@@ -433,15 +479,25 @@ fn a_clock_with_a_habit_of_stopping() {
     let (code, out, _) = dir.nor(&["lost.log"]);
     assert_eq!(code, 1);
     assert!(out.contains("Missing: 9 lines\n"), "{out}");
-    assert!(out.contains("Lines like 200 come every 60 seconds, 398 times out of 399."), "{out}");
+    assert!(out.contains("lines like 200 come every minute, 398 times out of 399."), "{out}");
 
     dir.put("stops.log", beats(&[(100, 630), (200, 600), (250, 750), (300, 1530)]));
-    assert_eq!(dir.nor(&["stops.log"]), good("stops.log  400 lines\n"));
+    let (code, out, _) = dir.nor(&["stops.log"]);
+    assert_eq!(code, 0);
+    assert!(out.contains("\nNothing missing that nor can prove.\n10 lines could"), "{out}");
 
     dir.put("once.log", beats(&[(200, 630)]));
     let (code, out, _) = dir.nor(&["once.log", "--json"]);
     assert_eq!(code, 0);
     assert!(out.contains(r#""label":"unusual""#) && out.contains(r#""silent_ms":630000"#), "{out}");
+    let (_, out, _) = dir.nor(&["once.log"]);
+    let expected = "\n\nUnusual: 1 silence
+   200  2026-12-19 03:20:00 alive
+     ?  2026-12-19 {03:20:00..03:30:30} alive   (silent for 11 minutes)
+   201  2026-12-19 03:30:30 alive
+        Why: lines like 200 come every minute, 398 times out of 399.
+        Nothing else was written meanwhile, so the program may have been stopped. [";
+    assert!(out.contains(expected), "{out}");
 }
 
 /// A long gap in the numbers of one kind has no room for lines of another.
@@ -501,4 +557,196 @@ fn the_first_and_the_last_line_of_a_user() {
     dir.put("app.log", lines.join("\n") + "\n");
     let (code, out, _) = dir.nor(&["app.log"]);
     assert_eq!(code, 0, "{out}");
+}
+
+/// The example log without so many of its 845 `finished` lines, spread evenly.
+fn without_endings(count: usize) -> String {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/examples/checkout.log");
+    let text = fs::read_to_string(path).unwrap();
+    let all = text.matches(" finished in ").count();
+    assert_eq!(all, 845);
+    let mut seen = 0;
+    let stays = |line: &&str| {
+        let is_one = line.contains(" finished in ");
+        seen += usize::from(is_one);
+        // True for `count` of them.
+        let removed = |seen: usize| (seen * count + all / 2) / all;
+        !(is_one && removed(seen) > removed(seen - 1))
+    };
+    text.lines().filter(stays).map(|line| format!("{line}\n")).collect()
+}
+
+/// The larger an incident, the more it looks like a choice.
+#[test]
+fn thirty_are_missing_eighty_unusual_and_a_hundred_say_nothing() {
+    let dir = folder("thirty_are_missing");
+    let title = |count: usize| {
+        dir.put("app.log", without_endings(count));
+        // The four readings of the gauge are missing in any case, and not counted here.
+        let (code, out, _) = dir.nor(&["app.log", "--ignore", "qmm6"]);
+        let titles = ["Missing: ", "Unusual: ", "Nothing missing"];
+        let mut of_kind = out.lines().filter(|x| titles.iter().any(|title| x.starts_with(title)));
+        let first = of_kind.next().unwrap().to_string();
+        (code, first, of_kind.next().map(String::from))
+    };
+    let nothing = || "Nothing missing that nor can prove.".to_string();
+    // Job 9128 never had its ending.
+    assert_eq!(title(30), (1, "Missing: 31 lines".into(), None));
+    assert_eq!(title(80), (0, nothing(), Some("Unusual: 81 lines".into())));
+    assert_eq!(title(100), (0, nothing(), None));
+}
+
+/// Jobs of so many sorts. Each does other things and now and then leaves one out, which one that is
+/// depends on the sort.
+fn many_habits(sorts: usize) -> String {
+    let letters = |sort: usize| {
+        ["alpha", "bravo", "copper", "delta", "echo", "fox", "golf", "hotel", "india", "juno"]
+            [sort % 10]
+            .to_string()
+            + ["", "-two", "-three", "-four"][sort / 10]
+    };
+    let mut lines = Vec::new();
+    for round in 0..120 {
+        for sort in 0..sorts {
+            let (number, name) = (10_000 + 7 * (round * sorts + sort) + round % 3, letters(sort));
+            // Every second sort does so nine times more, and is only unusual.
+            let is_short = round == 60 || sort % 2 == 1 && round % 12 == 7;
+            lines.push(format!("{name} {number} begins"));
+            lines.push(format!("{name} {number} loads its {name} page"));
+            if !is_short {
+                lines.push(format!("{name} {number} stores its {name} page"));
+            }
+            lines.push(format!("{name} {number} ends its {name} work"));
+        }
+    }
+    lines.join("\n") + "\n"
+}
+
+/// At most 70 lines for up to eight kinds of report, and at most a few more for any number.
+#[test]
+fn the_screen_stays_short() {
+    let dir = folder("the_screen_stays_short");
+    for sorts in [1, 2, 7, 8, 9, 40] {
+        dir.put("app.log", many_habits(sorts));
+        let (_, out, _) = dir.nor(&["app.log"]);
+        let (height, blocks) = (out.lines().count(), out.matches("\n        Why: ").count());
+        assert!(height <= 70 + if sorts > 8 { 30 } else { 0 }, "{sorts}: {height}\n{out}");
+        assert!((1..=8).contains(&blocks), "{out}");
+        let (_, json, _) = dir.nor(&["app.log", "--json"]);
+        let codes: Vec<&str> = json
+            .split(r#""label":""#)
+            .skip(1)
+            .filter(|report| !report.starts_with("edge"))
+            .map(|report| report.split('"').nth(4).unwrap())
+            .collect();
+        assert_eq!(codes.len(), sorts, "{out}");
+        if sorts <= 20 {
+            // Every code is on the screen.
+            let is_there = |code: &&&str| {
+                out.contains(&format!("[{code}]")) || out.contains(&format!("\n  {code}  "))
+            };
+            assert_eq!(codes.iter().filter(is_there).count(), sorts, "{out}");
+        } else {
+            assert!(out.contains("more kinds. To see them all: nor app.log --json\n"), "{out}");
+        }
+    }
+}
+
+#[test]
+fn colour() {
+    let dir = folder("colour");
+    dir.put("app.log", jobs(60, &[122]).join("\n") + "\n");
+    let plain = dir.nor(&["app.log"]).1;
+    assert!(!plain.contains('\x1b'));
+    assert_eq!(dir.nor(&["app.log", "--color", "never"]).1, plain);
+    let (_, out, _) = dir.nor(&["app.log", "--color", "always"]);
+    let parts = [
+        "\n  \x1b[31mvanish\x1b[0m     2%      4 lines  nor would never know\n",
+        "\n\x1b[2m   121  \x1b[0m2026-12-19 00:02:00 job 4210 started\n",
+        "\n\x1b[33m     ?  2026-12-19 {00:02:00..00:02:01} job 4210 read 7 rows\x1b[0m\n",
+        "\n        \x1b[2mWhy:\x1b[0m 59 of 60 times",
+    ];
+    for part in parts {
+        assert!(out.contains(part), "{out:?}");
+    }
+    let without: String = ["\x1b[31m", "\x1b[33m", "\x1b[2m", "\x1b[0m"]
+        .iter()
+        .fold(out, |out, x| out.replace(x, ""));
+    assert_eq!(without, plain);
+    let marks = dir.nor(&["app.log", "--audit", "--color=always"]).1;
+    assert!(marks.starts_with("\x1b[31mvanish \x1b[0m\x1b[2m      1  \x1b[0m2026"), "{marks:?}");
+    // An explicit wish comes before the variable.
+    let run = |args: &[&str]| dir.command(args).env("NO_COLOR", "1").output().unwrap().stdout;
+    assert!(run(&["app.log", "--color=always"]).contains(&0x1b));
+    assert!(!run(&["app.log"]).contains(&0x1b));
+}
+
+/// What a log does to a terminal, it must not do through nor: not on the screen, in the evidence,
+/// in the list of all lines or in the JSON.
+#[test]
+fn a_log_full_of_escape_codes() {
+    let dir = folder("a_log_full_of_escape_codes");
+    let hostile = |line: String| {
+        line.replace("job ", "\x1b]0;title\x07job\u{202e} \x1b[2J")
+            .replace("read", "\x1b[31mread\x1b[0m\x08")
+            .replace("started", "\u{9b}2Jstarted\r")
+    };
+    let lines: Vec<String> = jobs(60, &[122]).into_iter().map(hostile).collect();
+    dir.put("app.log", lines.join("\n") + "\n");
+    let screen = dir.nor(&["app.log"]).1;
+    let code = code_in(&screen);
+    let outputs = [
+        screen.clone(),
+        dir.nor(&["app.log", "--why", code]).1,
+        dir.nor(&["app.log", "--audit"]).1,
+        dir.nor(&["app.log", "--audit", "--json"]).1,
+    ];
+    for out in outputs {
+        let is_bad = |c: char| c.is_control() && c != '\n' || c == '\u{202e}';
+        assert!(!out.contains(is_bad), "{out:?}");
+        assert!(out.contains("title"), "{out:?}");
+    }
+    assert!(screen.contains("     ?  2026-12-19 {00:02:00..00:02:01} \\x1b]0;title"), "{screen}");
+}
+
+/// Brackets around the time, or words before it, stay where they are.
+#[test]
+fn the_time_stands_where_the_file_writes_it() {
+    let dir = folder("the_time_stands_where_the_file_writes_it");
+    let shown = |form: fn(&str, &str) -> String| {
+        let line = |line: String| {
+            let (time, text) = line.split_at(20);
+            form(time.trim_end(), text)
+        };
+        let lines: Vec<String> = jobs(60, &[122]).into_iter().map(line).collect();
+        dir.put("app.log", lines.join("\n") + "\n");
+        let out = dir.nor(&["app.log"]).1;
+        out.lines().find(|line| line.starts_with("     ?")).unwrap().to_string()
+    };
+    let bracketed = shown(|time, text| format!("[{time}] {text}"));
+    assert_eq!(bracketed, "     ?  [2026-12-19 {00:02:00..00:02:01}] job 4210 read 7 rows");
+    let behind = shown(|time, text| format!("web-server main {time} {text}"));
+    assert_eq!(
+        behind,
+        "     ?  web-server main 2026-12-19 {00:02:00..00:02:01} job 4210 read 7 rows"
+    );
+}
+
+/// A long gap in the running numbers is one report, and so are a few in a row.
+#[test]
+fn running_numbers_are_shown_from_the_first_to_the_last() {
+    let dir = folder("running_numbers");
+    let line = |n: usize| format!("#{n} {}", ["walk", "talk", "sing", "rest"][n * 7919 % 1009 % 4]);
+    let file = |gone: std::ops::Range<usize>| {
+        let lines = (1000..1700).filter(|n| !gone.contains(n)).map(line);
+        lines.collect::<Vec<_>>().join("\n") + "\n"
+    };
+    dir.put("app.log", file(1234..1534));
+    let (code, out, _) = dir.nor(&["app.log"]);
+    assert_eq!(code, 1);
+    assert!(out.contains("\n     ?  #1234 to #1533 {?}   (300 lines)\n"), "{out}");
+    assert!(!out.contains("Start each line with"), "{out}");
+    dir.put("app.log", file(1234..1238));
+    let out = dir.nor(&["app.log"]).1;
+    assert!(out.contains("\n     ?  #1234 to #1237 {?}   (4 lines)\n"), "{out}");
 }

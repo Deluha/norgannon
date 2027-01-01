@@ -1,7 +1,19 @@
-postgres.log  1,823 lines
+postgres.log  1,823 lines, 2026-12-24 11:13:08 UTC to 11:13:56
+
+If any one line were deleted:
+  rebuild   31%    566 lines  nor would put it back, all but the exact time
+  notice    64%  1,173 lines  nor would know it was gone, not all it said
+  vanish     5%     84 lines  nor would never know
+                     30 of 30  [{?}] LOG:  duration: {?} ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+                     8 of 284  [{?}] LOG:  disconnection: session time: 0:00:{?} user=shop database=postgres host=[local]
+                     7 of 141  [{?}] LOG:  duration: {?} ms  statement: UPDATE stock SET n = n - {?} WHERE item = {?};
+                   and 21 more kinds. To see every line: nor postgres.log --audit
+If every line sharing one "[{?}]" were deleted, nor would notice 0% (0 of 200 tried)
 
 Missing: 1 line
     10  2026-12-24 11:13:08.514 UTC [16415] LOG:  connection authorized: user=shop database=postgres application_name=pgbench
-     ?  [16415] LOG:  duration: {?} ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
+     ?  2026-12-24 {11:13:08} UTC [16415] LOG:  duration: {?} ms  statement: UPDATE stock SET n = 40 WHERE n < 5;
     11  2026-12-24 11:13:08.514 UTC [16415] LOG:  disconnection: session time: 0:00:00.001 user=shop database=postgres host=[local]
         Why: 30 of 31 times, this one stands between lines like 10 and 11. [vzth]
+
+More on one of these: nor postgres.log --why vzth

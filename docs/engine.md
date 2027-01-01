@@ -157,7 +157,7 @@ The second row is there for real accidents. Take away a tenth of the lines of on
 
 From one file nobody can tell a habit that broke from a choice made one time in ten, so the word is *unusual*. A good run settles it: see [compare.md](compare.md). The promise and the exit code count *missing* only.
 
-**Held and failed, on the screen.** `845 of 846` counts what its sentence says, not guards. *Held* is how often `T` really stood there, and the second number adds the times something else did. For "`a` is followed by `T`", that is `c(a,T)`, and every time `a` was followed by anything. For "`a` and `b`, with `T` between them", it is the times `a`, `T`, `b` stood in a row, and those plus `c(a,b)`. If a report names several kinds, or a word is left open, all lines that fit it count as `T`. With one more line of history, nor compares only two outcomes, so the sentence says no more than that: `this one came 66 times, and the group ended once`. For a clock or a counter, it is the regular steps, and all of them. The guards are fewer, 838 in this example, because 7 of those 845 lines could vanish unnoticed. The limit of 20 looks at guards and ghosts only.
+**Held and failed, on the screen.** `845 of 846` counts what its sentence says, not guards. *Held* is how often `T` really stood there, and the second number adds the times something else did. For "`a` is followed by `T`", that is `c(a,T)`, and every time `a` was followed by anything. For "`a` and `b`, with `T` between them", it is the times `a`, `T`, `b` stood in a row, and those plus `c(a,b)`. If a report names several kinds, or a word is left open, all lines that fit it count as `T`. With one more line of history, nor compares only two outcomes, so the sentence says no more than that: `this one came 66 times within 1 second, and nothing more came once`. For a clock or a counter, it is the regular steps, and all of them. The guards are fewer, 838 in this example, because 7 of those 845 lines could vanish unnoticed. The limit of 20 looks at guards and ghosts only.
 
 Both rows also need odds of 8. So when more than about a ninth of a kind is lost, nor says nothing at all. In the example log with 845 closing lines, losing 30 is missing, losing 80 is unusual, and losing 100 is silence.
 
@@ -312,7 +312,7 @@ On the recordings every report is false, because nothing was deleted from them. 
 - A report that offers several kinds gives way to a rule of section 7 that is sure of one of them. If the jobs that send mail are numbered 4000, 4021, 4042, the counter knows that it is mail which job 4210 lacks.
 - A long gap in the numbers keeps its own report. A line that another rule names inside that gap is one of its lines, so do not count it twice. Nor does a long gap in the numbers of one kind count beside a long gap in the numbers of all lines.
 - Order reports by guards for each ghost, then odds, then line number.
-- A ghost at an uncertain start or end is not a report. It goes under "not counted".
+- A ghost at an uncertain start or end is not a report. It goes under "not counted": what a rule that says *missing* would expect there if the group were known to be whole. It counts against no rule.
 
 **Several quite different kinds may fit one gap.** In PHP's log, a request for any of three files can stand between `Accepted` and `Closing`. The most votes win, but the name is then often wrong although something really is missing. So when the winner has less than 0.9 of all votes, name the next kinds as well, until they have 0.9 together, three at most:
 

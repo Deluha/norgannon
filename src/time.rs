@@ -775,4 +775,78 @@ mod tests {
         assert!(read(&[&far]).is_none());
         assert!(read(&[&far[1..]]).is_some());
     }
+
+    #[test]
+    fn a_time_is_moved_in_its_own_form() {
+        let cases = [
+            ("2026-12-31 23:59:58.601 x", 9000, "2027-01-01 00:00:07.601"),
+            ("2024-02-28T23:59:59,5Z x", 1600, "2024-02-29T00:00:01,1Z"),
+            ("2026-12-19 14:19:16.601234+01:00 x", -17_000, "2026-12-19 14:18:59.601000+01:00"),
+            ("26/12/19 14:19:16 x", 86_400_000, "26/12/20 14:19:16"),
+            ("Sat Dec 19 14:19:16 2026 x", 13 * 86_400_000, "Fri Jan  1 14:19:16 2027"),
+            ("Dec  9 14:19:16 x", 86_400_000, "Dec 10 14:19:16"),
+            ("Dec 31 14:19:16 x", 86_400_000, "Jan  1 14:19:16"),
+            ("[19/Dec/2026:14:19:16 +0100] x", 1000, "19/Dec/2026:14:19:17 +0100"),
+            ("19 Dec 2026 14:19:16.601 x", 400, "19 Dec 2026 14:19:17.001"),
+            ("12-19 14:19:16.601 x", 1, "12-19 14:19:16.602"),
+            ("I1219 14:19:16.601234 x", 1, "1219 14:19:16.602000"),
+            ("261219 141916 x", 1000, "261219 141917"),
+            ("1797689956.601 x", 1000, "1797689957.601"),
+            ("1797689956601 x", 1000, "1797689957601"),
+            ("23:59:59.9 x", 200, "00:00:00.1"),
+            ("23:59 x", 60_000, "00:00"),
+            // There is no year 10000, so the time stays as it is.
+            ("9999-12-31 23:59:59 x", 1000, "9999-12-31 23:59:59"),
+        ];
+        for (line, later, expected) in cases {
+            let times = read_all(&[line]).unwrap();
+            let stamp = times.stamps[0].unwrap();
+            let at = |later| times.moment(line.as_bytes(), stamp, later).text;
+            assert_eq!(at(later), expected);
+            assert_eq!(at(0), &line[stamp.from as usize..stamp.to as usize]);
+        }
+    }
+
+    #[test]
+    fn two_moments_are_shown_as_one_stretch() {
+        let shown = |line: &str, later: i64| {
+            let times = read_all(&[line]).unwrap();
+            let at = |later| times.moment(line.as_bytes(), times.stamps[0].unwrap(), later);
+            (at(0).braced(&at(later)), at(0).until(&at(later)))
+        };
+        let pair = |x: &str, y: &str| (String::from(x), String::from(y));
+        assert_eq!(
+            shown("2026-12-19 14:19:16.601 x", 9000),
+            pair("2026-12-19 {14:19:16..14:19:25}", "2026-12-19 14:19:16 to 14:19:25")
+        );
+        assert_eq!(
+            shown("2026-12-19 14:19:16.601 x", 50),
+            pair("2026-12-19 {14:19:16}", "2026-12-19 14:19:16")
+        );
+        assert_eq!(
+            shown("Thu Dec 31 23:59:59 2026 x", 1000),
+            pair(
+                "{Thu Dec 31 23:59:59 2026..Fri Jan  1 00:00:00 2027}",
+                "Thu Dec 31 23:59:59 2026 to Fri Jan  1 00:00:00 2027"
+            )
+        );
+        assert_eq!(
+            shown("19/Dec/2026:14:19:16 +0100 x", 1000),
+            pair(
+                "19/Dec/2026:{14:19:16..14:19:17} +0100",
+                "19/Dec/2026:14:19:16 +0100 to 14:19:17"
+            )
+        );
+        assert_eq!(shown("1797689956.601 x", 1000).0, "{1797689956..1797689957}");
+        assert_eq!(shown("23:59 x", 60_000).0, "{23:59..00:00}");
+    }
+
+    #[test]
+    fn every_day_has_a_date() {
+        for day in -800_000..3_000_000 {
+            let (year, month, date) = date(day);
+            assert_eq!(days(year, month, date), day);
+            assert!((1..=12).contains(&month) && (1..=31).contains(&date));
+        }
+    }
 }
