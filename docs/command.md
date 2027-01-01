@@ -409,7 +409,7 @@ With `--audit --json` there is more, for the page and the scorer:
 | Field | Meaning |
 |---|---|
 | `marks` | One string with one letter per line: `r`, `n` or `v`. The header of a CSV gets `v` |
-| `held_by` | A list with one entry per line: `{"reasons": [...], "more": 0}`. At most two reasons why the line would be missed, and how many more there are. Each reason has its `why`, `because`, `held` and `of`, and the pieces to word it differently: the `rule` (`between`, `after`, `before`, `clock` or `number`), the shared value it goes `by`, such as `job {?}`, and the kinds it stands `after` and `before` |
+| `held_by` | A list with one entry per line: `{"reasons": [...], "more": 0}`. At most two reasons why the line would be missed, and how many more there are. Each reason has its `why`, `because`, `held` and `of`, which count the file as it stands, and the pieces to word it differently: the `rule` (`between`, `after`, `before`, `clock` or `number`), the shared value it goes `by`, such as `job {?}`, and the kinds it stands `after` and `before` |
 | `groups` | Each group tried also has `each`: a list of `{"lines": [12, 15], "noticed": true}`, with its lines, and whether nor would notice if all of them went. Groups with the same name have an entry each here, while the screen counts them together |
 
 **For a CSV:**

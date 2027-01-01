@@ -423,6 +423,19 @@ fn json() {
     assert!(out.starts_with(r#"{"schema":1,"file":"standard input","#), "{out}");
 }
 
+/// Every reason in the JSON counts the file as it stands. The bell never missed a step, so all its
+/// steps held, and not all but the two beside the line that is asked about.
+#[test]
+fn a_reason_counts_the_file_as_it_stands() {
+    let dir = folder("a_reason_counts_the_file_as_it_stands");
+    let bell = |at| format!("{:02}:{:02} bell {}\n", at / 2, at % 2 * 30, 4112 + at);
+    dir.put("bells.log", (0..40).map(bell).collect::<Vec<_>>().concat());
+    let (_, out, _) = dir.nor(&["bells.log", "--audit", "--json"]);
+    assert!(out.contains(r#""held":39,"of":39"#), "{out}");
+    assert!(out.contains("come every 30 minutes, 39 times out of 39."), "{out}");
+    assert!(!out.contains(r#""held":37"#), "{out}");
+}
+
 #[test]
 fn the_folder_is_shown_only_in_messages() {
     let dir = folder("the_folder_is_shown_only_in_messages");
