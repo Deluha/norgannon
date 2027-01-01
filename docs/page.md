@@ -53,11 +53,11 @@ One winter night, 16:30 to 08:00, in 353 lines: 32 visitors, and then Corrow. [`
 - Disc numbers have three digits, because the engine ignores shorter numbers as identities. Visit numbers start above them, so the two never meet.
 - Bells and a few remarks follow Corrow's visit until morning. Otherwise her missing line would sit at the edge of the file and not be counted.
 - A bell may ring while a disc is heard or between two visitors, never between two short steps of a visit. There the engine promises less than it does, and sixteen lines marked lost would have been noticed.
-- Each line about a disc also names who heard it. Otherwise only one line would name disc 001 once Corrow's hearing is removed, and nor promises nothing for that line.
+- The line that says a disc was heard also names who heard it. Otherwise only one line would name disc 001 once Corrow's hearing is removed, and nor promises nothing for that line.
 - The first and the last line of any file can always go unnoticed. The page says so: "It stands at the edge of the record. I need something on both sides."
 - The first opening of the door can go unnoticed too, but nor mentions it under *not counted*. So the page does not say that it knows nothing: "Remove this and I will not count it as missing." and "It is gone. One may be missing there, but I do not count it. You get away with it."
 - **Work out everything at build time with the real engine:** the marks, the reasons, the percentages, and what appears after each removal. Write it into the page. The sample then needs no engine in the browser. Never type a figure by hand.
-- **The build fails if a single mark is wrong.** It really removes every line, one at a time, and compares. A line marked lost must raise no report at all, but for one that is *not counted*. If a mark breaks, change the record, never the result.
+- **The build fails if a single mark is wrong.** It really removes every line, one at a time, and compares. It also counts every reason anew from the record. A line marked lost must raise no report at all, but for one that is *not counted*. If a mark breaks, change the record, never the result.
 
 ## 3. Layout
 
@@ -71,7 +71,7 @@ One winter night, 16:30 to 08:00, in 353 lines: 32 visitors, and then Corrow. [`
 
 **In between.** The phone layout with a 160 px disc.
 
-At any size, every button stays in the window. If the window changes from one layout to the other, as when a tablet is turned, the missing line stays in sight.
+Under 560 px of height the phone layout is used at any width. In two columns every button stays in the window, and so do the words that were just said. In the sheet, at phone heights from 560 px on, too; in a lower window the sheet may have to be scrolled. If the window changes from one layout to the other, as when a tablet is turned, the missing line stays in sight.
 
 Below the record, in ordinary page flow: Install. What it can and cannot do. How it works. Source.
 
@@ -100,7 +100,7 @@ Small, at most two reasons, taken from the engine: `For the same disc, "shelf: d
 The row closes in 160 ms. Nothing happens for 350 ms. Then the missing line writes itself back in from the left over 450 ms, at its predicted place, scrolled into view.
 
 - The row looks like this: `+  about 16:45  shelf: disc 214 put back          missing`. An unknown word is `?`.
-- Place it at the usual distance from its steadiest neighbour, not at the far end of its range. The JSON has the lines on both sides, the earliest and the latest minute, and the place that is most `likely`. `web/about.mjs` chooses the minute, and then the place that agrees with it. The build insists that each line that comes back stands where it stood, within a minute. If two lines are missing side by side, they stand in the order in which they happened: a disc is not put back before it is heard. Spread lines that are missing from a clock or from running numbers evenly over the gap.
+- Place it at the usual distance from its steadiest neighbour, not at the far end of its range. The JSON has the lines on both sides, the earliest and the latest minute, and the place that is most `likely`. `web/about.mjs` chooses the minute, and then the place that agrees with it. The build insists that each single line that comes back stands where it stood, within a minute. Of a whole visit, only the two visitors around it are known. If two lines are missing side by side, they stand in the order in which they happened: a disc is not put back before it is heard. Spread lines that are missing from a clock or from running numbers evenly over the gap.
 - A line that was due on a clock has an exact minute. Its row says `due 17:00` instead of `about`, and the small text "It was due at 17:00. Prediction kept."
 - Written back: "You removed "shelf: disc 214 put back". I have written it back." Small: "I can place it between two lines, not to the minute. Prediction kept."
 - Noticed: "Something is gone. I know what kind of line it was and where it stood." Small: "A question mark is a word I could not recover. Prediction kept."

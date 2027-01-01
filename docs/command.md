@@ -399,7 +399,7 @@ If the fault lies with a good run, the message names that file. Positions count 
 | `or` | Only when several quite different kinds fit one gap: up to two more, each with its `text` and `parts`. The screen writes them after "or" |
 | `time` | The earliest and the latest moment, or `null`. For a line that was due on a clock, both are the moment when it was due |
 | `place` | The line belongs after the first number and before the second. 0 is the start of the file; `lines` + 1 is its end |
-| `likely` | The line it most likely followed, judging by the usual distance from its nearest witness. The page draws it there |
+| `likely` | The line it most likely followed, judging by the usual distance from its nearest witness. The page uses it to draw the line: [page.md](page.md) section 4 |
 | `ignored` | One entry for each code given with `--ignore` that names a kind of line in the file: `{"code": "qmm6", "lines": 4}`, with the missing lines left out for it. A silence counts for none, nor does a line that a long gap in the numbers has counted |
 | `like` | Only with `--like`: `{"runs": 2, "shared_percent": 100, "by": "lines", "places": 0, "required": 25, "stopped_early": 9, "changed": [{"from": "added 812 packages in 12s", "to": "added 815 packages in 15s"}]}`. `places` says in how many places the good runs differ. If `by` is `habits`, only the first three are there |
 | `table` | Only for a CSV: see below |

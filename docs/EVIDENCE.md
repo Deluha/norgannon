@@ -137,9 +137,9 @@ In the example `sales.csv`, deleting every row of one day was noticed for 90 of 
 | Where does the missing line appear? | Where the line stood and with the right minute, 310 times out of 310. nor itself often names a place several lines wide; inside it, `web/about.mjs` goes by the usual distance |
 | How many other marks change when one line goes? | 5.9% on average, 48 at most |
 | How long until the missing line starts to appear? | About 0.58 s in Chromium, and at once with reduced motion |
-| How large is it? | One file, 36 KB compressed, no other request |
+| How large is it? | One file, 37 KB compressed, no other request |
 
-**The prototype's night did not survive the real engine.** On its 339 lines, nor marked 61 as lost and noticed 16 of them all the same. Nearly all stood beside a bell that rang between two short steps of a visit, and there nor promises less than it does. So the night was rewritten, and no result was touched: bells keep clear of those steps, and the line about a disc says who heard it. Of 24 seeds, 23 then gave a night without a single wrong mark in either copy. In the other, 24 marks were wrong.
+**The prototype's night did not survive the real engine.** On its 339 lines, nor marked 61 as lost and noticed 16 of them all the same. Nearly all stood beside a bell that rang between two short steps of a visit, and there nor promises less than it does. So the night was rewritten, and no result was touched: bells keep clear of those steps, and the line about a disc says who heard it. Of 24 seeds, none then gave a wrong mark in either copy. But in one of them, 24 removals silenced the line that was missing before, so that night could not be used.
 
 **The sketch before it**, one night of 339 lines with the prototype's predictions. To see it: `git checkout 540c6f7 -- research/page`.
 
