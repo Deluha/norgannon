@@ -67,6 +67,16 @@ All of these figures come from `cargo score --every`, which writes them into [`s
 
 **On logs it had never seen,** the prototype before this engine did worse at first: 2 broken promises and 9 false reports in the first two of those recordings. Both causes were found and fixed. [`docs/EVIDENCE.md`](docs/EVIDENCE.md) has the details. This engine has not had that test yet.
 
+## In a script
+
+`nor` ends with exit code 0 if nothing is missing, 1 if something is, and 2 if it could not do the job. A check that stays green because nothing was learned is a trap, so ask for both:
+
+```
+nor --json app.log | jq -e '.missing == 0 and .audit.one_line.vanish < 100'
+```
+
+One log is a weak witness when much goes wrong at once, as the next section says. So a check should rather compare with good runs, once `--like` is built.
+
 ## What it cannot see
 
 - **Whole stories.** Lines of one session vouch for each other. Delete all of them, and no witness is left. In the SSH log, nor notices 94 of 100 single lines but only 37 of 100 whole sessions and addresses (`cargo score --every`). The jobs in the screen above are an exception, because they are numbered in order.
