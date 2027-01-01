@@ -158,7 +158,12 @@ impl Ghost {
             || !self.is_clear() && are_sisters(kinds, self.kind(), kind)
     }
 
-    fn overlaps(&self, other: &Ghost) -> bool {
+    /// Is it one of those that `settle` asks one after the other? The others are only heard.
+    pub fn takes_turns(&self) -> bool {
+        self.rule.family.is_between() && self.nth == 1
+    }
+
+    pub fn overlaps(&self, other: &Ghost) -> bool {
         self.gap.lo < other.gap.hi && other.gap.lo < self.gap.hi
     }
 
@@ -415,15 +420,10 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
     if ghosts.len() < 2 {
         return keep;
     }
-    let knows = |x: &Ghost| (x.gap.grouping > 0, x.rule.family == Family::BetweenAfterTwo);
-    let is_between = |&at: &usize| ghosts[at].rule.family.is_between() && ghosts[at].nth == 1;
+    let is_between = |&at: &usize| ghosts[at].takes_turns();
     drop_neighbours(ghosts, &mut keep, seed);
     let mut order: Vec<usize> = (0..ghosts.len()).filter(is_between).collect();
-    order.sort_by(|&x, &y| {
-        let (x, y) = (&ghosts[x], &ghosts[y]);
-        let vote = y.share.compare(x.share).then_with(|| knows(y).cmp(&knows(x)));
-        vote.then_with(|| y.odds.compare(x.odds)).then_with(|| x.place().cmp(&y.place()))
-    });
+    order.sort_by(|&x, &y| turn(&ghosts[x], &ghosts[y]));
     let stretch = stretches(ghosts.iter());
     let mut in_gap: Map<Gap, Kind> = seed.map();
     // The ghosts that stay, by their kind, and by the other kinds that they offer.
@@ -464,6 +464,13 @@ pub fn settle(ghosts: &[Ghost], kinds: &Kinds, seed: Seed) -> Vec<bool> {
         }
     }
     keep
+}
+
+/// In `settle`, the one that comes first may drive out the others.
+pub fn turn(x: &Ghost, y: &Ghost) -> Ordering {
+    let knows = |x: &Ghost| (x.gap.grouping > 0, x.rule.family == Family::BetweenAfterTwo);
+    let vote = y.share.compare(x.share).then_with(|| knows(y).cmp(&knows(x)));
+    vote.then_with(|| y.odds.compare(x.odds)).then_with(|| x.place().cmp(&y.place()))
 }
 
 /// In a group, `T` may be expected directly after `a`, and also after the line that follows `a`. That

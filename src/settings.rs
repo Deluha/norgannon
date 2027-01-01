@@ -47,6 +47,10 @@ pub const SPARE_GUARDS: u32 = 8;
 pub const MOST_COUNTED_ANEW: u32 = 500;
 /// Lines in a group, on either side of a lost one, that may lose their guard with it.
 pub const KIN: usize = 2;
+/// If more rules than this would miss one line, nobody compares them all, and nothing is promised.
+pub const MOST_GUARDS: usize = 64;
+/// The same if so many lines are reported missing already where the line stands.
+pub const MOST_REPORTS: usize = 5000;
 /// So many different kinds may be named in one report.
 pub const NAMES: usize = 3;
 /// The least confidence for claiming a word, and the least share of the votes, in tenths.
