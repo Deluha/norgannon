@@ -101,14 +101,16 @@ pub fn cut<'a>(text: &'a [u8], out: &mut Vec<Piece<'a>>) {
 /// word `blk` and the number `-12`. The word has a digit in it.
 fn cut_word<'a>(word: &'a [u8], out: &mut Vec<Piece<'a>>) {
     let value = |text| Piece { text, shape: Shape::Value };
-    if number(word).is_some() || is_uuid(word) {
+    if number(word).is_some() {
         out.push(value(word));
         return;
     }
     if let Some((prefix, last)) = word.split_at_checked(word.len().saturating_sub(UUID))
         && is_uuid(last)
     {
-        out.push(Piece { text: prefix, shape: Shape::Mark });
+        if !prefix.is_empty() {
+            out.push(Piece { text: prefix, shape: Shape::Mark });
+        }
         out.push(value(last));
         return;
     }

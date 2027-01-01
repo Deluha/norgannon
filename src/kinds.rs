@@ -39,8 +39,8 @@ pub struct Kinds<'a> {
     pub needed: Vec<bool>,
     /// The slots that few different words have opened, for when many lines go at once.
     openings: Vec<Opening>,
-    /// Which openings each skeleton takes part in.
-    opened_by: Map<u32, Vec<u32>>,
+    /// Each skeleton with an opening that it takes part in, sorted.
+    opened_by: Vec<(u32, u32)>,
     /// The skeleton of each line, and how many lines each skeleton has.
     skeleton_of: Vec<u32>,
     lines_like: Vec<u32>,
@@ -55,6 +55,7 @@ struct Opening {
 /// If so many words opened a position, no group is likely to hold enough of them to close it again.
 const MANY_FILLERS: usize = 4 * FILLERS;
 
+#[derive(Default)]
 struct About {
     skeleton: Box<[Token]>,
     text: Vec<u8>,
@@ -133,13 +134,13 @@ impl<'a> Kinds<'a> {
         drop((cut, looks));
         values.cells = Vec::new();
         let Opened { openings, needed } = classes.open_words(&lines_like, seed);
-        let mut opened_by: Map<u32, Vec<u32>> = seed.map();
+        let mut opened_by: Vec<(u32, u32)> = Vec::new();
         for (at, opening) in (0..).zip(&openings) {
             let Opening { words, numbers } = opening;
-            for &skeleton in words.iter().chain(numbers).flatten() {
-                opened_by.entry(skeleton).or_default().push(at);
-            }
+            let all = words.iter().chain(numbers).flatten();
+            opened_by.extend(all.map(|&skeleton| (skeleton, at)));
         }
+        opened_by.order();
         let skeleton_of = of_line.clone();
         let class_of = classes.of_skeletons(lines_like.len());
         let tokens_of = |skeleton: u32| &classes.all[class_of[skeleton as usize] as usize].tokens;
@@ -154,14 +155,7 @@ impl<'a> Kinds<'a> {
                 tokens.iter().flat_map(|&token| fixed.text(token)).copied().collect();
             let kind = find_or_add(&mut kinds, &text, about.len());
             if kind as usize == about.len() {
-                about.push(About {
-                    skeleton: tokens.clone(),
-                    text,
-                    lines: Vec::new(),
-                    sisters: Vec::new(),
-                    differ: Vec::new(),
-                    constant: Vec::new(),
-                });
+                about.push(About { skeleton: tokens.clone(), text, ..About::default() });
             }
             kind_of.push(kind);
         }
@@ -231,8 +225,12 @@ impl<'a> Kinds<'a> {
         let all_gone = skeletons.chunk_by(|x, y| x == y);
         let all_gone = all_gone.filter(|x| x.len() as u32 == self.lines_like[x[0] as usize]);
         let all_gone: Vec<u32> = all_gone.map(|x| x[0]).collect();
-        let mut openings: Vec<u32> =
-            all_gone.iter().filter_map(|x| self.opened_by.get(x)).flatten().copied().collect();
+        let mut openings: Vec<u32> = Vec::new();
+        for &skeleton in &all_gone {
+            let from = self.opened_by.partition_point(|x| x.0 < skeleton);
+            let own = self.opened_by[from..].iter().take_while(|x| x.0 == skeleton);
+            openings.extend(own.map(|x| x.1));
+        }
         openings.order();
         openings.dedup();
         let stays = |word: &&Vec<u32>| word.iter().any(|x| all_gone.binary_search(x).is_err());
