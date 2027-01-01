@@ -192,6 +192,18 @@ pub fn steps_in(distance: i64, step: i64) -> i64 {
 }
 
 impl Beat {
+    /// The gap between two lines of one group.
+    fn gap_to(&self, after: &Beat, rule: Rule) -> Gap {
+        Gap {
+            grouping: rule.grouping,
+            group: self.group,
+            left: Some(self.line),
+            right: Some(after.line),
+            lo: self.line + 1,
+            hi: after.line + 1,
+        }
+    }
+
     /// Nothing beats across two logs.
     fn is_beside(&self, other: &Beat, files: &Files) -> bool {
         self.group == other.group && files.are_together(self.line, other.line)
@@ -621,14 +633,7 @@ impl<'m> Rhythms<'m> {
         if steps < 2 || !odds(tempo.regular, other).reaches(ODDS) {
             return;
         }
-        let gap = Gap {
-            grouping: rule.grouping,
-            group: before.group,
-            left: Some(before.line),
-            right: Some(after.line),
-            lo: before.line + 1,
-            hi: after.line + 1,
-        };
+        let gap = before.gap_to(&after, rule);
         let mut ghost = self.ghost(rule, tempo, other, gap);
         let is_whole = fits(rule.family, distance, steps * step, step);
         if rule.family == Family::Clock {
@@ -766,7 +771,7 @@ impl<'m> Rhythms<'m> {
         // their own, because after a real loss they are not there. In which order the lines are looked
         // at makes no difference.
         let (mut looked_at, mut passed_over) = (0, 0);
-        let mut tied = None;
+        let tied = self.tied(model, slot, left.line);
         let mut settles = |line: u32| match is_gone(gone, line) {
             true => {
                 passed_over += 1;
@@ -774,8 +779,7 @@ impl<'m> Rhythms<'m> {
             }
             false => {
                 looked_at += 1;
-                let tied = tied.get_or_insert_with(|| self.tied(model, slot, left.line));
-                looked_at > LOOKED_AT || self.is_loose(model, *tied, line, due)
+                looked_at > LOOKED_AT || self.is_loose(model, tied, line, due)
             }
         };
         let is_due = |value: &Value| self.number_of(kinds, *value) == Some(due);
@@ -878,24 +882,17 @@ impl<'m> Rhythms<'m> {
             let [before, beat, after] = [stream[at - 2], stream[at - 1], stream[at]];
             let twice = after.value - before.value;
             let steps = [beat.value - before.value, after.value - beat.value];
-            if !before.is_beside(&after, self.files)
-                || !fits(family, beat.value - before.value, step, step)
-                || !fits(family, after.value - beat.value, step, step)
-                || !fits(family, twice, 2 * step, step)
-            {
+            let is_regular = |step: i64| {
+                fits(family, twice, 2 * step, step)
+                    && steps.iter().all(|&one| fits(family, one, step, step))
+            };
+            if !before.is_beside(&after, self.files) || !is_regular(step) {
                 continue;
             }
             // With a fast clock, two steps may be long enough for three.
             let is_two = |step: i64| steps_in(twice, step) == 2;
             let line = beat.line;
-            let mut gap = Gap {
-                grouping: rule.grouping,
-                group: beat.group,
-                left: Some(before.line),
-                right: Some(after.line),
-                lo: before.line + 1,
-                hi: after.line + 1,
-            };
+            let mut gap = before.gap_to(&after, rule);
             let mut numbers = None;
             if let Family::Number(slot) = family {
                 if self.stands_near(model, slot, (stream, [at - 1, at]), beat.value, &[line]) {
@@ -908,11 +905,7 @@ impl<'m> Rhythms<'m> {
                 let Some(place) = place else { continue };
                 (gap.lo, gap.hi) = place;
             }
-            let still = |step: i64| {
-                is_two(step)
-                    && fits(family, twice, 2 * step, step)
-                    && steps.iter().all(|&one| fits(family, one, step, step))
-            };
+            let still = |step: i64| is_two(step) && is_regular(step);
             if !is_two(step) {
                 (gap.lo, gap.hi) = (before.line + 1, after.line + 1);
             }
