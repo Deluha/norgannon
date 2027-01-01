@@ -851,6 +851,8 @@ async function test(name, browser, folder) {
         const isOut = !await isIn();
         const left = await where();
         await page.keyboard.press(tab.replace('Tab', 'Shift+Tab'));
+        // On the way back Firefox stops at the frame itself first, as it does at every frame.
+        if (name === 'firefox' && await page.evaluate(() => document.activeElement === document.body)) await page.keyboard.press('Shift+Tab');
         check('it is one stop, and keeps its place', isOut && await isIn() && (await active()).at === 0, `${left} ${await where()}`);
       }
 

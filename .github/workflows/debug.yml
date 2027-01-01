@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [check, file, check2, file2, check22, file22]
+        part: [check, file]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -19,4 +19,4 @@ jobs:
       - run: ENGINE=target2/wasm32-unknown-unknown/page/page_engine.wasm node web/build.mjs
       - run: npm ci --ignore-scripts && npx playwright install --with-deps firefox
         working-directory: web
-      - run: for i in 1 2 3 4; do node web/$(echo ${{ matrix.part }} | tr -d 2).mjs firefox | grep -v "^ok" || true; done
+      - run: for i in 1 2; do node web/$(echo ${{ matrix.part }} | tr -d 2).mjs firefox | grep -v "^ok" || true; done
