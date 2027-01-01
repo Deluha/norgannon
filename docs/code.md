@@ -19,7 +19,9 @@ src/groups.rs           keys and groups
 src/rules/mod.rs        what every rule shares: who may speak, "is it really missing?", one report per line
 src/rules/neighbours.rs what belongs between two lines, or beside one
 src/rules/rhythm.rs     clocks, and numbers that count
+src/rules/places.rs     finding quickly what overlaps a place in the file
 src/audit.rs            the promise for each line
+src/audit/known.rs      what is reported already where a line stands
 src/whole.rs            the promise for whole groups
 src/rebuild.rs          filling in the words of a missing line
 src/like.rs             comparing with good runs

@@ -386,12 +386,23 @@ The same sum in floating point gave different bits in the browser and on the com
 
 ## 13. Size and speed
 
-The prototype, on a made-up log of one million lines and 92 MB, on one thread: 21 seconds and 1.5 GB. The target is 10 seconds and 500 MB. After session 2, with the neighbour rules only, a made-up log of one million lines and 76 MB takes 4.6 seconds and 536 MB. With all rules, the promise and the words, another one of 94 MB takes 18 seconds and 1.3 GB. What will get it there:
+The prototype, on a made-up log of one million lines and 92 MB, on one thread: 21 seconds and 1.5 GB. The target is 10 seconds and 500 MB. After session 2, with the neighbour rules only, a made-up log of one million lines and 76 MB takes 4.6 seconds and 536 MB. With all rules, the promise and the words, another one of 94 MB takes 18 seconds and 1.3 GB. What will get it there, and what keeps a strange file from taking forever:
 
 - Store values as places in the file, not as strings. Store slots in one flat list, not one list per line.
-- **Keep the best four candidates for each pair `(a, b)`**, the sum of all votes, and the sum for each group of sisters among the four. `c(a,b)` divides every candidate alike, so the winner is the same for every gap between that pair. The others are needed when a report names three kinds, and when a promise weighs the line's own kind again and has to compare it with the rest.
+- **Keep the heaviest votes for each pair `(a, b)`**, and the sum of them all. `c(a,b)` divides every candidate alike, so the winner is the same for every gap between that pair. A promise weighs a few kinds again: the line's own, its neighbours, and the sisters of the winner. All others weigh what they did. This is done where more than 32 kinds fit, and 16 votes are kept.
 - To find candidates for `(a, b)`, go through the shorter of two lists: what follows `a`, and what comes before `b`. Otherwise a file with one very common kind and thousands of rare ones takes a time that grows with the square of its length.
-- Three shapes are still slow, and only a hostile file has them. Hundreds of kinds that all follow each other: 480 KB take 11 seconds, because every pair looks at every kind. The four best candidates for each pair, as above, are the remedy. And lines in which each opened position opens the next: 720 KB take 4 seconds, because section 4 starts from the beginning each time. Look again only at what changed. And dozens of number columns that all run on together: 24 KB with 40 columns take 10 seconds, because every value seems to be a key and every line has hundreds of guards. Limit the guards that are looked at for one line.
+- **No shape of file may take forever.** These did, and the time grew with the square of the file or faster. Now it grows with the file. Only a file made to do harm has most of these shapes, but a busy log that lacks lines has the fourth:
+
+| Shape | Size | Before | Now | What helped |
+|---|---|---|---|---|
+| Two common kinds with thousands of rare ones between them | 545 KB | 8.3 s | 0.3 s | The heaviest votes are kept, as above |
+| Each opened position opens the next | 1 MB | 4.1 s | 0.1 s | Section 4 looks again only at the kinds that have just changed |
+| 40 columns of numbers that run on together | 19 KB | 7.6 s | under 0.1 s | Limits on what one line may have to say in its groups |
+| 1,600 jobs at once, 2% of the lines lost | 1.2 MB | 10 s | 0.4 s | Of all reports that do the same to a line, one stands for the others |
+| 60,000 missing heartbeats and one session that never closed | 1.5 MB | 19 s | 0.3 s | What overlaps a place is found by where it lies |
+
+- The limits are the six rows of section 16 that say so. Where one is reached, nor looks at less and promises nothing. They are far from any log we have: the largest number of rules that see one line is 21 there, and the limit is 64. The slowest shapes that we could still find take 3 to 4 seconds for each megabyte.
+- What is left: a file whose every line is guarded by dozens of rules needs about 600 bytes of memory for each byte of its own. And a report looks back for the last line with a time, one line at a time, which is slow if a long part of the file has none.
 - Merge ghosts in one sweep over their sorted places. Comparing each with every other is the same trap.
 - Sort before breaking ties, and never let the order of a hash map decide anything. The prototype broke this twice before anybody noticed, and scores moved by up to 24 points between two equal runs.
 
@@ -468,6 +479,7 @@ Counting numbers adds little here because these logs carry no running number. Wi
 | 3 and 30% | Shared keys that link two columns |
 | 200 lines or 1/50 | How near a shared key must first appear |
 | 32 | Columns with which each column that shows a key is compared. Only a hostile file has more |
+| 128 | Slots at the beginning of a line that may hold a key. Only a hostile file has more that do |
 | 5 | Groups of two lines or more that make a grouping |
 | 95% | Steps that define a grouping's reach, which is at least 3 lines |
 | 8 to 1 | Least odds at which a rule speaks |
@@ -488,6 +500,11 @@ Counting numbers adds little here because these logs carry no running number. Wi
 | 64 | Lines with the number that is due that are looked at, before it is taken for present |
 | 8 | Guards to spare below which a rule is counted again without the line |
 | 500 | Guards above which that takes too long |
+| 2 million | Gaps and guards that are asked about again in one file, for single lines and once more for whole groups. Rules that are left over promise nothing. Our logs need 100,000 |
+| 64 | Rules that see one line. If there are more, nor promises nothing for it. Our logs reach 21 |
+| 3,000 | Reports that lie over one line, before nor promises nothing for it. Our logs reach 7 |
+| 128 | Slots of a line that tie it to others, times all its slots. With more, its numbers are heard in the whole file only, and nor promises nothing for it. Our logs reach 33 |
+| 32 | Groups in which the lines of a group stand on average, for that group to be tried. Our logs reach 4 |
 | 40 | Places searched on either side for a line that moved, not counting the line under test |
 | 0.9 | Least confidence for claiming a word, and least share of the votes |
 | 256 | Groups examined for what the lines of one group know about each other |
