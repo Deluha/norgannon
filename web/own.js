@@ -17,11 +17,14 @@ let asking = null;   // the worker that reads a file just now, or a copy without
 
 // ---- The engine ----
 
-/// The engine is a few hundred KB, so its text is turned into bytes once.
+/// The engine: packed at first, as it came with the page, and then as the first worker unpacked it.
 let code = null;
 function engineCode() {
-  code ??= Uint8Array.from(atob($('engine').textContent.trim()), (c) => c.charCodeAt(0)).buffer;
-  return code.slice(0);
+  if (!code) {
+    const packed = Uint8Array.from(atob($('engine').textContent.trim()), (c) => c.charCodeAt(0));
+    return { code: packed.buffer, size: Number($('engine').dataset.size) };
+  }
+  return { code: code.slice(0) };
 }
 
 /// Starts an engine. `hear` gets everything it says. A worker that the browser refuses is replaced
@@ -37,7 +40,7 @@ function startEngine(hear) {
   };
   let isReady = false;
   try {
-    const address = URL.createObjectURL(new Blob([`(${engine})(self)`], { type: 'text/javascript' }));
+    const address = URL.createObjectURL(new Blob([`${unpack}\n(${engine})(self)`], { type: 'text/javascript' }));
     const worker = new Worker(address);
     made.send = (data, moved) => worker.postMessage(data, moved);
     made.stop = () => {
@@ -71,7 +74,8 @@ async function examine(file, gone, onProgress) {
   const start = await file.held.arrayBuffer();
   return new Promise((done) => {
     const made = startEngine((data) => {
-      if (data.kind === 'progress') onProgress(data.percent);
+      if (data.kind === 'unpacked') code = data.code;
+      else if (data.kind === 'progress') onProgress(data.percent);
       else if (['rows', 'why'].includes(data.kind)) answer(made, data);
       else if (made.isOver) fail(made, data);
       else {
@@ -81,7 +85,7 @@ async function examine(file, gone, onProgress) {
     });
     made.waiting = new Map();
     asking = { stop() { made.stop(); done(null); } };
-    made.begin({ start, code: engineCode(), name: file.name, lines: file.asLines, gone });
+    made.begin({ start, ...engineCode(), name: file.name, lines: file.asLines, gone });
   });
 }
 
@@ -213,7 +217,7 @@ async function open_(file, name, isFirst = false, asLines = false) {
   const found = JSON.parse(read.found);
   Object.assign(opened, { engine: read.engine, found, report: read.report, marks: read.marks, lines: found.lines, texts: new Map() });
   opened.shares = ['rebuild', 'notice', 'vanish'].map((fate) =>
-    read.report.slice(read.report.indexOf('\n')).match(new RegExp(`^  ${fate} +(\\S+%) `, 'm'))?.[1] ?? (fate === 'vanish' ? '100%' : '0%'));
+    read.report.slice(read.report.indexOf('\n')).match(new RegExp(`^  ${fate} +((?:over |under )?\\d+%) `, 'm'))?.[1] ?? (fate === 'vanish' ? '100%' : '0%'));
   tell(opened);
   await draw();
   if (mine !== opened) return null;
@@ -352,8 +356,9 @@ function tell(file) {
   if (file.isFirst) add(PLAIN.only);
   if (isNothing) add(PLAIN.silence);
   else if (!found.missing) {
-    const left = 100 - parseInt(shares[2], 10);
-    add(PLAIN.covers(Number.isNaN(left) ? shares[0] : `${left}%`, what()));
+    // All but what could vanish. The command never rounds to nothing or to all: "under 1%".
+    const [, side, lost] = shares[2].match(/^(over |under )?(\d+)%$/);
+    add(PLAIN.covers(`${{ 'over ': 'under ', 'under ': 'over ' }[side] ?? ''}${100 - lost}%`, what()));
   }
   if (file.lines < SHORT) add(PLAIN.short);
   const acts = element('div', 'acts');
@@ -771,13 +776,13 @@ function pictureOf(file) {
   for (const entry of file.entries) if (!entry.isNowhere && isCounted(entry)) pen.stroke(new Path2D(tick(entry.at, file.lines, 20, 100)));
   pen.restore();
   file.shares.forEach((share_, at) => {
-    const y = 170 + at * 120;
+    const y = 145 + at * 130;
     pen.fillStyle = isLight['--ink'];
     pen.font = `72px ${voice}`;
     pen.fillText(share_, 640, y);
     pen.fillStyle = isLight['--quiet'];
     pen.font = `30px ${voice}`;
-    pen.fillText(PLAIN.picture.lines[at], 830, y);
+    pen.fillText(PLAIN.picture.lines[at], 642, y + 38);
   });
   pen.fillStyle = isLight['--ink'];
   pen.font = `30px ${voice}`;

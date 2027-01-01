@@ -6,7 +6,7 @@ There is no landing page above it. The first screen is a record, already marked,
 
 > **Remove any line. I have already written down whether I will notice.**
 
-It is built from [`web/`](../web/): `cargo build --release`, then `node web/build.mjs`, and the page is `web/dist/index.html`. `node web/check.mjs` tests it in a browser. Sections 5 and 8 wait for session 8.
+It is built from [`web/`](../web/): `cargo build --release`, then `node web/build.mjs`, and the page is `web/dist/index.html`. `web/build.mjs` also needs the engine: its first lines say how to build that. Three tests open the page in a browser: `node web/check.mjs` the sample, `node web/file.mjs` a visitor's own file, and `node web/leak.mjs` the locks of section 8.
 
 ## 1. The setting
 
@@ -67,13 +67,15 @@ One winter night, 16:30 to 08:00, in 353 lines: 32 visitors, and then Corrow. [`
 
 **1000 px and wider.** Two columns, 5 to 7, each scrolling on its own. Left: the headline, the disc picture, two lines of explanation, the key to the marks, and the panel where the instrument speaks. Right: the record, in rows 27 px high.
 
-**Under 760 px.** One column: a header with `nor`, Install and Source (from session 8 the file button), the headline with a 104 px disc, the explanation, the key, the record in rows 44 px high. What the instrument says, and every button, live in a sheet fixed to the bottom. Buttons above the record push it down on the first removal. The sheet comes after the record, for the Tab key as for the eye.
+**Under 760 px.** One column: a header with `nor`, **Open a file**, Install and Source, which stays at the top, the headline with a 104 px disc, the explanation, the key, the record in rows 44 px high. What the instrument says, and every button, live in a sheet fixed to the bottom. Buttons above the record push it down on the first removal. The sheet comes after the record, for the Tab key as for the eye.
 
 **In between.** The phone layout with a 160 px disc.
 
-Under 560 px of height the phone layout is used at any width. In two columns every button stays in the window, and so do the words that were just said. In the sheet, at phone heights from 560 px on, too; in a lower window the sheet may have to be scrolled. If the window changes from one layout to the other, as when a tablet is turned, the missing line stays in sight.
+Under 560 px of height the phone layout is used at any width. In two columns every button stays in the window, and so do the words that were just said. In the sheet, at phone heights from 560 px on, too; in a lower window the sheet may have to be scrolled. If the window changes from one layout to the other, as when a tablet is turned, the missing line stays in sight. The page around the frame has no script, so it cannot do the same for somebody who reads below the record.
 
-Below the record, in ordinary page flow: Install. What it can and cannot do. How it works. Source.
+The file button and everything below the header belong to the frame of section 8, which is as high as the window. The links Install and Source belong to the page around it, and lie over the header of the frame.
+
+Below the frame, in ordinary page flow: Install. What it can and cannot do. Your file stays with you. How it works. Source.
 
 The key to the marks has a fourth row, in the colour of missing lines: `+ Missing before you came. one line`. It jumps to disc 001, which is missing after line 340, where few visitors would scroll.
 
@@ -133,7 +135,7 @@ The untouched record already has one missing line: disc 001 was never put back. 
 - **What was on disc 001?** "I record that it was heard, for 11 minutes. I do not record what it says."
 - **Where is it now?** "That is not in the file, and nothing in the file points to it."
 - If the visitor has taken something out as well, **Put everything back** stays within reach.
-- Then: "Now show me something of yours." with **Open your own file**. Until session 8 the button is **Try nor on your own file**, and leads to Install.
+- Then: "Now show me something of yours." with **Open your own file**.
 
 ### If something cannot start
 
@@ -141,24 +143,34 @@ The sample works without WebAssembly. Only opening your own file needs it: "This
 
 ## 5. Your own file
 
-**Open a log or CSV.** "Drop a file here, choose one, or paste text." "It stays in this tab. Your browser stops this page from sending anything. Disconnect first if you would rather check than trust."
+**Open a log or CSV.** "Drop a file here, choose one, or paste text." "It stays in this tab. This page sends nothing, and your browser blocks every usual way to try. Disconnect first if you would rather check than trust." A file can be dropped anywhere on the frame, at any time.
 
-Here the missing lines come first and the audit second, because what is missing is the practical question.
+The plan said "Your browser stops this page from sending anything". Session 8 found a way that no browser lets a page close, so the sentence was changed: section 8.
+
+Here the missing lines come first and the audit second, because what is missing is the practical question. The words are in [`web/plain.js`](../web/plain.js).
 
 | State | Text |
 |---|---|
-| Reading | "Reading 18,204 lines." |
-| Missing lines found | Heading "7 lines look missing." Each row: place, line, label, "Why" |
+| Reading | "Reading 18,204 lines." and how far it is |
+| Missing lines found | Heading "7 lines look missing." Each row: place, line, label, "Why". One row for each report, as on the screen of the command |
 | None found | "Nothing looks missing. That covers the 45% of lines I can defend. I cannot speak for the rest." |
-| Audit | "If any one line were deleted: 34% I would put back, 43% I would notice, 23% I would never know." Then the whole-group sentence from the command |
+| Audit | "If any one line were deleted: I would put it back. 34%. I would notice. 43%. I would never know. 23%", beside the three marks. Then the whole-group sentences from the command |
 | Nothing learned | "I found no habit strong enough to use. I cannot defend any line of this file, so my silence means nothing here." |
-| Under 50 lines | "This is short. Most habits need twenty examples or more." Show the results anyway |
+| Under 50 lines | "This is short. Most habits need twenty examples or more." The results are shown anyway |
 | CSV | "Read as CSV with 6 columns. The first row is a header." with **Read as plain lines instead** |
+| Empty | "This file is empty." |
 | Not text | "This does not look like text. Compressed files need unpacking first." |
-| Too large | "This page stops at 50 MB. The command goes further." with `nor yourfile.log` |
+| Too large | "This page stops at 50 MB. The command goes further." with the install command and `nor yourfile.log`. 50 MB are 50,000,000 bytes |
 | Crashed | "The engine stopped. Your file is untouched and went nowhere. The command may manage it." |
+| Unreadable, such as a folder | "Your browser could not read this." |
 
-Buttons: **Copy the report** (the same text as the command), **Show the picture**, **Open another**. Every line is audited, at any size the page accepts. Removing a line works as in the sample, with plain wording.
+Buttons: **Copy the report** (the same text as the command, byte for byte), **Show the picture**, **Open another**, **Back to the sample**. Every line is audited, at any size the page accepts.
+
+**Removing a line** works as in the sample, with plain wording. The mark is the promise of the real engine. Then the engine reads a copy without that line from nothing, and the page compares: it says that the mark was right, that it noticed more than it had promised, or that nor broke its word and should be reported. In a CSV the whole row goes, also if it stands on several lines. The header stays.
+
+**A long file.** With more than 2,000 rows, only the lines around each gap are drawn, and **Go to line** shows any others. The page says so. One line shows at most 2,000 characters and says how many more there are.
+
+**Where a missing line is drawn.** After the line that the JSON calls `likely`. What belongs to no one place, such as a day that nobody has, stands in the list only. On the disc, what nor does not count is left out.
 
 **There is no way to save or copy the edited file.** nor never helps a removal look natural.
 
@@ -208,21 +220,14 @@ No code on the page sends anything. The browser must also stop it from trying, s
    ```
 
 2. **A frame** around everything that has a script: `<iframe sandbox="allow-scripts" srcdoc="...">`. It takes on the policy of the page around it. Give it a title for screen readers, and the full height of the window.
-3. **No WebRTC.** The first line of the script in the frame: `delete window.RTCPeerConnection; delete window.webkitRTCPeerConnection;`
+3. **No WebRTC.** The first thing that the script in the frame does: `delete window.RTCPeerConnection; delete window.webkitRTCPeerConnection;`
 
-The policy alone is not enough. [`research/page/leak.mjs`](../research/page/leak.mjs) tries ten ways to send a line of the file to another computer. This is what got out in Chromium:
-
-| Way out | No lock | Policy | Policy and frame | All three |
-|---|---|---|---|---|
-| `fetch`, beacon, image, form, a worker's `fetch` | the line | nothing | nothing | nothing |
-| `location.href`, `top.location`, `window.open`, a link | the line | the line | nothing | nothing |
-| WebRTC | the line | the line | the line | nothing |
-
-- The page is one HTML file, with the engine inside it as base64 text. It also works saved to disk and opened offline.
-- **The page around the frame has no script.** It holds the plain record for browsers without scripts, and everything with a link in it: Install, Source, the download page. A link inside the frame does not open.
+@@LEAK@@
+- The page is one HTML file, with the engine inside it, packed with LZMA and written as base64 text. It also works saved to disk and opened offline.
+- **The page around the frame has no script.** It holds the plain record for browsers without scripts, and everything with a link in it: Install and Source. A link inside the frame does not open.
 - The engine runs in a worker **created from a blob**. A worker loaded from an ordinary address ignored the policy in Chromium and could reach the network, so the promise would have been false while looking correct. If the blob worker fails, run on the main thread. Never fall back to a worker with an address.
 - Copy text with `document.execCommand('copy')`. In the frame, `navigator.clipboard` was refused. Opening and dropping a file, and WebAssembly, work there. Do not add `allow-downloads`, `allow-popups` or `allow-same-origin` to the frame: each may open a way out again.
-- File text enters the page only through `textContent`. Control and direction-changing characters show as visible codes.
+- File text enters the page only through `textContent`. Control and direction-changing characters show as visible codes. The engine writes them, as it does for the terminal.
 - Nothing from a file goes into the address, local storage, the page title or a link. No analytics.
 
 ## 9. Done means

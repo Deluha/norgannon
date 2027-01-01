@@ -7,12 +7,12 @@
 // It asks the ordinary `nor` command about the record, then really takes out every line, one at a
 // time, and asks again. What came of it goes into the page. If one mark is not what happened, there
 // is no page. Then change the record, never the result. NOR=path uses another copy of the command.
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { Script } from 'node:vm';
+import { Script, runInNewContext } from 'node:vm';
 import { about } from './about.mjs';
 import { clock, files, night, written } from './record.mjs';
 import { MARKS, STORY, reason } from './story.js';
@@ -363,8 +363,11 @@ async function build() {
   const { rows, key } = plainly(plain);
   const { gzipSync } = await import('node:zlib');
   const wasm = readFileSync(ENGINE);
+  const small = execFileSync('xz', ['--format=lzma', '--lzma1=preset=9e,lc=3,pb=0', '--stdout'], { input: wasm, maxBuffer: 1 << 26 });
+  const unpack = runInNewContext(`${read('unpack.js')}; unpack`, { Uint8Array, Uint16Array });
+  insist(wasm.equals(Buffer.from(unpack(small, wasm.length))), 'the engine does not come out as it went in');
   // One script, so what the files hand to each other need not be imported.
-  const code = ['story.js', 'plain.js', 'engine.js', 'page.js', 'own.js']
+  const code = ['story.js', 'plain.js', 'unpack.js', 'engine.js', 'page.js', 'own.js']
     .map((name) => read(name).replace(/^export /gm, '').replace(/^import .*\n/gm, '')).join('\n');
   insist(!/<\/script|<!--/i.test(code), 'the script would end too early');
   new Script(code); // throws if two files use one name
@@ -372,16 +375,16 @@ async function build() {
   const script = `\n'use strict';\n${NO_WEBRTC}\n${code}`;
   const found = JSON.stringify(packed({ plain, numbered })).replaceAll('<', '\\u003c');
   const filled = (name, parts) => read(name).replace(/\{\{([A-Z]+)\}\}/g, (_, part) => parts[part]);
-  const framed = (engine) => filled('frame.html', { STYLE: style, ENGINE: engine, FOUND: found, SCRIPT: script })
+  const framed = (engine) => filled('frame.html', { STYLE: style, ENGINE: engine, SIZE: wasm.length, FOUND: found, SCRIPT: script })
     .replaceAll('&', '&amp;').replaceAll('"', '&quot;');
   // docs/page.md section 8. The frame takes on this policy.
   const policy = `default-src 'none'; script-src ${locked(script)} 'wasm-unsafe-eval'; worker-src blob:; style-src ${locked(style)}; `
     + "img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'";
   const pageWith = (engine) => filled('page.html', { POLICY: policy, STYLE: style, KEY: key, ROWS: rows, FRAME: framed(engine) });
-  const page = pageWith(wasm.toString('base64'));
+  const page = pageWith(small.toString('base64'));
 
   const weight = (what) => gzipSync(what, { level: 9 }).length;
-  const [all, without, engine] = [page, pageWith(''), wasm].map(weight);
+  const [all, without, engine] = [weight(page), weight(pageWith('')), small.length];
   insist(without <= LIMIT, `the page is ${without} bytes compressed without the engine, more than ${LIMIT}`);
   insist(engine <= ENGINE_LIMIT, `the engine is ${engine} bytes compressed, more than ${ENGINE_LIMIT}`);
   mkdirSync(here('dist'), { recursive: true });

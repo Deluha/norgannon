@@ -11,22 +11,16 @@
 // change alone. Nothing waits for a fixed time where there is something to wait for.
 //
 // PAGE=folder tests another copy of web/dist. That is how this test itself was tested.
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { stripVTControlCharacters } from 'node:util';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import {
+  ADDRESS, DIST, HOME, LAPTOP, PHONE, bring, contrasts, each, log, main, opener, reporter, tooWide, until,
+} from './browser.mjs';
 
-const DIST = resolve(process.env.PAGE ?? fileURLToPath(new URL('dist', import.meta.url)));
-const HOME = '/norgannon/'; // GitHub Pages will serve it there
 const LIMIT = 60 * 1024;
 const ENGINE_LIMIT = 200 * 1024;
-const PATIENCE = 15_000; // how long to wait for what should happen at once. Only a broken page needs it
-const LAPTOP = { width: 1280, height: 720 };
-const PHONE = { width: 390, height: 844 };
 
 // ---- What the page must say ----
 
@@ -72,32 +66,6 @@ const CORROW = 'You did not remove this. It was missing before you came.';
 const QUESTIONS = ['Who is Corrow?', 'What was on disc 001?', 'Where is it now?'];
 const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven',
   'Twelve'];
-
-// ---- Playwright, from web/node_modules or from wherever npm keeps what is installed for everybody ----
-
-function playwright() {
-  try {
-    return createRequire(import.meta.url)('playwright');
-  } catch (error) {
-    if (error.code !== 'MODULE_NOT_FOUND') throw error;
-    const root = execFileSync('npm', ['root', '-g'], { encoding: 'utf8', shell: process.platform === 'win32' }).trim();
-    return createRequire(join(root, 'here.js'))('playwright');
-  }
-}
-
-// ---- The server: the files of web/dist, and nothing else ----
-
-const log = []; // every path that anybody asked for
-const files = new Map(readdirSync(DIST).map((name) => [HOME + name, readFileSync(join(DIST, name))]));
-files.set(HOME, files.get(`${HOME}index.html`));
-const server = createServer((request, reply) => {
-  log.push(request.url);
-  const file = files.get(request.url);
-  reply.writeHead(file ? 200 : 404, { 'content-type': file ? 'text/html; charset=utf-8' : 'text/plain' });
-  reply.end(file ?? 'not here');
-});
-await new Promise((ready) => { server.listen(0, '127.0.0.1', ready); });
-const ADDRESS = `http://127.0.0.1:${server.address().port}${HOME}`;
 
 // ---- Reading the screen. These functions run inside the page ----
 
@@ -151,25 +119,6 @@ function look(also) {
   });
 }
 
-/// Scrolls a row to the top, the bottom or the middle of the part of the window where rows show,
-/// and gives a place in it to point at. `slant` moves that place, or the page would think that the
-/// pointer rests.
-function bring([at, where, slant]) {
-  const isShown = (el) => el.getClientRects().length > 0 && el.getBoundingClientRect().height > 0;
-  const item = [...document.querySelectorAll('#rows > li')].filter(isShown)[at];
-  const column = document.querySelector('#record');
-  const isColumn = /auto|scroll/.test(getComputedStyle(column).overflowY);
-  const top = isColumn ? column : document.querySelector('header');
-  const edge = isColumn ? top.getBoundingClientRect().top : top.getBoundingClientRect().bottom;
-  const bottom = isColumn ? column.getBoundingClientRect().bottom
-    : document.querySelector('#say').getBoundingClientRect().top;
-  const box = item.getBoundingClientRect();
-  const to = { top: edge + 2, bottom: bottom - 2 - box.height, middle: (edge + bottom - box.height) / 2 }[where];
-  (isColumn ? column : window).scrollBy({ top: box.top - to, behavior: 'instant' });
-  const now = item.getBoundingClientRect();
-  return { x: now.left + now.width * (0.4 + 0.1 * slant), y: (now.top + now.bottom) / 2 };
-}
-
 /// Writes down, for each frame from the next click on, which rows are there and how far a new one
 /// has been written. The click is timed by a listener in the page, so no time of the test counts.
 function record() {
@@ -208,66 +157,6 @@ function record() {
   }, { capture: true, once: true });
 }
 
-/// Every text that can be seen, with how well it stands out from what is behind it.
-function contrasts() {
-  const parse = (colour) => {
-    const [, kind, inside] = colour.match(/^(rgba?)\((.*)\)$/) ?? [];
-    if (!kind) throw new Error(`cannot read the colour ${colour}`);
-    const [r, g, b, a = 1] = inside.split(/[ ,/]+/).map(Number);
-    return [r, g, b, a];
-  };
-  const over = ([r, g, b, a], under) => [r, g, b].map((v, i) => v * a + under[i] * (1 - a));
-  const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-  const out = new Map();
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (walk.nextNode()) {
-    const text = walk.currentNode.data.trim();
-    const el = walk.currentNode.parentElement;
-    if (!text || !el.getClientRects().length || getComputedStyle(el).visibility !== 'visible'
-      || el.closest('.unseen')) continue;
-    // From the paper up: each colour lies over the one before, and a pale parent pales all in it.
-    const chain = [];
-    for (let up = el; up; up = up.parentElement) chain.unshift(getComputedStyle(up));
-    let under = getComputedStyle(document.documentElement).colorScheme.startsWith('dark') ? [0, 0, 0] : [255, 255, 255];
-    let opacity = 1;
-    for (const style of chain) {
-      opacity *= Number(style.opacity);
-      const [r, g, b, a] = parse(style.backgroundColor);
-      under = over([r, g, b, a * opacity], under);
-      if (style.backgroundImage !== 'none') throw new Error(`a text stands on a picture: ${text}`);
-    }
-    const [r, g, b, a] = parse(chain.at(-1).color);
-    const [one, two] = [light(over([r, g, b, a * opacity], under)), light(under)].sort((x, y) => y - x);
-    const ratio = (one + 0.05) / (two + 0.05);
-    const kind = `${chain.at(-1).color} on ${under.map(Math.round)}`;
-    if (!out.has(kind)) out.set(kind, { ratio, text: text.slice(0, 40), kind });
-  }
-  return [...out.values()];
-}
-
-/// What is wider than the place it has.
-function tooWide() {
-  const wide = [];
-  const root = document.documentElement;
-  if (root.scrollWidth > root.clientWidth) wide.push(`the page: ${root.scrollWidth} in ${root.clientWidth}`);
-  const boxes = 'main, .about, #say, #record, #rows, #rows > li, article, article section';
-  for (const el of document.querySelectorAll(boxes)) {
-    if (el.getClientRects().length && el.scrollWidth > el.clientWidth) {
-      const name = el.id || el.className || el.tagName;
-      wide.push(`${name}: ${el.scrollWidth} in ${el.clientWidth}, ${el.innerText.slice(0, 40)}`);
-    }
-  }
-  const texts = 'h1, p, button, a, small, svg, .key li, #rows time, #rows .words, #rows em';
-  for (const el of document.querySelectorAll(texts)) {
-    const box = el.getBoundingClientRect();
-    if (box.width && !el.closest('.unseen, pre') && (box.right > root.clientWidth + 0.5 || box.left < -0.5)) {
-      wide.push(`${el.tagName} from ${box.left} to ${box.right}: ${el.textContent.slice(0, 40)}`);
-    }
-  }
-  return wide;
-}
-
 // ---- Small helpers ----
 
 const isReal = (row) => !row.isMissing;
@@ -294,17 +183,6 @@ function placeOf(rows, ghost) {
   const time = nearest(ghost.time, known);
   const isWrong = (before && known > time) || (after && nearest(after.time, known) < time);
   return { gap, wrong: isWrong ? `${ghost.time} stands between ${before?.time} and ${after?.time}` : '' };
-}
-
-/// Waits until something in the page is true. Gives whether it came true, and never throws.
-async function until(page, condition, arg) {
-  try {
-    await page.waitForFunction(condition, arg, { timeout: PATIENCE });
-    return true;
-  } catch (error) {
-    if (error.name === 'TimeoutError') return false;
-    throw error;
-  }
 }
 
 /// The panel begins with these words.
@@ -346,48 +224,11 @@ async function click(page, at, where) {
   await page.mouse.up();
 }
 
-/// The page as a visitor meets it. What is on it is in the frame, so questions go there, while the
-/// mouse, the keys and the window belong to the page. The frame begins where the window does, so a
-/// place in one is the same place in the other. `around` is the page around the frame.
-function within(page) {
-  const asked = ['evaluate', 'waitForFunction', 'locator', 'getByRole', 'setInputFiles'];
-  return new Proxy(page, {
-    get(_, name) {
-      if (name === 'around') return page;
-      const of = asked.includes(name) ? page.frames()[1] : page;
-      return typeof of[name] === 'function' ? of[name].bind(of) : of[name];
-    },
-  });
-}
-
 // ---- One browser ----
 
 async function test(name, browser, folder) {
-  const isFirefox = name === 'firefox';
-  const errors = []; // what no page should ever cause
-  let addressesOpened = 0;
-
-  async function open({ at = ADDRESS, isPhone = false, isBroken = false, ...options } = {}) {
-    const context = await browser.newContext({
-      viewport: isPhone ? PHONE : LAPTOP,
-      // Firefox has no isMobile. There the phone is a narrow window with touch.
-      ...(isPhone && { hasTouch: true, ...(isFirefox ? {} : { isMobile: true }) }),
-      ...options,
-    });
-    const page = await context.newPage();
-    page.setDefaultTimeout(PATIENCE);
-    if (!isBroken) {
-      page.on('pageerror', (error) => errors.push(`error: ${error.message}`));
-      page.on('console', (message) => message.type() === 'error' && errors.push(`console: ${message.text()}`));
-    }
-    page.on('request', (request) => {
-      const url = request.url();
-      if (url !== at && !/^(data:|blob:|about:)/.test(url) && !isBroken) errors.push(`asked for ${url}`);
-    });
-    if (at === ADDRESS) addressesOpened++;
-    await page.goto(at);
-    return options.javaScriptEnabled === false ? page : within(page);
-  }
+  const browsing = opener(name, browser);
+  const { open } = browsing;
 
   const see = async (page, also) => JSON.parse(await page.evaluate(look, also));
 
@@ -681,6 +522,11 @@ async function test(name, browser, folder) {
       check('the frame may run its script and nothing else', (around.match(/<iframe[^>]*>/g) ?? []).join().includes(' sandbox="allow-scripts"')
         && around.match(/<iframe/g).length === 1 && !/allow-(?!scripts")/.test(around) && /<iframe autofocus title="[^"]+"/.test(around));
       check('the frame has no link, because none would open', !/<a\s/i.test(framed));
+      // No policy covers a hint such as rel="preconnect" (docs/page.md section 8), so the code must not have one.
+      const ways = /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|WebTransport|preconnect|prefetch|prerender|preload|\.rel\b|lement\w*\('link'|\.href|location\b|window\.open|\.submit|\.action|import\(|importScripts|postMessage\([^)]*'\*'|localStorage|sessionStorage|indexedDB|document\.cookie|document\.title/g;
+      const code = framed.slice(framed.lastIndexOf('<script>')).replace(/^\s*\/\/.*$/gm, '');
+      check('the code of the page names no way out', !code.match(ways), (code.match(ways) ?? []).join(', '));
+      check('and never makes HTML out of text', !/innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|setHTML|createContextualFragment|\beval\(|new Function/.test(code));
       check('WebRTC goes before anything else runs', /<script>\s*'use strict';\s*delete window\.RTCPeerConnection; delete window\.webkitRTCPeerConnection;\s/.test(framed)
         && framed.match(/<script>/g).length === 1);
       check('the policy stands before anything it must govern',
@@ -1225,7 +1071,7 @@ async function test(name, browser, folder) {
       });
       // A beacon leaves no sign of its own. Opening the page once more gives it time to arrive.
       await page.goto(ADDRESS);
-      addressesOpened++;
+      browsing.opened++;
       const arrived = log.slice(before).filter((path) => path !== HOME);
       check('the policy stops a script that was put in', !tried.ran && !tried.styled, JSON.stringify(tried.broken));
       check('the policy stops fetch, images and beacons', tried.fetched.join() === 'stopped,stopped'
@@ -1344,22 +1190,8 @@ async function test(name, browser, folder) {
 
   // ---- Run it all ----
 
-  let failures = 0;
-  const report = (lines) => lines.forEach(([what, ok, evidence]) => {
-    if (!ok) failures++;
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${what}${evidence ? `   ${evidence}` : ''}`);
-  });
-  /// Runs one part. If it stumbles, that is a failure of its own and the others go on.
-  const attempt = async (part, run) => {
-    const lines = [];
-    try {
-      await run((what, ok, evidence = '') => lines.push([what, !!ok, evidence]));
-    } catch (error) {
-      const why = stripVTControlCharacters(error.message).split('\n').slice(0, 6).join(' ');
-      lines.push([`${part} came to its end`, false, why]);
-    }
-    return lines;
-  };
+  const told = reporter(name);
+  const { report, attempt } = told;
 
   report(await attempt('timing', timing));
 
@@ -1395,48 +1227,7 @@ async function test(name, browser, folder) {
   }
   done.forEach(report);
 
-  const asked = [...new Set(log)];
-  report([
-    ['no errors, and no request but for the page', !errors.length, [...new Set(errors)].slice(0, 5).join(' / ')],
-    ['the server was asked for the page and for nothing else', asked.join() === HOME && log.length === addressesOpened,
-      `${log.length} times, ${asked.join(', ')}`],
-  ]);
-  log.length = 0;
-  return failures;
+  return told.end(browsing);
 }
 
-/// Runs a job for each item, some side by side.
-async function each(items, width, job) {
-  const out = [];
-  let next = 0;
-  await Promise.all(Array.from({ length: width }, async () => {
-    while (next < items.length) {
-      const at = next++;
-      out[at] = await job(items[at]);
-    }
-  }));
-  return out;
-}
-
-const given = process.argv.slice(2);
-const option = given.indexOf('--pictures');
-const folder = option < 0 ? null : given.splice(option, 2)[1];
-const names = given.length ? given : ['chromium'];
-if (names.some((name) => !['chromium', 'firefox', 'webkit'].includes(name)) || (option >= 0 && !folder)) {
-  console.error('usage: node web/check.mjs [--pictures FOLDER] [chromium|firefox|webkit ...]');
-  process.exit(2);
-}
-const browsers = playwright();
-let failures = 0;
-for (const name of names) {
-  const start = Date.now();
-  const browser = await browsers[name].launch();
-  const failed = await test(name, browser, folder);
-  await browser.close();
-  const seconds = Math.round((Date.now() - start) / 1000);
-  const verdict = failed ? `${failed} checks failed` : 'every check passed';
-  console.log(`${name} ${browser.version()}: ${verdict}, ${seconds} seconds\n`);
-  failures += failed;
-}
-server.close();
-process.exitCode = failures ? 1 : 0;
+await main(test);

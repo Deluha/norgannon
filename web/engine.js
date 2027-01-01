@@ -4,8 +4,9 @@
 // outside itself. If the browser starts no such worker, it runs on the page itself. It is never
 // loaded from an address: a worker with an address did not obey the policy of the page.
 
-/// `port` hears { start: file, code, name, lines, gone } once, and after that { rows } or { why }.
+/// `port` hears { start: file, code, size, name, lines, gone } once, and after that { rows } or { why }.
 /// `gone` is the first and the last line to leave out, in a copy. The file itself is never changed.
+/// With a `size` the code is packed, and unpack.js stands beside this function.
 function engine(port) {
   const TOO_LONG = 2000; // characters of one line that are shown
   const tell = (kind, more, moved = []) => port.postMessage({ kind, ...more }, moved);
@@ -40,9 +41,13 @@ function engine(port) {
     return left;
   }
 
-  async function start({ start: file, code, name, lines, gone }) {
+  async function start({ start: file, code, size, name, lines, gone }) {
     let made;
     try {
+      if (size) {
+        code = unpack(new Uint8Array(code), size).buffer;
+        tell('unpacked', { code });
+      }
       const progress = (percent) => tell('progress', { percent });
       made = await WebAssembly.instantiate(code, { env: { progress } });
     } catch (error) {

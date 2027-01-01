@@ -9,7 +9,7 @@ export const PLAIN = {
   open: {
     title: 'Open a log or CSV.',
     how: 'Drop a file here, choose one, or paste text.',
-    stays: 'It stays in this tab. This page sends nothing, and your browser blocks it from trying. Disconnect first if you would rather check than trust.',
+    stays: 'It stays in this tab. This page sends nothing, and your browser blocks every usual way to try. Disconnect first if you would rather check than trust.',
     choose: 'Choose a file',
     paste: 'Or paste text here',
     read: 'Read this text',
