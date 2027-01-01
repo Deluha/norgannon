@@ -7,7 +7,7 @@ use super::neighbours::Guard;
 use super::{Family, Fraction, Gap, Ghost, Numbers, Rule};
 use crate::hash::{Map, Seed};
 use crate::kinds::{Kind, Kinds};
-use crate::settings::{KIN, NAMES};
+use crate::settings::NAMES;
 use crate::sort::Sort;
 
 /// What many guards have in common.
@@ -21,48 +21,55 @@ struct Common {
     held: u32,
     of: u32,
     gaps: u32,
+    kin: u32,
 }
 
 /// Stands for no line.
 pub const NO_LINE: u32 = u32::MAX;
 
-const HOLDS: u8 = 1;
-const INSIDE: u8 = 2;
-const FIRM: u8 = 4;
-/// There is no line on this side of the gap. The place of that line then holds `lo` or `hi`, which
-/// otherwise follow from it.
-const NO_LEFT: u8 = 8;
-const NO_RIGHT: u8 = 16;
+/// Set in `Packed::place` if the line lies in the place that the report would name.
+const HOLDS: u32 = 1 << 31;
 
-/// What a guard of a rule that looks at the neighbours does not share with others.
-pub struct Part {
-    pub line: u32,
-    /// The number of what it shares.
-    pub common: u32,
-    pub gap: Gap,
-    pub before: Option<u32>,
-    pub holds: bool,
-    pub inside: bool,
-    pub firm: bool,
-}
-
-/// The same, packed.
+/// A guard: a line, what is said of it, and where it stands in its group.
 #[derive(Clone, Copy)]
 pub struct Packed {
     pub line: u32,
     common: u32,
+    place: u32,
+}
+
+/// What all guards have in common that look at one line in one group.
+#[derive(Clone, Copy)]
+struct Place {
     group: u32,
     left: u32,
     right: u32,
-    /// The line before the left one. For a rule that counts or a clock, where the rest stands in
-    /// `counted`.
+    /// The line before the left one. For a rhythm, where the rest stands in `counted`.
     before: u32,
-    kin: u8,
-    is: u8,
+    is: u32,
+}
+
+/// There is no line on this side of the gap. `left` or `right` then holds `lo` or `hi`, which otherwise
+/// follow from that line.
+const NO_LEFT: u32 = 1;
+const NO_RIGHT: u32 = 2;
+/// For the rules of the neighbours, each of which speaks once at most, moved by twice its number.
+const INSIDE: u32 = 4;
+const FIRM: u32 = 8;
+
+fn bit(family: Family, bit: u32) -> u32 {
+    let number = match family {
+        Family::BetweenAfterTwo => 1,
+        Family::After => 2,
+        Family::Before => 3,
+        _ => 0,
+    };
+    bit << (2 * number)
 }
 
 pub struct Guards {
     all: Vec<Packed>,
+    places: Vec<Place>,
     common: Vec<Common>,
     ids: Map<Common, u32>,
     /// The number that is absent. For a clock the place of the gap: `lo`, and `hi` above it.
@@ -71,12 +78,7 @@ pub struct Guards {
 
 impl Packed {
     pub fn holds(&self) -> bool {
-        self.is & HOLDS != 0
-    }
-
-    /// Firm, and it would surely still hold.
-    pub fn is_sure(&self) -> bool {
-        self.is & (INSIDE | FIRM) == INSIDE | FIRM
+        self.place & HOLDS != 0
     }
 
     /// The number of what it shares with other guards: among others the rule, and the kinds that it
@@ -88,14 +90,20 @@ impl Packed {
 
 impl Guards {
     pub fn new(seed: Seed) -> Guards {
-        Guards { all: Vec::new(), common: Vec::new(), ids: seed.map(), counted: Vec::new() }
+        Guards {
+            all: Vec::new(),
+            places: Vec::new(),
+            common: Vec::new(),
+            ids: seed.map(),
+            counted: Vec::new(),
+        }
     }
 
     /// The number of what this ghost shares with others.
-    pub fn share(&mut self, ghost: &Ghost, gaps: u32) -> u32 {
+    pub fn share(&mut self, ghost: &Ghost, gaps: u32, kin: u32) -> u32 {
         let &Ghost { rule, odds, share, others, step, held, of, .. } = ghost;
         let (odds, share) = ((odds.0, odds.1), (share.0, share.1));
-        let common = Common { rule, odds, share, others, step, held, of, gaps };
+        let common = Common { rule, odds, share, others, step, held, of, gaps, kin };
         let new = self.common.len() as u32;
         // A rhythm says the same many times in a row.
         if self.common.last() == Some(&common) {
@@ -107,48 +115,59 @@ impl Guards {
         })
     }
 
-    pub fn add(&mut self, part: Part) {
-        let Part { line, common, gap, before, holds, inside, firm } = part;
-        let (no_left, no_right) = (gap.left.is_none(), gap.right.is_none());
-        let is = [
-            (holds, HOLDS),
-            (inside, INSIDE),
-            (firm, FIRM),
-            (no_left, NO_LEFT),
-            (no_right, NO_RIGHT),
-        ];
-        self.all.push(Packed {
-            line,
-            common,
+    /// From now on, `add` is about a line in this gap.
+    pub fn stand(&mut self, gap: Gap, before: Option<u32>) {
+        let side = |line: Option<u32>, is: u32| if line.is_none() { is } else { 0 };
+        self.places.push(Place {
             group: gap.group,
             left: gap.left.unwrap_or(gap.lo),
             right: gap.right.unwrap_or(gap.hi),
             before: before.unwrap_or(NO_LINE),
-            kin: 0,
-            is: is.iter().filter(|x| x.0).map(|x| x.1).sum(),
+            is: side(gap.left, NO_LEFT) | side(gap.right, NO_RIGHT),
         });
+    }
+
+    /// `common` comes from `share`.
+    pub fn add(&mut self, line: u32, common: u32, [holds, inside, firm]: [bool; 3]) {
+        let family = self.common[common as usize].rule.family;
+        let place = self.places.len() as u32 - 1;
+        if let Some(place) = self.places.last_mut() {
+            place.is |= u32::from(inside) * bit(family, INSIDE);
+            place.is |= u32::from(firm) * bit(family, FIRM);
+        }
+        self.all.push(Packed { line, common, place: place | u32::from(holds) * HOLDS });
     }
 
     /// Adds the guard of a rhythm.
     pub fn push(&mut self, guard: &Guard) {
         let &Guard { line, ghost, holds, inside, firm, gaps, kin } = guard;
         let gap = ghost.gap;
+        self.stand(gap, Some(self.counted.len() as u32));
         self.counted.push(match ghost.numbers {
             Some(numbers) => numbers.first.cast_unsigned(),
             None => u64::from(gap.hi) << 32 | u64::from(gap.lo),
         });
-        let before = Some(self.counted.len() as u32 - 1);
-        let common = self.share(&ghost, gaps);
-        self.add(Part { line, common, gap, before, holds, inside, firm });
-        if let Some(last) = self.all.last_mut() {
-            last.kin = u8::try_from(kin).unwrap_or(u8::MAX);
-        }
+        let common = self.share(&ghost, gaps, kin);
+        self.add(line, common, [holds, inside, firm]);
+    }
+
+    fn place(&self, packed: &Packed) -> &Place {
+        &self.places[(packed.place & !HOLDS) as usize]
+    }
+
+    fn is(&self, packed: &Packed, what: u32) -> bool {
+        self.place(packed).is & bit(self.rule(packed).family, what) != 0
+    }
+
+    /// Firm, and it would surely still hold.
+    pub fn is_sure(&self, packed: &Packed) -> bool {
+        self.is(packed, INSIDE) && self.is(packed, FIRM)
     }
 
     /// The same guard as the one that was packed.
     pub fn open(&self, packed: &Packed) -> Guard {
-        let &Packed { line, common, group, left, right, before, kin, is } = packed;
-        let some = |line: u32, no_line: u8| (is & no_line == 0).then_some(line);
+        let &Place { group, left, right, before, is } = self.place(packed);
+        let some = |line: u32, no_line: u32| (is & no_line == 0).then_some(line);
         let [left_line, right_line] = [some(left, NO_LEFT), some(right, NO_RIGHT)];
         let gap = Gap {
             grouping: 0,
@@ -158,7 +177,7 @@ impl Guards {
             lo: left_line.map_or(left, |line| line + 1),
             hi: right_line.map_or(right, |line| line + 1),
         };
-        let mut ghost = self.ghost(common, gap);
+        let mut ghost = self.ghost(packed.common, gap);
         match ghost.rule.family {
             Family::Number(slot) => {
                 let first = self.counted[before as usize].cast_signed();
@@ -168,16 +187,18 @@ impl Guards {
                 let place = self.counted[before as usize];
                 (ghost.gap.lo, ghost.gap.hi) = (place as u32, (place >> 32) as u32);
             }
-            _ => ghost.before = (before != NO_LINE).then_some(before),
+            Family::BetweenAfterTwo => ghost.before = (before != NO_LINE).then_some(before),
+            _ => {}
         }
+        let Common { gaps, kin, .. } = self.common[packed.common()];
         Guard {
-            line,
+            line: packed.line,
             ghost,
             holds: packed.holds(),
-            inside: is & INSIDE != 0,
-            firm: is & FIRM != 0,
-            gaps: self.common[common as usize].gaps,
-            kin: u32::from(kin),
+            inside: self.is(packed, INSIDE),
+            firm: self.is(packed, FIRM),
+            gaps,
+            kin,
         }
     }
 
@@ -210,10 +231,6 @@ impl Guards {
         self.common.iter().map(|common| common.rule)
     }
 
-    pub fn len(&self) -> usize {
-        self.all.len()
-    }
-
     pub fn rule(&self, packed: &Packed) -> Rule {
         self.common[packed.common as usize].rule
     }
@@ -234,28 +251,12 @@ impl Guards {
         &self.all[from..from + to]
     }
 
-    /// Those from `first` on are about one line of a group. `earlier` says where those about the lines
-    /// before it in that group begin, or NO_LINE. Tells each of them how many of the others, whose
-    /// lines they stand beside, have the same rule.
-    pub fn count_kin(&mut self, first: usize, earlier: &[u32; KIN]) {
-        let (old, new) = self.all.split_at_mut(first);
-        for &from in earlier {
-            let Some(old) = old.get_mut(from as usize..) else { continue };
-            let [line, group] = old.first().map_or([NO_LINE; 2], |x| [x.line, x.group]);
-            for old in old.iter_mut().take_while(|x| x.line == line && x.group == group) {
-                let rule = self.common[old.common()].rule;
-                for new in new.iter_mut().filter(|new| self.common[new.common()].rule == rule) {
-                    old.kin = old.kin.saturating_add(u8::from(new.holds()));
-                    new.kin = new.kin.saturating_add(u8::from(old.holds()));
-                }
-            }
-        }
-    }
-
     /// Keeps those in whose gap the lines on either side may stand together.
     pub fn keep(&mut self, may: impl Fn(u32, u32) -> bool) {
+        let places = &self.places;
         self.all.retain(|guard| {
-            guard.is & (NO_LEFT | NO_RIGHT) != 0 || may(guard.left, guard.right)
+            let Place { left, right, is, .. } = places[(guard.place & !HOLDS) as usize];
+            is & (NO_LEFT | NO_RIGHT) != 0 || may(left, right)
         });
     }
 
@@ -281,6 +282,7 @@ impl Guards {
         self.ids.clear();
         self.ids.shrink_to_fit();
         self.all.shrink_to_fit();
+        self.places.shrink_to_fit();
     }
 
     /// Takes away those of the lines before this one, once they are sorted.
