@@ -181,7 +181,8 @@ pub struct Sources {
     pub seed: Seed,
     /// Each value as a number.
     numbers: Vec<i64>,
-    /// The place of each line among the lines of its kind.
+    /// For each kind, the place among its lines of the one that was last under test. They come in the
+    /// order of the file, so the next one is never far.
     rank: Vec<u32>,
     of_kind: Vec<Option<OfKind>>,
     pairs: Vec<Option<Pairs>>,
@@ -213,12 +214,6 @@ pub struct Blank<'g> {
 impl Sources {
     pub fn new(model: &Model, seed: Seed) -> Self {
         let kinds = &model.kinds;
-        let mut rank = vec![0; kinds.lines() as usize];
-        for kind in 0..kinds.count() as Kind {
-            for (at, &line) in (0..).zip(kinds.lines_of(kind)) {
-                rank[line as usize] = at;
-            }
-        }
         let own = (model.groups.files.checked() > 0).then(|| {
             let mut own = vec![false; kinds.values.len()];
             let lines = 0..model.groups.files.checked();
@@ -229,7 +224,7 @@ impl Sources {
             own,
             seed,
             numbers: kinds.values.iter().map(|value| number(value)).collect(),
-            rank,
+            rank: vec![0; kinds.count()],
             of_kind: (0..kinds.count()).map(|_| None).collect(),
             pairs: model.groups.all.iter().map(|_| None).collect(),
             near: seed.map(),
@@ -289,7 +284,16 @@ impl Sources {
         if self.draft.is_empty() || rows.len() == usize::from(own.is_some()) {
             return;
         }
-        let own = own.map(|line| self.rank[line as usize] as usize);
+        let own = own.map(|line| {
+            let rank = &mut self.rank[kind as usize];
+            if rows[*rank as usize] > line {
+                *rank = 0;
+            }
+            while rows[*rank as usize] < line {
+                *rank += 1;
+            }
+            *rank as usize
+        });
         let files = &model.groups.files;
         let is_near = |line: &u32| {
             gap.left.or(gap.right).is_none_or(|beside| files.are_together(beside, *line))

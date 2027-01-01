@@ -21,7 +21,7 @@ use crate::rules::{
     rank,
 };
 use crate::sort::Sort;
-use crate::tell::{Reason, Report, Said, Vanish, Writer, shared_value};
+use crate::tell::{Brief, Reason, Report, Said, Vanish, Writer, shared_value};
 use crate::text;
 use crate::time::{self, Moment};
 use crate::whole::{self, Tried};
@@ -35,10 +35,13 @@ pub struct Learned {
     /// For each line, what nor would say if it were gone.
     pub promises: Vec<Promise>,
     /// For each line at most two reasons why it would be missed, and how many more there are. The
-    /// reasons of line `i` are `reasons[first_reason[i]..first_reason[i + 1]]`.
-    pub reasons: Vec<Reason>,
+    /// reasons of line `i` are `reasons[first_reason[i]..first_reason[i + 1]]`. What many of them have in
+    /// common stands in `habits`, and the kind of each line in `kind_of`.
+    pub reasons: Vec<Brief>,
+    pub habits: Vec<Reason>,
+    pub kind_of: Vec<Kind>,
     pub first_reason: Vec<u32>,
-    pub more: Vec<u32>,
+    pub more: Vec<u8>,
     /// The text of each kind of line.
     pub kinds: Vec<String>,
     /// The shared value of each grouping, such as `job {?}`. `None` for the whole file.
@@ -225,10 +228,11 @@ fn learn_from(
     };
     let mut sources = Sources::new(&model, seed);
     let is_promised = checked == 0;
-    let Promises { all: mut promises, reasons, mut first_reason, mut more } = match is_promised {
-        true => audit::promises(&model, &heard, is_ignored, &mut sources),
-        false => Promises::default(),
-    };
+    let Promises { all: mut promises, reasons, habits, mut first_reason, mut more } =
+        match is_promised {
+            true => audit::promises(&model, &heard, is_ignored, &mut sources),
+            false => Promises::default(),
+        };
     done(88);
     let tried = match is_promised {
         true => whole::try_groups(&mut model, &heard, &evidence, is_ignored, seed),
@@ -305,6 +309,8 @@ fn learn_from(
         reports,
         promises,
         reasons,
+        habits,
+        kind_of: (0..model.kinds.lines()).map(|line| model.kinds.of(line)).collect(),
         first_reason,
         more,
         kinds,
@@ -405,8 +411,11 @@ pub fn is_stopped_clock(ghost: &Ghost) -> bool {
 }
 
 impl Learned {
-    pub fn reasons_of(&self, line: usize) -> &[Reason] {
-        &self.reasons[self.first_reason[line] as usize..self.first_reason[line + 1] as usize]
+    pub fn reasons_of(&self, line: usize) -> Vec<Reason> {
+        let [from, to] = [self.first_reason[line], self.first_reason[line + 1]];
+        let kind = |line: u32| self.kind_of[line as usize];
+        let reasons = self.reasons[from as usize..to as usize].iter();
+        reasons.map(|brief| self.habits[brief.habit as usize].at(brief, kind)).collect()
     }
 
     /// Lines labelled missing.

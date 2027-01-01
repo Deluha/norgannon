@@ -23,7 +23,7 @@ use crate::rules::{
 };
 use crate::settings::{KIN, MOST_GUARDS, SPARE_GUARDS, WIDEST};
 use crate::sort::Sort;
-use crate::tell::Reason;
+use crate::tell::{Brief, Reason};
 
 /// What nor would say if a line were gone.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -40,11 +40,11 @@ pub enum Promise {
 pub struct Promises {
     /// One for each line.
     pub all: Vec<Promise>,
-    /// At most two for each line. Those of line `i` are `reasons[first_reason[i]..first_reason[i + 1]]`.
-    pub reasons: Vec<Reason>,
+    /// See `Learned`.
+    pub reasons: Vec<Brief>,
+    pub habits: Vec<Reason>,
     pub first_reason: Vec<u32>,
-    /// How many more reasons there are for each line.
-    pub more: Vec<u32>,
+    pub more: Vec<u8>,
 }
 
 /// For one line, words are filled in from so many different gaps.
@@ -89,10 +89,17 @@ struct About {
     rivals: u32,
     /// Of two, the one with the smaller number speaks. Between equal ones their places decide.
     voice: u32,
+    /// Its place in `Learned::habits`.
+    habit: u32,
 }
 
 /// One for each `Guards::common_id`. `None` for those that no guard has any more.
-fn about_all(heard: &Heard, is_ignored: impl Fn(&Ghost) -> bool, seed: Seed) -> Vec<Option<About>> {
+fn about_all(
+    heard: &Heard,
+    is_ignored: impl Fn(&Ghost) -> bool,
+    habits: &mut Vec<Reason>,
+    seed: Seed,
+) -> Vec<Option<About>> {
     let &Heard { guards, accounts, recount, .. } = heard;
     let mut first: Vec<Option<Guard>> = vec![None; guards.commons()];
     for packed in guards.iter() {
@@ -107,6 +114,7 @@ fn about_all(heard: &Heard, is_ignored: impl Fn(&Ghost) -> bool, seed: Seed) -> 
         // Of several names, the loss can change which one leads. Its rule then answers for the ghosts
         // of the others too.
         let ghosts_of = |expects| accounts.get(&Rule { expects, ..rule });
+        habits.push(Reason::anywhere(ghost));
         Some(About {
             rule,
             account: account.unwrap_or_default(),
@@ -116,6 +124,7 @@ fn about_all(heard: &Heard, is_ignored: impl Fn(&Ghost) -> bool, seed: Seed) -> 
             gaps: *gaps,
             rivals: ghost.others().filter_map(ghosts_of).map(|a| a.ghosts).sum(),
             voice: 0,
+            habit: habits.len() as u32 - 1,
         })
     };
     let mut out: Vec<Option<About>> = first.iter().map(about).collect();
@@ -218,10 +227,12 @@ pub fn promises(
 ) -> Promises {
     let seed = sources.seed;
     let &Heard { rhythms, guards, accounts, missing, held_back, recount, letters } = heard;
-    let about = about_all(heard, is_ignored, seed);
+    let mut habits = Vec::new();
+    let about = about_all(heard, is_ignored, &mut habits, seed);
     let about = |packed: &Packed| about[guards.common_id(packed)].as_ref();
     let mut out = vec![Promise::Vanish; model.kinds.lines() as usize];
-    let mut reasons = Vec::new();
+    // So that it never has to move: while a list grows, it takes the room of two.
+    let mut reasons = Vec::with_capacity(REASONS * out.len());
     let mut known = Known::new(missing, model, seed);
     let mut first_reason: Vec<u32> = Vec::with_capacity(out.len() + 1);
     let mut all_more = vec![0; out.len()];
@@ -368,16 +379,17 @@ pub fn promises(
         }
         out[line as usize] = promise;
         first_reason.resize(line as usize + 1, reasons.len() as u32);
-        all_more[line as usize] = kept.count_ones().saturating_sub(REASONS as u32);
+        all_more[line as usize] = kept.count_ones().saturating_sub(REASONS as u32) as u8;
         for _ in 0..REASONS.min(kept.count_ones() as usize) {
             // The first of them that none of the others speaks before.
             let Some(at) = each(kept).find(|&at| said[at].first & kept == 0) else { break };
             kept &= !(1 << at);
-            reasons.push(Reason::new(&said[at].guard.ghost, model));
+            reasons.push(Brief::new(said[at].about.habit, &said[at].guard.ghost));
         }
     }
     first_reason.resize(out.len() + 1, reasons.len() as u32);
-    Promises { all: out, reasons, first_reason, more: all_more }
+    reasons.shrink_to_fit();
+    Promises { all: out, reasons, habits, first_reason, more: all_more }
 }
 
 /// Of the rules that see one missing line, the one whose gap the words are taken from comes first: a
