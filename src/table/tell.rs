@@ -507,7 +507,9 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
         }
         let block = known.1.entry(day).or_insert_with(|| {
             let mut last = NONE;
-            let block = (start..steps.len()).take_while(|&next| steps[next] == day);
+            // A row whose step cannot be read does not end the day.
+            let is_in = |step: u32| step == day || step == NONE;
+            let block = (start..steps.len()).take_while(|&next| is_in(steps[next]));
             let witness = |next: usize| {
                 let before = last;
                 let cell = u64::from(self.grid.keys.ids[next]) << 32 | u64::from(at);
@@ -518,7 +520,8 @@ impl<'f, 't, 'a> Writer<'f, 't, 'a> {
             };
             block.map(witness).collect()
         });
-        Some(block[position - start]).filter(|&row| row != NONE)
+        // A day may also stand in two places. The rows of the second have no witness.
+        block.get(position - start).copied().filter(|&row| row != NONE)
     }
 
     fn by(&self) -> Vec<usize> {

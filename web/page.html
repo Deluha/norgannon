@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{POLICY}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="nor learns the habits of a log or CSV file and points at the lines that should be there and are not. Remove a line from this record and see whether it knew.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2v12M2 8h12' stroke='%231f6fd0' stroke-width='3'/%3E%3C/svg%3E">
+<title>nor: grep for what isn't there</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<header>
+  <b>nor</b>
+  <nav aria-label="On this page">
+    <a href="#install">Install</a>
+    <a href="#source">Source</a>
+  </nav>
+</header>
+<main>
+  <section class="about" aria-label="What this is">
+    <div class="intro">
+      <svg id="disc" viewBox="-101 -101 202 202" role="img" aria-label="A disc with one tick for each line"></svg>
+      <h1>Remove any line. I have already written down whether I will notice.</h1>
+      <p>This is one night in the record of a listening house. The mark beside each line is my prediction, made before you arrived.</p>
+      <ul class="key" id="key">
+{{KEY}}
+      </ul>
+    </div>
+    <div id="say" role="group" aria-label="What I say">
+      <div id="words"><noscript><p>Removing a line needs scripts, and this browser has them switched off.</p><small>The record and its marks are here all the same.</small></noscript></div>
+      <div id="acts"></div>
+    </div>
+    <div id="live" class="unseen" role="status"></div>
+  </section>
+  <section class="record" id="record" aria-label="The record">
+    <ol id="rows">
+{{ROWS}}
+    </ol>
+  </section>
+</main>
+<article>
+  <section id="install">
+    <h2>Install</h2>
+    <p>nor is a command for Linux, macOS and Windows. It reads a log or a CSV file, needs no setup, and sends nothing anywhere. Get Rust from <a href="https://rustup.rs">rustup.rs</a>, then:</p>
+    <pre tabindex="0"><code>cargo install --git https://github.com/deluha/norgannon norgannon
+nor your.log</code></pre>
+    <p>It is not finished, and has no numbered release yet. This page cannot open a file of yours yet either.</p>
+  </section>
+  <section>
+    <h2>What it can and cannot do</h2>
+    <ul>
+      <li>It names lines that should be there and are not: the job that started and never ended, the heartbeat that stopped, the row that an export lost.</li>
+      <li>Before it reports anything, it says how much of your file could vanish without it noticing. In some logs that is almost every line.</li>
+      <li>It does not notice the loss of a line that happens once. Without a habit there is no gap.</li>
+      <li>It often fails to notice when a whole story goes. Lines of one visit, or one session, vouch for each other, and no witness is left. Numbering the lines repairs that.</li>
+      <li>It finds accidents and careless edits. It proves nothing about tampering: whoever can edit a file can number it anew.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>How it works</h2>
+    <p>nor sorts the lines into kinds, by the words that never change. It counts which kind follows which, what shares a number or a name, and what comes on a clock. A habit that held at least twenty times for each time it seems to fail may call a line missing. Then nor asks about every line: if this one were gone, which habits would still speak?</p>
+    <p>The night above is invented, and nothing in nor knows of it. When this page was built, the real command read it and marked each line. Then each line was really taken out, and the command read what was left from nothing. Had one mark been wrong, there would be no page.</p>
+  </section>
+  <section id="source">
+    <h2>Source</h2>
+    <p>Everything is at <a href="https://github.com/deluha/norgannon">github.com/deluha/norgannon</a>, under the MIT licence: the command, this page, and the scoreboard that says how often nor is right and how often it is wrong. This page takes nothing from any other server and counts no visitors.</p>
+  </section>
+</article>
+<script type="application/json" id="found">{{FOUND}}</script>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

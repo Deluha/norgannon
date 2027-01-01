@@ -6,7 +6,7 @@ There is no landing page above it. The first screen is a record, already marked,
 
 > **Remove any line. I have already written down whether I will notice.**
 
-A working sketch is in [`research/page/`](../research/page/). Open `index.html` in a browser. Its predictions are real output from the prototype engine. Copy its layout and behaviour, not its code. Where the sketch and this document differ, this document wins.
+It is built from [`web/`](../web/): `cargo build --release`, then `node web/build.mjs`, and the page is `web/dist/index.html`. `node web/check.mjs` tests it in a browser. Sections 5 and 8 wait for session 8.
 
 ## 1. The setting
 
@@ -26,25 +26,25 @@ Everything is original. No names, places, art or text from any game. The nod to 
 
 ## 2. The sample record
 
-One winter night, 16:30 to 08:08, in 339 lines: 32 visitors, and then Corrow. [`research/page/record.mjs`](../research/page/record.mjs) writes it.
+One winter night, 16:30 to 08:00, in 353 lines: 32 visitors, and then Corrow. [`web/record.mjs`](../web/record.mjs) writes it.
 
 ```
 16:30 clock: bell 4112
 16:32 glass: the last of the light
-16:36 door: opened by Ashby with key 9
+16:36 door: opened by Ashby with key 2
 16:37 lamp: lit for Ashby
-16:38 shelf: disc 183 taken down by Ashby
-16:50 plate: disc 183 heard, 11 minutes
-16:51 shelf: disc 183 put back
-16:52 lamp: put out after Ashby
-16:53 door: closed after Ashby with key 9
-16:54 glass: rain on the skylight
+16:38 shelf: disc 214 taken down by Ashby
+16:44 plate: disc 214 heard by Ashby, 5 minutes
+16:45 shelf: disc 214 put back
+16:46 lamp: put out after Ashby
+16:47 door: closed after Ashby with key 2
+16:49 door: opened by Imber with key 3
 ```
 
-| What the prototype finds in it | |
+| What nor finds in it (`node web/build.mjs`) | |
 |---|---|
-| Lines written back, noticed, lost | 60%, 27%, 13% |
-| Marks that came true when every line was really removed | 339 of 339, and 339 of 339 in the numbered copy |
+| Lines written back, noticed, lost | 74%, 14%, 12% |
+| Marks that came true when every line was really removed | 353 of 353, and 353 of 353 in the numbered copy |
 | Missing from the untouched record | One line, `shelf: disc 001 put back` |
 | Whole visits noticed when taken out | 0 of 32 |
 | The same, with a visit number on each opening of the door | 31 of 32. Nothing comes before the first |
@@ -52,21 +52,30 @@ One winter night, 16:30 to 08:08, in 339 lines: 32 visitors, and then Corrow. [`
 - `glass:` remarks happen once and nothing depends on them. They are the lines a visitor can get away with: 10% to 15% of all lines, at least three of them on the first laptop screen. No five may differ in one word only, or the engine takes that word for a slot.
 - Disc numbers have three digits, because the engine ignores shorter numbers as identities. Visit numbers start above them, so the two never meet.
 - Bells and a few remarks follow Corrow's visit until morning. Otherwise her missing line would sit at the edge of the file and not be counted.
+- A bell may ring while a disc is heard or between two visitors, never between two short steps of a visit. There the engine promises less than it does, and sixteen lines marked lost would have been noticed.
+- The line that says a disc was heard also names who heard it. Otherwise only one line would name disc 001 once Corrow's hearing is removed, and nor promises nothing for that line.
 - The first and the last line of any file can always go unnoticed. The page says so: "It stands at the edge of the record. I need something on both sides."
+- The first opening of the door can go unnoticed too, but nor mentions it under *not counted*. So the page does not say that it knows nothing: "Remove this and I will not count it as missing." and "It is gone. One may be missing there, but I do not count it. You get away with it."
 - **Work out everything at build time with the real engine:** the marks, the reasons, the percentages, and what appears after each removal. Write it into the page. The sample then needs no engine in the browser. Never type a figure by hand.
-- **The build fails if a single mark is wrong.** It really removes every line, one at a time, and compares. A line marked lost must raise no report at all. If a mark breaks, change the record, never the result.
+- **The build fails if a single mark is wrong.** It really removes every line, one at a time, and compares. It also counts every reason anew from the record. A line marked lost must raise no report at all, but for one that is *not counted*. If a mark breaks, change the record, never the result.
 
 ## 3. Layout
 
+![The page on a laptop](pictures/page.png)
+
+<img src="pictures/page-phone.png" alt="The page on a phone, in dark colours, after the visits were numbered" width="300">
+
 **1000 px and wider.** Two columns, 5 to 7, each scrolling on its own. Left: the headline, the disc picture, two lines of explanation, the key to the marks, and the panel where the instrument speaks. Right: the record, in rows 27 px high.
 
-**Under 760 px.** One column: a header with `nor` and the file button, the headline with a 104 px disc, the explanation, the key, the record in rows 44 px high. What the instrument says, and every button, live in a sheet fixed to the bottom. Buttons above the record push it down on the first removal.
+**Under 760 px.** One column: a header with `nor`, Install and Source (from session 8 the file button), the headline with a 104 px disc, the explanation, the key, the record in rows 44 px high. What the instrument says, and every button, live in a sheet fixed to the bottom. Buttons above the record push it down on the first removal. The sheet comes after the record, for the Tab key as for the eye.
 
 **In between.** The phone layout with a 160 px disc.
 
+Under 560 px of height the phone layout is used at any width. In two columns every button stays in the window, and so do the words that were just said. In the sheet, at phone heights from 560 px on, too; in a lower window the sheet may have to be scrolled. If the window changes from one layout to the other, as when a tablet is turned, the missing line stays in sight.
+
 Below the record, in ordinary page flow: Install. What it can and cannot do. How it works. Source.
 
-The key to the marks has a fourth row, in the colour of missing lines: `+ Missing before you came. one line`. It jumps to disc 001, which is missing after line 328, where few visitors would scroll.
+The key to the marks has a fourth row, in the colour of missing lines: `+ Missing before you came. one line`. It jumps to disc 001, which is missing after line 340, where few visitors would scroll.
 
 ## 4. What happens, step by step
 
@@ -84,24 +93,25 @@ The key to the marks has a fourth row, in the colour of missing lines: `+ Missin
 | Half | "Remove this and I will know what is gone, but not every word of it." |
 | Empty | "Remove this and I will not know. Nothing else in the record tells me to expect it." |
 
-Small, at most two reasons, taken from the engine: `For the same number, "shelf: disc ... put back" comes last, after "plate: disc ... heard, ... minutes". 44 of 45 times.` The plainest rules come first, and the same habit is told once. If there are more: "And N more." Mark the lines those reasons rest on, and light this line's tick on the disc. A pointer that rests while rows move under it must not trigger this. On a phone the first tap does this, and two buttons appear: **Remove it** and **Leave it**.
+Small, at most two reasons, taken from the engine: `For the same disc, "shelf: disc ... put back" comes last, after "plate: disc ... heard by ..., ... minutes". 49 of 50 times.` The plainest rules come first, and the same habit is told once. The counts are those of the file as it stands. If there are more: "And N more." Mark the lines those reasons rest on, and light this line's tick on the disc. A pointer that rests while rows move under it must not trigger this. Wherever a finger taps, on a phone or a wide screen, the first tap does this, and two buttons appear: **Remove it** and **Leave it**.
 
 ### Removing it
 
 The row closes in 160 ms. Nothing happens for 350 ms. Then the missing line writes itself back in from the left over 450 ms, at its predicted place, scrolled into view.
 
-- The row looks like this: `+  about 16:51  shelf: disc 183 put back          missing`. An unknown word is `?`.
-- Place it at the usual distance from its nearest witness, not at the far end of its range. The JSON calls this `likely`. Spread lines that are missing from a clock or from running numbers evenly over the gap.
-- Written back: "You removed "shelf: disc 183 put back". I have written it back." Small: "I can place it between two lines, not to the minute. Prediction kept."
+- The row looks like this: `+  about 16:45  shelf: disc 214 put back          missing`. An unknown word is `?`.
+- Place it at the usual distance from its steadiest neighbour, not at the far end of its range. The JSON has the lines on both sides, the earliest and the latest minute, and the place that is most `likely`. `web/about.mjs` chooses the minute, and then the place that agrees with it. The build insists that each single line that comes back stands where it stood, within a minute. Of a whole visit, only the two visitors around it are known. If two lines are missing side by side, they stand in the order in which they happened: a disc is not put back before it is heard. Spread lines that are missing from a clock or from running numbers evenly over the gap.
+- A line that was due on a clock has an exact minute. Its row says `due 17:00` instead of `about`, and the small text "It was due at 17:00. Prediction kept."
+- Written back: "You removed "shelf: disc 214 put back". I have written it back." Small: "I can place it between two lines, not to the minute. Prediction kept."
 - Noticed: "Something is gone. I know what kind of line it was and where it stood." Small: "A question mark is a word I could not recover. Prediction kept."
 - Lost: "It is gone, and I have nothing to say. I told you that you would get away with it." Small: "Prediction kept."
-- Button: **Put everything back**. Small link, **How could you know?**: "I did not guess. I read the record once and marked what each line rests on." Small: "Then the marks were tested. Each of the 339 lines was really removed, one at a time, and the rest learned again from nothing. Every mark was right."
+- Button: **Put everything back**. Small link, **How could you know?**: "I did not guess. I read the record once and marked what each line rests on." Small: "Then the marks were tested. Each of the 353 lines was really removed, one at a time, and the rest learned again from nothing. Every mark was right."
 
 ### One at a time
 
 Choosing a second line puts the first one back, and the panel says so: "Remove another and this one goes back first."
 
-Do not redraw the marks after a removal. In this record one removal changes 6% of the other marks on average, and up to 43 at once: a rule that has just lost a line has no room left to promise another. To a visitor that looks random. With 64 visitors it is 0.1%, so a longer night could allow several removals later.
+Do not redraw the marks after a removal. In this record one removal changes 5.9% of the other marks on average, and up to 48 at once: a rule that has just lost a line has no room left to promise another. To a visitor that looks random. With 64 visitors the prototype measured 0.1%, so a longer night could allow several removals later.
 
 ### The whole visit
 
@@ -111,7 +121,7 @@ After the first removal, offer **Take out Quill's whole visit**.
 - Button: **Number the visits**. Each opening line gains `, visit 310`. The same visit is removed again, and one line appears: `door: opened by ? with key ?, visit 310`.
 - "Someone came in between Imber and Tarn. I do not know who. I know they were numbered."
 - Small: "One added number per visit. That is all it took." And: "Tried on 32 visits, one at a time: I noticed 0 without numbers and 31 with them."
-- The numbered night is a second full record with its own marks, so its lines can be removed too.
+- The numbered night is a second full record with its own marks, so its lines can be removed too. **Put everything back** keeps the numbers, and **Take the numbers away** returns to the first night.
 
 This is the honest half of the page. It shows the tool's real limit and the cheapest repair. Always use a visit from the middle of the night: a number cannot show a loss at the end of a file.
 
@@ -122,7 +132,8 @@ The untouched record already has one missing line: disc 001 was never put back. 
 - **Who is Corrow?** "The house was hers. She had me made, to write down everyone who came in. She did not ask to be left out."
 - **What was on disc 001?** "I record that it was heard, for 11 minutes. I do not record what it says."
 - **Where is it now?** "That is not in the file, and nothing in the file points to it."
-- Then: "Now show me something of yours." with **Open your own file**.
+- If the visitor has taken something out as well, **Put everything back** stays within reach.
+- Then: "Now show me something of yours." with **Open your own file**. Until session 8 the button is **Try nor on your own file**, and leads to Install.
 
 ### If something cannot start
 
@@ -180,9 +191,9 @@ Quiet, like a printed instrument sheet. No parchment, runes, glow or gradients.
 
 - The record is an ordered list and each row is a button. One tab stop; Up, Down, Home and End move.
 - Enter or Delete removes. Z puts the last line back. G goes to the next missing line. Escape closes a panel.
-- A row reads: "16:51, shelf: disc 183 put back. If removed: written back." A missing line reads: "Missing, about 16:51: shelf: disc 183 put back."
+- A row reads: "16:45, shelf: disc 214 put back. If removed: written back." A missing line reads: "Missing, about 16:45: shelf: disc 214 put back."
 - What the panel says is announced politely, by a hidden status line, but not for mere pointing; the row already says it.
-- After a removal, focus moves to the missing line, or to the next row if there is none.
+- After a removal, focus moves to the missing line, or to the next row if there is none. While the line writes itself in, no key scrolls or moves the focus. A key that is held down removes one line only.
 - Never draw more than 2,000 rows. For larger files, show each missing line with five lines around it and a box to jump to a line.
 
 ## 8. Privacy, enforced by the browser

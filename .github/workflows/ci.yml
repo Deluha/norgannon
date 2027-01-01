@@ -67,3 +67,59 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         env:
           RUSTUP_TOOLCHAIN: "" # the action brings its own
+
+  # The page is built anew from the real command, and tested as the one file that would be published.
+  page:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      artifact: ${{ steps.name.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.24.0
+          package-manager-cache: false
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: cargo build --release --locked
+      - run: node web/build.mjs
+      # The commands that the page shows, tried as they stand.
+      - run: node web/install.mjs
+      - run: npm ci --ignore-scripts
+        working-directory: web
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: web
+      - run: node web/check.mjs chromium firefox webkit
+      # Each attempt has a name of its own. With two of one name, a run that is started again could
+      # not publish.
+      - id: name
+        run: echo "artifact=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      # Only main is published, and only these files: the ones that were just tested.
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          name: ${{ steps.name.outputs.artifact }}
+          path: web/dist
+          retention-days: 7
+
+  publish:
+    needs: [test, library, score, deny, page]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: publish
+        with:
+          artifact_name: ${{ needs.page.outputs.artifact }}

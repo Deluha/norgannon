@@ -39,13 +39,19 @@ src/report.rs           the JSON
 src/report/table.rs     the JSON for a table
 src/main.rs             the nor command: arguments, reading input, exit codes
 score/                  the scoreboard (never published)
-web/                    the page (never published)
+web/record.mjs          the page's sample record, one night in two copies
+web/build.mjs           asks nor about every line of it, and writes web/dist/index.html
+web/about.mjs           where a missing line is drawn
+web/story.js            what the page says about the sample
+web/page.html, .css, .js   the page itself
+web/check.mjs           its test in real browsers
+web/install.mjs         does what the page says under Install, from this repository
 tests/                  expected screens, and laws that must always hold
 examples/               original example files used by the README and the tests
 research/               experiments from the planning session; removed as sessions replace them
 ```
 
-One package, `norgannon`, is published. It holds the library and the `nor` command, so `cargo install norgannon` works. `score/` and `web/` have `publish = false`.
+One package, `norgannon`, is published. It holds the library and the `nor` command, so `cargo install norgannon` works. From GitHub the name is needed as well, because `score` is a program too: `cargo install --git https://github.com/deluha/norgannon norgannon`. `score/` is never published, nor is the crate that `web/` gets in session 8.
 
 ## 2. Cargo.toml
 
@@ -225,7 +231,7 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 
 ## 8. The page's engine
 
-**The sample needs no engine in the browser.** `web/build.mjs` runs the ordinary `nor` command on the record, and on a copy for each line with that line deleted. It writes the answers into the page and fails if one of them breaks a promise. The page needs no npm package. The browser tests need one, Playwright, and CI installs its three browsers.
+**The sample needs no engine in the browser.** `web/build.mjs` runs the ordinary `nor` command on the record, and on a copy for each line with that line deleted. It writes the answers into the page and fails if one of them breaks a promise. The page needs no npm package. The browser tests need one, Playwright, and CI installs its three browsers. `web/package-lock.json` fixes its version.
 
 **A visitor's own file does** (session 8). For that, `web/` is also a small crate around the library, compiled for `wasm32-unknown-unknown`. It is the only crate allowed to use `unsafe`. No `wasm-bindgen`: the interface is bytes in, text out.
 
@@ -247,18 +253,21 @@ Everything is packed into one HTML file. The page's rules are in [page.md](page.
 - **library** on Linux: the library alone, built for `wasm32-unknown-unknown`, where there is no operating system it could call.
 - **score** on Linux: `cargo score --check`, which fails if the committed results no longer match, or if a limit does not hold in them.
 - **deny**: licences, known vulnerabilities, and a ban on networking crates (`reqwest`, `hyper`, `ureq`, `curl`, `tokio`, `socket2`, `openssl-sys`). Building this tool took 4 min 35 s, so it runs only here.
-- **page**, from session 7: build and `check.mjs`, in Chromium, Firefox and WebKit. From session 8 also `same.mjs` and the ten ways out.
+- **page** on Linux: build, `install.mjs`, which runs the install command that the page shows, and `check.mjs`, in Chromium, Firefox and WebKit. From session 8 also `same.mjs` and the ten ways out.
+- **publish**, only on `main`, and only when all the others have passed: the very files that **page** tested go to GitHub Pages, at <https://deluha.github.io/norgannon/>. It alone may write, and only to Pages. The owner has to choose Settings, Pages, Source: GitHub Actions once.
 
-Pin every action to a commit. These were current on 24 December 2026:
+Pin every action to a commit. These were current on 24 December 2026, the last two on 1 January 2027:
 
 ```
 actions/checkout             v7.0.1  3d3c42e5aac5ba805825da76410c181273ba90b1
 actions/deploy-pages         v5.0.1  368f82528645a54fb793d4d04e342629a3f51346
 rust-lang/crates-io-auth-action v1.0.6  3268eb413133e2960fa4ae0e963ca76380c54cd9
 EmbarkStudios/cargo-deny-action v2.1.5  bb119f768ea239e765aeaef5769558d4f21213aa
+actions/setup-node           v7.2.0  8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+actions/upload-pages-artifact v5.0.1 184611a949513b20f61dfa428290541c8711cfdf
 ```
 
-Two more are needed later: `actions/upload-pages-artifact` in session 7 and `actions/attest-build-provenance` in session 10. Look up their newest release and pin its commit in the same way.
+One more is needed later: `actions/attest-build-provenance` in session 10. Look up its newest release and pin its commit in the same way.
 
 ## 10. Release
 

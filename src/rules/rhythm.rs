@@ -872,8 +872,14 @@ impl<'m> Rhythms<'m> {
             let holds = is_two(step) && gap.lo < line + 1 && line + 1 < gap.hi;
             out.push(Guard {
                 line,
-                // What the report would really have, without any excuse.
-                ghost: Ghost { numbers, ..self.ghost(rule, lost, total - regular, gap) },
+                // The odds that the report would really have, without any excuse. But how often the
+                // habit held is told of the file as it stands, as for every other rule.
+                ghost: Ghost {
+                    numbers,
+                    held: regular,
+                    of: total,
+                    ..self.ghost(rule, lost, total - regular, gap)
+                },
                 holds,
                 inside: holds,
                 firm: is_sure && still(range.0) && still(range.1),

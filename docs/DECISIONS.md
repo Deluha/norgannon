@@ -110,6 +110,6 @@ The duel, a second forged copy on the page, gzip, a GitHub Action, source code, 
 
 ## Open, for the owner
 
-1. **Before session 7: does Corrow House feel right as the page's only story?** The page shows one invented night in a listening house, where a disc was taken down and never put back. [page.md](page.md) section 1 tells it, and `research/page/index.html` shows it. The plan assumes yes.
-2. **Before session 7: can the duel wait?** That is the idea of a small game on the page, in which the visitor tries to hide the secret without leaving a trace. It was tested and was not yet fun: [page.md](page.md) section 10. The plan assumes it waits until after 0.1.
+1. **Does Corrow House feel right as the page's only story?** Session 7 built it, and it can still be changed. The page shows one invented night in a listening house, where a disc was taken down and never put back. [page.md](page.md) section 1 tells it, and <https://deluha.github.io/norgannon/> shows it. The plan assumes yes.
+2. **Can the duel wait?** That is the idea of a small game on the page, in which the visitor tries to hide the secret without leaving a trace. It was tested and was not yet fun: [page.md](page.md) section 10. The plan assumes it waits until after 0.1.
 3. **After session 4: put the package on crates.io?** It reserves the name, and needs the owner's account. Recommended.
