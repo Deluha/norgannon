@@ -1,5 +1,5 @@
 [workspace]
-members = ["score"]
+members = ["score", "web"]
 exclude = ["research"]
 
 [package]
@@ -22,7 +22,9 @@ required-features = ["cli"]
 
 [features]
 default = ["cli"]
-cli = ["dep:lexopt"]
+cli = ["dep:lexopt", "like"]
+# Comparing with good runs. The page cannot do that, so its engine leaves it out.
+like = []
 
 [dependencies]
 hashbrown = { version = "0.17", default-features = false }
@@ -41,3 +43,10 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 overflow-checks = true
+
+# The engine inside the page, which has to stay under 200 KB once it is packed: docs/code.md section 8.
+# cargo build -p page-engine --profile page --target wasm32-unknown-unknown --locked
+[profile.page]
+inherits = "release"
+opt-level = "z"
+strip = true

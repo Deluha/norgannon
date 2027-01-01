@@ -16,6 +16,7 @@ use crate::hash::{self, Map, Seed};
 use crate::kinds::{Kind, Value};
 use crate::rules::{Fraction, Gap, Model};
 use crate::settings::{FEW_EXAMPLES, MOVED, SAMPLED_GROUPS, SURE_TENTHS, TRIED_SLOTS};
+use crate::sort::Sort;
 
 /// A value that is no whole number, or too long for one. All others are so short that the
 /// difference of two always fits.
@@ -458,7 +459,7 @@ impl Sources {
         let rows = model.kinds.lines_of(kind).iter();
         let mut places: Vec<(u32, u32)> =
             rows.flat_map(|&row| places_of(model, Some(row), grouping)).collect();
-        places.sort_unstable();
+        places.order();
         let of_groups = || places.chunk_by(|a, b| a.0 == b.0);
         let groups = of_groups().count() as u32;
         let mask = (1u64 << level(groups)) - 1;
@@ -489,7 +490,7 @@ impl Sources {
                 );
             }
         }
-        found.sort_unstable();
+        found.order();
         let mut tallies: Map<Kind, Tally> = self.seed.map();
         let mut helps = vec![false; model.kinds.slots(model.kinds.lines_of(kind)[0]).len()];
         for of_kind in found.chunk_by(|a, b| a.0 == b.0) {

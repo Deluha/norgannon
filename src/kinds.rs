@@ -9,6 +9,7 @@ use alloc::vec::Vec;
 
 use crate::hash::{Map, Seed, mix};
 use crate::settings::{FILLERS, NUMBER_COUNTS_AS, SURE_TENTHS};
+use crate::sort::Sort;
 use crate::words::{self, Piece, Shape};
 
 /// A kind of line, in the order in which the kinds first appear.
@@ -179,13 +180,13 @@ impl<'a> Kinds<'a> {
     pub fn stay_without(&self, gone: &[u32]) -> bool {
         let mut skeletons: Vec<u32> =
             gone.iter().map(|&line| self.skeleton_of[line as usize]).collect();
-        skeletons.sort_unstable();
+        skeletons.order();
         let all_gone = skeletons.chunk_by(|x, y| x == y);
         let all_gone = all_gone.filter(|x| x.len() as u32 == self.lines_like[x[0] as usize]);
         let all_gone: Vec<u32> = all_gone.map(|x| x[0]).collect();
         let mut openings: Vec<u32> =
             all_gone.iter().filter_map(|x| self.opened_by.get(x)).flatten().copied().collect();
-        openings.sort_unstable();
+        openings.order();
         openings.dedup();
         let stays = |word: &&Vec<u32>| word.iter().any(|x| all_gone.binary_search(x).is_err());
         openings.into_iter().all(|at| {
@@ -318,7 +319,7 @@ fn cover<'s>(
     for (owner, tokens) in (0..).zip(skeletons) {
         cover_one(owner, tokens, &wanted, &mut out);
     }
-    out.sort_unstable_by_key(|x| (x.frame, x.token, x.owner, x.at));
+    out.order_by_key(|x| (x.frame, x.token, x.owner, x.at));
     out
 }
 
@@ -411,7 +412,7 @@ impl Classes {
             for class in self.change(&mut round.open) {
                 cover_one(class, &self.all[class as usize].tokens, can_vary, &mut new);
             }
-            new.sort_unstable_by_key(|x| (x.frame, x.token, x.owner, x.at));
+            new.order_by_key(|x| (x.frame, x.token, x.owner, x.at));
             round = Round::default();
             for new in new.chunk_by(|a, b| a.frame == b.frame) {
                 let frame = touched.entry(new[0].frame).or_insert_with(|| {
@@ -421,7 +422,7 @@ impl Classes {
                 });
                 frame.extend(new);
                 frame.retain(|x| !self.all[x.owner as usize].skeletons.is_empty());
-                frame.sort_unstable_by_key(|x| (x.token, x.owner));
+                frame.order_by_key(|x| (x.token, x.owner));
                 self.look_at(frame, &mut round, &mut out.openings);
             }
         }
@@ -455,7 +456,7 @@ impl Classes {
 
     /// Opens these positions. Gives the classes that were not there before.
     fn change(&mut self, open: &mut [(u32, u32)]) -> Vec<u32> {
-        open.sort_unstable();
+        open.order();
         // None of them is there any more, so none may be joined.
         for of_class in open.chunk_by(|a, b| a.0 == b.0) {
             self.ids.remove(&self.all[of_class[0].0 as usize].tokens);
@@ -493,9 +494,9 @@ fn find_sisters(kinds: &mut [About], pieces: &[Piece]) {
         }
     }
     for kind in kinds {
-        kind.sisters.sort_unstable();
+        kind.sisters.order();
         kind.sisters.dedup();
-        kind.differ.sort_unstable();
+        kind.differ.order();
         kind.differ.dedup();
     }
 }

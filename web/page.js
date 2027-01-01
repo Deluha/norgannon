@@ -1,6 +1,7 @@
-// What the page does. It decides nothing about the record: `found` holds, for each line, the mark,
-// the reasons, and what nor said once that line was really gone. build.mjs wrote it.
-// Text enters the page only through textContent.
+// What the page does with the sample, and what both records share: rows, disc, panel, pointer and
+// keys. own.js does the rest for a visitor's own file. This decides nothing about the sample: `found`
+// holds, for each line, the mark, the reasons, and what nor said once that line was really gone.
+// build.mjs wrote it. Text enters the page only through textContent.
 import { MARKS, STORY } from './story.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,7 +19,7 @@ let busy = false;     // a row is closing or a line is writing itself in
 let asked = [];       // questions about Corrow, the latest last
 let hasRemoved = false;
 let isAsking = false; // the buttons are Remove it and Leave it
-let rows = [];        // one element for each line of the record
+let rows = [];        // one element for each line of the record. Of a long file, only some are there
 
 const clock = (minutes) =>
   [Math.floor(minutes / 60) % 24, minutes % 60].map((n) => String(n).padStart(2, '0')).join(':');
@@ -32,13 +33,14 @@ function element(name, className, text) {
 
 // ---- The record ----
 
-function row(className, mark, time, text, label) {
+/// One row. `place` is its time, or its number in a visitor's file.
+function row(className, mark, place, text, label) {
   const item = element('li', className);
   const button = element('button', 'row');
   button.type = 'button';
   button.tabIndex = -1;
   button.setAttribute('aria-label', label);
-  button.append(mark, element('time', '', time), element('span', 'words', text));
+  button.append(mark, element('time', '', place), element('span', 'words', text));
   item.append(button);
   return item;
 }
@@ -81,10 +83,13 @@ function update({ isWaiting = false, writes = false } = {}) {
     else rows[ghost.place].after(item);
   }
   if (!list.querySelector('[tabindex="0"]:not([hidden] *)')) stopAt(visible()[0]);
-  drawDisc(ghosts.map(([ghost]) => ghost));
+  const shares = Object.keys(MARKS).map(share);
+  drawDisc($('disc'), record.lines.length, (at) => (isGone(at) ? undefined : record.lines[at].fate),
+    ghosts.map(([ghost]) => ghost.place + 0.5), `Disc of ${record.lines.length} lines: ${shares[0]}% written back, `
+    + `${shares[1]}% noticed, ${shares[2]}% lost. Missing now: ${ghosts.length}.`);
 }
 
-const visible = () => [...list.children].filter((item) => !item.hidden);
+const visible = () => [...list.children].filter((item) => !item.hidden && !item.classList.contains('skip'));
 
 /// The record is one stop for the Tab key: the row where the visitor was last.
 function stopAt(item) {
@@ -105,16 +110,13 @@ const scroller = () => (narrow.matches ? window : $('record'));
 /// The part of the window in which rows can be seen.
 function frame() {
   // The sheet may be out of sight, below or above. It comes back with the rows.
-  if (narrow.matches) return { top: 0, bottom: innerHeight - $('say').offsetHeight };
+  if (narrow.matches) return { top: $('yours').parentElement.offsetHeight, bottom: innerHeight - $('say').offsetHeight };
   const { top, bottom } = $('record').getBoundingClientRect();
   return { top: Math.max(top, 0), bottom: Math.min(bottom, innerHeight) };
 }
 
 /// Brings rows into sight, if they are not: to the middle, or only as far as needed.
 function reveal(items, { isMiddle = false, glides = false } = {}) {
-  const isOut = () => items[0].getBoundingClientRect().top < frame().top || items.at(-1).getBoundingClientRect().bottom > frame().bottom;
-  // Beside the two columns, the whole page can be scrolled as well. Then it goes back first.
-  if (!narrow.matches && scrollY > 0 && isOut()) scrollTo({ top: 0, behavior: 'instant' });
   const top = items[0].getBoundingClientRect().top;
   const bottom = items.at(-1).getBoundingClientRect().bottom;
   const space = frame();
@@ -139,28 +141,52 @@ function keeping(item, change) {
 
 // ---- The disc: one tick for each line, clockwise from the top ----
 
-function tick(at, from, to) {
-  const angle = (at / record.lines.length) * 2 * Math.PI - Math.PI / 2;
+const TICKS = 360; // above so many lines, one tick covers several and shows the weakest
+const REACH = { rebuild: 92, notice: 68, vanish: 49 };
+
+/// What each tick shows. `fateOf` gives the mark of a line, or nothing if the line is gone.
+function ticksOf(lines, fateOf) {
+  const count = Math.min(lines, TICKS);
+  const weakest = Object.keys(REACH).reverse();
+  return Array.from({ length: count }, (_, tick) => {
+    const [from, to] = [tick, tick + 1].map((n) => Math.ceil((n * lines) / count));
+    const covered = new Set();
+    for (let at = from; at < to; at++) covered.add(fateOf(at));
+    return weakest.find((fate) => covered.has(fate));
+  });
+}
+
+/// `at` counts lines, and a missing line stands between two of them.
+function tick(at, lines, from, to) {
+  const angle = (at / lines) * 2 * Math.PI - Math.PI / 2;
   const point = (r) => `${(r * Math.cos(angle)).toFixed(2)} ${(r * Math.sin(angle)).toFixed(2)}`;
   return `M${point(from)}L${point(to)}`;
 }
 
-function drawDisc(ghosts) {
+/// The lines of the drawing: for each mark, what it looks like, and how wide it is.
+function strokes(ticks) {
+  const width = Math.min(2.6, 280 / ticks.length).toFixed(2);
+  return Object.entries(REACH).map(([fate, reach]) => [fate,
+    ticks.map((one, at) => (one === fate ? tick(at, ticks.length, 46, reach) : '')).join(''), fate === 'vanish' ? '1.6' : width]);
+}
+
+/// `places` are the numbers of lines before which something is missing.
+function drawDisc(disc, lines, fateOf, places, label) {
   const path = (className, d, width) => {
     const made = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     made.setAttribute('class', className);
-    made.setAttribute('d', d.join('') || 'M0 0');
+    made.setAttribute('d', d || 'M0 0');
     if (width) made.setAttribute('stroke-width', width);
     return made;
   };
-  const reach = { rebuild: 92, notice: 68, vanish: 49 };
-  const width = Math.min(2.6, 280 / record.lines.length).toFixed(2);
-  const fates = Object.keys(reach).map((fate) => path(fate, record.lines.map((line, at) =>
-    (line.fate === fate && !isGone(at) ? tick(at, 46, reach[fate]) : '')), fate === 'vanish' ? '1.6' : width));
-  $('disc').replaceChildren(...fates, path('gone', ghosts.map((ghost) => tick(ghost.place + 0.5, 20, 100))), path('here', []));
-  const shares = Object.keys(MARKS).map(share);
-  $('disc').setAttribute('aria-label', `Disc of ${record.lines.length} lines: ${shares[0]}% written back, `
-    + `${shares[1]}% noticed, ${shares[2]}% lost. Missing now: ${ghosts.length}.`);
+  const inward = places.map((place) => tick(place, lines, 20, 100)).join('');
+  disc.replaceChildren(...strokes(ticksOf(lines, fateOf)).map((one) => path(...one)), path('gone', inward), path('here', ''));
+  disc.setAttribute('aria-label', label);
+}
+
+/// Lights the tick of one line, or none.
+function light(disc, at, lines) {
+  disc.lastChild?.setAttribute('d', at === undefined ? 'M0 0' : tick(at, lines, 40, 100));
 }
 
 const share = (fate) =>
@@ -184,7 +210,8 @@ function drawKey() {
 // ---- What I say ----
 
 /// Fills the panel. Each of `acts` is [text, what it does, class]; `null` leaves the buttons alone.
-function say(words, small, acts, { isGhostly = false, isAloud = true } = {}) {
+/// `isNew` says that the words must be read, so the column may move for them.
+function say(words, small, acts, { isGhostly = false, isAloud = true, isNew = panel !== 'rest' || !isAloud } = {}) {
   $('say').classList.toggle('ghostly', isGhostly);
   $('words').replaceChildren(element('p', '', words), ...small.map((text) => element('small', '', text)));
   if (acts) {
@@ -192,9 +219,8 @@ function say(words, small, acts, { isGhostly = false, isAloud = true } = {}) {
     // A button that was pressed is replaced, and the focus must not get lost with it.
     const pressed = $('acts').contains(document.activeElement) ? document.activeElement.textContent : null;
     $('acts').replaceChildren(...acts.map(([text, act, className]) => {
-      const made = element(typeof act === 'string' ? 'a' : 'button', className, text);
-      if (typeof act === 'string') made.href = act;
-      else [made.type, made.onclick] = ['button', act];
+      const made = element('button', className, text);
+      [made.type, made.onclick] = ['button', act];
       return made;
     }));
     if (pressed !== null) {
@@ -207,7 +233,7 @@ function say(words, small, acts, { isGhostly = false, isAloud = true } = {}) {
   // In a low window the buttons would cover the words, so the column moves up.
   const column = document.querySelector('.about');
   const hidden = $('say').getBoundingClientRect().bottom - column.getBoundingClientRect().bottom;
-  if (!narrow.matches && hidden > 0 && (panel !== 'rest' || !isAloud)) column.scrollTop += hidden + 20;
+  if (!narrow.matches && hidden > 0 && isNew) column.scrollTop += hidden + 20;
   if (isAloud) $('live').textContent = [words, ...small].join(' ');
 }
 
@@ -253,7 +279,7 @@ const SAY = {
     const small = latest ? [] : [record.old.why, STORY.corrow.small];
     if (asked.length === answers.length) {
       small.push(STORY.corrow.last);
-      acts.push([buttons.yours, '#install', 'main']);
+      acts.push([buttons.yours, openFile, 'main']);
     }
     if (gone) acts.push(putBack());
     say(latest ? latest[1] : STORY.corrow.words, small, acts, { isGhostly: true, ...how });
@@ -277,7 +303,7 @@ const ofState = () => (gone ? (gone.visit ? 'visit' : 'removed') : 'rest');
 
 function unmark() {
   for (const item of list.querySelectorAll('.now, .rests')) item.classList.remove('now', 'rests');
-  $('disc').lastChild?.setAttribute('d', 'M0 0');
+  light($('disc'));
 }
 
 /// `asks` says that a tap chose the line, so that removing it takes another.
@@ -293,7 +319,7 @@ function preview(item, asks = narrow.matches || isAsking) {
   unmark();
   item.classList.add('now');
   for (const line of why.flatMap(([, on]) => on)) rows[line].classList.add('rests');
-  $('disc').lastChild.setAttribute('d', tick(at, 40, 100));
+  light($('disc'), at, record.lines.length);
   const small = why.map(([sentence]) => found.sentences[sentence]);
   if (more) small.push(STORY.more(more));
   const leave = () => {
@@ -394,43 +420,54 @@ function nextMissing() {
   const all = visible();
   const from = all.indexOf(document.activeElement?.closest('li'));
   const next = all.find((item, at) => at > from && item.dataset.ghost) ?? all.find((item) => item.dataset.ghost);
-  choose(next);
+  if (next) view.choose(next);
 }
+
+// ---- Whose record is it? ----
+
+/// What a row does when it is pointed at, removed or chosen: here the sample, in own.js a visitor's file.
+const sample = { preview, remove, choose, restore, settle, leave: () => turnTo(ofState()) };
+let view = sample;
 
 // ---- Pointer and keyboard ----
 
 let pointer = null; // where it was when it last chose a row
 list.addEventListener('pointermove', (event) => {
   if (busy || narrow.matches || event.pointerType === 'touch') return;
-  const item = event.target.closest('li');
+  const item = event.target.closest('li:not(.skip)');
   // Rows that move under a resting pointer are not a choice.
   if (!item || (pointer && Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) < 6)) return;
   pointer = { x: event.clientX, y: event.clientY };
-  if (!item.classList.contains('now')) preview(item);
+  if (!item.classList.contains('now')) view.preview(item);
 });
 let isTouch = false;
+let touched = -Infinity; // when a finger last left the record
+list.addEventListener('touchend', (event) => { touched = event.timeStamp; }, { passive: true });
 list.addEventListener('pointerdown', (event) => {
   pointer = { x: event.clientX, y: event.clientY };
-  isTouch = event.pointerType === 'touch';
+  // Some browsers say `mouse` in the click that follows a touch.
+  isTouch = event.pointerType === 'touch' || event.timeStamp - touched < 1000;
 });
 list.addEventListener('pointerleave', (event) => {
-  if (!busy && !narrow.matches && event.pointerType !== 'touch') settle({ isAloud: false });
+  if (!busy && !narrow.matches && event.pointerType !== 'touch') view.settle({ isAloud: false });
 });
 list.addEventListener('click', (event) => {
   const item = event.target.closest('li');
-  if (!item || busy) return;
+  if (!item || item.classList.contains('skip') || busy) return;
   const isKey = event.detail === 0;
-  if (item.dataset.ghost) choose(item);
+  if (item.dataset.ghost) view.choose(item);
   else if ((narrow.matches || isTouch) && !isKey) {
     stopAt(item);
-    preview(item, true);
+    view.preview(item, true);
     reveal([item]);
-  } else remove(Number(item.dataset.line));
+  } else view.remove(Number(item.dataset.line));
 });
 
 const SCROLLING = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Tab'];
 document.addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
+  // Somebody who types, or has a window open, does not speak to the record.
+  if (document.activeElement?.matches('input, textarea') || document.querySelector('dialog[open]')) return;
   // While a line writes itself in, no key may scroll it out of sight or take the focus elsewhere.
   if (busy && SCROLLING.includes(event.key)) return event.preventDefault();
   const item = document.activeElement?.closest('#rows li');
@@ -440,25 +477,41 @@ document.addEventListener('keydown', (event) => {
   if (event.repeat && (item ? !['ArrowDown', 'ArrowUp'].includes(event.key) : /^[zg]$/i.test(event.key))) {
     return event.key === 'Tab' ? undefined : event.preventDefault();
   }
+  // Nothing has the focus yet, so the first arrow goes to the record.
+  if (!item && !narrow.matches && !busy && ['ArrowDown', 'ArrowUp'].includes(event.key) && document.activeElement?.matches('body, #my-title')) {
+    const start = list.querySelector('[tabindex="0"]')?.parentElement;
+    if (!start) return;
+    event.preventDefault();
+    focus(start);
+    view.preview(start);
+    reveal([start]);
+    return;
+  }
   const steps = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 };
   if (item && event.key in steps) {
     event.preventDefault();
     if (busy) return;
     const next = all[Math.min(Math.max(steps[event.key], 0), all.length - 1)];
     focus(next);
-    preview(next);
+    view.preview(next);
     reveal([next]);
   } else if (item?.dataset.line && ['Delete', 'Backspace'].includes(event.key)) {
     event.preventDefault();
-    remove(Number(item.dataset.line));
-  } else if (event.key.toLowerCase() === 'z') restore();
+    view.remove(Number(item.dataset.line));
+  } else if (event.key.toLowerCase() === 'z') view.restore();
   else if (event.key.toLowerCase() === 'g') nextMissing();
-  else if (event.key === 'Escape' && !busy) turnTo(ofState());
+  else if (event.key === 'Escape' && !busy) view.leave();
 });
+// A browser says again what has the focus when its window comes back to the front. That is nobody's
+// choice, and the record must stay where it was scrolled to.
+let left = null;
+addEventListener('blur', (event) => { if (event.target === window) left = document.activeElement; });
 // Coming in with the Tab key is like pointing.
 list.addEventListener('focusin', (event) => {
-  if (busy || isMoved || !event.target.matches(':focus-visible')) return;
-  preview(event.target.closest('li'));
+  const isBack = event.target === left;
+  left = null;
+  if (isBack || busy || isMoved || !event.target.matches(':focus-visible')) return;
+  view.preview(event.target.closest('li'));
   reveal([event.target.closest('li')]);
 });
 
@@ -467,39 +520,23 @@ function arrange() {
   if (narrow.matches) document.querySelector('main').append($('say'));
   else document.querySelector('.about').append($('say'));
 }
-// Who reads below the record stays there, whatever happens to the record above.
-const article = document.querySelector('article');
-let reading = null;
-let width = innerWidth;
-addEventListener('scroll', () => {
-  // A new layout can scroll the page too. That is not the reader's doing.
-  if (width !== innerWidth) return;
-  const isLow = article.getBoundingClientRect().top < innerHeight / 2;
-  reading = isLow ? [...article.children].findLast((part) => part.getBoundingClientRect().top < innerHeight / 2) : null;
-}, { passive: true });
 // The record moves into another scroller when a tablet is turned, and the visitor with it.
 narrow.addEventListener('change', () => {
-  const [hasFocus, read] = [$('say').contains(document.activeElement), reading];
+  const hasFocus = $('say').contains(document.activeElement);
   arrange();
   if (busy) return; // the removal that is under way will say and show what came of it
-  settle({ isAloud: false });
-  if (read) return read.scrollIntoView();
+  view.settle({ isAloud: false });
   if (hasFocus) $('acts').firstChild?.focus({ preventScroll: true });
   if (!narrow.matches) scrollTo({ top: 0, behavior: 'instant' });
-  const here = list.querySelector('[data-ghost=new]') ?? list.querySelector('[tabindex="0"]').parentElement;
-  if (here !== visible()[0]) reveal([here], { isMiddle: true });
+  const here = list.querySelector('[data-ghost=new]') ?? list.querySelector('[tabindex="0"]')?.parentElement;
+  if (here && here !== visible()[0]) reveal([here], { isMiddle: true });
 });
 // A window that gets lower must not leave the missing line under the sheet.
 addEventListener('resize', () => {
-  requestAnimationFrame(() => { width = innerWidth; });
   const line = list.querySelector('[data-ghost=new]') ?? list.querySelector('.now');
   const box = line?.getBoundingClientRect();
-  if (!busy && box && narrow.matches && box.top > 0 && box.bottom > frame().bottom && !reading) reveal([line]);
+  if (!busy && box && narrow.matches && box.top > 0 && box.bottom > frame().bottom) reveal([line]);
 });
-// The line that writes itself in is about to be shown, so no link may lead away meanwhile.
-document.addEventListener('click', (event) => {
-  if (busy && event.target.closest('a')) event.preventDefault();
-}, true);
 
 arrange();
 write();

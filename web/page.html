@@ -11,17 +11,11 @@
 <style>{{STYLE}}</style>
 </head>
 <body>
-<header>
-  <b>nor</b>
-  <nav aria-label="On this page">
-    <a href="#install">Install</a>
-    <a href="#source">Source</a>
-  </nav>
-</header>
+<noscript>
+<header><b>nor</b></header>
 <main>
   <section class="about" aria-label="What this is">
     <div class="intro">
-      <svg id="disc" viewBox="-101 -101 202 202" role="img" aria-label="A disc with one tick for each line"></svg>
       <h1>Remove any line. I have already written down whether I will notice.</h1>
       <p>This is one night in the record of a listening house. The mark beside each line is my prediction, made before you arrived.</p>
       <ul class="key" id="key">
@@ -29,10 +23,8 @@
       </ul>
     </div>
     <div id="say" role="group" aria-label="What I say">
-      <div id="words"><noscript><p>Removing a line needs scripts, and this browser has them switched off.</p><small>The record and its marks are here all the same.</small></noscript></div>
-      <div id="acts"></div>
+      <div id="words"><p>Removing a line needs scripts, and this browser has them switched off.</p><small>The record and its marks are here all the same.</small></div>
     </div>
-    <div id="live" class="unseen" role="status"></div>
   </section>
   <section class="record" id="record" aria-label="The record">
     <ol id="rows">
@@ -40,13 +32,21 @@
     </ol>
   </section>
 </main>
+</noscript>
+<nav class="links" aria-label="On this page">
+  <a href="#install">Install</a>
+  <a href="#source">Source</a>
+</nav>
+<!-- Everything that has a script, and every file that is opened, is in this frame. It may run its
+     script and nothing else: no address of its own, no new window, no way to another page. -->
+<iframe autofocus title="Remove a line from a record, or open a file of your own" sandbox="allow-scripts" srcdoc="{{FRAME}}"></iframe>
 <article>
   <section id="install">
     <h2>Install</h2>
     <p>nor is a command for Linux, macOS and Windows. It reads a log or a CSV file, needs no setup, and sends nothing anywhere. Get Rust from <a href="https://rustup.rs">rustup.rs</a>, then:</p>
     <pre tabindex="0"><code>cargo install --git https://github.com/deluha/norgannon norgannon
 nor your.log</code></pre>
-    <p>It is not finished, and has no numbered release yet. This page cannot open a file of yours yet either.</p>
+    <p>It is not finished, and has no numbered release yet. The same engine is in this page, so you can try a file of yours first: <b>Open a file</b>, at the top.</p>
   </section>
   <section>
     <h2>What it can and cannot do</h2>
@@ -58,6 +58,11 @@ nor your.log</code></pre>
       <li>It finds accidents and careless edits. It proves nothing about tampering: whoever can edit a file can number it anew.</li>
     </ul>
   </section>
+  <section id="private">
+    <h2>Your file stays with you</h2>
+    <p>A file that you open here is read in this tab and goes nowhere. The page has no code that sends anything. Your browser holds it to that: for the part of the page that has your file, it blocks requests, forms, new windows and new addresses.</p>
+    <p>One gap is left, and we know of no way for a page to close it. When a page tries to go to another address, or hints that it soon will, the browser may look up the name of another computer, and even connect to it, before it refuses. After some hints it may even ask it for that page. A part of your file could be hidden in such an address. This page does none of this. If you would rather check than trust, disconnect first: everything here works without a network.</p>
+  </section>
   <section>
     <h2>How it works</h2>
     <p>nor sorts the lines into kinds, by the words that never change. It counts which kind follows which, what shares a number or a name, and what comes on a clock. A habit that held at least twenty times for each time it seems to fail may call a line missing. Then nor asks about every line: if this one were gone, which habits would still speak?</p>
@@ -68,7 +73,5 @@ nor your.log</code></pre>
     <p>Everything is at <a href="https://github.com/deluha/norgannon">github.com/deluha/norgannon</a>, under the MIT licence: the command, this page, and the scoreboard that says how often nor is right and how often it is wrong. This page takes nothing from any other server and counts no visitors.</p>
   </section>
 </article>
-<script type="application/json" id="found">{{FOUND}}</script>
-<script>{{SCRIPT}}</script>
 </body>
 </html>

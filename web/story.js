@@ -80,7 +80,7 @@ export const STORY = {
     visit: (who) => `Take out ${who}'s whole visit`,
     number: 'Number the visits',
     unnumber: 'Take the numbers away',
-    yours: 'Try nor on your own file',
+    yours: 'Open your own file',
   },
 };
 

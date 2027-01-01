@@ -15,6 +15,7 @@ use crate::rebuild::Sources;
 use crate::rules::rhythm::{self, Counted, Rhythms};
 use crate::rules::{Family, Gap, Ghost, Label, Model, Numbers, Shelf};
 use crate::settings::CLOCK_SLACK;
+use crate::sort::Sort;
 use crate::time::{Moment, Stamp, Times};
 
 /// Why nor would miss a line that is there, or thinks that one is not. Small, because every line of
@@ -349,7 +350,7 @@ impl Writer<'_, '_> {
         let sisters = if ghost.is_clear() { &[] } else { kinds.sisters(ghost.kind()) };
         let names = core::iter::once(ghost.kind()).chain(sisters.iter().copied());
         let mut names: Vec<Kind> = names.chain(ghost.others()).collect();
-        names.sort_unstable();
+        names.order();
         names.dedup();
         let table = &self.model.groups.all[gap.grouping as usize];
         let mut steps: Vec<u32> = Vec::new();
@@ -380,10 +381,11 @@ impl Writer<'_, '_> {
                 .for_each(|x| look(x.group, x.at as usize));
         }
         let middle = steps.len() / 2;
+        steps.order_part_by(middle..middle + 1, Ord::cmp);
         let found = (!steps.is_empty()).then(|| Distance {
             // Two clocks that disagree say nothing about a delay.
             longest: self.times.filter(|_| !is_backwards).map(|_| longest),
-            usual: *steps.select_nth_unstable(middle).1,
+            usual: steps[middle],
         });
         distances.insert(pair, found);
         found
@@ -772,7 +774,7 @@ impl Writer<'_, '_> {
     /// The values that the missing line has in common with every line that the reason rests on.
     fn same_in(&self, absent: &Absent) -> Vec<String> {
         let kinds = &self.model.kinds;
-        let words = |line: u32| -> BTreeSet<&[u8]> {
+        let words = |line: u32| -> Vec<&[u8]> {
             kinds.slots(line - 1).iter().map(|&value| kinds.values[value as usize]).collect()
         };
         let witnesses: Vec<_> = absent.reason.because().map(words).collect();
@@ -781,7 +783,7 @@ impl Writer<'_, '_> {
         let mut out: Vec<String> = Vec::new();
         for (at, piece) in pieces.iter().enumerate() {
             let Piece::Value(word) = piece else { continue };
-            if witnesses.iter().all(|words| words.contains(&word[..])) {
+            if witnesses.iter().all(|words| words.contains(&&word[..])) {
                 let (before, after) = beside(pieces, at);
                 let name = slot_name(&before, &after, rhythm::number(word).is_some());
                 let name = name.unwrap_or_else(|| string(word));
@@ -803,7 +805,7 @@ impl Writer<'_, '_> {
         let mut found: Vec<(u32, Kind)> =
             (0..kinds.count() as Kind).map(|kind| (lost(kind), kind)).collect();
         found.retain(|(lines, _)| *lines > 0);
-        found.sort_unstable_by_key(|&(lines, kind)| (u32::MAX - lines, kind));
+        found.order_by_key(|&(lines, kind)| (u32::MAX - lines, kind));
         let about = |(lines, kind)| Vanish {
             code: self.codes[kind as usize].clone(),
             text: self.common_name(kind).text(),

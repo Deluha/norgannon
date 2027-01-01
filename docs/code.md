@@ -26,6 +26,8 @@ src/whole.rs            the promise for whole groups
 src/rebuild.rs          filling in the words of a missing line
 src/like.rs             comparing with good runs, line by line
 src/like/names.rs       what a line is called when runs are compared: what varies is left out
+src/name.rs             the name of a file on the screen, and in a command to type
+src/sort.rs             sorting, so that the page can share one sort
 src/table.rs            tables: all steps in order, and the promise for whole days and shops
 src/table/read.rs       reading a CSV, and what a column holds
 src/table/grid.rs       finding the grid, and its holes
@@ -43,21 +45,32 @@ web/record.mjs          the page's sample record, one night in two copies
 web/build.mjs           asks nor about every line of it, and writes web/dist/index.html
 web/about.mjs           where a missing line is drawn
 web/story.js            what the page says about the sample
-web/page.html, .css, .js   the page itself
-web/check.mjs           its test in real browsers
+web/Cargo.toml, src/     the engine of the page: the library, with a way in for bytes and a way out for text
+web/page.html           the page around the frame, with everything that works without a script
+web/frame.html          what is in the frame
+web/page.js, page.css   rows, disc, panel and keys, and what the page does with the sample
+web/own.js              a visitor's own file: opening it, what is missing, removing its lines
+web/plain.js            what the page says about a visitor's own file
+web/engine.js           runs the engine in a worker
+web/unpack.js           unpacks it
+web/check.mjs           tests the sample in real browsers
+web/file.mjs            tests a visitor's own file in them
+web/leak.mjs            tries to send a file out of the page
+web/browser.mjs         what those tests share
+web/same.mjs            compares the engine in the page with the command
 web/install.mjs         does what the page says under Install, from this repository
 tests/                  expected screens, and laws that must always hold
 examples/               original example files used by the README and the tests
 research/               experiments from the planning session; removed as sessions replace them
 ```
 
-One package, `norgannon`, is published. It holds the library and the `nor` command, so `cargo install norgannon` works. From GitHub the name is needed as well, because `score` is a program too: `cargo install --git https://github.com/deluha/norgannon norgannon`. `score/` is never published, nor is the crate that `web/` gets in session 8.
+One package, `norgannon`, is published. It holds the library and the `nor` command, so `cargo install norgannon` works. From GitHub the name is needed as well, because `score` is a program too: `cargo install --git https://github.com/deluha/norgannon norgannon`. `score/` is never published, nor is the crate in `web/`.
 
 ## 2. Cargo.toml
 
 ```toml
 [workspace]
-members = ["score"]              # and "web" from session 8
+members = ["score", "web"]
 
 [package]
 name = "norgannon"
@@ -79,7 +92,8 @@ required-features = ["cli"]
 
 [features]
 default = ["cli"]
-cli = ["dep:lexopt"]
+cli = ["dep:lexopt", "like"]
+like = []                        # comparing with good runs, which the page cannot do
 
 [dependencies]
 hashbrown = { version = "0.17", default-features = false }
@@ -98,6 +112,11 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 overflow-checks = true
+
+[profile.page]                   # the engine inside the page: section 8
+inherits = "release"
+opt-level = "z"
+strip = true
 ```
 
 Also commit:
@@ -121,7 +140,7 @@ pub struct Good<'a> {
     pub bytes: &'a [u8],
 }
 pub struct Options<'a> {
-    pub like: &'a [Good<'a>],       // good runs, already read
+    pub like: &'a [Good<'a>],       // good runs, already read. Only with the feature `like`
     pub ignore: &'a [&'a str],      // codes to leave out
     pub lines: bool,                // read a CSV as plain lines (--lines)
     pub progress: Option<&'a dyn Fn(u32)>,  // told after each step how much is behind, in percent
@@ -181,7 +200,7 @@ The command reads the whole file into memory once. Logs get cut short while they
 | `-`, or no path with a pipe | Read to the end |
 | Windows line endings | The `\r` is ignored for learning; output uses `\n` |
 | UTF-8 byte-order mark | Skipped |
-| UTF-16 with a byte-order mark | Converted by the command before the library sees it |
+| UTF-16 with a byte-order mark | Converted before `examine` sees it, by `from_utf16`, which the command and the page share |
 | Bytes that are not UTF-8 | Kept; shown as `\xNN` |
 | A zero byte in the first 8 KiB, of a UTF-16 file once it is converted | Exit 2, with its position in the file as it was given |
 | Starts with the gzip bytes `1f 8b` | Exit 2, suggesting `zcat` |
@@ -200,6 +219,16 @@ Targets, on four ordinary cores:
 | 50 MB, where the page stops at first | 6 s | 30 s |
 | 1,000,000 lines, about 92 MB | 10 s and 500 MB of memory | not accepted |
 
+Measured on 1 January 2027, on a quiet machine with four cores. The engine of the page ran in Node, as in `web/same.mjs`:
+
+| Input | Command | Page |
+|---|---|---|
+| 2,000 lines, 91 KB | under 0.1 s | 0.1 s for the engine. In the browsers of CI 0.2 to 0.3 s from the choice of the file to the whole audit |
+| 50 MB, 1,097,000 short lines of made-up jobs | 9.7 s, 1.6 GB | 29.7 s, 2.2 GB |
+| 50 MB, 470,000 lines: the PostgreSQL log of the scoreboard, over and over | 12.5 s, 1.3 GB | 35.0 s, 1.6 GB |
+
+**So the 50 MB targets are not met yet:** the command misses 6 s, and the page is on the edge of 30 s. Session 9 is to reach them. Memory is the other limit of the page: it has 4 GB, and one made-up log of 50 MB, with 1,179,000 lines and three lines for each job, needed more. Less memory in the engine would help both.
+
 The prototype takes 21 s and 1.5 GB for a million lines on one thread, using the standard hash maps and one string per value. Store slots in one flat array and values as positions in the file, and both numbers fall. Start with one thread. Add threads only if session 9 measures a missed target, and then only for steps whose results can be merged in file order.
 
 Gate CI on a count of rules evaluated, not on seconds: when the lines double, the count may grow at most 2.2 times.
@@ -216,8 +245,10 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 | `tests/laws.rs` | The laws below, on generated input, but for 1 and 5 | always |
 | `score/src/laws.rs` | Laws 1 and 5. They need the scorer's made-up logs, and its judge: a second one could be wrong unnoticed | always |
 | `cargo score` | How much nor finds, and whether its promises hold: [scoreboard.md](scoreboard.md) | after every engine change |
-| `web/same.mjs` | The page's engine gives byte-identical JSON to the command | CI, and before merging page work |
-| `web/check.mjs` | The page itself, in a real browser | CI, and before merging page work |
+| `web/same.mjs` | The engine in the finished page gives the same JSON, screen, marks and reasons as the command, byte for byte | CI, and before merging page work |
+| `web/check.mjs` | The page's sample, in a real browser | CI, and before merging page work |
+| `web/file.mjs` | A visitor's own file, in a real browser, against the command | CI, and before merging page work |
+| `web/leak.mjs` | Nothing that is opened in the page gets out by the ten ways of [page.md](page.md) section 8 | CI, and before merging page work |
 
 `NOR_BLESS=1 cargo test --test screens` rewrites the expected output. Read the difference and explain it in the commit. Never bless a file to make a failure go away.
 
@@ -233,15 +264,20 @@ Gate CI on a count of rules evaluated, not on seconds: when the lines double, th
 
 **The sample needs no engine in the browser.** `web/build.mjs` runs the ordinary `nor` command on the record, and on a copy for each line with that line deleted. It writes the answers into the page and fails if one of them breaks a promise. The page needs no npm package. The browser tests need one, Playwright, and CI installs its three browsers. `web/package-lock.json` fixes its version.
 
-**A visitor's own file does** (session 8). For that, `web/` is also a small crate around the library, compiled for `wasm32-unknown-unknown`. It is the only crate allowed to use `unsafe`. No `wasm-bindgen`: the interface is bytes in, text out.
+**A visitor's own file does.** For that, `web/` is also a small crate around the library, compiled for `wasm32-unknown-unknown`. It is the only crate allowed to use `unsafe`. No `wasm-bindgen`: the interface is bytes in, text out.
 
 ```rust
 #[unsafe(no_mangle)] pub extern "C" fn input(name: usize, file: usize) -> *mut u8   // room for both, one after the other
-#[unsafe(no_mangle)] pub extern "C" fn run(op: u32) -> usize                        // length of the text
+#[unsafe(no_mangle)] pub extern "C" fn read(options: u32) -> u32                    // 1: a CSV as plain lines. Gives 0 if it worked
+#[unsafe(no_mangle)] pub extern "C" fn ask(what: u32, line: u32) -> usize           // length of the answer
 #[unsafe(no_mangle)] pub extern "C" fn output() -> *const u8
 ```
 
-`op` is 0 for the JSON with every mark. Add 1 for the text of the screen instead, which **Copy the report** needs, and 2 to read a CSV as plain lines.
+`ask` gives the JSON, the screen that **Copy the report** needs, the marks, what holds one line, one line safe to print, or the row of a table that a line belongs to. The plan had one call that gave the JSON with every mark and reason. For a file of 11 MB that is 106 MB of text, so the page asks for reasons only when somebody points at a line. One copy of the engine reads one file: for a copy without one line the page starts another. The engine calls one function of the page, `progress`.
+
+**Its size.** [page.md](page.md) section 9 allows 200 KB, packed. Built like the command it was 530 KB with gzip. What made it small, in this order of effect: `opt-level = "z"` and no names; one sort for everything (`src/sort.rs`); no `--like`; and LZMA in place of gzip, a fifth smaller, which the page unpacks itself (`web/unpack.js`, about 0.1 s). `web/build.mjs` packs it with the command `xz`. It is now 199.5 KB. **There is no room left:** whoever adds to the engine has to take something away. What was tried and left out: `wasm-opt` saves 4 KB more, but would put a foreign tool between our source and an engine that reads private logs; switching off the overflow checks saves 10 KB, but then the page could answer wrongly where the command stops.
+
+`z` costs speed. See section 6.
 
 Everything is packed into one HTML file. The page's rules are in [page.md](page.md).
 
@@ -253,7 +289,7 @@ Everything is packed into one HTML file. The page's rules are in [page.md](page.
 - **library** on Linux: the library alone, built for `wasm32-unknown-unknown`, where there is no operating system it could call.
 - **score** on Linux: `cargo score --check`, which fails if the committed results no longer match, or if a limit does not hold in them.
 - **deny**: licences, known vulnerabilities, and a ban on networking crates (`reqwest`, `hyper`, `ureq`, `curl`, `tokio`, `socket2`, `openssl-sys`). Building this tool took 4 min 35 s, so it runs only here.
-- **page** on Linux: build, `install.mjs`, which runs the install command that the page shows, and `check.mjs`, in Chromium, Firefox and WebKit. From session 8 also `same.mjs` and the ten ways out.
+- **page** on Linux: build, `install.mjs`, which runs the install command that the page shows, `same.mjs`, and then in Chromium, Firefox and WebKit `check.mjs`, `file.mjs` and `leak.mjs`.
 - **publish**, only on `main`, and only when all the others have passed: the very files that **page** tested go to GitHub Pages, at <https://deluha.github.io/norgannon/>. It alone may write, and only to Pages. The owner has to choose Settings, Pages, Source: GitHub Actions once.
 
 Pin every action to a commit. These were current on 24 December 2026, the last two on 1 January 2027:

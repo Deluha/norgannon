@@ -12,6 +12,7 @@ use crate::audit::Promise;
 use super::grid::{self, Grid, Keys, LEAST_ROWS, NONE, days_off, is_regular, is_share, weekday};
 use super::totals::{Block, is_enough};
 use super::{Analysis, Unread};
+use crate::sort::Sort;
 
 /// Why nobody would know that a row is gone.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -157,7 +158,7 @@ fn are_alone(all: &[Common]) -> Vec<bool> {
         .collect();
     let sorted = |by: fn(&[u32; 2]) -> u32| {
         let mut order: Vec<usize> = (0..boxes.len()).collect();
-        order.sort_by_key(|&at| by(&boxes[at].1));
+        order.order_stably_by_key(|&at| by(&boxes[at].1));
         order
     };
     let (by_start, by_end) = (sorted(|range| range[0]), sorted(|range| range[1]));
@@ -212,7 +213,7 @@ impl Claims {
         let is_alone = are_alone(&common);
         let mut by_step: Vec<(i64, u32)> =
             grid.holes.iter().map(|&(key, step)| (step, key)).collect();
-        by_step.sort_unstable();
+        by_step.order();
         let width = grid.keys.columns.len();
         let mut work = 0;
         let mut possible = |(block, common): (&Block, &Common)| -> Option<Vec<(u32, i64)>> {

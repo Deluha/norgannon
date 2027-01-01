@@ -24,11 +24,57 @@ pub fn open(file: &[u8]) -> Result<&[u8], Problem> {
     }
 }
 
+pub fn is_utf16(file: &[u8]) -> bool {
+    file.starts_with(&[0xff, 0xfe]) || file.starts_with(&[0xfe, 0xff])
+}
+
+/// The text of a UTF-16 file that starts with a byte-order mark, or `None` for any other file.
+/// What is not a character, such as half of one at the end, becomes U+FFFD.
+pub fn from_utf16(file: &[u8]) -> Option<String> {
+    if !is_utf16(file) {
+        return None;
+    }
+    let unit = if file[0] == 0xff { u16::from_le_bytes } else { u16::from_be_bytes };
+    let (pairs, half) = file[2..].as_chunks();
+    let units = pairs.iter().map(|&pair| unit(pair));
+    let mut text: String =
+        char::decode_utf16(units).map(|c| c.unwrap_or(char::REPLACEMENT_CHARACTER)).collect();
+    if !half.is_empty() {
+        text.push(char::REPLACEMENT_CHARACTER);
+    }
+    Some(text)
+}
+
+/// Where the first zero character of a UTF-16 file begins, in bytes. `None` for any other file.
+pub fn zero_in_utf16(file: &[u8]) -> Option<u64> {
+    let mut pairs = file.as_chunks().0.iter().filter(|_| is_utf16(file));
+    pairs.position(|pair| *pair == [0, 0]).map(|unit| 2 * unit as u64)
+}
+
 /// How many lines there are. A last line without a newline counts too.
 pub fn count(text: &[u8], limit: u32) -> Result<u32, Problem> {
     let half = usize::from(text.last().is_some_and(|&last| last != b'\n'));
     let lines = u32::try_from(memchr_iter(b'\n', text).count() + half).ok();
     lines.filter(|&lines| lines <= limit).ok_or(Problem::TooLong { limit })
+}
+
+/// Every so many lines, the place where one begins is kept.
+const STEP: usize = 64;
+
+/// Finds a line by its number without going through the whole file.
+pub struct Index(Vec<usize>);
+
+impl Index {
+    pub fn new(text: &[u8]) -> Index {
+        let ends = memchr_iter(b'\n', text).map(|end| end + 1);
+        Index(core::iter::once(0).chain(ends).step_by(STEP).collect())
+    }
+
+    /// The line with this number, counted from 1, without its ending.
+    pub fn line<'a>(&self, text: &'a [u8], number: u32) -> Option<&'a [u8]> {
+        let at = (number as usize).checked_sub(1)?;
+        lines(&text[*self.0.get(at / STEP)?..]).nth(at % STEP)
+    }
 }
 
 /// The lines without their endings, `\n` or `\r\n`.
@@ -147,6 +193,32 @@ mod tests {
             assert_eq!(lines(text).count(), expected as usize);
         }
         assert_eq!(count(b"a\nb\nc\nd", 3), Err(Problem::TooLong { limit: 3 }));
+    }
+
+    #[test]
+    fn a_line_is_found_by_its_number() {
+        for (count, end) in [(1, ""), (63, "\n"), (64, "\n"), (65, ""), (200, "\r\n")] {
+            let text: Vec<String> = (1..=count).map(|n| format!("line {n}")).collect();
+            let text = text.join("\r\n") + end;
+            let index = Index::new(text.as_bytes());
+            for n in 1..=count {
+                let expected = format!("line {n}");
+                assert_eq!(index.line(text.as_bytes(), n), Some(expected.as_bytes()));
+            }
+            assert_eq!(index.line(text.as_bytes(), 0), None);
+            assert_eq!(index.line(text.as_bytes(), count + 1), None);
+            assert_eq!(index.line(text.as_bytes(), u32::MAX), None);
+        }
+    }
+
+    #[test]
+    fn utf16() {
+        assert_eq!(from_utf16(b"\xff\xfea\0\n\0").as_deref(), Some("a\n"));
+        assert_eq!(from_utf16(b"\xfe\xff\0a\xd8\x3d\xde\0").as_deref(), Some("a\u{1f600}"));
+        assert_eq!(from_utf16(b"\xff\xfea\0\x3d\xd8b").as_deref(), Some("a\u{fffd}\u{fffd}"));
+        assert_eq!(from_utf16(b"a\0"), None);
+        assert_eq!(zero_in_utf16(b"\xff\xfea\0\0\0"), Some(4));
+        assert_eq!(zero_in_utf16(b"a\0\0\0"), None);
     }
 
     #[test]

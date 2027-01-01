@@ -9,7 +9,8 @@ use std::process::{Command, ExitCode, Stdio};
 use std::time::{Duration, Instant};
 
 use lexopt::{Arg, Parser};
-use norgannon::{Look, Options, Problem, examine, printable};
+use norgannon::name::{self, shell_word};
+use norgannon::{Look, Options, Problem, examine, from_utf16, is_utf16, printable};
 
 const HELP: &str = "\
 nor: grep for what isn't there
@@ -135,11 +136,7 @@ fn run() -> Result<ExitCode, String> {
             Problem::Good { at, problem } => (*problem, &good[at].bytes, &good[at].name),
             problem => (problem, &bytes, &typed),
         };
-        // The place in the file that the person has, not in the converted text.
-        match (problem, zero_in_utf16(bytes).filter(|_| is_utf16(bytes))) {
-            (Problem::Binary { .. }, Some(at)) => Problem::Binary { at }.message(name),
-            (problem, _) => problem.message(name),
-        }
+        problem.placed_in(bytes).message(name)
     })?;
 
     for code in ignore.iter().filter(|code| !findings.ignored(code)) {
@@ -220,10 +217,9 @@ fn misused(error: lexopt::Error) -> String {
     format!("{}. See nor --help", printable(problem.as_bytes()))
 }
 
-/// Text from the command line. Only text that is not UTF-8 is escaped here, because it cannot be
-/// kept as it is. Everything else is escaped when it is printed.
+/// Text from the command line.
 fn shown(text: &OsStr) -> String {
-    text.to_str().map_or_else(|| printable(text.as_encoded_bytes()), String::from)
+    name::shown(text.as_encoded_bytes())
 }
 
 fn colour(asked: &Color) -> bool {
@@ -240,8 +236,7 @@ fn colour(asked: &Color) -> bool {
 /// The start of a command that looks at the same file again.
 fn again(path: Option<&OsStr>, good: &[Good], lines: bool) -> String {
     let mut command = match path {
-        Some(path) if is_plain(path) => format!("nor {}", shell_word(&shown(path))),
-        Some(_) => "nor FILE".into(),
+        Some(path) => name::command(path.as_encoded_bytes()),
         None if good.is_empty() => "... | nor".into(),
         None => "... | nor -".into(),
     };
@@ -253,11 +248,6 @@ fn again(path: Option<&OsStr>, good: &[Good], lines: bool) -> String {
         }
     }
     if lines { command + " --lines" } else { command }
-}
-
-/// Typed in again, an escaped character would be another name.
-fn is_plain(path: &OsStr) -> bool {
-    path.to_str().is_some_and(|name| printable(name.as_bytes()) == name)
 }
 
 /// A good run, as it was read.
@@ -282,7 +272,7 @@ impl Good {
             format!("{name} is compressed. Unpack it first: gunzip -k {}", shell_word(&name))
         })?;
         let text = from_utf16(&bytes).map(String::into_bytes);
-        Ok(Good { name, bytes, text, is_plain: is_plain(path) })
+        Ok(Good { name, bytes, text, is_plain: name::is_plain(path.as_encoded_bytes()) })
     }
 
     fn as_seen(&self) -> norgannon::Good<'_> {
@@ -369,44 +359,7 @@ fn compressed(name: &str) -> String {
     if name == STDIN {
         return format!("{name} is compressed. Unpack it first: zcat app.log.gz | nor");
     }
-    let (name, word) = (printable(name.as_bytes()), shell_word(&printable(name.as_bytes())));
-    format!("{name} is compressed. Try: zcat {word} | nor")
-}
-
-/// A file name that is safe to paste into a shell: `a; reboot.gz` must not run anything.
-fn shell_word(name: &str) -> String {
-    let dash = if name.starts_with('-') { "./" } else { "" };
-    if name.chars().all(|c| c.is_alphanumeric() || "/._-+:,=@%".contains(c)) {
-        format!("{dash}{name}")
-    } else {
-        format!("'{dash}{}'", name.replace('\'', r"'\''"))
-    }
-}
-
-fn is_utf16(bytes: &[u8]) -> bool {
-    bytes.starts_with(&[0xff, 0xfe]) || bytes.starts_with(&[0xfe, 0xff])
-}
-
-/// The text of a UTF-16 file that starts with a byte-order mark, or `None` for any other file.
-/// What is not a character, such as half of one at the end, becomes U+FFFD.
-fn from_utf16(bytes: &[u8]) -> Option<String> {
-    if !is_utf16(bytes) {
-        return None;
-    }
-    let unit = if bytes[0] == 0xff { u16::from_le_bytes } else { u16::from_be_bytes };
-    let (pairs, half) = bytes[2..].as_chunks();
-    let units = pairs.iter().map(|&pair| unit(pair));
-    let mut text: String =
-        char::decode_utf16(units).map(|c| c.unwrap_or(char::REPLACEMENT_CHARACTER)).collect();
-    if !half.is_empty() {
-        text.push(char::REPLACEMENT_CHARACTER);
-    }
-    Some(text)
-}
-
-/// Where the first zero character of a UTF-16 file begins, in bytes.
-fn zero_in_utf16(bytes: &[u8]) -> Option<u64> {
-    bytes.as_chunks().0.iter().position(|pair| *pair == [0, 0]).map(|unit| 2 * unit as u64)
+    name::compressed(name)
 }
 
 fn print(text: &str) -> Result<(), String> {
@@ -448,21 +401,5 @@ mod tests {
         assert_eq!(start(MOST + 1).as_deref(), Some("x is 4.1 GiB"));
         assert_eq!(start(5 << 30).as_deref(), Some("x is 5.0 GiB"));
         assert_eq!(start(u64::MAX).as_deref(), Some("x is 17179869184.0 GiB"));
-    }
-
-    #[test]
-    fn a_suggested_command_is_safe_to_paste() {
-        assert_eq!(shell_word("logs/app-1.log.gz"), "logs/app-1.log.gz");
-        assert_eq!(shell_word("a; reboot.gz"), "'a; reboot.gz'");
-        assert_eq!(shell_word("it's.gz"), r"'it'\''s.gz'");
-        assert_eq!(shell_word("-f.gz"), "./-f.gz");
-    }
-
-    #[test]
-    fn utf16() {
-        assert_eq!(from_utf16(b"\xff\xfea\0\n\0").as_deref(), Some("a\n"));
-        assert_eq!(from_utf16(b"\xfe\xff\0a\xd8\x3d\xde\0").as_deref(), Some("a\u{1f600}"));
-        assert_eq!(from_utf16(b"\xff\xfea\0\x3d\xd8b").as_deref(), Some("a\u{fffd}\u{fffd}"));
-        assert_eq!(from_utf16(b"a\0"), None);
     }
 }

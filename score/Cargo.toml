@@ -9,7 +9,7 @@ publish = false
 
 [dependencies]
 csv = "1.4"
-norgannon = { path = "..", default-features = false }
+norgannon = { path = "..", default-features = false, features = ["like"] }
 regex = { version = "1", default-features = false, features = ["std", "perf"] }
 serde_json = "1"
 sha2 = "0.10"

@@ -4,7 +4,6 @@ The evidence behind the plan. **None of this is product code.** It was written t
 
 | Folder | What it shows | Replaced by |
 |---|---|---|
-| `page/` | A test of ten ways to get a file out of a web page | Session 8 |
 | `predict/` | Whether failures can be told in advance, on two public logs | Session 13 |
 
 ## Running them
@@ -17,6 +16,6 @@ The evidence behind the plan. **None of this is product code.** It was written t
 
 **Tables.** Session 6 has replaced the script, and it was deleted. To see it: `git checkout c11c872 -- research/tables`. Its test against the calendar is now `cargo score --calendar`, and [`score/files/fetch_tables.sh`](../score/files/fetch_tables.sh) downloads the weather records.
 
-**The page.** Session 7 has replaced the sketch, and it was deleted. To see it: `git checkout 540c6f7 -- research/page`, then open `index.html`. `node page/leak.mjs` tries to send a file out of a page.
+**The page.** Session 7 has replaced the sketch, and it was deleted. To see it: `git checkout 540c6f7 -- research/page`, then open `index.html`. Session 8 has replaced the test of ten ways out with [`web/leak.mjs`](../web/leak.mjs).
 
 **Warnings.** Needs `pyarrow`. `predict/fetch.sh` downloads about 550 MB for research use only. Then, inside `predict/`: `python3 signs.py 3600` and `python3 fate.py`, each in about a minute.

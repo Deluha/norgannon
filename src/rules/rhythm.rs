@@ -9,6 +9,7 @@ use super::{Family, Fraction, Gap, Ghost, Gone, Model, Numbers, Rule, is_gone};
 use crate::groups::{ANY, Files, NONE};
 use crate::kinds::{Kind, Kinds, Part};
 use crate::settings::*;
+use crate::sort::Sort;
 use crate::time::Times;
 
 /// Stands for a value that is no whole number.
@@ -236,9 +237,7 @@ impl Tempo {
         }
         let (from, to) = ((total / 2).saturating_sub(1), (total / 2 + 2).min(total - 1));
         // Only the few in the middle have to stand in their right places.
-        steps.select_nth_unstable(from);
-        steps[from..].select_nth_unstable(to - from);
-        steps[from..=to].sort_unstable();
+        steps.order_part_by(from..to + 1, Ord::cmp);
         let middle = steps[from..=to].to_vec();
         let step = steps[total / 2];
         if step < FASTEST_CLOCK {
@@ -289,7 +288,7 @@ impl<'m> Rhythms<'m> {
         if let Some(Counter { slot, .. }) = rhythms.counter {
             let mut all: Vec<i64> =
                 rhythms.shared(kinds, slot).iter().map(|beat| beat.value).collect();
-            all.sort_unstable();
+            all.order();
             let twice = all.chunk_by(|a, b| a == b).filter(|same| same.len() > 1);
             rhythms.repeated = twice.map(|same| same[0]).collect();
         }
@@ -348,7 +347,7 @@ impl<'m> Rhythms<'m> {
             // Numbers that come again and again count something else. A count may begin anew a few
             // times.
             let mut different: Vec<i64> = stream.iter().map(|beat| beat.value).collect();
-            different.sort_unstable();
+            different.order();
             different.dedup();
             let different = different.len() as u64;
             let is_back = |&one: &i64| one.signum() != step.signum();
@@ -386,7 +385,7 @@ impl<'m> Rhythms<'m> {
         for (group, about) in (0..).zip(&table.groups) {
             lines.extend(table.lines(about).iter().map(|&line| (kinds.of(line), group, line)));
         }
-        lines.sort_unstable();
+        lines.order();
         let mut stream: Vec<Beat> = Vec::new();
         for of_kind in lines.chunk_by(|x, y| x.0 == y.0) {
             if of_kind.len() <= REGULAR_STEPS as usize {
@@ -440,7 +439,7 @@ impl<'m> Rhythms<'m> {
                 self.guards(model, rule, tempo, stream, excused, &mut guards);
             });
         }
-        tempos.sort_by_key(|(rule, _)| (rule.expects, *rule));
+        tempos.order_stably_by_key(|(rule, _)| (rule.expects, *rule));
         self.tempos = tempos;
         (ghosts, guards)
     }
@@ -457,7 +456,7 @@ impl<'m> Rhythms<'m> {
                 }
             }
         }
-        holes.sort_by_key(|hole| hole.rule);
+        holes.order_stably_by_key(|hole| hole.rule);
         let mut out = Vec::new();
         for of_rule in holes.chunk_by(|x, y| x.rule == y.rule) {
             // All that one rhythm loses counts before it is asked.
@@ -695,7 +694,7 @@ impl<'m> Rhythms<'m> {
                 let numbers = kinds.slots(line).iter().map(|&value| self.numbers[value as usize]);
                 all.extend(numbers.filter(|&x| x != NO_NUMBER).map(|number| (number, line)));
             }
-            all.sort_unstable();
+            all.order();
             all.dedup();
             all
         })
@@ -794,7 +793,7 @@ impl<'m> Rhythms<'m> {
             }
         }
         found.retain(|&number| is_due(number));
-        found.sort_unstable();
+        found.order();
         found.dedup();
         found.len() as u32
     }

@@ -20,6 +20,7 @@ use crate::rules::{
     who_speaks,
 };
 use crate::settings::{KIN, MOST_GUARDS, SPARE_GUARDS, WIDEST};
+use crate::sort::Sort;
 
 /// What nor would say if a line were gone.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -201,7 +202,7 @@ pub fn promises(
             let same = |other: &&&&Guard| is_same_line(ghost, &other.ghost);
             let mut same: Vec<&&&Guard> =
                 said.iter().filter(|x| core::ptr::eq(**x, *guard) || same(x)).collect();
-            same.sort_by(|x, y| best_known(&x.ghost, &y.ghost));
+            same.order_stably_by(|x, y| best_known(&x.ghost, &y.ghost));
             // One that knows the words may be taken in by another report, and take them along.
             let stays = |guard: &Guard| {
                 !said.iter().any(|other| {
@@ -238,7 +239,7 @@ pub fn promises(
             }
         }
         out[line as usize] = promise;
-        kept.sort_by(who_speaks);
+        kept.order_stably_by(who_speaks);
         let more = kept.len().saturating_sub(REASONS) as u32;
         reasons.extend(kept.iter().take(REASONS).map(|&ghost| Because { line, ghost, more }));
     }

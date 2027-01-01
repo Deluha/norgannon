@@ -1,22 +1,29 @@
 // Builds the page: one file, web/dist/index.html.
 //
-// usage: cargo build --release && node web/build.mjs
+// usage: cargo build --release
+//        cargo build -p page-engine --profile page --target wasm32-unknown-unknown
+//        node web/build.mjs
 //
 // It asks the ordinary `nor` command about the record, then really takes out every line, one at a
 // time, and asks again. What came of it goes into the page. If one mark is not what happened, there
 // is no page. Then change the record, never the result. NOR=path uses another copy of the command.
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { Script, runInNewContext } from 'node:vm';
 import { about } from './about.mjs';
 import { clock, files, night, written } from './record.mjs';
 import { MARKS, STORY, reason } from './story.js';
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const NOR = process.env.NOR ?? here(`../target/release/nor${process.platform === 'win32' ? '.exe' : ''}`);
-const LIMIT = 60 * 1024; // docs/page.md section 9
+const ENGINE = process.env.ENGINE ?? here('../target/wasm32-unknown-unknown/page/page_engine.wasm');
+const LIMIT = 60 * 1024; // both from docs/page.md section 9
+const ENGINE_LIMIT = 200 * 1024;
+// The third lock of docs/page.md section 8, before anything else in the frame.
+const NO_WEBRTC = 'delete window.RTCPeerConnection; delete window.webkitRTCPeerConnection;';
 
 const insist = (ok, what) => {
   if (!ok) throw new Error(what);
@@ -344,6 +351,7 @@ async function build() {
   // A build that stops must not leave the page before it standing.
   rmSync(here('dist'), { recursive: true, force: true });
   insist(existsSync(NOR), `${NOR} is not there. Run cargo build --release first`);
+  insist(existsSync(ENGINE), `${ENGINE} is not there. Run cargo build -p page-engine --profile page --target wasm32-unknown-unknown first`);
   const lines = night();
   for (const [name, text] of Object.entries(files(lines))) {
     insist(read(`../score/files/${name}`) === text, `score/files/${name} is another night. Run node web/record.mjs, then see docs/scoreboard.md section 5`);
@@ -353,18 +361,33 @@ async function build() {
   inspect(numbered, true);
 
   const { rows, key } = plainly(plain);
-  const style = `\n${read('page.css')}`;
-  // One script, so what the two files hand to each other need not be imported.
-  const script = `\n'use strict';\n${read('story.js').replace(/^export /gm, '')}\n${read('page.js').replace(/^import .*\n/gm, '')}`;
-  const policy = `default-src 'none'; script-src ${locked(script)}; style-src ${locked(style)}; img-src data:; `
-    + "connect-src 'none'; form-action 'none'; base-uri 'none'";
-  const found = JSON.stringify(packed({ plain, numbered })).replaceAll('<', '\\u003c');
-  const parts = { POLICY: policy, STYLE: style, KEY: key, ROWS: rows, FOUND: found, SCRIPT: script };
-  const page = read('page.html').replace(/\{\{([A-Z]+)\}\}/g, (_, name) => parts[name]);
-
   const { gzipSync } = await import('node:zlib');
-  const size = gzipSync(page, { level: 9 }).length;
-  insist(size <= LIMIT, `the page is ${size} bytes compressed, more than ${LIMIT}`);
+  const wasm = readFileSync(ENGINE);
+  const small = execFileSync('xz', ['--format=lzma', '--lzma1=preset=9e,lc=3,pb=0', '--stdout'], { input: wasm, maxBuffer: 1 << 26 });
+  const unpack = runInNewContext(`${read('unpack.js')}; unpack`, { Uint8Array, Uint16Array });
+  insist(wasm.equals(Buffer.from(unpack(small, wasm.length))), 'the engine does not come out as it went in');
+  // One script, so what the files hand to each other need not be imported. The comments stay here: a
+  // visitor should not have to download them.
+  const code = ['story.js', 'plain.js', 'unpack.js', 'engine.js', 'page.js', 'own.js']
+    .map((name) => read(name).replace(/^export /gm, '').replace(/^import .*\n/gm, '').replace(/^ *\/\/.*\n/gm, '')).join('\n');
+  insist(!/<\/script|<!--/i.test(code), 'the script would end too early');
+  new Script(code); // throws if two files use one name
+  const style = `\n${read('page.css').replace(/\/\*.*?\*\/\n?/gs, '')}`;
+  const script = `\n'use strict';\n${NO_WEBRTC}\n${code}`;
+  const found = JSON.stringify(packed({ plain, numbered })).replaceAll('<', '\\u003c');
+  const filled = (name, parts) => read(name).replace(/\{\{([A-Z]+)\}\}/g, (_, part) => parts[part]);
+  const framed = (engine) => filled('frame.html', { STYLE: style, ENGINE: engine, SIZE: wasm.length, FOUND: found, SCRIPT: script })
+    .replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+  // docs/page.md section 8. The frame takes on this policy.
+  const policy = `default-src 'none'; script-src ${locked(script)} 'wasm-unsafe-eval'; worker-src blob:; style-src ${locked(style)}; `
+    + "img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  const pageWith = (engine) => filled('page.html', { POLICY: policy, STYLE: style, KEY: key, ROWS: rows, FRAME: framed(engine) });
+  const page = pageWith(small.toString('base64'));
+
+  const weight = (what) => gzipSync(what, { level: 9 }).length;
+  const [all, without, engine] = [weight(page), weight(pageWith('')), small.length];
+  insist(without <= LIMIT, `the page is ${without} bytes compressed without the engine, more than ${LIMIT}`);
+  insist(engine <= ENGINE_LIMIT, `the engine is ${engine} bytes compressed, more than ${ENGINE_LIMIT}`);
   mkdirSync(here('dist'), { recursive: true });
   writeFileSync(here('dist/index.html'), page);
 
@@ -374,7 +397,8 @@ async function build() {
       + `${count('rebuild')} written back, ${count('notice')} noticed, ${count('vanish')} lost. `
       + `Whole visits noticed: ${record.visits.noticed} of ${record.visits.all}`);
   }
-  console.log(`web/dist/index.html: ${(page.length / 1024).toFixed(0)} KB, ${(size / 1024).toFixed(1)} KB compressed`);
+  const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+  console.log(`web/dist/index.html: ${kb(page.length)}, ${kb(all)} compressed. Without the engine ${kb(without)}, the engine alone ${kb(engine)}`);
 }
 
 await build();
