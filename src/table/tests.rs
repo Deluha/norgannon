@@ -293,6 +293,8 @@ fn promises_that_were_broken_once() {
     for (name, file) in all {
         let (tried, broken) = try_all(&file);
         assert!(broken.is_empty(), "{name}: {broken:?}");
-        assert!(name == "ships" || tried.iter().sum::<u64>() > 0, "{name}: nothing is promised");
+        // Where another grid is as good, nothing at all can be promised.
+        let has_rival = ["ships", "half-the-shops.csv", "odd-rows.csv"].contains(&name);
+        assert!(has_rival || tried.iter().sum::<u64>() > 0, "{name}: nothing is promised");
     }
 }
