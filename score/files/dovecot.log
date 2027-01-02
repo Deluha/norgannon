@@ -1,0 +1,1038 @@
+Jan 02 00:08:29 master: Info: Dovecot v2.3.21 (47349e2482) starting up for imap, lmtp (core dumps disabled)
+Jan 02 00:08:29 imap-login: Info: Disconnected: Connection closed (disconnected before auth was ready, waited 0 secs): user=<>, rip=127.0.0.1, lip=127.0.0.1, secured, session=<7LdsDgtk4qd/AAAB>
+Jan 02 00:08:29 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:29 lmtp(147): Info: Disconnect from 127.0.0.1: Connection closed (state=GREETING)
+Jan 02 00:08:29 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:29 lmtp(emma)<147><QKEALf0/OGuTAAAA0J78UA>: Info: Mailbox created: INBOX
+Jan 02 00:08:29 lmtp(emma)<147><QKEALf0/OGuTAAAA0J78UA>: Info: save: box=INBOX, uid=1, msgid=<1@example.com>, size=629
+Jan 02 00:08:29 lmtp(emma)<147><QKEALf0/OGuTAAAA0J78UA>: Info: msgid=<1@example.com>: saved mail to INBOX
+Jan 02 00:08:29 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:29 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=209, secured, session=<V+lwDgtk6qd/AAAB>
+Jan 02 00:08:29 imap(carla)<209><V+lwDgtk6qd/AAAB>: Info: Mailbox created: INBOX
+Jan 02 00:08:29 imap(carla)<209><V+lwDgtk6qd/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:30 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:30 lmtp(david)<147><IAHgA/4/OGuTAAAA0J78UA>: Info: Mailbox created: INBOX
+Jan 02 00:08:30 lmtp(david)<147><IAHgA/4/OGuTAAAA0J78UA>: Info: save: box=INBOX, uid=1, msgid=<2@example.com>, size=632
+Jan 02 00:08:30 lmtp(david)<147><IAHgA/4/OGuTAAAA0J78UA>: Info: msgid=<2@example.com>: saved mail to INBOX
+Jan 02 00:08:30 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:30 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=343, secured, session=<t1Z4Dgtk/I5/AAAB>
+Jan 02 00:08:30 imap(david)<343><t1Z4Dgtk/I5/AAAB>: Info: flag_change: box=INBOX, uid=1, msgid=<2@example.com>, size=632
+Jan 02 00:08:30 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:30 lmtp(finn)<147><0DZfHP4/OGuTAAAA0J78UA>: Info: Mailbox created: INBOX
+Jan 02 00:08:30 lmtp(finn)<147><0DZfHP4/OGuTAAAA0J78UA>: Info: save: box=INBOX, uid=1, msgid=<3@example.com>, size=399
+Jan 02 00:08:30 lmtp(finn)<147><0DZfHP4/OGuTAAAA0J78UA>: Info: msgid=<3@example.com>: saved mail to INBOX
+Jan 02 00:08:30 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:30 imap(david)<343><t1Z4Dgtk/I5/AAAB>: Info: Disconnected: Logged out in=92 out=1692 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=673
+Jan 02 00:08:30 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:30 lmtp(ben)<147><YLkPLP4/OGuTAAAA0J78UA>: Info: Mailbox created: INBOX
+Jan 02 00:08:30 lmtp(ben)<147><YLkPLP4/OGuTAAAA0J78UA>: Info: save: box=INBOX, uid=1, msgid=<4@example.com>, size=486
+Jan 02 00:08:30 lmtp(ben)<147><YLkPLP4/OGuTAAAA0J78UA>: Info: msgid=<4@example.com>: saved mail to INBOX
+Jan 02 00:08:30 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:30 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=472, secured, session=<PBh+DgtkDI9/AAAB>
+Jan 02 00:08:30 imap(finn)<472><PBh+DgtkDI9/AAAB>: Info: flag_change: box=INBOX, uid=1, msgid=<3@example.com>, size=399
+Jan 02 00:08:30 imap(finn)<472><PBh+DgtkDI9/AAAB>: Info: Disconnected: Logged out in=105 out=1484 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=417
+Jan 02 00:08:30 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:30 lmtp(david)<147><EELwNf4/OGuTAAAA0J78UA>: Info: save: box=INBOX, uid=2, msgid=<5@example.com>, size=532
+Jan 02 00:08:30 lmtp(david)<147><EELwNf4/OGuTAAAA0J78UA>: Info: msgid=<5@example.com>: saved mail to INBOX
+Jan 02 00:08:30 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:31 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:31 lmtp(ben)<147><2J7ZDv8/OGuTAAAA0J78UA>: Info: save: box=INBOX, uid=2, msgid=<6@example.com>, size=586
+Jan 02 00:08:31 lmtp(ben)<147><2J7ZDv8/OGuTAAAA0J78UA>: Info: msgid=<6@example.com>: saved mail to INBOX
+Jan 02 00:08:31 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:31 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=591, secured, session=<toCEDgtkEI9/AAAB>
+Jan 02 00:08:31 imap(anna)<591><toCEDgtkEI9/AAAB>: Info: Mailbox created: INBOX
+Jan 02 00:08:31 imap(anna)<591><toCEDgtkEI9/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:31 auth: Info: passwd-file(david,127.0.0.1,<iCWIDgtkHo9/AAAB>): Password mismatch
+Jan 02 00:08:31 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:31 lmtp(ben)<147><ULJRLv8/OGuTAAAA0J78UA>: Info: save: box=INBOX, uid=3, msgid=<7@example.com>, size=426
+Jan 02 00:08:31 lmtp(ben)<147><ULJRLv8/OGuTAAAA0J78UA>: Info: msgid=<7@example.com>: saved mail to INBOX
+Jan 02 00:08:31 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:31 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:31 lmtp(anna)<147><GEHjNv8/OGuTAAAA0J78UA>: Info: save: box=INBOX, uid=1, msgid=<8@example.com>, size=529
+Jan 02 00:08:31 lmtp(anna)<147><GEHjNv8/OGuTAAAA0J78UA>: Info: msgid=<8@example.com>: saved mail to INBOX
+Jan 02 00:08:31 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:32 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:32 lmtp(carla)<147><YLq6DABAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=1, msgid=<9@example.com>, size=562
+Jan 02 00:08:32 lmtp(carla)<147><YLq6DABAOGuTAAAA0J78UA>: Info: msgid=<9@example.com>: saved mail to INBOX
+Jan 02 00:08:32 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:32 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:32 lmtp(carla)<147><yNH5GwBAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=2, msgid=<10@example.com>, size=643
+Jan 02 00:08:32 lmtp(carla)<147><yNH5GwBAOGuTAAAA0J78UA>: Info: msgid=<10@example.com>: saved mail to INBOX
+Jan 02 00:08:32 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:32 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:32 lmtp(anna)<147><0BYQMQBAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=2, msgid=<11@example.com>, size=450
+Jan 02 00:08:32 lmtp(anna)<147><0BYQMQBAOGuTAAAA0J78UA>: Info: msgid=<11@example.com>: saved mail to INBOX
+Jan 02 00:08:32 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:32 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:32 lmtp(david)<147><2MEKMwBAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=3, msgid=<12@example.com>, size=613
+Jan 02 00:08:32 lmtp(david)<147><2MEKMwBAOGuTAAAA0J78UA>: Info: msgid=<12@example.com>: saved mail to INBOX
+Jan 02 00:08:32 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:33 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:33 lmtp(emma)<147><QOfMEAFAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=2, msgid=<13@example.com>, size=370
+Jan 02 00:08:33 lmtp(emma)<147><QOfMEAFAOGuTAAAA0J78UA>: Info: msgid=<13@example.com>: saved mail to INBOX
+Jan 02 00:08:33 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:33 imap-login: Info: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, secured, session=<iCWIDgtkHo9/AAAB>
+Jan 02 00:08:33 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:33 lmtp(finn)<147><qKbXOAFAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=2, msgid=<14@example.com>, size=390
+Jan 02 00:08:33 lmtp(finn)<147><qKbXOAFAOGuTAAAA0J78UA>: Info: msgid=<14@example.com>: saved mail to INBOX
+Jan 02 00:08:33 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:33 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:33 lmtp(anna)<147><8HHDOQFAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=3, msgid=<15@example.com>, size=390
+Jan 02 00:08:33 lmtp(anna)<147><8HHDOQFAOGuTAAAA0J78UA>: Info: msgid=<15@example.com>: saved mail to INBOX
+Jan 02 00:08:33 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:34 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:34 lmtp(anna)<147><AFTBHAJAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=4, msgid=<16@example.com>, size=460
+Jan 02 00:08:34 lmtp(anna)<147><AFTBHAJAOGuTAAAA0J78UA>: Info: msgid=<16@example.com>: saved mail to INBOX
+Jan 02 00:08:34 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:34 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:34 lmtp(emma)<147><cALPJwJAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=3, msgid=<17@example.com>, size=370
+Jan 02 00:08:34 lmtp(emma)<147><cALPJwJAOGuTAAAA0J78UA>: Info: msgid=<17@example.com>: saved mail to INBOX
+Jan 02 00:08:34 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:34 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:34 lmtp(anna)<147><ONlsLAJAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=5, msgid=<18@example.com>, size=570
+Jan 02 00:08:34 lmtp(anna)<147><ONlsLAJAOGuTAAAA0J78UA>: Info: msgid=<18@example.com>: saved mail to INBOX
+Jan 02 00:08:34 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:35 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:35 lmtp(emma)<147><AKhCGgNAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=4, msgid=<19@example.com>, size=480
+Jan 02 00:08:35 lmtp(emma)<147><AKhCGgNAOGuTAAAA0J78UA>: Info: msgid=<19@example.com>: saved mail to INBOX
+Jan 02 00:08:35 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:35 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:35 lmtp(carla)<147><sFSUJQNAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=3, msgid=<20@example.com>, size=473
+Jan 02 00:08:35 lmtp(carla)<147><sFSUJQNAOGuTAAAA0J78UA>: Info: msgid=<20@example.com>: saved mail to INBOX
+Jan 02 00:08:35 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:36 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=1546, secured, session=<Ng2QDgtkLI9/AAAB>
+Jan 02 00:08:36 imap(ben)<1546><Ng2QDgtkLI9/AAAB>: Info: flag_change: box=INBOX, uid=1, msgid=<4@example.com>, size=486
+Jan 02 00:08:36 imap(ben)<1546><Ng2QDgtkLI9/AAAB>: Info: delete: box=INBOX, uid=1, msgid=<4@example.com>, size=486
+Jan 02 00:08:36 imap(ben)<1546><Ng2QDgtkLI9/AAAB>: Info: flag_change: box=INBOX, uid=2, msgid=<6@example.com>, size=586
+Jan 02 00:08:36 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=1565, secured, session=<MhCRDgtkNI9/AAAB>
+Jan 02 00:08:36 imap(anna)<1565><MhCRDgtkNI9/AAAB>: Info: flag_change: box=INBOX, uid=1, msgid=<8@example.com>, size=529
+Jan 02 00:08:36 imap(ben)<1546><Ng2QDgtkLI9/AAAB>: Info: flag_change: box=INBOX, uid=3, msgid=<7@example.com>, size=426
+Jan 02 00:08:36 imap(ben)<1546><Ng2QDgtkLI9/AAAB>: Info: Mailbox created: Kept
+Jan 02 00:08:36 imap(ben)<1546><Ng2QDgtkLI9/AAAB>: Info: copy from INBOX: box=Kept, uid=1, msgid=<7@example.com>, size=426
+Jan 02 00:08:36 imap(ben)<1546><Ng2QDgtkLI9/AAAB>: Info: delete: box=INBOX, uid=3, msgid=<7@example.com>, size=426
+Jan 02 00:08:36 imap(ben)<1546><Ng2QDgtkLI9/AAAB>: Info: Disconnected: Connection closed (STORE finished 0.000 secs ago) in=217 out=2989 deleted=2 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=3 body_bytes=1583
+Jan 02 00:08:36 imap(anna)<1565><MhCRDgtkNI9/AAAB>: Info: delete: box=INBOX, uid=1, msgid=<8@example.com>, size=529
+Jan 02 00:08:36 imap(anna)<1565><MhCRDgtkNI9/AAAB>: Info: flag_change: box=INBOX, uid=2, msgid=<11@example.com>, size=450
+Jan 02 00:08:36 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=1651, secured, session=<4aqTDgtkQI9/AAAB>
+Jan 02 00:08:36 imap(emma)<1651><4aqTDgtkQI9/AAAB>: Info: flag_change: box=INBOX, uid=1, msgid=<1@example.com>, size=629
+Jan 02 00:08:36 imap(anna)<1565><MhCRDgtkNI9/AAAB>: Info: flag_change: box=INBOX, uid=3, msgid=<15@example.com>, size=390
+Jan 02 00:08:36 imap(anna)<1565><MhCRDgtkNI9/AAAB>: Info: Mailbox created: Kept
+Jan 02 00:08:36 imap(anna)<1565><MhCRDgtkNI9/AAAB>: Info: copy from INBOX: box=Kept, uid=1, msgid=<15@example.com>, size=390
+Jan 02 00:08:36 imap(anna)<1565><MhCRDgtkNI9/AAAB>: Info: delete: box=INBOX, uid=3, msgid=<15@example.com>, size=390
+Jan 02 00:08:36 imap(emma)<1651><4aqTDgtkQI9/AAAB>: Info: Mailbox created: Kept
+Jan 02 00:08:36 imap(anna)<1565><MhCRDgtkNI9/AAAB>: Info: flag_change: box=INBOX, uid=4, msgid=<16@example.com>, size=460
+Jan 02 00:08:36 imap(emma)<1651><4aqTDgtkQI9/AAAB>: Info: copy from INBOX: box=Kept, uid=1, msgid=<1@example.com>, size=629
+Jan 02 00:08:36 imap(emma)<1651><4aqTDgtkQI9/AAAB>: Info: delete: box=INBOX, uid=1, msgid=<1@example.com>, size=629
+Jan 02 00:08:36 imap(emma)<1651><4aqTDgtkQI9/AAAB>: Info: flag_change: box=INBOX, uid=2, msgid=<13@example.com>, size=370
+Jan 02 00:08:36 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:36 lmtp(anna)<147><KNYOEQRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=6, msgid=<21@example.com>, size=450
+Jan 02 00:08:36 lmtp(anna)<147><KNYOEQRAOGuTAAAA0J78UA>: Info: msgid=<21@example.com>: saved mail to INBOX
+Jan 02 00:08:36 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:36 imap(emma)<1651><4aqTDgtkQI9/AAAB>: Info: flag_change: box=INBOX, uid=3, msgid=<17@example.com>, size=370
+Jan 02 00:08:36 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=1661, secured, session=<KseUDgtkQo9/AAAB>
+Jan 02 00:08:36 imap(carla)<1661><KseUDgtkQo9/AAAB>: Info: flag_change: box=INBOX, uid=1, msgid=<9@example.com>, size=562
+Jan 02 00:08:36 imap(anna)<1565><MhCRDgtkNI9/AAAB>: Info: expunge: box=INBOX, uid=1, msgid=<8@example.com>, size=529
+Jan 02 00:08:36 imap(anna)<1565><MhCRDgtkNI9/AAAB>: Info: expunge: box=INBOX, uid=3, msgid=<15@example.com>, size=390
+Jan 02 00:08:36 imap(anna)<1565><MhCRDgtkNI9/AAAB>: Info: Disconnected: Logged out in=285 out=3660 deleted=2 expunged=2 trashed=0 hdr_count=0 hdr_bytes=0 body_count=4 body_bytes=1924
+Jan 02 00:08:36 imap(emma)<1651><4aqTDgtkQI9/AAAB>: Info: flag_change: box=INBOX, uid=4, msgid=<19@example.com>, size=480
+Jan 02 00:08:36 imap(carla)<1661><KseUDgtkQo9/AAAB>: Info: Mailbox created: Kept
+Jan 02 00:08:36 imap(carla)<1661><KseUDgtkQo9/AAAB>: Info: copy from INBOX: box=Kept, uid=1, msgid=<9@example.com>, size=562
+Jan 02 00:08:36 imap(carla)<1661><KseUDgtkQo9/AAAB>: Info: delete: box=INBOX, uid=1, msgid=<9@example.com>, size=562
+Jan 02 00:08:36 imap(carla)<1661><KseUDgtkQo9/AAAB>: Info: flag_change: box=INBOX, uid=2, msgid=<10@example.com>, size=643
+Jan 02 00:08:36 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:36 lmtp(emma)<147><oDjpGgRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=5, msgid=<22@example.com>, size=570
+Jan 02 00:08:36 lmtp(emma)<147><oDjpGgRAOGuTAAAA0J78UA>: Info: msgid=<22@example.com>: saved mail to INBOX
+Jan 02 00:08:36 imap(carla)<1661><KseUDgtkQo9/AAAB>: Info: delete: box=INBOX, uid=2, msgid=<10@example.com>, size=643
+Jan 02 00:08:36 imap(carla)<1661><KseUDgtkQo9/AAAB>: Info: flag_change: box=INBOX, uid=3, msgid=<20@example.com>, size=473
+Jan 02 00:08:36 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:36 imap(emma)<1651><4aqTDgtkQI9/AAAB>: Info: delete: box=INBOX, uid=4, msgid=<19@example.com>, size=480
+Jan 02 00:08:36 imap(emma)<1651><4aqTDgtkQI9/AAAB>: Info: expunge: box=INBOX, uid=1, msgid=<1@example.com>, size=629
+Jan 02 00:08:36 imap(emma)<1651><4aqTDgtkQI9/AAAB>: Info: expunge: box=INBOX, uid=4, msgid=<19@example.com>, size=480
+Jan 02 00:08:36 imap(emma)<1651><4aqTDgtkQI9/AAAB>: Info: Disconnected: Logged out in=285 out=3700 deleted=2 expunged=2 trashed=0 hdr_count=0 hdr_bytes=0 body_count=4 body_bytes=1946
+Jan 02 00:08:36 imap(carla)<1661><KseUDgtkQo9/AAAB>: Info: expunge: box=INBOX, uid=1, msgid=<9@example.com>, size=562
+Jan 02 00:08:36 imap(carla)<1661><KseUDgtkQo9/AAAB>: Info: expunge: box=INBOX, uid=2, msgid=<10@example.com>, size=643
+Jan 02 00:08:36 imap(carla)<1661><KseUDgtkQo9/AAAB>: Info: Disconnected: Logged out in=246 out=3343 deleted=2 expunged=2 trashed=0 hdr_count=0 hdr_bytes=0 body_count=3 body_bytes=1779
+Jan 02 00:08:36 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:36 lmtp(finn)<147><cGWdNwRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=3, msgid=<23@example.com>, size=480
+Jan 02 00:08:36 lmtp(finn)<147><cGWdNwRAOGuTAAAA0J78UA>: Info: msgid=<23@example.com>: saved mail to INBOX
+Jan 02 00:08:36 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:37 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:37 lmtp(finn)<147><wCq+AQVAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=4, msgid=<24@example.com>, size=570
+Jan 02 00:08:37 lmtp(finn)<147><wCq+AQVAOGuTAAAA0J78UA>: Info: msgid=<24@example.com>: saved mail to INBOX
+Jan 02 00:08:37 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:37 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=1884, secured, session=<8VrdDgtkZo9/AAAB>
+Jan 02 00:08:37 imap(carla)<1884><8VrdDgtkZo9/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:37 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=1930, secured, session=<ym2jDgtkUo9/AAAB>
+Jan 02 00:08:37 imap(finn)<1930><ym2jDgtkUo9/AAAB>: Info: flag_change: box=INBOX, uid=2, msgid=<14@example.com>, size=390
+Jan 02 00:08:37 imap(finn)<1930><ym2jDgtkUo9/AAAB>: Info: flag_change: box=INBOX, uid=3, msgid=<23@example.com>, size=480
+Jan 02 00:08:37 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=1955, secured, session=<FWrjDgtkbI9/AAAB>
+Jan 02 00:08:37 imap(carla)<1955><FWrjDgtkbI9/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:37 imap(finn)<1930><ym2jDgtkUo9/AAAB>: Info: flag_change: box=INBOX, uid=4, msgid=<24@example.com>, size=570
+Jan 02 00:08:37 imap(finn)<1930><ym2jDgtkUo9/AAAB>: Info: Disconnected: Logged out in=153 out=2785 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=3 body_bytes=1518
+Jan 02 00:08:37 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:37 lmtp(emma)<147><2OL8KQVAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=6, msgid=<25@example.com>, size=350
+Jan 02 00:08:37 lmtp(emma)<147><2OL8KQVAOGuTAAAA0J78UA>: Info: msgid=<25@example.com>: saved mail to INBOX
+Jan 02 00:08:37 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:37 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2057, secured, session=<zBnoDgtkfI9/AAAB>
+Jan 02 00:08:37 imap(ben)<2057><zBnoDgtkfI9/AAAB>: Info: expunge: box=INBOX, uid=1, msgid=<4@example.com>, size=486
+Jan 02 00:08:37 imap(ben)<2057><zBnoDgtkfI9/AAAB>: Info: expunge: box=INBOX, uid=3, msgid=<7@example.com>, size=426
+Jan 02 00:08:37 imap(ben)<2057><zBnoDgtkfI9/AAAB>: Info: Disconnected: Logged out in=81 out=962 deleted=0 expunged=2 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:38 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2105, secured, session=<d3XsDgtkfo9/AAAB>
+Jan 02 00:08:38 imap(finn)<2105><d3XsDgtkfo9/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:38 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:38 lmtp(david)<147><uPlnBAZAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=4, msgid=<26@example.com>, size=353
+Jan 02 00:08:38 lmtp(david)<147><uPlnBAZAOGuTAAAA0J78UA>: Info: msgid=<26@example.com>: saved mail to INBOX
+Jan 02 00:08:38 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:38 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:38 lmtp(emma)<147><+AXxBgZAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=7, msgid=<27@example.com>, size=610
+Jan 02 00:08:38 lmtp(emma)<147><+AXxBgZAOGuTAAAA0J78UA>: Info: msgid=<27@example.com>: saved mail to INBOX
+Jan 02 00:08:38 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:38 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2155, secured, session=<uITwDgtkjI9/AAAB>
+Jan 02 00:08:38 imap(carla)<2155><uITwDgtkjI9/AAAB>: Info: Disconnected: Connection closed (SEARCH finished 0.000 secs ago) in=41 out=770 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:38 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:38 lmtp(finn)<147><YBMOFQZAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=5, msgid=<28@example.com>, size=490
+Jan 02 00:08:38 lmtp(finn)<147><YBMOFQZAOGuTAAAA0J78UA>: Info: msgid=<28@example.com>: saved mail to INBOX
+Jan 02 00:08:38 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:38 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2230, secured, session=<okK0DgtkXo9/AAAB>
+Jan 02 00:08:38 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:38 lmtp(david)<147><wLk3FwZAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=5, msgid=<29@example.com>, size=443
+Jan 02 00:08:38 lmtp(david)<147><wLk3FwZAOGuTAAAA0J78UA>: Info: msgid=<29@example.com>: saved mail to INBOX
+Jan 02 00:08:38 imap(david)<2230><okK0DgtkXo9/AAAB>: Info: flag_change: box=INBOX, uid=2, msgid=<5@example.com>, size=532
+Jan 02 00:08:38 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:38 imap(david)<2230><okK0DgtkXo9/AAAB>: Info: flag_change: box=INBOX, uid=3, msgid=<12@example.com>, size=613
+Jan 02 00:08:38 imap(david)<2230><okK0DgtkXo9/AAAB>: Info: Mailbox created: Kept
+Jan 02 00:08:38 imap(david)<2230><okK0DgtkXo9/AAAB>: Info: copy from INBOX: box=Kept, uid=1, msgid=<12@example.com>, size=613
+Jan 02 00:08:38 imap(david)<2230><okK0DgtkXo9/AAAB>: Info: delete: box=INBOX, uid=3, msgid=<12@example.com>, size=613
+Jan 02 00:08:38 imap(david)<2230><okK0DgtkXo9/AAAB>: Info: flag_change: box=INBOX, uid=4, msgid=<26@example.com>, size=353
+Jan 02 00:08:38 imap(david)<2230><okK0DgtkXo9/AAAB>: Info: expunge: box=INBOX, uid=3, msgid=<12@example.com>, size=613
+Jan 02 00:08:38 imap(david)<2230><okK0DgtkXo9/AAAB>: Info: Disconnected: Logged out in=212 out=3079 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=3 body_bytes=1581
+Jan 02 00:08:38 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:38 lmtp(carla)<147><UHjAKwZAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=4, msgid=<30@example.com>, size=463
+Jan 02 00:08:38 lmtp(carla)<147><UHjAKwZAOGuTAAAA0J78UA>: Info: msgid=<30@example.com>: saved mail to INBOX
+Jan 02 00:08:38 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:38 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2303, secured, session=<6iv3Dgtklo9/AAAB>
+Jan 02 00:08:38 imap(emma)<2303><6iv3Dgtklo9/AAAB>: Info: flag_change: box=INBOX, uid=5, msgid=<22@example.com>, size=570
+Jan 02 00:08:38 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2311, secured, session=<EVf3Dgtkoo9/AAAB>
+Jan 02 00:08:38 imap(anna)<2311><EVf3Dgtkoo9/AAAB>: Info: flag_change: box=INBOX, uid=5, msgid=<18@example.com>, size=570
+Jan 02 00:08:38 imap(anna)<2311><EVf3Dgtkoo9/AAAB>: Info: delete: box=INBOX, uid=5, msgid=<18@example.com>, size=570
+Jan 02 00:08:38 imap(emma)<2303><6iv3Dgtklo9/AAAB>: Info: copy from INBOX: box=Kept, uid=2, msgid=<22@example.com>, size=570
+Jan 02 00:08:38 imap(emma)<2303><6iv3Dgtklo9/AAAB>: Info: delete: box=INBOX, uid=5, msgid=<22@example.com>, size=570
+Jan 02 00:08:38 imap(anna)<2311><EVf3Dgtkoo9/AAAB>: Info: flag_change: box=INBOX, uid=6, msgid=<21@example.com>, size=450
+Jan 02 00:08:38 imap(emma)<2303><6iv3Dgtklo9/AAAB>: Info: flag_change: box=INBOX, uid=6, msgid=<25@example.com>, size=350
+Jan 02 00:08:38 imap(anna)<2311><EVf3Dgtkoo9/AAAB>: Info: copy from INBOX: box=Kept, uid=2, msgid=<21@example.com>, size=450
+Jan 02 00:08:38 imap(anna)<2311><EVf3Dgtkoo9/AAAB>: Info: delete: box=INBOX, uid=6, msgid=<21@example.com>, size=450
+Jan 02 00:08:38 imap(anna)<2311><EVf3Dgtkoo9/AAAB>: Info: expunge: box=INBOX, uid=5, msgid=<18@example.com>, size=570
+Jan 02 00:08:38 imap(anna)<2311><EVf3Dgtkoo9/AAAB>: Info: expunge: box=INBOX, uid=6, msgid=<21@example.com>, size=450
+Jan 02 00:08:38 imap(anna)<2311><EVf3Dgtkoo9/AAAB>: Info: Disconnected: Logged out in=235 out=2568 deleted=2 expunged=2 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=1078
+Jan 02 00:08:38 imap(emma)<2303><6iv3Dgtklo9/AAAB>: Info: flag_change: box=INBOX, uid=7, msgid=<27@example.com>, size=610
+Jan 02 00:08:38 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2324, secured, session=<3Kv5Dgtkso9/AAAB>
+Jan 02 00:08:38 imap(anna)<2324><3Kv5Dgtkso9/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:38 imap(emma)<2303><6iv3Dgtklo9/AAAB>: Info: copy from INBOX: box=Kept, uid=3, msgid=<27@example.com>, size=610
+Jan 02 00:08:38 imap(emma)<2303><6iv3Dgtklo9/AAAB>: Info: delete: box=INBOX, uid=7, msgid=<27@example.com>, size=610
+Jan 02 00:08:38 imap(emma)<2303><6iv3Dgtklo9/AAAB>: Info: Disconnected: Connection closed (STORE finished 0.000 secs ago) in=257 out=3206 deleted=2 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=3 body_bytes=1617
+Jan 02 00:08:39 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2358, secured, session=<HgT9Dgtkvo9/AAAB>
+Jan 02 00:08:39 imap(david)<2358><HgT9Dgtkvo9/AAAB>: Info: flag_change: box=INBOX, uid=5, msgid=<29@example.com>, size=443
+Jan 02 00:08:39 imap(david)<2358><HgT9Dgtkvo9/AAAB>: Info: Disconnected: Logged out in=105 out=1524 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=465
+Jan 02 00:08:39 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:39 lmtp(carla)<147><mHWHFQdAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=5, msgid=<31@example.com>, size=623
+Jan 02 00:08:39 lmtp(carla)<147><mHWHFQdAOGuTAAAA0J78UA>: Info: msgid=<31@example.com>: saved mail to INBOX
+Jan 02 00:08:39 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:39 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2484, secured, session=<0iECDwtkyo9/AAAB>
+Jan 02 00:08:39 imap(emma)<2484><0iECDwtkyo9/AAAB>: Info: expunge: box=INBOX, uid=5, msgid=<22@example.com>, size=570
+Jan 02 00:08:39 imap(emma)<2484><0iECDwtkyo9/AAAB>: Info: expunge: box=INBOX, uid=7, msgid=<27@example.com>, size=610
+Jan 02 00:08:39 imap(emma)<2484><0iECDwtkyo9/AAAB>: Info: Disconnected: Logged out in=81 out=962 deleted=0 expunged=2 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:39 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2499, secured, session=<dTIFDwtk0I9/AAAB>
+Jan 02 00:08:39 imap(ben)<2499><dTIFDwtk0I9/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:39 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2515, secured, session=<HfYFDwtk3I9/AAAB>
+Jan 02 00:08:39 imap(emma)<2515><HfYFDwtk3I9/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:39 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2537, secured, session=<8wAHDwtk6o9/AAAB>
+Jan 02 00:08:39 imap(anna)<2537><8wAHDwtk6o9/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:39 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2544, secured, session=<SFAIDwtk7I9/AAAB>
+Jan 02 00:08:39 imap(carla)<2544><SFAIDwtk7I9/AAAB>: Info: flag_change: box=INBOX, uid=4, msgid=<30@example.com>, size=463
+Jan 02 00:08:39 imap(carla)<2544><SFAIDwtk7I9/AAAB>: Info: flag_change: box=INBOX, uid=5, msgid=<31@example.com>, size=623
+Jan 02 00:08:40 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:40 lmtp(ben)<147><UDoCAAhAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=4, msgid=<32@example.com>, size=407
+Jan 02 00:08:40 lmtp(ben)<147><UDoCAAhAOGuTAAAA0J78UA>: Info: msgid=<32@example.com>: saved mail to INBOX
+Jan 02 00:08:40 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:40 auth: Info: passwd-file(ben,127.0.0.1,<kvkKDwtk+I9/AAAB>): Password mismatch
+Jan 02 00:08:40 imap(carla)<2544><SFAIDwtk7I9/AAAB>: Info: Disconnected: Logged out in=129 out=2317 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=1150
+Jan 02 00:08:40 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:40 lmtp(carla)<147><AIu1GQhAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=6, msgid=<33@example.com>, size=573
+Jan 02 00:08:40 lmtp(carla)<147><AIu1GQhAOGuTAAAA0J78UA>: Info: msgid=<33@example.com>: saved mail to INBOX
+Jan 02 00:08:40 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:40 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:40 lmtp(anna)<147><cD0PNAhAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=7, msgid=<34@example.com>, size=600
+Jan 02 00:08:40 lmtp(anna)<147><cD0PNAhAOGuTAAAA0J78UA>: Info: msgid=<34@example.com>: saved mail to INBOX
+Jan 02 00:08:40 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:41 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:41 auth: Info: passwd-file(nobody,127.0.0.1): unknown user
+Jan 02 00:08:41 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:41 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:41 lmtp(ben)<147><yPBPMwlAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=5, msgid=<36@example.com>, size=507
+Jan 02 00:08:41 lmtp(ben)<147><yPBPMwlAOGuTAAAA0J78UA>: Info: msgid=<36@example.com>: saved mail to INBOX
+Jan 02 00:08:41 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:42 imap-login: Info: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, secured, session=<kvkKDwtk+I9/AAAB>
+Jan 02 00:08:42 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:42 lmtp(carla)<147><mLTxDApAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=7, msgid=<37@example.com>, size=373
+Jan 02 00:08:42 lmtp(carla)<147><mLTxDApAOGuTAAAA0J78UA>: Info: msgid=<37@example.com>: saved mail to INBOX
+Jan 02 00:08:42 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:42 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:42 lmtp(anna)<147><oGYpFgpAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=8, msgid=<38@example.com>, size=510
+Jan 02 00:08:42 lmtp(anna)<147><oGYpFgpAOGuTAAAA0J78UA>: Info: msgid=<38@example.com>: saved mail to INBOX
+Jan 02 00:08:42 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:42 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:42 lmtp(carla)<147><2P9ZMgpAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=8, msgid=<39@example.com>, size=463
+Jan 02 00:08:42 lmtp(carla)<147><2P9ZMgpAOGuTAAAA0J78UA>: Info: msgid=<39@example.com>: saved mail to INBOX
+Jan 02 00:08:42 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:43 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:43 lmtp(carla)<147><0HoYHwtAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=9, msgid=<40@example.com>, size=453
+Jan 02 00:08:43 lmtp(carla)<147><0HoYHwtAOGuTAAAA0J78UA>: Info: msgid=<40@example.com>: saved mail to INBOX
+Jan 02 00:08:43 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:44 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:44 lmtp(carla)<147><WHnwBgxAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=10, msgid=<41@example.com>, size=593
+Jan 02 00:08:44 lmtp(carla)<147><WHnwBgxAOGuTAAAA0J78UA>: Info: msgid=<41@example.com>: saved mail to INBOX
+Jan 02 00:08:44 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:44 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=3456, secured, session=<OTwQDwtkOO5/AAAB>
+Jan 02 00:08:44 imap(anna)<3456><OTwQDwtkOO5/AAAB>: Info: flag_change: box=INBOX, uid=7, msgid=<34@example.com>, size=600
+Jan 02 00:08:44 imap(anna)<3456><OTwQDwtkOO5/AAAB>: Info: copy from INBOX: box=Kept, uid=3, msgid=<34@example.com>, size=600
+Jan 02 00:08:44 imap(anna)<3456><OTwQDwtkOO5/AAAB>: Info: delete: box=INBOX, uid=7, msgid=<34@example.com>, size=600
+Jan 02 00:08:44 imap(anna)<3456><OTwQDwtkOO5/AAAB>: Info: flag_change: box=INBOX, uid=8, msgid=<38@example.com>, size=510
+Jan 02 00:08:44 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:44 lmtp(emma)<147><4FHeHAxAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=8, msgid=<42@example.com>, size=620
+Jan 02 00:08:44 lmtp(emma)<147><4FHeHAxAOGuTAAAA0J78UA>: Info: msgid=<42@example.com>: saved mail to INBOX
+Jan 02 00:08:44 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:44 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=3499, secured, session=<VZkRDwtkPu5/AAAB>
+Jan 02 00:08:44 imap(anna)<3456><OTwQDwtkOO5/AAAB>: Info: expunge: box=INBOX, uid=7, msgid=<34@example.com>, size=600
+Jan 02 00:08:44 imap(anna)<3456><OTwQDwtkOO5/AAAB>: Info: Disconnected: Logged out in=187 out=2556 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=1177
+Jan 02 00:08:44 imap(finn)<3499><VZkRDwtkPu5/AAAB>: Info: flag_change: box=INBOX, uid=5, msgid=<28@example.com>, size=490
+Jan 02 00:08:44 imap(finn)<3499><VZkRDwtkPu5/AAAB>: Info: Disconnected: Logged out in=105 out=1584 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=517
+Jan 02 00:08:44 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:44 lmtp(ben)<147><uMfrIAxAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=6, msgid=<43@example.com>, size=387
+Jan 02 00:08:44 lmtp(ben)<147><uMfrIAxAOGuTAAAA0J78UA>: Info: msgid=<43@example.com>: saved mail to INBOX
+Jan 02 00:08:44 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:44 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:44 lmtp(finn)<147><oM4LJgxAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=6, msgid=<44@example.com>, size=510
+Jan 02 00:08:44 lmtp(finn)<147><oM4LJgxAOGuTAAAA0J78UA>: Info: msgid=<44@example.com>: saved mail to INBOX
+Jan 02 00:08:44 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:44 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=3540, secured, session=<bSUVDwtkBoB/AAAB>
+Jan 02 00:08:44 imap(david)<3540><bSUVDwtkBoB/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:44 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=3588, secured, session=<02EYDwtkCIB/AAAB>
+Jan 02 00:08:44 imap(emma)<3588><02EYDwtkCIB/AAAB>: Info: flag_change: box=INBOX, uid=8, msgid=<42@example.com>, size=620
+Jan 02 00:08:44 imap(emma)<3588><02EYDwtkCIB/AAAB>: Info: Disconnected: Logged out in=105 out=1727 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=660
+Jan 02 00:08:44 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:44 lmtp(emma)<147><8Gj9OgxAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=9, msgid=<45@example.com>, size=460
+Jan 02 00:08:44 lmtp(emma)<147><8Gj9OgxAOGuTAAAA0J78UA>: Info: msgid=<45@example.com>: saved mail to INBOX
+Jan 02 00:08:44 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:45 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:45 lmtp(finn)<147><UIQ9Ag1AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=7, msgid=<46@example.com>, size=570
+Jan 02 00:08:45 lmtp(finn)<147><UIQ9Ag1AOGuTAAAA0J78UA>: Info: msgid=<46@example.com>: saved mail to INBOX
+Jan 02 00:08:45 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:45 auth: Info: passwd-file(emma,127.0.0.1,<LCtdDwtkLoB/AAAB>): Password mismatch
+Jan 02 00:08:45 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:45 lmtp(ben)<147><6JprJQ1AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=7, msgid=<47@example.com>, size=477
+Jan 02 00:08:45 lmtp(ben)<147><6JprJQ1AOGuTAAAA0J78UA>: Info: msgid=<47@example.com>: saved mail to INBOX
+Jan 02 00:08:45 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:45 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:45 lmtp(finn)<147><GD9bKg1AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=8, msgid=<48@example.com>, size=580
+Jan 02 00:08:45 lmtp(finn)<147><GD9bKg1AOGuTAAAA0J78UA>: Info: msgid=<48@example.com>: saved mail to INBOX
+Jan 02 00:08:45 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:45 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:45 lmtp(david)<147><WC5FLw1AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=6, msgid=<49@example.com>, size=483
+Jan 02 00:08:45 lmtp(david)<147><WC5FLw1AOGuTAAAA0J78UA>: Info: msgid=<49@example.com>: saved mail to INBOX
+Jan 02 00:08:45 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:45 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:45 lmtp(carla)<147><CAD/OQ1AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=11, msgid=<50@example.com>, size=473
+Jan 02 00:08:45 lmtp(carla)<147><CAD/OQ1AOGuTAAAA0J78UA>: Info: msgid=<50@example.com>: saved mail to INBOX
+Jan 02 00:08:45 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:46 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=3833, secured, session=<yhwpDwtkEIB/AAAB>
+Jan 02 00:08:46 imap(carla)<3833><yhwpDwtkEIB/AAAB>: Info: flag_change: box=INBOX, uid=6, msgid=<33@example.com>, size=573
+Jan 02 00:08:46 imap(carla)<3833><yhwpDwtkEIB/AAAB>: Info: flag_change: box=INBOX, uid=7, msgid=<37@example.com>, size=373
+Jan 02 00:08:46 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=3843, secured, session=<ptlnDwtkQIB/AAAB>
+Jan 02 00:08:46 imap(finn)<3843><ptlnDwtkQIB/AAAB>: Info: flag_change: box=INBOX, uid=6, msgid=<44@example.com>, size=510
+Jan 02 00:08:46 imap(finn)<3843><ptlnDwtkQIB/AAAB>: Info: flag_change: box=INBOX, uid=7, msgid=<46@example.com>, size=570
+Jan 02 00:08:46 imap(carla)<3833><yhwpDwtkEIB/AAAB>: Info: flag_change: box=INBOX, uid=8, msgid=<39@example.com>, size=463
+Jan 02 00:08:46 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=3853, secured, session=<9SFpDwtkQoB/AAAB>
+Jan 02 00:08:46 imap(anna)<3853><9SFpDwtkQoB/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:46 imap(finn)<3843><ptlnDwtkQIB/AAAB>: Info: flag_change: box=INBOX, uid=8, msgid=<48@example.com>, size=580
+Jan 02 00:08:46 imap(carla)<3833><yhwpDwtkEIB/AAAB>: Info: flag_change: box=INBOX, uid=9, msgid=<40@example.com>, size=453
+Jan 02 00:08:46 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:46 lmtp(anna)<147><eGkLEw5AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=9, msgid=<51@example.com>, size=540
+Jan 02 00:08:46 lmtp(anna)<147><eGkLEw5AOGuTAAAA0J78UA>: Info: msgid=<51@example.com>: saved mail to INBOX
+Jan 02 00:08:46 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:46 imap(finn)<3843><ptlnDwtkQIB/AAAB>: Info: Disconnected: Logged out in=140 out=2979 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=3 body_bytes=1760
+Jan 02 00:08:46 imap(carla)<3833><yhwpDwtkEIB/AAAB>: Info: delete: box=INBOX, uid=9, msgid=<40@example.com>, size=453
+Jan 02 00:08:46 imap(carla)<3833><yhwpDwtkEIB/AAAB>: Info: expunge: box=INBOX, uid=9, msgid=<40@example.com>, size=453
+Jan 02 00:08:46 imap(carla)<3833><yhwpDwtkEIB/AAAB>: Info: Disconnected: Logged out in=211 out=3457 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=4 body_bytes=1959
+Jan 02 00:08:46 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:46 lmtp(anna)<147><mKtOHQ5AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=10, msgid=<52@example.com>, size=490
+Jan 02 00:08:46 lmtp(anna)<147><mKtOHQ5AOGuTAAAA0J78UA>: Info: msgid=<52@example.com>: saved mail to INBOX
+Jan 02 00:08:46 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:46 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=3967, secured, session=<HKx0DwtkToB/AAAB>
+Jan 02 00:08:46 imap(finn)<3967><HKx0DwtkToB/AAAB>: Info: Disconnected: Logged out in=68 out=888 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:47 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:47 lmtp(emma)<147><uM/TCA9AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=10, msgid=<53@example.com>, size=360
+Jan 02 00:08:47 lmtp(emma)<147><uM/TCA9AOGuTAAAA0J78UA>: Info: msgid=<53@example.com>: saved mail to INBOX
+Jan 02 00:08:47 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:47 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:47 lmtp(ben)<147><+GOfGA9AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=8, msgid=<54@example.com>, size=497
+Jan 02 00:08:47 lmtp(ben)<147><+GOfGA9AOGuTAAAA0J78UA>: Info: msgid=<54@example.com>: saved mail to INBOX
+Jan 02 00:08:47 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:47 imap-login: Info: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, secured, session=<LCtdDwtkLoB/AAAB>
+Jan 02 00:08:47 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4067, secured, session=<qdWBDwtkUoB/AAAB>
+Jan 02 00:08:47 imap(carla)<4067><qdWBDwtkUoB/AAAB>: Info: flag_change: box=INBOX, uid=10, msgid=<41@example.com>, size=593
+Jan 02 00:08:47 imap(carla)<4067><qdWBDwtkUoB/AAAB>: Info: copy from INBOX: box=Kept, uid=2, msgid=<41@example.com>, size=593
+Jan 02 00:08:47 imap(carla)<4067><qdWBDwtkUoB/AAAB>: Info: delete: box=INBOX, uid=10, msgid=<41@example.com>, size=593
+Jan 02 00:08:47 imap(carla)<4067><qdWBDwtkUoB/AAAB>: Info: flag_change: box=INBOX, uid=11, msgid=<50@example.com>, size=473
+Jan 02 00:08:47 imap(carla)<4067><qdWBDwtkUoB/AAAB>: Info: expunge: box=INBOX, uid=10, msgid=<41@example.com>, size=593
+Jan 02 00:08:47 imap(carla)<4067><qdWBDwtkUoB/AAAB>: Info: Disconnected: Logged out in=201 out=2522 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=1128
+Jan 02 00:08:48 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:48 lmtp(david)<147><MHqLARBAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=7, msgid=<55@example.com>, size=643
+Jan 02 00:08:48 lmtp(david)<147><MHqLARBAOGuTAAAA0J78UA>: Info: msgid=<55@example.com>: saved mail to INBOX
+Jan 02 00:08:48 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:48 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4108, secured, session=<O+ZIDwtkIIB/AAAB>
+Jan 02 00:08:48 imap(ben)<4108><O+ZIDwtkIIB/AAAB>: Info: flag_change: box=INBOX, uid=4, msgid=<32@example.com>, size=407
+Jan 02 00:08:48 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:48 lmtp(anna)<147><KCNHCRBAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=11, msgid=<56@example.com>, size=460
+Jan 02 00:08:48 lmtp(anna)<147><KCNHCRBAOGuTAAAA0J78UA>: Info: msgid=<56@example.com>: saved mail to INBOX
+Jan 02 00:08:48 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:48 imap(ben)<4108><O+ZIDwtkIIB/AAAB>: Info: flag_change: box=INBOX, uid=5, msgid=<36@example.com>, size=507
+Jan 02 00:08:48 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4110, secured, session=<4LqHDwtkYoB/AAAB>
+Jan 02 00:08:48 imap(ben)<4108><O+ZIDwtkIIB/AAAB>: Info: delete: box=INBOX, uid=5, msgid=<36@example.com>, size=507
+Jan 02 00:08:48 imap(emma)<4110><4LqHDwtkYoB/AAAB>: Info: flag_change: box=INBOX, uid=9, msgid=<45@example.com>, size=460
+Jan 02 00:08:48 imap(ben)<4108><O+ZIDwtkIIB/AAAB>: Info: flag_change: box=INBOX, uid=6, msgid=<43@example.com>, size=387
+Jan 02 00:08:48 imap(ben)<4108><O+ZIDwtkIIB/AAAB>: Info: flag_change: box=INBOX, uid=7, msgid=<47@example.com>, size=477
+Jan 02 00:08:48 imap(ben)<4108><O+ZIDwtkIIB/AAAB>: Info: expunge: box=INBOX, uid=5, msgid=<36@example.com>, size=507
+Jan 02 00:08:48 imap(emma)<4110><4LqHDwtkYoB/AAAB>: Info: delete: box=INBOX, uid=9, msgid=<45@example.com>, size=460
+Jan 02 00:08:48 imap(emma)<4110><4LqHDwtkYoB/AAAB>: Info: flag_change: box=INBOX, uid=10, msgid=<53@example.com>, size=360
+Jan 02 00:08:48 imap(ben)<4108><O+ZIDwtkIIB/AAAB>: Info: Disconnected: Logged out in=211 out=3356 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=4 body_bytes=1869
+Jan 02 00:08:48 imap(emma)<4110><4LqHDwtkYoB/AAAB>: Info: expunge: box=INBOX, uid=9, msgid=<45@example.com>, size=460
+Jan 02 00:08:48 imap(emma)<4110><4LqHDwtkYoB/AAAB>: Info: Disconnected: Logged out in=162 out=2143 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=858
+Jan 02 00:08:48 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4141, secured, session=<jkqNDwtkZoB/AAAB>
+Jan 02 00:08:48 imap(finn)<4141><jkqNDwtkZoB/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:48 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:48 lmtp(ben)<147><QGcEJxBAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=9, msgid=<57@example.com>, size=367
+Jan 02 00:08:48 lmtp(ben)<147><QGcEJxBAOGuTAAAA0J78UA>: Info: msgid=<57@example.com>: saved mail to INBOX
+Jan 02 00:08:48 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:48 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4161, secured, session=<kGqPDwtkcIB/AAAB>
+Jan 02 00:08:48 imap(anna)<4161><kGqPDwtkcIB/AAAB>: Info: flag_change: box=INBOX, uid=9, msgid=<51@example.com>, size=540
+Jan 02 00:08:48 imap(anna)<4161><kGqPDwtkcIB/AAAB>: Info: copy from INBOX: box=Kept, uid=4, msgid=<51@example.com>, size=540
+Jan 02 00:08:48 imap(anna)<4161><kGqPDwtkcIB/AAAB>: Info: delete: box=INBOX, uid=9, msgid=<51@example.com>, size=540
+Jan 02 00:08:48 imap(anna)<4161><kGqPDwtkcIB/AAAB>: Info: flag_change: box=INBOX, uid=10, msgid=<52@example.com>, size=490
+Jan 02 00:08:48 imap(anna)<4161><kGqPDwtkcIB/AAAB>: Info: delete: box=INBOX, uid=10, msgid=<52@example.com>, size=490
+Jan 02 00:08:48 imap(anna)<4161><kGqPDwtkcIB/AAAB>: Info: flag_change: box=INBOX, uid=11, msgid=<56@example.com>, size=460
+Jan 02 00:08:48 imap(anna)<4161><kGqPDwtkcIB/AAAB>: Info: expunge: box=INBOX, uid=9, msgid=<51@example.com>, size=540
+Jan 02 00:08:48 imap(anna)<4161><kGqPDwtkcIB/AAAB>: Info: expunge: box=INBOX, uid=10, msgid=<52@example.com>, size=490
+Jan 02 00:08:48 imap(anna)<4161><kGqPDwtkcIB/AAAB>: Info: Disconnected: Logged out in=246 out=3168 deleted=2 expunged=2 trashed=0 hdr_count=0 hdr_bytes=0 body_count=3 body_bytes=1573
+Jan 02 00:08:49 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:49 lmtp(carla)<147><cGa6BRFAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=12, msgid=<58@example.com>, size=643
+Jan 02 00:08:49 lmtp(carla)<147><cGa6BRFAOGuTAAAA0J78UA>: Info: msgid=<58@example.com>: saved mail to INBOX
+Jan 02 00:08:49 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:49 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4277, secured, session=<EtKWDwtkgIB/AAAB>
+Jan 02 00:08:49 imap(carla)<4277><EtKWDwtkgIB/AAAB>: Info: flag_change: box=INBOX, uid=12, msgid=<58@example.com>, size=643
+Jan 02 00:08:49 imap(carla)<4277><EtKWDwtkgIB/AAAB>: Info: delete: box=INBOX, uid=12, msgid=<58@example.com>, size=643
+Jan 02 00:08:49 imap(carla)<4277><EtKWDwtkgIB/AAAB>: Info: expunge: box=INBOX, uid=12, msgid=<58@example.com>, size=643
+Jan 02 00:08:49 imap(carla)<4277><EtKWDwtkgIB/AAAB>: Info: Disconnected: Logged out in=138 out=1870 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=685
+Jan 02 00:08:49 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:49 lmtp(anna)<147><gNB1IBFAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=12, msgid=<59@example.com>, size=440
+Jan 02 00:08:49 lmtp(anna)<147><gNB1IBFAOGuTAAAA0J78UA>: Info: msgid=<59@example.com>: saved mail to INBOX
+Jan 02 00:08:49 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:49 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:49 auth: Info: passwd-file(nobody,127.0.0.1): unknown user
+Jan 02 00:08:49 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:49 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4487, secured, session=<QSqhDwtkhIB/AAAB>
+Jan 02 00:08:49 imap(emma)<4487><QSqhDwtkhIB/AAAB>: Info: Disconnected: Logged out in=68 out=889 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:49 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4497, secured, session=<9GtlDwtkOoB/AAAB>
+Jan 02 00:08:50 imap(david)<4497><9GtlDwtkOoB/AAAB>: Info: flag_change: box=INBOX, uid=6, msgid=<49@example.com>, size=483
+Jan 02 00:08:50 imap(david)<4497><9GtlDwtkOoB/AAAB>: Info: copy from INBOX: box=Kept, uid=2, msgid=<49@example.com>, size=483
+Jan 02 00:08:50 imap(david)<4497><9GtlDwtkOoB/AAAB>: Info: delete: box=INBOX, uid=6, msgid=<49@example.com>, size=483
+Jan 02 00:08:50 imap(david)<4497><9GtlDwtkOoB/AAAB>: Info: flag_change: box=INBOX, uid=7, msgid=<55@example.com>, size=643
+Jan 02 00:08:50 imap(david)<4497><9GtlDwtkOoB/AAAB>: Info: expunge: box=INBOX, uid=6, msgid=<49@example.com>, size=483
+Jan 02 00:08:50 imap(david)<4497><9GtlDwtkOoB/AAAB>: Info: Disconnected: Logged out in=201 out=2622 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=1194
+Jan 02 00:08:50 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:50 lmtp(david)<147><6Ct2BxJAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=8, msgid=<61@example.com>, size=393
+Jan 02 00:08:50 lmtp(david)<147><6Ct2BxJAOGuTAAAA0J78UA>: Info: msgid=<61@example.com>: saved mail to INBOX
+Jan 02 00:08:50 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:50 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4605, secured, session=<IwioDwtkOKt/AAAB>
+Jan 02 00:08:50 imap(anna)<4605><IwioDwtkOKt/AAAB>: Info: flag_change: box=INBOX, uid=12, msgid=<59@example.com>, size=440
+Jan 02 00:08:50 imap(anna)<4605><IwioDwtkOKt/AAAB>: Info: copy from INBOX: box=Kept, uid=5, msgid=<59@example.com>, size=440
+Jan 02 00:08:50 imap(anna)<4605><IwioDwtkOKt/AAAB>: Info: delete: box=INBOX, uid=12, msgid=<59@example.com>, size=440
+Jan 02 00:08:50 imap(anna)<4605><IwioDwtkOKt/AAAB>: Info: expunge: box=INBOX, uid=12, msgid=<59@example.com>, size=440
+Jan 02 00:08:50 imap(anna)<4605><IwioDwtkOKt/AAAB>: Info: Disconnected: Logged out in=176 out=1791 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=462
+Jan 02 00:08:50 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:50 lmtp(david)<147><wJozHBJAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=9, msgid=<62@example.com>, size=553
+Jan 02 00:08:50 lmtp(david)<147><wJozHBJAOGuTAAAA0J78UA>: Info: msgid=<62@example.com>: saved mail to INBOX
+Jan 02 00:08:50 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:50 auth: Info: passwd-file(ben,127.0.0.1,<RD+tDwtkSKt/AAAB>): Password mismatch
+Jan 02 00:08:50 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4676, secured, session=<ljyuDwtkSqt/AAAB>
+Jan 02 00:08:50 imap(finn)<4676><ljyuDwtkSqt/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:50 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:50 lmtp(anna)<147><mNy/LxJAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=13, msgid=<63@example.com>, size=640
+Jan 02 00:08:50 lmtp(anna)<147><mNy/LxJAOGuTAAAA0J78UA>: Info: msgid=<63@example.com>: saved mail to INBOX
+Jan 02 00:08:50 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:50 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4784, secured, session=<LqSxDwtkVqt/AAAB>
+Jan 02 00:08:51 imap(anna)<4784><LqSxDwtkVqt/AAAB>: Info: flag_change: box=INBOX, uid=13, msgid=<63@example.com>, size=640
+Jan 02 00:08:51 imap(anna)<4784><LqSxDwtkVqt/AAAB>: Info: Disconnected: Logged out in=105 out=1750 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=682
+Jan 02 00:08:51 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4787, secured, session=<yJ2yDwtkWqt/AAAB>
+Jan 02 00:08:51 imap(finn)<4787><yJ2yDwtkWqt/AAAB>: Info: Disconnected: Logged out in=81 out=936 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:51 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:51 lmtp(ben)<147><WMa2ERNAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=10, msgid=<64@example.com>, size=497
+Jan 02 00:08:51 lmtp(ben)<147><WMa2ERNAOGuTAAAA0J78UA>: Info: msgid=<64@example.com>: saved mail to INBOX
+Jan 02 00:08:51 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:51 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4847, secured, session=<AFm4DwtkYqt/AAAB>
+Jan 02 00:08:51 imap(anna)<4847><AFm4DwtkYqt/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:51 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:51 lmtp(carla)<147><GD+XIBNAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=13, msgid=<65@example.com>, size=403
+Jan 02 00:08:51 lmtp(carla)<147><GD+XIBNAOGuTAAAA0J78UA>: Info: msgid=<65@example.com>: saved mail to INBOX
+Jan 02 00:08:51 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:51 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4921, secured, session=<LsO9DwtkcKt/AAAB>
+Jan 02 00:08:51 imap(carla)<4921><LsO9DwtkcKt/AAAB>: Info: flag_change: box=INBOX, uid=13, msgid=<65@example.com>, size=403
+Jan 02 00:08:51 imap(carla)<4921><LsO9DwtkcKt/AAAB>: Info: Disconnected: Logged out in=92 out=1441 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=421
+Jan 02 00:08:51 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=4998, secured, session=<uDvADwtkcqt/AAAB>
+Jan 02 00:08:51 imap(david)<4998><uDvADwtkcqt/AAAB>: Info: flag_change: box=INBOX, uid=8, msgid=<61@example.com>, size=393
+Jan 02 00:08:51 imap(david)<4998><uDvADwtkcqt/AAAB>: Info: delete: box=INBOX, uid=8, msgid=<61@example.com>, size=393
+Jan 02 00:08:51 imap(david)<4998><uDvADwtkcqt/AAAB>: Info: flag_change: box=INBOX, uid=9, msgid=<62@example.com>, size=553
+Jan 02 00:08:52 imap(david)<4998><uDvADwtkcqt/AAAB>: Info: expunge: box=INBOX, uid=8, msgid=<61@example.com>, size=393
+Jan 02 00:08:52 imap(david)<4998><uDvADwtkcqt/AAAB>: Info: Disconnected: Logged out in=162 out=2281 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=996
+Jan 02 00:08:52 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5025, secured, session=<0bXDDwtkdqt/AAAB>
+Jan 02 00:08:52 imap(david)<5025><0bXDDwtkdqt/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:52 imap-login: Info: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, secured, session=<RD+tDwtkSKt/AAAB>
+Jan 02 00:08:52 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:52 lmtp(emma)<147><wDfWDhRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=11, msgid=<66@example.com>, size=530
+Jan 02 00:08:52 lmtp(emma)<147><wDfWDhRAOGuTAAAA0J78UA>: Info: msgid=<66@example.com>: saved mail to INBOX
+Jan 02 00:08:52 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:52 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:52 lmtp(finn)<147><qK23EBRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=9, msgid=<67@example.com>, size=580
+Jan 02 00:08:52 lmtp(finn)<147><qK23EBRAOGuTAAAA0J78UA>: Info: msgid=<67@example.com>: saved mail to INBOX
+Jan 02 00:08:52 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:52 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5062, secured, session=<R7jFDwtkgqt/AAAB>
+Jan 02 00:08:52 imap(ben)<5062><R7jFDwtkgqt/AAAB>: Info: flag_change: box=INBOX, uid=8, msgid=<54@example.com>, size=497
+Jan 02 00:08:52 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5070, secured, session=<FN/GDwtkhqt/AAAB>
+Jan 02 00:08:52 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5071, secured, session=<t+TGDwtkiKt/AAAB>
+Jan 02 00:08:52 imap(emma)<5070><FN/GDwtkhqt/AAAB>: Info: flag_change: box=INBOX, uid=11, msgid=<66@example.com>, size=530
+Jan 02 00:08:52 imap(finn)<5071><t+TGDwtkiKt/AAAB>: Info: flag_change: box=INBOX, uid=9, msgid=<67@example.com>, size=580
+Jan 02 00:08:52 imap(ben)<5062><R7jFDwtkgqt/AAAB>: Info: flag_change: box=INBOX, uid=9, msgid=<57@example.com>, size=367
+Jan 02 00:08:52 imap(ben)<5062><R7jFDwtkgqt/AAAB>: Info: flag_change: box=INBOX, uid=10, msgid=<64@example.com>, size=497
+Jan 02 00:08:52 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:52 lmtp(emma)<147><QGg9GhRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=12, msgid=<68@example.com>, size=560
+Jan 02 00:08:52 lmtp(emma)<147><QGg9GhRAOGuTAAAA0J78UA>: Info: msgid=<68@example.com>: saved mail to INBOX
+Jan 02 00:08:52 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:52 imap(emma)<5070><FN/GDwtkhqt/AAAB>: Info: delete: box=INBOX, uid=11, msgid=<66@example.com>, size=530
+Jan 02 00:08:52 imap(emma)<5070><FN/GDwtkhqt/AAAB>: Info: expunge: box=INBOX, uid=11, msgid=<66@example.com>, size=530
+Jan 02 00:08:52 imap(emma)<5070><FN/GDwtkhqt/AAAB>: Info: Disconnected: Logged out in=138 out=1770 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=561
+Jan 02 00:08:52 imap(finn)<5071><t+TGDwtkiKt/AAAB>: Info: Disconnected: Logged out in=105 out=1684 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=616
+Jan 02 00:08:52 imap(ben)<5062><R7jFDwtkgqt/AAAB>: Info: Disconnected: Logged out in=140 out=2644 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=3 body_bytes=1432
+Jan 02 00:08:52 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5104, secured, session=<ovPLDwtkjKt/AAAB>
+Jan 02 00:08:52 imap(finn)<5104><ovPLDwtkjKt/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:52 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:52 lmtp(ben)<147><aCsuNBRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=11, msgid=<69@example.com>, size=357
+Jan 02 00:08:52 lmtp(ben)<147><aCsuNBRAOGuTAAAA0J78UA>: Info: msgid=<69@example.com>: saved mail to INBOX
+Jan 02 00:08:52 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:52 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:52 lmtp(ben)<147><0DcfOBRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=12, msgid=<70@example.com>, size=527
+Jan 02 00:08:52 lmtp(ben)<147><0DcfOBRAOGuTAAAA0J78UA>: Info: msgid=<70@example.com>: saved mail to INBOX
+Jan 02 00:08:52 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:52 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5145, secured, session=<F9fPDwtkmqt/AAAB>
+Jan 02 00:08:52 imap(anna)<5145><F9fPDwtkmqt/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:52 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:52 lmtp(emma)<147><iPLbOhRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=13, msgid=<71@example.com>, size=500
+Jan 02 00:08:52 lmtp(emma)<147><iPLbOhRAOGuTAAAA0J78UA>: Info: msgid=<71@example.com>: saved mail to INBOX
+Jan 02 00:08:52 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:53 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5194, secured, session=<jszUDwtkpKt/AAAB>
+Jan 02 00:08:53 imap(finn)<5194><jszUDwtkpKt/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:53 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:53 lmtp(finn)<147><+LI1JBVAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=10, msgid=<72@example.com>, size=570
+Jan 02 00:08:53 lmtp(finn)<147><+LI1JBVAOGuTAAAA0J78UA>: Info: msgid=<72@example.com>: saved mail to INBOX
+Jan 02 00:08:53 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:53 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5227, secured, session=<1TPaDwtkpqt/AAAB>
+Jan 02 00:08:53 imap(ben)<5227><1TPaDwtkpqt/AAAB>: Info: flag_change: box=INBOX, uid=11, msgid=<69@example.com>, size=357
+Jan 02 00:08:53 imap(ben)<5227><1TPaDwtkpqt/AAAB>: Info: flag_change: box=INBOX, uid=12, msgid=<70@example.com>, size=527
+Jan 02 00:08:53 imap(ben)<5227><1TPaDwtkpqt/AAAB>: Info: Disconnected: Logged out in=129 out=2097 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=929
+Jan 02 00:08:53 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:53 lmtp(emma)<147><UGozNRVAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=14, msgid=<73@example.com>, size=550
+Jan 02 00:08:53 lmtp(emma)<147><UGozNRVAOGuTAAAA0J78UA>: Info: msgid=<73@example.com>: saved mail to INBOX
+Jan 02 00:08:53 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:54 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5264, secured, session=<xN7hDwtksKt/AAAB>
+Jan 02 00:08:54 imap(carla)<5264><xN7hDwtksKt/AAAB>: Info: Disconnected: Connection closed (SEARCH finished 0.000 secs ago) in=41 out=771 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:54 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5270, secured, session=<brDjDwtkvKt/AAAB>
+Jan 02 00:08:54 imap(finn)<5270><brDjDwtkvKt/AAAB>: Info: flag_change: box=INBOX, uid=10, msgid=<72@example.com>, size=570
+Jan 02 00:08:54 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5272, secured, session=<uY3kDwtkxqt/AAAB>
+Jan 02 00:08:54 imap(anna)<5272><uY3kDwtkxqt/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:54 imap(finn)<5270><brDjDwtkvKt/AAAB>: Info: Disconnected: Logged out in=106 out=1677 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=605
+Jan 02 00:08:54 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5309, secured, session=<VfrnDwtk0Kt/AAAB>
+Jan 02 00:08:54 imap(ben)<5309><VfrnDwtk0Kt/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:54 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5313, secured, session=<aVjoDwtk1qt/AAAB>
+Jan 02 00:08:54 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:54 imap(david)<5313><aVjoDwtk1qt/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:54 lmtp(ben)<147><kO4sIhZAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=13, msgid=<74@example.com>, size=467
+Jan 02 00:08:54 lmtp(ben)<147><kO4sIhZAOGuTAAAA0J78UA>: Info: msgid=<74@example.com>: saved mail to INBOX
+Jan 02 00:08:54 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:54 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5411, secured, session=<loPtDwtk5qt/AAAB>
+Jan 02 00:08:54 imap(emma)<5411><loPtDwtk5qt/AAAB>: Info: flag_change: box=INBOX, uid=12, msgid=<68@example.com>, size=560
+Jan 02 00:08:54 imap(emma)<5411><loPtDwtk5qt/AAAB>: Info: delete: box=INBOX, uid=12, msgid=<68@example.com>, size=560
+Jan 02 00:08:54 imap(emma)<5411><loPtDwtk5qt/AAAB>: Info: flag_change: box=INBOX, uid=13, msgid=<71@example.com>, size=500
+Jan 02 00:08:54 imap(emma)<5411><loPtDwtk5qt/AAAB>: Info: copy from INBOX: box=Kept, uid=4, msgid=<71@example.com>, size=500
+Jan 02 00:08:54 imap(emma)<5411><loPtDwtk5qt/AAAB>: Info: delete: box=INBOX, uid=13, msgid=<71@example.com>, size=500
+Jan 02 00:08:54 imap(emma)<5411><loPtDwtk5qt/AAAB>: Info: flag_change: box=INBOX, uid=14, msgid=<73@example.com>, size=550
+Jan 02 00:08:55 imap(emma)<5411><loPtDwtk5qt/AAAB>: Info: expunge: box=INBOX, uid=12, msgid=<68@example.com>, size=560
+Jan 02 00:08:55 imap(emma)<5411><loPtDwtk5qt/AAAB>: Info: expunge: box=INBOX, uid=13, msgid=<71@example.com>, size=500
+Jan 02 00:08:55 imap(emma)<5411><loPtDwtk5qt/AAAB>: Info: Disconnected: Logged out in=260 out=3326 deleted=2 expunged=2 trashed=0 hdr_count=0 hdr_bytes=0 body_count=3 body_bytes=1705
+Jan 02 00:08:55 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:55 lmtp(emma)<147><+H45CRdAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=15, msgid=<75@example.com>, size=470
+Jan 02 00:08:55 lmtp(emma)<147><+H45CRdAOGuTAAAA0J78UA>: Info: msgid=<75@example.com>: saved mail to INBOX
+Jan 02 00:08:55 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:55 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5531, secured, session=<YjX1Dwtk9Kt/AAAB>
+Jan 02 00:08:55 imap(anna)<5531><YjX1Dwtk9Kt/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:55 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:55 lmtp(finn)<147><IBQUIRdAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=11, msgid=<76@example.com>, size=500
+Jan 02 00:08:55 lmtp(finn)<147><IBQUIRdAOGuTAAAA0J78UA>: Info: msgid=<76@example.com>: saved mail to INBOX
+Jan 02 00:08:55 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:55 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:55 lmtp(carla)<147><2GUsIhdAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=14, msgid=<77@example.com>, size=483
+Jan 02 00:08:55 lmtp(carla)<147><2GUsIhdAOGuTAAAA0J78UA>: Info: msgid=<77@example.com>: saved mail to INBOX
+Jan 02 00:08:55 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:55 auth: Info: passwd-file(ben,127.0.0.1,<q4f6Dwtk+qt/AAAB>): Password mismatch
+Jan 02 00:08:55 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5684, secured, session=<Vx/+Dwtk/Kt/AAAB>
+Jan 02 00:08:56 imap(carla)<5684><Vx/+Dwtk/Kt/AAAB>: Info: flag_change: box=INBOX, uid=14, msgid=<77@example.com>, size=483
+Jan 02 00:08:56 imap(carla)<5684><Vx/+Dwtk/Kt/AAAB>: Info: Disconnected: Logged out in=105 out=1577 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=509
+Jan 02 00:08:56 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5759, secured, session=<GrkBEAtkCqx/AAAB>
+Jan 02 00:08:56 imap(finn)<5759><GrkBEAtkCqx/AAAB>: Info: flag_change: box=INBOX, uid=11, msgid=<76@example.com>, size=500
+Jan 02 00:08:56 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5761, secured, session=<gP8BEAtkFKx/AAAB>
+Jan 02 00:08:56 imap(finn)<5759><GrkBEAtkCqx/AAAB>: Info: Disconnected: Logged out in=106 out=1600 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=528
+Jan 02 00:08:56 imap(david)<5761><gP8BEAtkFKx/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:56 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:56 lmtp(ben)<147><SCMqEBhAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=14, msgid=<78@example.com>, size=417
+Jan 02 00:08:56 lmtp(ben)<147><SCMqEBhAOGuTAAAA0J78UA>: Info: msgid=<78@example.com>: saved mail to INBOX
+Jan 02 00:08:56 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:56 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5832, secured, session=<Zw4IEAtkHqx/AAAB>
+Jan 02 00:08:56 imap(carla)<5832><Zw4IEAtkHqx/AAAB>: Info: Disconnected: Logged out in=81 out=945 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:56 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5835, secured, session=<dUgIEAtkIKx/AAAB>
+Jan 02 00:08:56 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5837, secured, session=<8qoIEAtkMKx/AAAB>
+Jan 02 00:08:56 imap(anna)<5835><dUgIEAtkIKx/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:56 imap(emma)<5837><8qoIEAtkMKx/AAAB>: Info: flag_change: box=INBOX, uid=15, msgid=<75@example.com>, size=470
+Jan 02 00:08:56 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:56 lmtp(ben)<147><iJoULRhAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=15, msgid=<79@example.com>, size=347
+Jan 02 00:08:56 lmtp(ben)<147><iJoULRhAOGuTAAAA0J78UA>: Info: msgid=<79@example.com>: saved mail to INBOX
+Jan 02 00:08:56 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:56 imap(emma)<5837><8qoIEAtkMKx/AAAB>: Info: delete: box=INBOX, uid=15, msgid=<75@example.com>, size=470
+Jan 02 00:08:56 imap(emma)<5837><8qoIEAtkMKx/AAAB>: Info: expunge: box=INBOX, uid=15, msgid=<75@example.com>, size=470
+Jan 02 00:08:56 imap(emma)<5837><8qoIEAtkMKx/AAAB>: Info: Disconnected: Logged out in=125 out=1632 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=495
+Jan 02 00:08:56 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:56 lmtp(emma)<147><wK/GNxhAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=16, msgid=<80@example.com>, size=640
+Jan 02 00:08:56 lmtp(emma)<147><wK/GNxhAOGuTAAAA0J78UA>: Info: msgid=<80@example.com>: saved mail to INBOX
+Jan 02 00:08:56 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:57 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=5967, secured, session=<AMMPEAtkPqx/AAAB>
+Jan 02 00:08:57 imap(david)<5967><AMMPEAtkPqx/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:57 imap-login: Info: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, secured, session=<q4f6Dwtk+qt/AAAB>
+Jan 02 00:08:57 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:57 lmtp(ben)<147><QP/ODxlAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=16, msgid=<81@example.com>, size=377
+Jan 02 00:08:57 lmtp(ben)<147><QP/ODxlAOGuTAAAA0J78UA>: Info: msgid=<81@example.com>: saved mail to INBOX
+Jan 02 00:08:57 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:57 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6022, secured, session=<QbgSEAtkRqx/AAAB>
+Jan 02 00:08:57 imap(finn)<6022><QbgSEAtkRqx/AAAB>: Info: Disconnected: Logged out in=68 out=890 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:57 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6047, secured, session=<1FUUEAtkTqx/AAAB>
+Jan 02 00:08:57 imap(anna)<6047><1FUUEAtkTqx/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:57 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6092, secured, session=<dEoZEAtkXKx/AAAB>
+Jan 02 00:08:57 imap(david)<6092><dEoZEAtkXKx/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:57 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:57 lmtp(carla)<147><ULY+OBlAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=15, msgid=<82@example.com>, size=413
+Jan 02 00:08:57 lmtp(carla)<147><ULY+OBlAOGuTAAAA0J78UA>: Info: msgid=<82@example.com>: saved mail to INBOX
+Jan 02 00:08:57 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:58 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6291, secured, session=<6b8iEAtkaqx/AAAB>
+Jan 02 00:08:58 imap(finn)<6291><6b8iEAtkaqx/AAAB>: Info: Disconnected: Logged out in=81 out=938 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:58 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:58 lmtp(carla)<147><oG8kIRpAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=16, msgid=<83@example.com>, size=363
+Jan 02 00:08:58 lmtp(carla)<147><oG8kIRpAOGuTAAAA0J78UA>: Info: msgid=<83@example.com>: saved mail to INBOX
+Jan 02 00:08:58 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:58 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6359, secured, session=<XMYoEAtkdKx/AAAB>
+Jan 02 00:08:58 imap(ben)<6359><XMYoEAtkdKx/AAAB>: Info: flag_change: box=INBOX, uid=13, msgid=<74@example.com>, size=467
+Jan 02 00:08:58 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6366, secured, session=<M8QpEAtkdqx/AAAB>
+Jan 02 00:08:58 imap(carla)<6366><M8QpEAtkdqx/AAAB>: Info: flag_change: box=INBOX, uid=15, msgid=<82@example.com>, size=413
+Jan 02 00:08:58 imap(ben)<6359><XMYoEAtkdKx/AAAB>: Info: flag_change: box=INBOX, uid=14, msgid=<78@example.com>, size=417
+Jan 02 00:08:58 imap(carla)<6366><M8QpEAtkdqx/AAAB>: Info: delete: box=INBOX, uid=15, msgid=<82@example.com>, size=413
+Jan 02 00:08:58 imap(carla)<6366><M8QpEAtkdqx/AAAB>: Info: flag_change: box=INBOX, uid=16, msgid=<83@example.com>, size=363
+Jan 02 00:08:58 imap(ben)<6359><XMYoEAtkdKx/AAAB>: Info: delete: box=INBOX, uid=14, msgid=<78@example.com>, size=417
+Jan 02 00:08:58 imap(ben)<6359><XMYoEAtkdKx/AAAB>: Info: flag_change: box=INBOX, uid=15, msgid=<79@example.com>, size=347
+Jan 02 00:08:59 imap(carla)<6366><M8QpEAtkdqx/AAAB>: Info: Disconnected: Connection closed (FETCH finished 0.097 secs ago) in=125 out=1910 deleted=1 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=809
+Jan 02 00:08:59 imap(ben)<6359><XMYoEAtkdKx/AAAB>: Info: delete: box=INBOX, uid=15, msgid=<79@example.com>, size=347
+Jan 02 00:08:59 imap(ben)<6359><XMYoEAtkdKx/AAAB>: Info: flag_change: box=INBOX, uid=16, msgid=<81@example.com>, size=377
+Jan 02 00:08:59 imap(ben)<6359><XMYoEAtkdKx/AAAB>: Info: Disconnected: Connection closed (FETCH finished 0.052 secs ago) in=209 out=3080 deleted=2 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=4 body_bytes=1682
+Jan 02 00:08:59 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6408, secured, session=<xk0tEAtkhKx/AAAB>
+Jan 02 00:08:59 imap(emma)<6408><xk0tEAtkhKx/AAAB>: Info: flag_change: box=INBOX, uid=16, msgid=<80@example.com>, size=640
+Jan 02 00:08:59 imap(emma)<6408><xk0tEAtkhKx/AAAB>: Info: delete: box=INBOX, uid=16, msgid=<80@example.com>, size=640
+Jan 02 00:08:59 imap(emma)<6408><xk0tEAtkhKx/AAAB>: Info: expunge: box=INBOX, uid=16, msgid=<80@example.com>, size=640
+Jan 02 00:08:59 imap(emma)<6408><xk0tEAtkhKx/AAAB>: Info: Disconnected: Logged out in=125 out=1819 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=682
+Jan 02 00:08:59 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:59 lmtp(david)<147><cBODDRtAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=10, msgid=<84@example.com>, size=433
+Jan 02 00:08:59 lmtp(david)<147><cBODDRtAOGuTAAAA0J78UA>: Info: msgid=<84@example.com>: saved mail to INBOX
+Jan 02 00:08:59 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:59 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6444, secured, session=<HXQxEAtkkqx/AAAB>
+Jan 02 00:08:59 imap(carla)<6444><HXQxEAtkkqx/AAAB>: Info: expunge: box=INBOX, uid=15, msgid=<82@example.com>, size=413
+Jan 02 00:08:59 imap(carla)<6444><HXQxEAtkkqx/AAAB>: Info: Disconnected: Logged out in=81 out=952 deleted=0 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:08:59 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:59 lmtp(emma)<147><yEU0HRtAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=17, msgid=<85@example.com>, size=460
+Jan 02 00:08:59 lmtp(emma)<147><yEU0HRtAOGuTAAAA0J78UA>: Info: msgid=<85@example.com>: saved mail to INBOX
+Jan 02 00:08:59 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:59 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6479, secured, session=<ou00EAtklqx/AAAB>
+Jan 02 00:08:59 imap(david)<6479><ou00EAtklqx/AAAB>: Info: flag_change: box=INBOX, uid=10, msgid=<84@example.com>, size=433
+Jan 02 00:08:59 imap(david)<6479><ou00EAtklqx/AAAB>: Info: Disconnected: Logged out in=105 out=1522 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=454
+Jan 02 00:08:59 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:08:59 lmtp(david)<147><2DczMBtAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=11, msgid=<86@example.com>, size=473
+Jan 02 00:08:59 lmtp(david)<147><2DczMBtAOGuTAAAA0J78UA>: Info: msgid=<86@example.com>: saved mail to INBOX
+Jan 02 00:08:59 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:08:59 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6502, secured, session=<L+04EAtkoqx/AAAB>
+Jan 02 00:08:59 imap(anna)<6502><L+04EAtkoqx/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:00 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:00 lmtp(david)<147><qOkBAxxAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=12, msgid=<87@example.com>, size=553
+Jan 02 00:09:00 lmtp(david)<147><qOkBAxxAOGuTAAAA0J78UA>: Info: msgid=<87@example.com>: saved mail to INBOX
+Jan 02 00:09:00 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:00 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:00 lmtp(emma)<147><EL8hGRxAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=18, msgid=<88@example.com>, size=380
+Jan 02 00:09:00 lmtp(emma)<147><EL8hGRxAOGuTAAAA0J78UA>: Info: msgid=<88@example.com>: saved mail to INBOX
+Jan 02 00:09:00 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:00 auth: Info: passwd-file(ben,127.0.0.1,<gbBDEAtkgMp/AAAB>): Password mismatch
+Jan 02 00:09:00 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:00 lmtp(emma)<147><2MP4LhxAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=19, msgid=<89@example.com>, size=410
+Jan 02 00:09:00 lmtp(emma)<147><2MP4LhxAOGuTAAAA0J78UA>: Info: msgid=<89@example.com>: saved mail to INBOX
+Jan 02 00:09:00 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:00 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6571, secured, session=<omdIEAtkhMp/AAAB>
+Jan 02 00:09:00 imap(finn)<6571><omdIEAtkhMp/AAAB>: Info: Disconnected: Logged out in=81 out=938 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:01 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6644, secured, session=<OKpLEAtkjMp/AAAB>
+Jan 02 00:09:01 imap(emma)<6644><OKpLEAtkjMp/AAAB>: Info: flag_change: box=INBOX, uid=17, msgid=<85@example.com>, size=460
+Jan 02 00:09:01 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:01 lmtp(anna)<147><kDvdBh1AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=14, msgid=<90@example.com>, size=550
+Jan 02 00:09:01 lmtp(anna)<147><kDvdBh1AOGuTAAAA0J78UA>: Info: msgid=<90@example.com>: saved mail to INBOX
+Jan 02 00:09:01 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:01 imap(emma)<6644><OKpLEAtkjMp/AAAB>: Info: flag_change: box=INBOX, uid=18, msgid=<88@example.com>, size=380
+Jan 02 00:09:01 imap(emma)<6644><OKpLEAtkjMp/AAAB>: Info: flag_change: box=INBOX, uid=19, msgid=<89@example.com>, size=410
+Jan 02 00:09:01 imap(emma)<6644><OKpLEAtkjMp/AAAB>: Info: Disconnected: Logged out in=140 out=2529 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=3 body_bytes=1309
+Jan 02 00:09:01 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6692, secured, session=<Bg9PEAtkjsp/AAAB>
+Jan 02 00:09:01 imap(emma)<6692><Bg9PEAtkjsp/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:01 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6697, secured, session=<KLlPEAtkksp/AAAB>
+Jan 02 00:09:01 imap(finn)<6697><KLlPEAtkksp/AAAB>: Info: Disconnected: Logged out in=81 out=938 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:01 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6712, secured, session=<dalREAtknMp/AAAB>
+Jan 02 00:09:01 imap(carla)<6712><dalREAtknMp/AAAB>: Info: Disconnected: Logged out in=81 out=938 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:01 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6720, secured, session=<AjdSEAtkqsp/AAAB>
+Jan 02 00:09:01 imap(david)<6720><AjdSEAtkqsp/AAAB>: Info: flag_change: box=INBOX, uid=11, msgid=<86@example.com>, size=473
+Jan 02 00:09:01 imap(david)<6720><AjdSEAtkqsp/AAAB>: Info: flag_change: box=INBOX, uid=12, msgid=<87@example.com>, size=553
+Jan 02 00:09:01 imap(david)<6720><AjdSEAtkqsp/AAAB>: Info: Disconnected: Logged out in=116 out=2212 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=1084
+Jan 02 00:09:01 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6753, secured, session=<dYJTEAtkssp/AAAB>
+Jan 02 00:09:01 imap(carla)<6753><dYJTEAtkssp/AAAB>: Info: Disconnected: Logged out in=81 out=938 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:01 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:01 lmtp(emma)<147><wEfeKB1AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=20, msgid=<91@example.com>, size=490
+Jan 02 00:09:01 lmtp(emma)<147><wEfeKB1AOGuTAAAA0J78UA>: Info: msgid=<91@example.com>: saved mail to INBOX
+Jan 02 00:09:01 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:02 imap-login: Info: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, secured, session=<gbBDEAtkgMp/AAAB>
+Jan 02 00:09:02 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:02 lmtp(david)<147><IMuyDB5AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=13, msgid=<92@example.com>, size=413
+Jan 02 00:09:02 lmtp(david)<147><IMuyDB5AOGuTAAAA0J78UA>: Info: msgid=<92@example.com>: saved mail to INBOX
+Jan 02 00:09:02 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:02 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6940, secured, session=<XtJdEAtkwMp/AAAB>
+Jan 02 00:09:02 imap(anna)<6940><XtJdEAtkwMp/AAAB>: Info: flag_change: box=INBOX, uid=14, msgid=<90@example.com>, size=550
+Jan 02 00:09:02 imap(anna)<6940><XtJdEAtkwMp/AAAB>: Info: delete: box=INBOX, uid=14, msgid=<90@example.com>, size=550
+Jan 02 00:09:02 imap(anna)<6940><XtJdEAtkwMp/AAAB>: Info: expunge: box=INBOX, uid=14, msgid=<90@example.com>, size=550
+Jan 02 00:09:02 imap(anna)<6940><XtJdEAtkwMp/AAAB>: Info: Disconnected: Logged out in=138 out=1768 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=583
+Jan 02 00:09:02 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6971, secured, session=<ZJVhEAtkxMp/AAAB>
+Jan 02 00:09:02 imap(david)<6971><ZJVhEAtkxMp/AAAB>: Info: flag_change: box=INBOX, uid=13, msgid=<92@example.com>, size=413
+Jan 02 00:09:02 imap(david)<6971><ZJVhEAtkxMp/AAAB>: Info: delete: box=INBOX, uid=13, msgid=<92@example.com>, size=413
+Jan 02 00:09:02 imap(david)<6971><ZJVhEAtkxMp/AAAB>: Info: expunge: box=INBOX, uid=13, msgid=<92@example.com>, size=413
+Jan 02 00:09:02 imap(david)<6971><ZJVhEAtkxMp/AAAB>: Info: Disconnected: Logged out in=140 out=1623 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=432
+Jan 02 00:09:02 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=6983, secured, session=<12NiEAtk0sp/AAAB>
+Jan 02 00:09:02 imap(emma)<6983><12NiEAtk0sp/AAAB>: Info: flag_change: box=INBOX, uid=20, msgid=<91@example.com>, size=490
+Jan 02 00:09:02 imap(emma)<6983><12NiEAtk0sp/AAAB>: Info: delete: box=INBOX, uid=20, msgid=<91@example.com>, size=490
+Jan 02 00:09:02 imap(emma)<6983><12NiEAtk0sp/AAAB>: Info: expunge: box=INBOX, uid=20, msgid=<91@example.com>, size=490
+Jan 02 00:09:02 imap(emma)<6983><12NiEAtk0sp/AAAB>: Info: Disconnected: Logged out in=140 out=1708 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=517
+Jan 02 00:09:02 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7065, secured, session=<aF5lEAtk4Mp/AAAB>
+Jan 02 00:09:02 imap(ben)<7065><aF5lEAtk4Mp/AAAB>: Info: Disconnected: Connection closed (SEARCH finished 0.000 secs ago) in=41 out=772 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:02 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:02 lmtp(finn)<147><wCUNMB5AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=12, msgid=<93@example.com>, size=520
+Jan 02 00:09:02 lmtp(finn)<147><wCUNMB5AOGuTAAAA0J78UA>: Info: msgid=<93@example.com>: saved mail to INBOX
+Jan 02 00:09:02 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:03 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:03 lmtp(finn)<147><OPmeBx9AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=13, msgid=<94@example.com>, size=570
+Jan 02 00:09:03 lmtp(finn)<147><OPmeBx9AOGuTAAAA0J78UA>: Info: msgid=<94@example.com>: saved mail to INBOX
+Jan 02 00:09:03 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:03 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:03 lmtp(anna)<147><WHdnDx9AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=15, msgid=<95@example.com>, size=510
+Jan 02 00:09:03 lmtp(anna)<147><WHdnDx9AOGuTAAAA0J78UA>: Info: msgid=<95@example.com>: saved mail to INBOX
+Jan 02 00:09:03 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:03 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7191, secured, session=<pLtuEAtk8Mp/AAAB>
+Jan 02 00:09:03 imap(anna)<7191><pLtuEAtk8Mp/AAAB>: Info: flag_change: box=INBOX, uid=15, msgid=<95@example.com>, size=510
+Jan 02 00:09:03 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7201, secured, session=<48NvEAtk9Mp/AAAB>
+Jan 02 00:09:03 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:03 imap(finn)<7201><48NvEAtk9Mp/AAAB>: Info: flag_change: box=INBOX, uid=12, msgid=<93@example.com>, size=520
+Jan 02 00:09:03 lmtp(emma)<147><GPSIGh9AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=21, msgid=<96@example.com>, size=510
+Jan 02 00:09:03 lmtp(emma)<147><GPSIGh9AOGuTAAAA0J78UA>: Info: msgid=<96@example.com>: saved mail to INBOX
+Jan 02 00:09:03 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:03 imap(finn)<7201><48NvEAtk9Mp/AAAB>: Info: flag_change: box=INBOX, uid=13, msgid=<94@example.com>, size=570
+Jan 02 00:09:03 imap(anna)<7191><pLtuEAtk8Mp/AAAB>: Info: Disconnected: Logged out in=105 out=1607 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=539
+Jan 02 00:09:03 imap(finn)<7201><48NvEAtk9Mp/AAAB>: Info: delete: box=INBOX, uid=13, msgid=<94@example.com>, size=570
+Jan 02 00:09:03 imap(finn)<7201><48NvEAtk9Mp/AAAB>: Info: expunge: box=INBOX, uid=13, msgid=<94@example.com>, size=570
+Jan 02 00:09:03 imap(finn)<7201><48NvEAtk9Mp/AAAB>: Info: Disconnected: Logged out in=165 out=2448 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=1155
+Jan 02 00:09:03 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7304, secured, session=<8OFyEAtk/sp/AAAB>
+Jan 02 00:09:03 imap(finn)<7304><8OFyEAtk/sp/AAAB>: Info: Disconnected: Logged out in=68 out=890 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:03 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:03 lmtp(finn)<147><qMhhKB9AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=14, msgid=<97@example.com>, size=380
+Jan 02 00:09:03 lmtp(finn)<147><qMhhKB9AOGuTAAAA0J78UA>: Info: msgid=<97@example.com>: saved mail to INBOX
+Jan 02 00:09:03 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:03 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7311, secured, session=<qxl0EAtkDst/AAAB>
+Jan 02 00:09:03 imap(carla)<7311><qxl0EAtkDst/AAAB>: Info: Disconnected: Logged out in=81 out=938 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:03 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:03 lmtp(anna)<147><eMm+MR9AOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=16, msgid=<98@example.com>, size=520
+Jan 02 00:09:03 lmtp(anna)<147><eMm+MR9AOGuTAAAA0J78UA>: Info: msgid=<98@example.com>: saved mail to INBOX
+Jan 02 00:09:03 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:03 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7344, secured, session=<kft1EAtkHMt/AAAB>
+Jan 02 00:09:03 imap(david)<7344><kft1EAtkHMt/AAAB>: Info: Disconnected: Logged out in=81 out=937 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:03 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7357, secured, session=<Vnl3EAtkHst/AAAB>
+Jan 02 00:09:03 imap(david)<7357><Vnl3EAtkHst/AAAB>: Info: Disconnected: Connection closed (SEARCH finished 0.000 secs ago) in=41 out=771 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:04 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7381, secured, session=<Dzh5EAtkIMt/AAAB>
+Jan 02 00:09:04 imap(finn)<7381><Dzh5EAtkIMt/AAAB>: Info: flag_change: box=INBOX, uid=14, msgid=<97@example.com>, size=380
+Jan 02 00:09:04 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7382, secured, session=<p2d5EAtkKst/AAAB>
+Jan 02 00:09:04 imap(anna)<7382><p2d5EAtkKst/AAAB>: Info: flag_change: box=INBOX, uid=16, msgid=<98@example.com>, size=520
+Jan 02 00:09:04 imap(finn)<7381><Dzh5EAtkIMt/AAAB>: Info: Disconnected: Logged out in=106 out=1468 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=396
+Jan 02 00:09:04 imap(anna)<7382><p2d5EAtkKst/AAAB>: Info: copy from INBOX: box=Kept, uid=6, msgid=<98@example.com>, size=520
+Jan 02 00:09:04 imap(anna)<7382><p2d5EAtkKst/AAAB>: Info: delete: box=INBOX, uid=16, msgid=<98@example.com>, size=520
+Jan 02 00:09:04 imap(anna)<7382><p2d5EAtkKst/AAAB>: Info: expunge: box=INBOX, uid=16, msgid=<98@example.com>, size=520
+Jan 02 00:09:04 imap(anna)<7382><p2d5EAtkKst/AAAB>: Info: Disconnected: Logged out in=176 out=1879 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=550
+Jan 02 00:09:04 auth: Info: passwd-file(ben,127.0.0.1,<c/56EAtkMst/AAAB>): Password mismatch
+Jan 02 00:09:04 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:04 lmtp(emma)<147><GAfiHCBAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=22, msgid=<99@example.com>, size=610
+Jan 02 00:09:04 lmtp(emma)<147><GAfiHCBAOGuTAAAA0J78UA>: Info: msgid=<99@example.com>: saved mail to INBOX
+Jan 02 00:09:04 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:04 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7473, secured, session=<34+AEAtkNMt/AAAB>
+Jan 02 00:09:04 imap(finn)<7473><34+AEAtkNMt/AAAB>: Info: Disconnected: Logged out in=68 out=890 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:04 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7481, secured, session=<A06BEAtkQMt/AAAB>
+Jan 02 00:09:04 imap(emma)<7481><A06BEAtkQMt/AAAB>: Info: flag_change: box=INBOX, uid=21, msgid=<96@example.com>, size=510
+Jan 02 00:09:04 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:04 lmtp(david)<147><EIydJSBAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=14, msgid=<100@example.com>, size=434
+Jan 02 00:09:04 lmtp(david)<147><EIydJSBAOGuTAAAA0J78UA>: Info: msgid=<100@example.com>: saved mail to INBOX
+Jan 02 00:09:04 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:04 imap(emma)<7481><A06BEAtkQMt/AAAB>: Info: flag_change: box=INBOX, uid=22, msgid=<99@example.com>, size=610
+Jan 02 00:09:04 imap(emma)<7481><A06BEAtkQMt/AAAB>: Info: Disconnected: Logged out in=131 out=2362 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=1188
+Jan 02 00:09:04 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:04 lmtp(carla)<147><EJ1zLyBAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=17, msgid=<101@example.com>, size=374
+Jan 02 00:09:04 lmtp(carla)<147><EJ1zLyBAOGuTAAAA0J78UA>: Info: msgid=<101@example.com>: saved mail to INBOX
+Jan 02 00:09:04 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:05 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:05 lmtp(anna)<147><EMhqFyFAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=17, msgid=<102@example.com>, size=401
+Jan 02 00:09:05 lmtp(anna)<147><EMhqFyFAOGuTAAAA0J78UA>: Info: msgid=<102@example.com>: saved mail to INBOX
+Jan 02 00:09:05 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:05 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:05 lmtp(emma)<147><SEGtIyFAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=23, msgid=<103@example.com>, size=431
+Jan 02 00:09:05 lmtp(emma)<147><SEGtIyFAOGuTAAAA0J78UA>: Info: msgid=<103@example.com>: saved mail to INBOX
+Jan 02 00:09:05 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:05 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:05 lmtp(ben)<147><WHi2KCFAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=17, msgid=<104@example.com>, size=518
+Jan 02 00:09:05 lmtp(ben)<147><WHi2KCFAOGuTAAAA0J78UA>: Info: msgid=<104@example.com>: saved mail to INBOX
+Jan 02 00:09:05 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:05 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:05 lmtp(finn)<147><AAijMSFAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=15, msgid=<105@example.com>, size=541
+Jan 02 00:09:05 lmtp(finn)<147><AAijMSFAOGuTAAAA0J78UA>: Info: msgid=<105@example.com>: saved mail to INBOX
+Jan 02 00:09:05 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:06 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7756, secured, session=<E+eYEAtkRMt/AAAB>
+Jan 02 00:09:06 imap(carla)<7756><E+eYEAtkRMt/AAAB>: Info: flag_change: box=INBOX, uid=17, msgid=<101@example.com>, size=374
+Jan 02 00:09:06 imap-login: Info: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, secured, session=<c/56EAtkMst/AAAB>
+Jan 02 00:09:06 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7774, secured, session=<IYaZEAtkVMt/AAAB>
+Jan 02 00:09:06 imap(anna)<7774><IYaZEAtkVMt/AAAB>: Info: flag_change: box=INBOX, uid=17, msgid=<102@example.com>, size=401
+Jan 02 00:09:06 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7778, secured, session=<GaKZEAtkXMt/AAAB>
+Jan 02 00:09:06 imap(anna)<7774><IYaZEAtkVMt/AAAB>: Info: Disconnected: Logged out in=105 out=1495 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=419
+Jan 02 00:09:06 imap(emma)<7778><GaKZEAtkXMt/AAAB>: Info: flag_change: box=INBOX, uid=23, msgid=<103@example.com>, size=431
+Jan 02 00:09:06 imap(carla)<7756><E+eYEAtkRMt/AAAB>: Info: Disconnected: Connection closed (FETCH finished 0.090 secs ago) in=66 out=1295 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=389
+Jan 02 00:09:06 imap(emma)<7778><GaKZEAtkXMt/AAAB>: Info: Disconnected: Logged out in=106 out=1524 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=452
+Jan 02 00:09:06 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:06 lmtp(finn)<147><0B/7FCJAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=16, msgid=<106@example.com>, size=371
+Jan 02 00:09:06 lmtp(finn)<147><0B/7FCJAOGuTAAAA0J78UA>: Info: msgid=<106@example.com>: saved mail to INBOX
+Jan 02 00:09:06 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:06 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7807, secured, session=<yDOcEAtkZMt/AAAB>
+Jan 02 00:09:06 imap(david)<7807><yDOcEAtkZMt/AAAB>: Info: flag_change: box=INBOX, uid=14, msgid=<100@example.com>, size=434
+Jan 02 00:09:06 imap(david)<7807><yDOcEAtkZMt/AAAB>: Info: Disconnected: Logged out in=106 out=1527 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=455
+Jan 02 00:09:06 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:06 lmtp(carla)<147><2OwHGiJAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=18, msgid=<107@example.com>, size=604
+Jan 02 00:09:06 lmtp(carla)<147><2OwHGiJAOGuTAAAA0J78UA>: Info: msgid=<107@example.com>: saved mail to INBOX
+Jan 02 00:09:06 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:06 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:06 lmtp(anna)<147><SCfmNiJAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=18, msgid=<108@example.com>, size=461
+Jan 02 00:09:06 lmtp(anna)<147><SCfmNiJAOGuTAAAA0J78UA>: Info: msgid=<108@example.com>: saved mail to INBOX
+Jan 02 00:09:06 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:06 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7850, secured, session=<hbOlEAtkaMt/AAAB>
+Jan 02 00:09:06 imap(finn)<7850><hbOlEAtkaMt/AAAB>: Info: flag_change: box=INBOX, uid=15, msgid=<105@example.com>, size=541
+Jan 02 00:09:06 imap(finn)<7850><hbOlEAtkaMt/AAAB>: Info: flag_change: box=INBOX, uid=16, msgid=<106@example.com>, size=371
+Jan 02 00:09:07 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7854, secured, session=<2E6mEAtkcst/AAAB>
+Jan 02 00:09:07 imap(emma)<7854><2E6mEAtkcst/AAAB>: Info: Disconnected: Logged out in=81 out=938 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:07 imap(finn)<7850><hbOlEAtkaMt/AAAB>: Info: Disconnected: Logged out in=131 out=2133 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=959
+Jan 02 00:09:07 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:07 lmtp(david)<147><WC8rGyNAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=15, msgid=<109@example.com>, size=414
+Jan 02 00:09:07 lmtp(david)<147><WC8rGyNAOGuTAAAA0J78UA>: Info: msgid=<109@example.com>: saved mail to INBOX
+Jan 02 00:09:07 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:07 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:07 lmtp(david)<147><KCqhICNAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=16, msgid=<110@example.com>, size=414
+Jan 02 00:09:07 lmtp(david)<147><KCqhICNAOGuTAAAA0J78UA>: Info: msgid=<110@example.com>: saved mail to INBOX
+Jan 02 00:09:07 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:07 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7953, secured, session=<DRayEAtkdMt/AAAB>
+Jan 02 00:09:07 imap(carla)<7953><DRayEAtkdMt/AAAB>: Info: flag_change: box=INBOX, uid=18, msgid=<107@example.com>, size=604
+Jan 02 00:09:07 imap(carla)<7953><DRayEAtkdMt/AAAB>: Info: delete: box=INBOX, uid=18, msgid=<107@example.com>, size=604
+Jan 02 00:09:07 imap(carla)<7953><DRayEAtkdMt/AAAB>: Info: expunge: box=INBOX, uid=18, msgid=<107@example.com>, size=604
+Jan 02 00:09:07 imap(carla)<7953><DRayEAtkdMt/AAAB>: Info: Disconnected: Logged out in=140 out=1841 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=642
+Jan 02 00:09:07 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=7993, secured, session=<wnGzEAtkdst/AAAB>
+Jan 02 00:09:07 imap(finn)<7993><wnGzEAtkdst/AAAB>: Info: Disconnected: Logged out in=81 out=938 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:07 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=8004, secured, session=<FHy0EAtkest/AAAB>
+Jan 02 00:09:07 imap(david)<8004><FHy0EAtkest/AAAB>: Info: flag_change: box=INBOX, uid=15, msgid=<109@example.com>, size=414
+Jan 02 00:09:07 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:07 lmtp(ben)<147><SKtBOSNAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=18, msgid=<111@example.com>, size=368
+Jan 02 00:09:07 lmtp(ben)<147><SKtBOSNAOGuTAAAA0J78UA>: Info: msgid=<111@example.com>: saved mail to INBOX
+Jan 02 00:09:07 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:08 imap(david)<8004><FHy0EAtkest/AAAB>: Info: delete: box=INBOX, uid=15, msgid=<109@example.com>, size=414
+Jan 02 00:09:08 imap(david)<8004><FHy0EAtkest/AAAB>: Info: flag_change: box=INBOX, uid=16, msgid=<110@example.com>, size=414
+Jan 02 00:09:08 imap(david)<8004><FHy0EAtkest/AAAB>: Info: expunge: box=INBOX, uid=15, msgid=<109@example.com>, size=414
+Jan 02 00:09:08 imap(david)<8004><FHy0EAtkest/AAAB>: Info: Disconnected: Logged out in=152 out=2111 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=866
+Jan 02 00:09:08 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=8013, secured, session=<AWC2EAtkfst/AAAB>
+Jan 02 00:09:08 imap(ben)<8013><AWC2EAtkfst/AAAB>: Info: flag_change: box=INBOX, uid=17, msgid=<104@example.com>, size=518
+Jan 02 00:09:08 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:08 lmtp(carla)<147><2DiLCSRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=19, msgid=<112@example.com>, size=514
+Jan 02 00:09:08 lmtp(carla)<147><2DiLCSRAOGuTAAAA0J78UA>: Info: msgid=<112@example.com>: saved mail to INBOX
+Jan 02 00:09:08 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:08 imap(ben)<8013><AWC2EAtkfst/AAAB>: Info: flag_change: box=INBOX, uid=18, msgid=<111@example.com>, size=368
+Jan 02 00:09:08 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=8043, secured, session=<U8y4EAtkjMt/AAAB>
+Jan 02 00:09:08 imap(anna)<8043><U8y4EAtkjMt/AAAB>: Info: flag_change: box=INBOX, uid=18, msgid=<108@example.com>, size=461
+Jan 02 00:09:08 imap(ben)<8013><AWC2EAtkfst/AAAB>: Info: expunge: box=INBOX, uid=14, msgid=<78@example.com>, size=417
+Jan 02 00:09:08 imap(ben)<8013><AWC2EAtkfst/AAAB>: Info: expunge: box=INBOX, uid=15, msgid=<79@example.com>, size=347
+Jan 02 00:09:08 imap(ben)<8013><AWC2EAtkfst/AAAB>: Info: Disconnected: Logged out in=131 out=2133 deleted=0 expunged=2 trashed=0 hdr_count=0 hdr_bytes=0 body_count=2 body_bytes=931
+Jan 02 00:09:08 imap(anna)<8043><U8y4EAtkjMt/AAAB>: Info: Disconnected: Logged out in=105 out=1553 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=485
+Jan 02 00:09:08 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=8149, secured, session=<Bki/EAtkmMt/AAAB>
+Jan 02 00:09:08 imap(carla)<8149><Bki/EAtkmMt/AAAB>: Info: flag_change: box=INBOX, uid=19, msgid=<112@example.com>, size=514
+Jan 02 00:09:08 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:08 imap(carla)<8149><Bki/EAtkmMt/AAAB>: Info: Disconnected: Logged out in=93 out=1575 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=543
+Jan 02 00:09:08 lmtp(emma)<147><aD1hKyRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=24, msgid=<113@example.com>, size=431
+Jan 02 00:09:08 lmtp(emma)<147><aD1hKyRAOGuTAAAA0J78UA>: Info: msgid=<113@example.com>: saved mail to INBOX
+Jan 02 00:09:08 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:08 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:08 lmtp(david)<147><oMfrLiRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=17, msgid=<114@example.com>, size=424
+Jan 02 00:09:08 lmtp(david)<147><oMfrLiRAOGuTAAAA0J78UA>: Info: msgid=<114@example.com>: saved mail to INBOX
+Jan 02 00:09:08 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:08 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=8236, secured, session=<VzHDEAtkqMt/AAAB>
+Jan 02 00:09:08 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:08 lmtp(finn)<147><cMb7NiRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=17, msgid=<115@example.com>, size=531
+Jan 02 00:09:08 lmtp(finn)<147><cMb7NiRAOGuTAAAA0J78UA>: Info: msgid=<115@example.com>: saved mail to INBOX
+Jan 02 00:09:08 imap(carla)<8236><VzHDEAtkqMt/AAAB>: Info: Disconnected: Logged out in=81 out=938 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:08 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:09 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=8297, secured, session=<cy3JEAtktMt/AAAB>
+Jan 02 00:09:09 imap(emma)<8297><cy3JEAtktMt/AAAB>: Info: flag_change: box=INBOX, uid=24, msgid=<113@example.com>, size=431
+Jan 02 00:09:09 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=8305, secured, session=<cWjJEAtkvst/AAAB>
+Jan 02 00:09:09 imap(finn)<8305><cWjJEAtkvst/AAAB>: Info: flag_change: box=INBOX, uid=17, msgid=<115@example.com>, size=531
+Jan 02 00:09:09 imap(emma)<8297><cy3JEAtktMt/AAAB>: Info: Disconnected: Logged out in=106 out=1524 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=452
+Jan 02 00:09:09 imap(finn)<8305><cWjJEAtkvst/AAAB>: Info: Disconnected: Logged out in=93 out=1594 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=562
+Jan 02 00:09:09 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:09 lmtp(anna)<147><qJ+nGiVAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=19, msgid=<116@example.com>, size=491
+Jan 02 00:09:09 lmtp(anna)<147><qJ+nGiVAOGuTAAAA0J78UA>: Info: msgid=<116@example.com>: saved mail to INBOX
+Jan 02 00:09:09 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:09 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=8358, secured, session=<YdHLEAtkyst/AAAB>
+Jan 02 00:09:09 imap(carla)<8358><YdHLEAtkyst/AAAB>: Info: Disconnected: Logged out in=81 out=946 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:09 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=8375, secured, session=<HwjOEAtk1Mt/AAAB>
+Jan 02 00:09:09 imap(ben)<8375><HwjOEAtk1Mt/AAAB>: Info: Disconnected: Logged out in=81 out=938 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:09 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:09 lmtp(carla)<147><sJ+QLiVAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=20, msgid=<117@example.com>, size=564
+Jan 02 00:09:09 lmtp(carla)<147><sJ+QLiVAOGuTAAAA0J78UA>: Info: msgid=<117@example.com>: saved mail to INBOX
+Jan 02 00:09:09 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:09 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=8434, secured, session=<0L/TEAtk3Mt/AAAB>
+Jan 02 00:09:10 imap(david)<8434><0L/TEAtk3Mt/AAAB>: Info: flag_change: box=INBOX, uid=17, msgid=<114@example.com>, size=424
+Jan 02 00:09:10 imap(david)<8434><0L/TEAtk3Mt/AAAB>: Info: Disconnected: Logged out in=106 out=1516 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=444
+Jan 02 00:09:10 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=8531, secured, session=<oDnXEAtkkKt/AAAB>
+Jan 02 00:09:10 imap(carla)<8531><oDnXEAtkkKt/AAAB>: Info: flag_change: box=INBOX, uid=20, msgid=<117@example.com>, size=564
+Jan 02 00:09:10 imap(carla)<8531><oDnXEAtkkKt/AAAB>: Info: delete: box=INBOX, uid=20, msgid=<117@example.com>, size=564
+Jan 02 00:09:10 imap(carla)<8531><oDnXEAtkkKt/AAAB>: Info: expunge: box=INBOX, uid=20, msgid=<117@example.com>, size=564
+Jan 02 00:09:10 imap(carla)<8531><oDnXEAtkkKt/AAAB>: Info: Disconnected: Logged out in=127 out=1749 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=598
+Jan 02 00:09:10 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:10 auth: Info: passwd-file(nobody,127.0.0.1): unknown user
+Jan 02 00:09:10 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:10 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=8572, secured, session=<VcvbEAtkkqt/AAAB>
+Jan 02 00:09:10 imap(david)<8572><VcvbEAtkkqt/AAAB>: Info: Disconnected: Logged out in=68 out=890 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:10 auth: Info: passwd-file(anna,127.0.0.1,<cYTfEAtklKt/AAAB>): Password mismatch
+Jan 02 00:09:10 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:10 lmtp(finn)<147><iOxZOyZAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=18, msgid=<119@example.com>, size=491
+Jan 02 00:09:10 lmtp(finn)<147><iOxZOyZAOGuTAAAA0J78UA>: Info: msgid=<119@example.com>: saved mail to INBOX
+Jan 02 00:09:10 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:11 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:11 lmtp(david)<147><kBzSISdAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=18, msgid=<120@example.com>, size=514
+Jan 02 00:09:11 lmtp(david)<147><kBzSISdAOGuTAAAA0J78UA>: Info: msgid=<120@example.com>: saved mail to INBOX
+Jan 02 00:09:11 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:11 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:11 lmtp(finn)<147><QHtUJydAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=19, msgid=<121@example.com>, size=531
+Jan 02 00:09:11 lmtp(finn)<147><QHtUJydAOGuTAAAA0J78UA>: Info: msgid=<121@example.com>: saved mail to INBOX
+Jan 02 00:09:11 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:12 imap-login: Info: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, secured, session=<cYTfEAtklKt/AAAB>
+Jan 02 00:09:12 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:12 lmtp(emma)<147><YArdEihAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=25, msgid=<122@example.com>, size=571
+Jan 02 00:09:12 lmtp(emma)<147><YArdEihAOGuTAAAA0J78UA>: Info: msgid=<122@example.com>: saved mail to INBOX
+Jan 02 00:09:12 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:12 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:12 lmtp(carla)<147><GCvJNChAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=21, msgid=<123@example.com>, size=574
+Jan 02 00:09:12 lmtp(carla)<147><GCvJNChAOGuTAAAA0J78UA>: Info: msgid=<123@example.com>: saved mail to INBOX
+Jan 02 00:09:12 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:13 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:13 lmtp(finn)<147><cO/EAylAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=20, msgid=<124@example.com>, size=451
+Jan 02 00:09:13 lmtp(finn)<147><cO/EAylAOGuTAAAA0J78UA>: Info: msgid=<124@example.com>: saved mail to INBOX
+Jan 02 00:09:13 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:13 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:13 lmtp(david)<147><CFWEHilAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=19, msgid=<125@example.com>, size=584
+Jan 02 00:09:13 lmtp(david)<147><CFWEHilAOGuTAAAA0J78UA>: Info: msgid=<125@example.com>: saved mail to INBOX
+Jan 02 00:09:13 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:14 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:14 lmtp(ben)<147><ODqdCSpAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=19, msgid=<126@example.com>, size=558
+Jan 02 00:09:14 lmtp(ben)<147><ODqdCSpAOGuTAAAA0J78UA>: Info: msgid=<126@example.com>: saved mail to INBOX
+Jan 02 00:09:14 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:14 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:14 lmtp(david)<147><yKV3JCpAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=20, msgid=<127@example.com>, size=494
+Jan 02 00:09:14 lmtp(david)<147><yKV3JCpAOGuTAAAA0J78UA>: Info: msgid=<127@example.com>: saved mail to INBOX
+Jan 02 00:09:14 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:14 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=9203, secured, session=<YCDgEAtkoqt/AAAB>
+Jan 02 00:09:14 imap(emma)<9203><YCDgEAtkoqt/AAAB>: Info: flag_change: box=INBOX, uid=25, msgid=<122@example.com>, size=571
+Jan 02 00:09:14 imap(emma)<9203><YCDgEAtkoqt/AAAB>: Info: Disconnected: Connection closed (FETCH finished 0.092 secs ago) in=66 out=1512 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=606
+Jan 02 00:09:15 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:15 lmtp(carla)<147><gJQnBStAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=22, msgid=<128@example.com>, size=354
+Jan 02 00:09:15 lmtp(carla)<147><gJQnBStAOGuTAAAA0J78UA>: Info: msgid=<128@example.com>: saved mail to INBOX
+Jan 02 00:09:15 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:15 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=9241, secured, session=<hHzlEAtksKt/AAAB>
+Jan 02 00:09:15 imap(ben)<9241><hHzlEAtksKt/AAAB>: Info: flag_change: box=INBOX, uid=19, msgid=<126@example.com>, size=558
+Jan 02 00:09:15 imap(ben)<9241><hHzlEAtksKt/AAAB>: Info: Disconnected: Logged out in=93 out=1616 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=592
+Jan 02 00:09:15 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=9244, secured, session=<5VXnEAtkvqt/AAAB>
+Jan 02 00:09:15 imap(finn)<9244><5VXnEAtkvqt/AAAB>: Info: flag_change: box=INBOX, uid=18, msgid=<119@example.com>, size=491
+Jan 02 00:09:15 imap(finn)<9244><5VXnEAtkvqt/AAAB>: Info: Mailbox created: Kept
+Jan 02 00:09:15 imap(finn)<9244><5VXnEAtkvqt/AAAB>: Info: copy from INBOX: box=Kept, uid=1, msgid=<119@example.com>, size=491
+Jan 02 00:09:15 imap(finn)<9244><5VXnEAtkvqt/AAAB>: Info: delete: box=INBOX, uid=18, msgid=<119@example.com>, size=491
+Jan 02 00:09:15 imap(finn)<9244><5VXnEAtkvqt/AAAB>: Info: flag_change: box=INBOX, uid=19, msgid=<121@example.com>, size=531
+Jan 02 00:09:15 imap(finn)<9244><5VXnEAtkvqt/AAAB>: Info: flag_change: box=INBOX, uid=20, msgid=<124@example.com>, size=451
+Jan 02 00:09:15 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:15 lmtp(carla)<147><YArRFCtAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=23, msgid=<129@example.com>, size=374
+Jan 02 00:09:15 lmtp(carla)<147><YArRFCtAOGuTAAAA0J78UA>: Info: msgid=<129@example.com>: saved mail to INBOX
+Jan 02 00:09:15 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:15 imap(finn)<9244><5VXnEAtkvqt/AAAB>: Info: Disconnected: Connection closed (FETCH finished 0.047 secs ago) in=189 out=2879 deleted=1 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=3 body_bytes=1554
+Jan 02 00:09:15 lmtp(147): Info: Connect from 127.0.0.1
+Jan 02 00:09:15 lmtp(carla)<147><CMK2JCtAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=24, msgid=<130@example.com>, size=494
+Jan 02 00:09:15 lmtp(carla)<147><CMK2JCtAOGuTAAAA0J78UA>: Info: msgid=<130@example.com>: saved mail to INBOX
+Jan 02 00:09:15 lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+Jan 02 00:09:15 imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=9269, secured, session=<JFLtEAtkzKt/AAAB>
+Jan 02 00:09:15 imap(david)<9269><JFLtEAtkzKt/AAAB>: Info: flag_change: box=INBOX, uid=18, msgid=<120@example.com>, size=514
+Jan 02 00:09:15 imap(david)<9269><JFLtEAtkzKt/AAAB>: Info: flag_change: box=INBOX, uid=19, msgid=<125@example.com>, size=584
+Jan 02 00:09:15 imap(david)<9269><JFLtEAtkzKt/AAAB>: Info: copy from INBOX: box=Kept, uid=3, msgid=<125@example.com>, size=584
+Jan 02 00:09:15 imap(david)<9269><JFLtEAtkzKt/AAAB>: Info: delete: box=INBOX, uid=19, msgid=<125@example.com>, size=584
+Jan 02 00:09:15 imap(david)<9269><JFLtEAtkzKt/AAAB>: Info: flag_change: box=INBOX, uid=20, msgid=<127@example.com>, size=494
+Jan 02 00:09:15 imap(david)<9269><JFLtEAtkzKt/AAAB>: Info: expunge: box=INBOX, uid=19, msgid=<125@example.com>, size=584
+Jan 02 00:09:15 imap(david)<9269><JFLtEAtkzKt/AAAB>: Info: Disconnected: Logged out in=231 out=3225 deleted=1 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=3 body_bytes=1684
+Jan 02 00:09:15 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=9287, secured, session=<gg7yEAtk0Kt/AAAB>
+Jan 02 00:09:15 imap(carla)<9287><gg7yEAtk0Kt/AAAB>: Info: flag_change: box=INBOX, uid=21, msgid=<123@example.com>, size=574
+Jan 02 00:09:16 imap(carla)<9287><gg7yEAtk0Kt/AAAB>: Info: flag_change: box=INBOX, uid=22, msgid=<128@example.com>, size=354
+Jan 02 00:09:16 imap(carla)<9287><gg7yEAtk0Kt/AAAB>: Info: flag_change: box=INBOX, uid=23, msgid=<129@example.com>, size=374
+Jan 02 00:09:16 imap(carla)<9287><gg7yEAtk0Kt/AAAB>: Info: flag_change: box=INBOX, uid=24, msgid=<130@example.com>, size=494
+Jan 02 00:09:16 imap(carla)<9287><gg7yEAtk0Kt/AAAB>: Info: copy from INBOX: box=Kept, uid=3, msgid=<130@example.com>, size=494
+Jan 02 00:09:16 imap(carla)<9287><gg7yEAtk0Kt/AAAB>: Info: delete: box=INBOX, uid=24, msgid=<130@example.com>, size=494
+Jan 02 00:09:16 imap(carla)<9287><gg7yEAtk0Kt/AAAB>: Info: Disconnected: Connection closed (STORE finished 0.000 secs ago) in=214 out=3343 deleted=1 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=4 body_bytes=1886
+Jan 02 00:09:16 imap-login: Info: Login: user=<ben>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=9293, secured, session=<NFozEQtk6Kt/AAAB>
+Jan 02 00:09:16 imap(ben)<9293><NFozEQtk6Kt/AAAB>: Info: Disconnected: Logged out in=68 out=890 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:16 imap-login: Info: Login: user=<finn>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=9302, secured, session=<aEE2EQtk+Kt/AAAB>
+Jan 02 00:09:16 imap(finn)<9302><aEE2EQtk+Kt/AAAB>: Info: expunge: box=INBOX, uid=18, msgid=<119@example.com>, size=491
+Jan 02 00:09:16 imap(finn)<9302><aEE2EQtk+Kt/AAAB>: Info: Disconnected: Logged out in=68 out=904 deleted=0 expunged=1 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:16 imap-login: Info: Login: user=<anna>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=9329, secured, session=<Ah/+EAtk4Kt/AAAB>
+Jan 02 00:09:16 imap(anna)<9329><Ah/+EAtk4Kt/AAAB>: Info: flag_change: box=INBOX, uid=19, msgid=<116@example.com>, size=491
+Jan 02 00:09:16 imap(anna)<9329><Ah/+EAtk4Kt/AAAB>: Info: Disconnected: Connection closed (FETCH finished 0.003 secs ago) in=65 out=1420 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=1 body_bytes=518
+Jan 02 00:09:17 imap-login: Info: Login: user=<emma>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=9364, secured, session=<A0xBEQtkAKx/AAAB>
+Jan 02 00:09:17 imap(emma)<9364><A0xBEQtkAKx/AAAB>: Info: Disconnected: Logged out in=81 out=938 deleted=0 expunged=0 trashed=0 hdr_count=0 hdr_bytes=0 body_count=0 body_bytes=0
+Jan 02 00:09:17 master: Warning: Killed with signal 15 (by pid=15 uid=0 code=kill)

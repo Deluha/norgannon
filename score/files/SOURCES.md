@@ -22,7 +22,7 @@ On 24 December 2026 these programs did made-up work in a Linux container, and th
 
 ## Recorded for the unseen test
 
-The test is described in section 7 of [scoreboard.md](../../docs/scoreboard.md). **The programs were chosen on 1 January 2027, before any of them was recorded,** and this list was committed first. None of them had been tried with nor.
+The test is described in section 7 of [scoreboard.md](../../docs/scoreboard.md). **The programs were chosen on 2 January 2027, before any of them was recorded,** and this list was committed first. None of them had been tried with nor.
 
 So that nobody could prefer a program that nor might do well on, the choice was drawn. For each sort of program there were three candidates, in the order of the alphabet and counted from 0. The first eight hexadecimal digits of the SHA-256 of `cc046297d2939cac07860cc1fc3d5132e19bb1cf SORT`, which is the commit of the frozen engine, a space and the sort as it stands here, give a number. Its remainder after division by 3 says which one. If that one cannot be recorded, the next in the row takes its place, and after the last comes the first.
 
@@ -37,6 +37,25 @@ So that nobody could prefer a program that nor might do well on, the choice was 
 | `build or test tool` | Ansible, Buildbot, Robot Framework | Robot Framework |
 
 Each keeps the form of time that it writes by default.
+
+**Robot Framework was given up.** Three in ten lines of its debug file carry no time, and its system log has a block of fifty such lines. The scorer needs a time in 99 of 100. So Ansible took its place, as the rule says.
+
+On 2 January 2027 the seven programs did made-up work in a Linux container, for about fifty seconds. [`record_unseen.sh`](record_unseen.sh) recorded them, all in one run: `sudo ./record_unseen.sh FOLDER`. **No line was deleted, and no word was replaced.** Each log begins when its program starts and ends when it has stopped.
+
+| File | Program | What it did | Lines |
+|---|---|---|---|
+| `haproxy.log` | HAProxy 2.8.30, written down by rsyslog 8.2312.0 | A web shop with three visitors at a time. One of its servers goes away three times | 875 |
+| `rabbitmq.log` | RabbitMQ 3.12.1 | Shops send orders, two packers fetch them. Some break off or have a wrong password | 1,478 |
+| `unbound.log` | Unbound 1.19.2 | Looks up the shop's names at two other servers, one of which is away for some of the time | 833 |
+| `dovecot.log` | Dovecot 2.3.21 | Six people read their mail while new mail comes in. One of them often mistypes the password | 1,038 |
+| `supervisor.log` | Supervisor 4.3.0 | Keeps the shop's programs running and starts short jobs. Some crash, and one never starts | 360 |
+| `rclone.log` | rclone 1.60.1 | Fourteen backups of a folder in which files come, change and go. Twice the folder is not there | 1,562 |
+| `ansible.log` | ansible-core 2.22.1 | Sets up five tills and a depot, seven times over. Some tills are closed, and printers need a second try | 404 |
+
+- **Recorded more than once.** Three trial runs came first, before anything was scored. nor was not run on them, and none is kept. Mail was not delivered in the first, and two logs named a folder of the machine. Ansible quoted its source in lines without a time after each task that failed, so its tasks now fail only for a moment. rclone's log was made shorter and Supervisor's longer. Then all seven were recorded together, for the last time.
+- **No line was dropped by a program.** HAProxy counts the lines it drops, and said 0. rsyslog, which could hold lines back when there are many, had that turned off. In the others the lines that belong together were counted: connections opened and closed, logins and their ends, programs started and ended. They agree.
+- **Names.** The machine and its user are both called `shop`, and everything lies in `/srv/shop`, a folder in memory. Nothing in the logs belongs to a person. The "cookie hash" in `rabbitmq.log` is of a random cookie that was made for this run and is gone.
+- **A second time in each request.** A line of HAProxy also says when the request came in. The scorer cuts out only the first time of a line, so the second one counts as a word of it.
 
 ## Written by our own scripts, with lines left out on purpose
 

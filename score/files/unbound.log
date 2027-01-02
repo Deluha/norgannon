@@ -1,0 +1,833 @@
+[1798848510] unbound[236:0] notice: init module 0: iterator
+[1798848510] unbound[236:0] info: start of service (unbound 1.19.2).
+[1798848510] unbound[236:0] info: 127.0.0.1 item45.shop.example. A IN
+[1798848510] unbound[236:0] info: resolving item45.shop.example. A IN
+[1798848510] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848510] unbound[236:0] info: resolving depot.shop.example. A IN
+[1798848510] unbound[236:0] info: response for item45.shop.example. A IN
+[1798848510] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848510] unbound[236:0] info: query response was ANSWER
+[1798848510] unbound[236:0] info: 127.0.0.1 item45.shop.example. A IN NOERROR 0.000278 0 53
+[1798848510] unbound[236:0] info: response for depot.shop.example. A IN
+[1798848510] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848510] unbound[236:0] info: query response was ANSWER
+[1798848510] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000330 0 52
+[1798848510] unbound[236:0] info: 127.0.0.1 item51.shop.example. A IN
+[1798848510] unbound[236:0] info: resolving item51.shop.example. A IN
+[1798848510] unbound[236:0] info: response for item51.shop.example. A IN
+[1798848510] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848510] unbound[236:0] info: query response was ANSWER
+[1798848510] unbound[236:0] info: 127.0.0.1 item51.shop.example. A IN NOERROR 0.000170 0 53
+[1798848510] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848510] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000000 1 52
+[1798848511] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848511] unbound[236:0] info: resolving till.shop.example. A IN
+[1798848511] unbound[236:0] info: response for till.shop.example. A IN
+[1798848511] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848511] unbound[236:0] info: query response was ANSWER
+[1798848511] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000105 0 51
+[1798848511] unbound[236:0] info: 127.0.0.1 item49.shop.example. A IN
+[1798848511] unbound[236:0] info: resolving item49.shop.example. A IN
+[1798848511] unbound[236:0] info: response for item49.shop.example. A IN
+[1798848511] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848511] unbound[236:0] info: query response was ANSWER
+[1798848511] unbound[236:0] info: 127.0.0.1 item49.shop.example. A IN NOERROR 0.003922 0 53
+[1798848511] unbound[236:0] info: 127.0.0.1 item21.shop.example. A IN
+[1798848511] unbound[236:0] info: resolving item21.shop.example. A IN
+[1798848511] unbound[236:0] info: response for item21.shop.example. A IN
+[1798848511] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848511] unbound[236:0] info: query response was ANSWER
+[1798848511] unbound[236:0] info: 127.0.0.1 item21.shop.example. A IN NOERROR 0.000126 0 53
+[1798848511] unbound[236:0] info: 127.0.0.1 item31.shop.example. A IN
+[1798848511] unbound[236:0] info: resolving item31.shop.example. A IN
+[1798848511] unbound[236:0] info: response for item31.shop.example. A IN
+[1798848511] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848511] unbound[236:0] info: query response was ANSWER
+[1798848511] unbound[236:0] info: 127.0.0.1 item31.shop.example. A IN NOERROR 0.000136 0 53
+[1798848511] unbound[236:0] info: 127.0.0.1 post.example. MX IN
+[1798848511] unbound[236:0] info: resolving post.example. MX IN
+[1798848511] unbound[236:0] info: response for post.example. MX IN
+[1798848511] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848511] unbound[236:0] info: query response was ANSWER
+[1798848511] unbound[236:0] info: 127.0.0.1 post.example. MX IN NOERROR 0.001407 0 51
+[1798848512] unbound[236:0] info: 127.0.0.1 item22.shop.example. A IN
+[1798848512] unbound[236:0] info: resolving item22.shop.example. A IN
+[1798848512] unbound[236:0] info: response for item22.shop.example. A IN
+[1798848512] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848512] unbound[236:0] info: query response was ANSWER
+[1798848512] unbound[236:0] info: 127.0.0.1 item22.shop.example. A IN NOERROR 0.000166 0 53
+[1798848512] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN
+[1798848512] unbound[236:0] info: resolving mail.shop.example. A IN
+[1798848512] unbound[236:0] info: response for mail.shop.example. A IN
+[1798848512] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848512] unbound[236:0] info: query response was ANSWER
+[1798848512] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN NOERROR 0.000552 0 51
+[1798848513] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848513] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000000 1 52
+[1798848513] unbound[236:0] info: 127.0.0.1 post.example. MX IN
+[1798848513] unbound[236:0] info: 127.0.0.1 post.example. MX IN NOERROR 0.000000 1 51
+[1798848513] unbound[236:0] info: 127.0.0.1 item36.shop.example. A IN
+[1798848513] unbound[236:0] info: resolving item36.shop.example. A IN
+[1798848513] unbound[236:0] info: response for item36.shop.example. A IN
+[1798848513] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848513] unbound[236:0] info: query response was ANSWER
+[1798848513] unbound[236:0] info: 127.0.0.1 item36.shop.example. A IN NOERROR 0.000240 0 53
+[1798848513] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848513] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000000 1 52
+[1798848513] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN
+[1798848513] unbound[236:0] info: resolving www.shop.example. A IN
+[1798848513] unbound[236:0] info: response for www.shop.example. A IN
+[1798848513] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848513] unbound[236:0] info: query response was ANSWER
+[1798848513] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN NOERROR 0.000126 0 50
+[1798848513] unbound[236:0] info: 127.0.0.1 item5.shop.example. A IN
+[1798848513] unbound[236:0] info: resolving item5.shop.example. A IN
+[1798848513] unbound[236:0] info: response for item5.shop.example. A IN
+[1798848513] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848513] unbound[236:0] info: query response was ANSWER
+[1798848513] unbound[236:0] info: 127.0.0.1 item5.shop.example. A IN NOERROR 0.000150 0 52
+[1798848514] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN
+[1798848514] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN NOERROR 0.000000 1 50
+[1798848514] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848514] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000000 1 52
+[1798848514] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN
+[1798848514] unbound[236:0] info: resolving nowhere.example. A IN
+[1798848514] unbound[236:0] info: response for nowhere.example. A IN
+[1798848514] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848514] unbound[236:0] info: query response was THROWAWAY
+[1798848514] unbound[236:0] info: response for nowhere.example. A IN
+[1798848514] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848514] unbound[236:0] info: query response was THROWAWAY
+[1798848514] unbound[236:0] info: response for nowhere.example. A IN
+[1798848514] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848514] unbound[236:0] info: query response was THROWAWAY
+[1798848514] unbound[236:0] info: response for nowhere.example. A IN
+[1798848514] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848514] unbound[236:0] info: query response was THROWAWAY
+[1798848514] unbound[236:0] info: response for nowhere.example. A IN
+[1798848514] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848514] unbound[236:0] info: query response was THROWAWAY
+[1798848514] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN SERVFAIL 0.002101 0 33
+[1798848514] unbound[236:0] info: 127.0.0.1 item36.shop.example. A IN
+[1798848514] unbound[236:0] info: 127.0.0.1 item36.shop.example. A IN NOERROR 0.000000 1 53
+[1798848514] unbound[236:0] info: 127.0.0.1 shop.example. MX IN
+[1798848514] unbound[236:0] info: resolving shop.example. MX IN
+[1798848514] unbound[236:0] info: response for shop.example. MX IN
+[1798848514] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848514] unbound[236:0] info: query response was ANSWER
+[1798848514] unbound[236:0] info: 127.0.0.1 shop.example. MX IN NOERROR 0.000154 0 51
+[1798848515] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN
+[1798848515] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN NOERROR 0.000000 1 50
+[1798848515] unbound[236:0] info: 127.0.0.1 item49.shop.example. A IN
+[1798848515] unbound[236:0] info: 127.0.0.1 item49.shop.example. A IN NOERROR 0.000000 1 53
+[1798848515] unbound[236:0] info: 127.0.0.1 item57.shop.example. A IN
+[1798848515] unbound[236:0] info: resolving item57.shop.example. A IN
+[1798848515] unbound[236:0] info: response for item57.shop.example. A IN
+[1798848515] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848515] unbound[236:0] info: query response was ANSWER
+[1798848515] unbound[236:0] info: 127.0.0.1 item57.shop.example. A IN NOERROR 0.000135 0 53
+[1798848516] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848516] unbound[236:0] info: resolving depot.shop.example. A IN
+[1798848516] unbound[236:0] info: response for depot.shop.example. A IN
+[1798848516] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848516] unbound[236:0] info: query response was ANSWER
+[1798848516] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000108 0 52
+[1798848516] unbound[236:0] info: 127.0.0.1 item11.shop.example. A IN
+[1798848516] unbound[236:0] info: resolving item11.shop.example. A IN
+[1798848516] unbound[236:0] info: response for item11.shop.example. A IN
+[1798848516] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848516] unbound[236:0] info: query response was ANSWER
+[1798848516] unbound[236:0] info: 127.0.0.1 item11.shop.example. A IN NOERROR 0.000115 0 53
+[1798848516] unbound[236:0] info: 127.0.0.1 old6.post.example. A IN
+[1798848516] unbound[236:0] info: resolving old6.post.example. A IN
+[1798848516] unbound[236:0] info: response for old6.post.example. A IN
+[1798848516] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848516] unbound[236:0] info: query response was NXDOMAIN ANSWER
+[1798848516] unbound[236:0] info: 127.0.0.1 old6.post.example. A IN NXDOMAIN 0.001002 0 35
+[1798848516] unbound[236:0] info: 127.0.0.1 item48.shop.example. A IN
+[1798848516] unbound[236:0] info: resolving item48.shop.example. A IN
+[1798848516] unbound[236:0] info: response for item48.shop.example. A IN
+[1798848516] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848516] unbound[236:0] info: query response was ANSWER
+[1798848516] unbound[236:0] info: 127.0.0.1 item48.shop.example. A IN NOERROR 0.000153 0 53
+[1798848517] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN
+[1798848517] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN NOERROR 0.000000 1 51
+[1798848517] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848517] unbound[236:0] info: resolving till.shop.example. A IN
+[1798848517] unbound[236:0] info: response for till.shop.example. A IN
+[1798848517] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848517] unbound[236:0] info: query response was ANSWER
+[1798848517] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000278 0 51
+[1798848517] unbound[236:0] info: 127.0.0.1 item50.post.example. A IN
+[1798848517] unbound[236:0] info: resolving item50.post.example. A IN
+[1798848517] unbound[236:0] info: response for item50.post.example. A IN
+[1798848517] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848517] unbound[236:0] info: query response was ANSWER
+[1798848517] unbound[236:0] info: 127.0.0.1 item50.post.example. A IN NOERROR 0.000304 0 53
+[1798848518] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848518] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848518] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN
+[1798848518] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN NOERROR 0.000000 1 50
+[1798848518] unbound[236:0] info: 127.0.0.1 www.post.example. A IN
+[1798848518] unbound[236:0] info: resolving www.post.example. A IN
+[1798848518] unbound[236:0] info: response for www.post.example. A IN
+[1798848518] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848518] unbound[236:0] info: query response was ANSWER
+[1798848518] unbound[236:0] info: 127.0.0.1 www.post.example. A IN NOERROR 0.000200 0 50
+[1798848518] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN
+[1798848518] unbound[236:0] info: resolving mail.shop.example. A IN
+[1798848518] unbound[236:0] info: response for mail.shop.example. A IN
+[1798848518] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848518] unbound[236:0] info: query response was ANSWER
+[1798848518] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN NOERROR 0.000129 0 51
+[1798848518] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848518] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848518] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN
+[1798848518] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN SERVFAIL 0.000000 1 33
+[1798848519] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848519] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848519] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848519] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848519] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848519] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848519] unbound[236:0] info: 127.0.0.1 item60.shop.example. A IN
+[1798848519] unbound[236:0] info: resolving item60.shop.example. A IN
+[1798848519] unbound[236:0] info: response for item60.shop.example. A IN
+[1798848519] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848519] unbound[236:0] info: query response was ANSWER
+[1798848519] unbound[236:0] info: 127.0.0.1 item60.shop.example. A IN NOERROR 0.000165 0 53
+[1798848519] unbound[236:0] info: 127.0.0.1 shop.example. MX IN
+[1798848519] unbound[236:0] info: 127.0.0.1 shop.example. MX IN NOERROR 0.000000 1 51
+[1798848520] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN
+[1798848520] unbound[236:0] info: resolving nowhere.example. A IN
+[1798848520] unbound[236:0] info: response for nowhere.example. A IN
+[1798848520] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848520] unbound[236:0] info: query response was THROWAWAY
+[1798848520] unbound[236:0] info: response for nowhere.example. A IN
+[1798848520] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848520] unbound[236:0] info: query response was THROWAWAY
+[1798848520] unbound[236:0] info: response for nowhere.example. A IN
+[1798848520] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848520] unbound[236:0] info: query response was THROWAWAY
+[1798848520] unbound[236:0] info: response for nowhere.example. A IN
+[1798848520] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848520] unbound[236:0] info: query response was THROWAWAY
+[1798848520] unbound[236:0] info: response for nowhere.example. A IN
+[1798848520] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848520] unbound[236:0] info: query response was THROWAWAY
+[1798848520] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN SERVFAIL 0.002908 0 33
+[1798848520] unbound[236:0] info: 127.0.0.1 item3.shop.example. A IN
+[1798848520] unbound[236:0] info: resolving item3.shop.example. A IN
+[1798848520] unbound[236:0] info: response for item3.shop.example. A IN
+[1798848520] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848520] unbound[236:0] info: query response was ANSWER
+[1798848520] unbound[236:0] info: 127.0.0.1 item3.shop.example. A IN NOERROR 0.000391 0 52
+[1798848521] unbound[236:0] info: 127.0.0.1 item54.shop.example. A IN
+[1798848521] unbound[236:0] info: resolving item54.shop.example. A IN
+[1798848521] unbound[236:0] info: response for item54.shop.example. A IN
+[1798848521] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848521] unbound[236:0] info: query response was ANSWER
+[1798848521] unbound[236:0] info: 127.0.0.1 item54.shop.example. A IN NOERROR 0.000303 0 53
+[1798848521] unbound[236:0] info: 127.0.0.1 shop.example. MX IN
+[1798848521] unbound[236:0] info: 127.0.0.1 shop.example. MX IN NOERROR 0.000000 1 51
+[1798848521] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN
+[1798848521] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN SERVFAIL 0.000000 1 33
+[1798848522] unbound[236:0] info: 127.0.0.1 item58.shop.example. A IN
+[1798848522] unbound[236:0] info: resolving item58.shop.example. A IN
+[1798848522] unbound[236:0] info: response for item58.shop.example. A IN
+[1798848522] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848522] unbound[236:0] info: query response was ANSWER
+[1798848522] unbound[236:0] info: 127.0.0.1 item58.shop.example. A IN NOERROR 0.000353 0 53
+[1798848522] unbound[236:0] info: 127.0.0.1 item42.shop.example. A IN
+[1798848522] unbound[236:0] info: resolving item42.shop.example. A IN
+[1798848522] unbound[236:0] info: response for item42.shop.example. A IN
+[1798848522] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848522] unbound[236:0] info: query response was ANSWER
+[1798848522] unbound[236:0] info: 127.0.0.1 item42.shop.example. A IN NOERROR 0.000135 0 53
+[1798848522] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN
+[1798848522] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN NOERROR 0.000000 1 51
+[1798848522] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN
+[1798848522] unbound[236:0] info: resolving www.shop.example. A IN
+[1798848522] unbound[236:0] info: response for www.shop.example. A IN
+[1798848522] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848522] unbound[236:0] info: query response was ANSWER
+[1798848522] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN NOERROR 0.003679 0 50
+[1798848523] unbound[236:0] info: 127.0.0.1 item24.shop.example. A IN
+[1798848523] unbound[236:0] info: resolving item24.shop.example. A IN
+[1798848523] unbound[236:0] info: response for item24.shop.example. A IN
+[1798848523] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848523] unbound[236:0] info: query response was ANSWER
+[1798848523] unbound[236:0] info: 127.0.0.1 item24.shop.example. A IN NOERROR 0.000146 0 53
+[1798848523] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848523] unbound[236:0] info: resolving depot.shop.example. A IN
+[1798848523] unbound[236:0] info: response for depot.shop.example. A IN
+[1798848523] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848523] unbound[236:0] info: query response was ANSWER
+[1798848523] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.002912 0 52
+[1798848523] unbound[236:0] info: 127.0.0.1 item31.shop.example. A IN
+[1798848523] unbound[236:0] info: 127.0.0.1 item31.shop.example. A IN NOERROR 0.000000 1 53
+[1798848523] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN
+[1798848523] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN NOERROR 0.000000 1 51
+[1798848523] unbound[236:0] info: 127.0.0.1 item31.shop.example. A IN
+[1798848523] unbound[236:0] info: 127.0.0.1 item31.shop.example. A IN NOERROR 0.000000 1 53
+[1798848523] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN
+[1798848523] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN NOERROR 0.000000 1 51
+[1798848523] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848523] unbound[236:0] info: resolving till.shop.example. A IN
+[1798848523] unbound[236:0] info: response for till.shop.example. A IN
+[1798848523] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848523] unbound[236:0] info: query response was ANSWER
+[1798848523] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000159 0 51
+[1798848524] unbound[236:0] info: 127.0.0.1 item33.post.example. A IN
+[1798848524] unbound[236:0] info: resolving item33.post.example. A IN
+[1798848524] unbound[236:0] info: 127.0.0.1 old9.shop.example. A IN
+[1798848524] unbound[236:0] info: resolving old9.shop.example. A IN
+[1798848524] unbound[236:0] info: response for old9.shop.example. A IN
+[1798848524] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848524] unbound[236:0] info: query response was NXDOMAIN ANSWER
+[1798848524] unbound[236:0] info: 127.0.0.1 old9.shop.example. A IN NXDOMAIN 0.000243 0 35
+[1798848524] unbound[236:0] info: 127.0.0.1 item9.shop.example. A IN
+[1798848524] unbound[236:0] info: resolving item9.shop.example. A IN
+[1798848524] unbound[236:0] info: response for item9.shop.example. A IN
+[1798848524] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848524] unbound[236:0] info: query response was ANSWER
+[1798848524] unbound[236:0] info: 127.0.0.1 item9.shop.example. A IN NOERROR 0.000260 0 52
+[1798848524] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848524] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848525] unbound[236:0] info: 127.0.0.1 item14.shop.example. A IN
+[1798848525] unbound[236:0] info: resolving item14.shop.example. A IN
+[1798848525] unbound[236:0] info: response for item14.shop.example. A IN
+[1798848525] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848525] unbound[236:0] info: query response was ANSWER
+[1798848525] unbound[236:0] info: 127.0.0.1 item14.shop.example. A IN NOERROR 0.000162 0 53
+[1798848525] unbound[236:0] info: 127.0.0.1 shop.example. MX IN
+[1798848525] unbound[236:0] info: 127.0.0.1 shop.example. MX IN NOERROR 0.000000 1 51
+[1798848525] unbound[236:0] info: 127.0.0.1 item18.shop.example. A IN
+[1798848525] unbound[236:0] info: resolving item18.shop.example. A IN
+[1798848525] unbound[236:0] info: response for item18.shop.example. A IN
+[1798848525] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848525] unbound[236:0] info: query response was ANSWER
+[1798848525] unbound[236:0] info: 127.0.0.1 item18.shop.example. A IN NOERROR 0.000356 0 53
+[1798848525] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN
+[1798848525] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN NOERROR 0.000000 1 50
+[1798848525] unbound[236:0] info: 127.0.0.1 item58.shop.example. A IN
+[1798848525] unbound[236:0] info: 127.0.0.1 item58.shop.example. A IN NOERROR 0.000000 1 53
+[1798848526] unbound[236:0] info: 127.0.0.1 shop.example. MX IN
+[1798848526] unbound[236:0] info: 127.0.0.1 shop.example. MX IN NOERROR 0.000000 1 51
+[1798848526] unbound[236:0] info: 127.0.0.1 shop.example. MX IN
+[1798848526] unbound[236:0] info: 127.0.0.1 shop.example. MX IN NOERROR 0.000000 1 51
+[1798848526] unbound[236:0] info: 127.0.0.1 old4.shop.example. A IN
+[1798848526] unbound[236:0] info: resolving old4.shop.example. A IN
+[1798848526] unbound[236:0] info: response for old4.shop.example. A IN
+[1798848526] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848526] unbound[236:0] info: query response was NXDOMAIN ANSWER
+[1798848526] unbound[236:0] info: 127.0.0.1 old4.shop.example. A IN NXDOMAIN 0.000269 0 35
+[1798848527] unbound[236:0] info: 127.0.0.1 item19.shop.example. A IN
+[1798848527] unbound[236:0] info: resolving item19.shop.example. A IN
+[1798848527] unbound[236:0] info: response for item19.shop.example. A IN
+[1798848527] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848527] unbound[236:0] info: query response was ANSWER
+[1798848527] unbound[236:0] info: 127.0.0.1 item19.shop.example. A IN NOERROR 0.000411 0 53
+[1798848527] unbound[236:0] info: 127.0.0.1 depot.post.example. A IN
+[1798848527] unbound[236:0] info: resolving depot.post.example. A IN
+[1798848527] unbound[236:0] info: 127.0.0.1 old9.shop.example. A IN
+[1798848527] unbound[236:0] info: 127.0.0.1 old9.shop.example. A IN NXDOMAIN 0.000000 1 35
+[1798848527] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848527] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848528] unbound[236:0] info: 127.0.0.1 old9.shop.example. A IN
+[1798848528] unbound[236:0] info: 127.0.0.1 old9.shop.example. A IN NXDOMAIN 0.000000 1 35
+[1798848528] unbound[236:0] info: 127.0.0.1 item55.shop.example. A IN
+[1798848528] unbound[236:0] info: resolving item55.shop.example. A IN
+[1798848528] unbound[236:0] info: response for item55.shop.example. A IN
+[1798848528] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848528] unbound[236:0] info: query response was ANSWER
+[1798848528] unbound[236:0] info: 127.0.0.1 item55.shop.example. A IN NOERROR 0.000252 0 53
+[1798848528] unbound[236:0] info: 127.0.0.1 item16.shop.example. A IN
+[1798848528] unbound[236:0] info: resolving item16.shop.example. A IN
+[1798848528] unbound[236:0] info: response for item16.shop.example. A IN
+[1798848528] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848528] unbound[236:0] info: query response was ANSWER
+[1798848528] unbound[236:0] info: 127.0.0.1 item16.shop.example. A IN NOERROR 0.000681 0 53
+[1798848528] unbound[236:0] info: 127.0.0.1 item9.post.example. A IN
+[1798848528] unbound[236:0] info: resolving item9.post.example. A IN
+[1798848529] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848529] unbound[236:0] info: resolving till.shop.example. A IN
+[1798848529] unbound[236:0] info: response for till.shop.example. A IN
+[1798848529] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848529] unbound[236:0] info: query response was ANSWER
+[1798848529] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000135 0 51
+[1798848529] unbound[236:0] info: 127.0.0.1 mail.post.example. A IN
+[1798848529] unbound[236:0] info: resolving mail.post.example. A IN
+[1798848529] unbound[236:0] info: 127.0.0.1 item35.shop.example. A IN
+[1798848529] unbound[236:0] info: resolving item35.shop.example. A IN
+[1798848529] unbound[236:0] info: response for item35.shop.example. A IN
+[1798848529] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848529] unbound[236:0] info: query response was ANSWER
+[1798848529] unbound[236:0] info: 127.0.0.1 item35.shop.example. A IN NOERROR 0.000190 0 53
+[1798848529] unbound[236:0] info: response for item9.post.example. A IN
+[1798848529] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848529] unbound[236:0] info: query response was ANSWER
+[1798848529] unbound[236:0] info: 127.0.0.1 item9.post.example. A IN NOERROR 0.768126 0 52
+[1798848530] unbound[236:0] info: response for depot.post.example. A IN
+[1798848530] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848530] unbound[236:0] info: query response was ANSWER
+[1798848530] unbound[236:0] info: response for item33.post.example. A IN
+[1798848530] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848530] unbound[236:0] info: query response was ANSWER
+[1798848530] unbound[236:0] info: response for mail.post.example. A IN
+[1798848530] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848530] unbound[236:0] info: query response was ANSWER
+[1798848530] unbound[236:0] info: 127.0.0.1 mail.post.example. A IN NOERROR 0.753419 0 51
+[1798848530] unbound[236:0] info: 127.0.0.1 mail.post.example. A IN
+[1798848530] unbound[236:0] info: 127.0.0.1 mail.post.example. A IN NOERROR 0.000000 1 51
+[1798848530] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848530] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848530] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN
+[1798848530] unbound[236:0] info: resolving nowhere.example. A IN
+[1798848530] unbound[236:0] info: response for nowhere.example. A IN
+[1798848530] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848530] unbound[236:0] info: query response was THROWAWAY
+[1798848530] unbound[236:0] info: response for nowhere.example. A IN
+[1798848530] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848530] unbound[236:0] info: query response was THROWAWAY
+[1798848530] unbound[236:0] info: response for nowhere.example. A IN
+[1798848530] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848530] unbound[236:0] info: query response was THROWAWAY
+[1798848530] unbound[236:0] info: response for nowhere.example. A IN
+[1798848530] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848530] unbound[236:0] info: query response was THROWAWAY
+[1798848530] unbound[236:0] info: response for nowhere.example. A IN
+[1798848530] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848530] unbound[236:0] info: query response was THROWAWAY
+[1798848530] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN SERVFAIL 0.004293 0 33
+[1798848531] unbound[236:0] info: 127.0.0.1 item7.shop.example. A IN
+[1798848531] unbound[236:0] info: resolving item7.shop.example. A IN
+[1798848531] unbound[236:0] info: response for item7.shop.example. A IN
+[1798848531] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848531] unbound[236:0] info: query response was ANSWER
+[1798848531] unbound[236:0] info: 127.0.0.1 item7.shop.example. A IN NOERROR 0.001028 0 52
+[1798848531] unbound[236:0] info: 127.0.0.1 item42.shop.example. A IN
+[1798848531] unbound[236:0] info: 127.0.0.1 item42.shop.example. A IN NOERROR 0.000000 1 53
+[1798848531] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848531] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848532] unbound[236:0] info: 127.0.0.1 mail.post.example. A IN
+[1798848532] unbound[236:0] info: 127.0.0.1 mail.post.example. A IN NOERROR 0.000000 1 51
+[1798848532] unbound[236:0] info: 127.0.0.1 item29.post.example. A IN
+[1798848532] unbound[236:0] info: resolving item29.post.example. A IN
+[1798848532] unbound[236:0] info: response for item29.post.example. A IN
+[1798848532] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848532] unbound[236:0] info: query response was ANSWER
+[1798848532] unbound[236:0] info: 127.0.0.1 item29.post.example. A IN NOERROR 0.000261 0 53
+[1798848532] unbound[236:0] info: 127.0.0.1 item41.shop.example. A IN
+[1798848532] unbound[236:0] info: resolving item41.shop.example. A IN
+[1798848532] unbound[236:0] info: response for item41.shop.example. A IN
+[1798848532] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848532] unbound[236:0] info: query response was ANSWER
+[1798848532] unbound[236:0] info: 127.0.0.1 item41.shop.example. A IN NOERROR 0.000132 0 53
+[1798848532] unbound[236:0] info: 127.0.0.1 depot.post.example. A IN
+[1798848532] unbound[236:0] info: 127.0.0.1 depot.post.example. A IN NOERROR 0.000000 1 52
+[1798848533] unbound[236:0] info: 127.0.0.1 item12.shop.example. A IN
+[1798848533] unbound[236:0] info: resolving item12.shop.example. A IN
+[1798848533] unbound[236:0] info: response for item12.shop.example. A IN
+[1798848533] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848533] unbound[236:0] info: query response was ANSWER
+[1798848533] unbound[236:0] info: 127.0.0.1 item12.shop.example. A IN NOERROR 0.000244 0 53
+[1798848533] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848533] unbound[236:0] info: resolving depot.shop.example. A IN
+[1798848533] unbound[236:0] info: response for depot.shop.example. A IN
+[1798848533] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848533] unbound[236:0] info: query response was ANSWER
+[1798848533] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000330 0 52
+[1798848533] unbound[236:0] info: 127.0.0.1 item13.shop.example. A IN
+[1798848533] unbound[236:0] info: resolving item13.shop.example. A IN
+[1798848533] unbound[236:0] info: response for item13.shop.example. A IN
+[1798848533] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848533] unbound[236:0] info: query response was ANSWER
+[1798848533] unbound[236:0] info: 127.0.0.1 item13.shop.example. A IN NOERROR 0.000220 0 53
+[1798848534] unbound[236:0] info: 127.0.0.1 www.post.example. A IN
+[1798848534] unbound[236:0] info: resolving www.post.example. A IN
+[1798848534] unbound[236:0] info: response for www.post.example. A IN
+[1798848534] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848534] unbound[236:0] info: query response was ANSWER
+[1798848534] unbound[236:0] info: 127.0.0.1 www.post.example. A IN NOERROR 0.000439 0 50
+[1798848534] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN
+[1798848534] unbound[236:0] info: resolving www.shop.example. A IN
+[1798848534] unbound[236:0] info: response for www.shop.example. A IN
+[1798848534] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848534] unbound[236:0] info: query response was ANSWER
+[1798848534] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN NOERROR 0.000177 0 50
+[1798848534] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848534] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848534] unbound[236:0] info: 127.0.0.1 item55.shop.example. A IN
+[1798848534] unbound[236:0] info: 127.0.0.1 item55.shop.example. A IN NOERROR 0.000000 1 53
+[1798848534] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN
+[1798848534] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN SERVFAIL 0.000000 1 33
+[1798848535] unbound[236:0] info: 127.0.0.1 shop.example. MX IN
+[1798848535] unbound[236:0] info: 127.0.0.1 shop.example. MX IN NOERROR 0.000000 1 51
+[1798848535] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848535] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000000 1 52
+[1798848535] unbound[236:0] info: 127.0.0.1 item57.post.example. A IN
+[1798848535] unbound[236:0] info: resolving item57.post.example. A IN
+[1798848535] unbound[236:0] info: response for item57.post.example. A IN
+[1798848535] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848535] unbound[236:0] info: query response was ANSWER
+[1798848535] unbound[236:0] info: 127.0.0.1 item57.post.example. A IN NOERROR 0.000205 0 53
+[1798848535] unbound[236:0] info: 127.0.0.1 mail.post.example. A IN
+[1798848535] unbound[236:0] info: 127.0.0.1 mail.post.example. A IN NOERROR 0.000000 1 51
+[1798848536] unbound[236:0] info: 127.0.0.1 item57.post.example. A IN
+[1798848536] unbound[236:0] info: 127.0.0.1 item57.post.example. A IN NOERROR 0.000000 1 53
+[1798848536] unbound[236:0] info: 127.0.0.1 item60.shop.example. A IN
+[1798848536] unbound[236:0] info: 127.0.0.1 item60.shop.example. A IN NOERROR 0.000000 1 53
+[1798848537] unbound[236:0] info: 127.0.0.1 shop.example. MX IN
+[1798848537] unbound[236:0] info: 127.0.0.1 shop.example. MX IN NOERROR 0.000000 1 51
+[1798848537] unbound[236:0] info: 127.0.0.1 item50.shop.example. A IN
+[1798848537] unbound[236:0] info: resolving item50.shop.example. A IN
+[1798848537] unbound[236:0] info: response for item50.shop.example. A IN
+[1798848537] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848537] unbound[236:0] info: query response was ANSWER
+[1798848537] unbound[236:0] info: 127.0.0.1 item50.shop.example. A IN NOERROR 0.000177 0 53
+[1798848537] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848537] unbound[236:0] info: resolving till.shop.example. A IN
+[1798848537] unbound[236:0] info: response for till.shop.example. A IN
+[1798848537] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848537] unbound[236:0] info: query response was ANSWER
+[1798848537] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000164 0 51
+[1798848538] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN
+[1798848538] unbound[236:0] info: resolving nowhere.example. A IN
+[1798848538] unbound[236:0] info: response for nowhere.example. A IN
+[1798848538] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848538] unbound[236:0] info: query response was THROWAWAY
+[1798848538] unbound[236:0] info: response for nowhere.example. A IN
+[1798848538] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848538] unbound[236:0] info: query response was THROWAWAY
+[1798848538] unbound[236:0] info: response for nowhere.example. A IN
+[1798848538] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848538] unbound[236:0] info: query response was THROWAWAY
+[1798848538] unbound[236:0] info: response for nowhere.example. A IN
+[1798848538] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848538] unbound[236:0] info: query response was THROWAWAY
+[1798848538] unbound[236:0] info: response for nowhere.example. A IN
+[1798848538] unbound[236:0] info: reply from <.> 127.0.0.1#15354
+[1798848538] unbound[236:0] info: query response was THROWAWAY
+[1798848538] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN SERVFAIL 0.002403 0 33
+[1798848538] unbound[236:0] info: 127.0.0.1 item1.post.example. A IN
+[1798848538] unbound[236:0] info: resolving item1.post.example. A IN
+[1798848538] unbound[236:0] info: response for item1.post.example. A IN
+[1798848538] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848538] unbound[236:0] info: query response was ANSWER
+[1798848538] unbound[236:0] info: 127.0.0.1 item1.post.example. A IN NOERROR 0.000331 0 52
+[1798848538] unbound[236:0] info: 127.0.0.1 till.post.example. A IN
+[1798848538] unbound[236:0] info: resolving till.post.example. A IN
+[1798848538] unbound[236:0] info: response for till.post.example. A IN
+[1798848538] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848538] unbound[236:0] info: query response was ANSWER
+[1798848538] unbound[236:0] info: 127.0.0.1 till.post.example. A IN NOERROR 0.000251 0 51
+[1798848539] unbound[236:0] info: 127.0.0.1 item45.shop.example. A IN
+[1798848539] unbound[236:0] info: resolving item45.shop.example. A IN
+[1798848539] unbound[236:0] info: response for item45.shop.example. A IN
+[1798848539] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848539] unbound[236:0] info: query response was ANSWER
+[1798848539] unbound[236:0] info: 127.0.0.1 item45.shop.example. A IN NOERROR 0.000397 0 53
+[1798848539] unbound[236:0] info: 127.0.0.1 item20.shop.example. A IN
+[1798848539] unbound[236:0] info: resolving item20.shop.example. A IN
+[1798848539] unbound[236:0] info: response for item20.shop.example. A IN
+[1798848539] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848539] unbound[236:0] info: query response was ANSWER
+[1798848539] unbound[236:0] info: 127.0.0.1 item20.shop.example. A IN NOERROR 0.000154 0 53
+[1798848539] unbound[236:0] info: 127.0.0.1 item39.shop.example. A IN
+[1798848539] unbound[236:0] info: resolving item39.shop.example. A IN
+[1798848539] unbound[236:0] info: response for item39.shop.example. A IN
+[1798848539] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848539] unbound[236:0] info: query response was ANSWER
+[1798848539] unbound[236:0] info: 127.0.0.1 item39.shop.example. A IN NOERROR 0.000203 0 53
+[1798848539] unbound[236:0] info: 127.0.0.1 item27.shop.example. A IN
+[1798848539] unbound[236:0] info: resolving item27.shop.example. A IN
+[1798848539] unbound[236:0] info: response for item27.shop.example. A IN
+[1798848539] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848539] unbound[236:0] info: query response was ANSWER
+[1798848539] unbound[236:0] info: 127.0.0.1 item27.shop.example. A IN NOERROR 0.000323 0 53
+[1798848539] unbound[236:0] info: 127.0.0.1 shop.example. MX IN
+[1798848539] unbound[236:0] info: 127.0.0.1 shop.example. MX IN NOERROR 0.000000 1 51
+[1798848540] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN
+[1798848540] unbound[236:0] info: resolving mail.shop.example. A IN
+[1798848540] unbound[236:0] info: response for mail.shop.example. A IN
+[1798848540] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848540] unbound[236:0] info: query response was ANSWER
+[1798848540] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN NOERROR 0.000383 0 51
+[1798848540] unbound[236:0] info: 127.0.0.1 shop.example. MX IN
+[1798848540] unbound[236:0] info: 127.0.0.1 shop.example. MX IN NOERROR 0.000000 1 51
+[1798848540] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848540] unbound[236:0] info: resolving depot.shop.example. A IN
+[1798848540] unbound[236:0] info: response for depot.shop.example. A IN
+[1798848540] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848540] unbound[236:0] info: query response was ANSWER
+[1798848540] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000347 0 52
+[1798848541] unbound[236:0] info: 127.0.0.1 www.post.example. A IN
+[1798848541] unbound[236:0] info: resolving www.post.example. A IN
+[1798848541] unbound[236:0] info: response for www.post.example. A IN
+[1798848541] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848541] unbound[236:0] info: query response was ANSWER
+[1798848541] unbound[236:0] info: 127.0.0.1 www.post.example. A IN NOERROR 0.000128 0 50
+[1798848541] unbound[236:0] info: 127.0.0.1 shop.example. MX IN
+[1798848541] unbound[236:0] info: 127.0.0.1 shop.example. MX IN NOERROR 0.000000 1 51
+[1798848541] unbound[236:0] info: 127.0.0.1 old2.shop.example. A IN
+[1798848541] unbound[236:0] info: resolving old2.shop.example. A IN
+[1798848541] unbound[236:0] info: response for old2.shop.example. A IN
+[1798848541] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848541] unbound[236:0] info: query response was NXDOMAIN ANSWER
+[1798848541] unbound[236:0] info: 127.0.0.1 old2.shop.example. A IN NXDOMAIN 0.000129 0 35
+[1798848542] unbound[236:0] info: 127.0.0.1 item60.shop.example. A IN
+[1798848542] unbound[236:0] info: resolving item60.shop.example. A IN
+[1798848542] unbound[236:0] info: response for item60.shop.example. A IN
+[1798848542] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848542] unbound[236:0] info: query response was ANSWER
+[1798848542] unbound[236:0] info: 127.0.0.1 item60.shop.example. A IN NOERROR 0.006807 0 53
+[1798848542] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN
+[1798848542] unbound[236:0] info: 127.0.0.1 nowhere.example. A IN SERVFAIL 0.000000 1 33
+[1798848542] unbound[236:0] info: 127.0.0.1 item55.post.example. A IN
+[1798848542] unbound[236:0] info: resolving item55.post.example. A IN
+[1798848542] unbound[236:0] info: 127.0.0.1 item3.shop.example. A IN
+[1798848542] unbound[236:0] info: resolving item3.shop.example. A IN
+[1798848542] unbound[236:0] info: response for item3.shop.example. A IN
+[1798848542] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848542] unbound[236:0] info: query response was ANSWER
+[1798848542] unbound[236:0] info: 127.0.0.1 item3.shop.example. A IN NOERROR 0.000206 0 52
+[1798848543] unbound[236:0] info: 127.0.0.1 till.post.example. A IN
+[1798848543] unbound[236:0] info: 127.0.0.1 till.post.example. A IN NOERROR 0.000000 1 51
+[1798848543] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848543] unbound[236:0] info: resolving till.shop.example. A IN
+[1798848543] unbound[236:0] info: response for till.shop.example. A IN
+[1798848543] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848543] unbound[236:0] info: query response was ANSWER
+[1798848543] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000128 0 51
+[1798848543] unbound[236:0] info: 127.0.0.1 item17.shop.example. A IN
+[1798848543] unbound[236:0] info: resolving item17.shop.example. A IN
+[1798848543] unbound[236:0] info: response for item17.shop.example. A IN
+[1798848543] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848543] unbound[236:0] info: query response was ANSWER
+[1798848543] unbound[236:0] info: 127.0.0.1 item17.shop.example. A IN NOERROR 0.002188 0 53
+[1798848543] unbound[236:0] info: 127.0.0.1 item25.shop.example. A IN
+[1798848543] unbound[236:0] info: resolving item25.shop.example. A IN
+[1798848543] unbound[236:0] info: response for item25.shop.example. A IN
+[1798848543] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848543] unbound[236:0] info: query response was ANSWER
+[1798848543] unbound[236:0] info: 127.0.0.1 item25.shop.example. A IN NOERROR 0.003611 0 53
+[1798848544] unbound[236:0] info: 127.0.0.1 item33.shop.example. A IN
+[1798848544] unbound[236:0] info: resolving item33.shop.example. A IN
+[1798848544] unbound[236:0] info: response for item33.shop.example. A IN
+[1798848544] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848544] unbound[236:0] info: query response was ANSWER
+[1798848544] unbound[236:0] info: 127.0.0.1 item33.shop.example. A IN NOERROR 0.000125 0 53
+[1798848544] unbound[236:0] info: 127.0.0.1 item57.shop.example. A IN
+[1798848544] unbound[236:0] info: resolving item57.shop.example. A IN
+[1798848544] unbound[236:0] info: response for item57.shop.example. A IN
+[1798848544] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848544] unbound[236:0] info: query response was ANSWER
+[1798848544] unbound[236:0] info: 127.0.0.1 item57.shop.example. A IN NOERROR 0.000159 0 53
+[1798848544] unbound[236:0] info: 127.0.0.1 item40.shop.example. A IN
+[1798848544] unbound[236:0] info: resolving item40.shop.example. A IN
+[1798848544] unbound[236:0] info: response for item40.shop.example. A IN
+[1798848544] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848544] unbound[236:0] info: query response was ANSWER
+[1798848544] unbound[236:0] info: 127.0.0.1 item40.shop.example. A IN NOERROR 0.000119 0 53
+[1798848544] unbound[236:0] info: 127.0.0.1 item12.shop.example. A IN
+[1798848544] unbound[236:0] info: 127.0.0.1 item12.shop.example. A IN NOERROR 0.000000 1 53
+[1798848544] unbound[236:0] info: 127.0.0.1 item20.shop.example. A IN
+[1798848544] unbound[236:0] info: 127.0.0.1 item20.shop.example. A IN NOERROR 0.000000 1 53
+[1798848544] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848544] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000000 1 52
+[1798848545] unbound[236:0] info: 127.0.0.1 item56.shop.example. A IN
+[1798848545] unbound[236:0] info: resolving item56.shop.example. A IN
+[1798848545] unbound[236:0] info: response for item56.shop.example. A IN
+[1798848545] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848545] unbound[236:0] info: query response was ANSWER
+[1798848545] unbound[236:0] info: 127.0.0.1 item56.shop.example. A IN NOERROR 0.000232 0 53
+[1798848545] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848545] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000000 1 52
+[1798848546] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN
+[1798848546] unbound[236:0] info: resolving www.shop.example. A IN
+[1798848546] unbound[236:0] info: response for www.shop.example. A IN
+[1798848546] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848546] unbound[236:0] info: query response was ANSWER
+[1798848546] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN NOERROR 0.000200 0 50
+[1798848546] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848546] unbound[236:0] info: resolving depot.shop.example. A IN
+[1798848546] unbound[236:0] info: response for depot.shop.example. A IN
+[1798848546] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848546] unbound[236:0] info: query response was ANSWER
+[1798848546] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000303 0 52
+[1798848547] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848547] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848547] unbound[236:0] info: 127.0.0.1 item25.shop.example. A IN
+[1798848547] unbound[236:0] info: 127.0.0.1 item25.shop.example. A IN NOERROR 0.000000 1 53
+[1798848547] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN
+[1798848547] unbound[236:0] info: resolving mail.shop.example. A IN
+[1798848547] unbound[236:0] info: response for mail.shop.example. A IN
+[1798848547] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848547] unbound[236:0] info: query response was ANSWER
+[1798848547] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN NOERROR 0.000268 0 51
+[1798848547] unbound[236:0] info: 127.0.0.1 old4.shop.example. A IN
+[1798848547] unbound[236:0] info: resolving old4.shop.example. A IN
+[1798848547] unbound[236:0] info: response for old4.shop.example. A IN
+[1798848547] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848547] unbound[236:0] info: query response was NXDOMAIN ANSWER
+[1798848547] unbound[236:0] info: 127.0.0.1 old4.shop.example. A IN NXDOMAIN 0.000147 0 35
+[1798848548] unbound[236:0] info: 127.0.0.1 old5.shop.example. A IN
+[1798848548] unbound[236:0] info: resolving old5.shop.example. A IN
+[1798848548] unbound[236:0] info: response for old5.shop.example. A IN
+[1798848548] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848548] unbound[236:0] info: query response was NXDOMAIN ANSWER
+[1798848548] unbound[236:0] info: 127.0.0.1 old5.shop.example. A IN NXDOMAIN 0.000125 0 35
+[1798848548] unbound[236:0] info: 127.0.0.1 item56.shop.example. A IN
+[1798848548] unbound[236:0] info: 127.0.0.1 item56.shop.example. A IN NOERROR 0.000000 1 53
+[1798848548] unbound[236:0] info: 127.0.0.1 www.post.example. A IN
+[1798848548] unbound[236:0] info: resolving www.post.example. A IN
+[1798848548] unbound[236:0] info: response for www.post.example. A IN
+[1798848548] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848548] unbound[236:0] info: query response was ANSWER
+[1798848548] unbound[236:0] info: 127.0.0.1 www.post.example. A IN NOERROR 0.000171 0 50
+[1798848549] unbound[236:0] info: 127.0.0.1 shop.example. MX IN
+[1798848549] unbound[236:0] info: 127.0.0.1 shop.example. MX IN NOERROR 0.000000 1 51
+[1798848549] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848549] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000000 1 52
+[1798848549] unbound[236:0] info: 127.0.0.1 depot.post.example. A IN
+[1798848549] unbound[236:0] info: resolving depot.post.example. A IN
+[1798848549] unbound[236:0] info: response for depot.post.example. A IN
+[1798848549] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848549] unbound[236:0] info: query response was ANSWER
+[1798848549] unbound[236:0] info: 127.0.0.1 depot.post.example. A IN NOERROR 0.000244 0 52
+[1798848549] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN
+[1798848549] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN NOERROR 0.000000 1 51
+[1798848549] unbound[236:0] info: response for item55.post.example. A IN
+[1798848549] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848549] unbound[236:0] info: query response was ANSWER
+[1798848549] unbound[236:0] info: 127.0.0.1 item60.shop.example. A IN
+[1798848549] unbound[236:0] info: 127.0.0.1 item60.shop.example. A IN NOERROR 0.000000 1 53
+[1798848550] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848550] unbound[236:0] info: resolving till.shop.example. A IN
+[1798848550] unbound[236:0] info: response for till.shop.example. A IN
+[1798848550] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848550] unbound[236:0] info: query response was ANSWER
+[1798848550] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.007220 0 51
+[1798848550] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN
+[1798848550] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN NOERROR 0.000000 1 50
+[1798848550] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN
+[1798848550] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN NOERROR 0.000000 1 51
+[1798848550] unbound[236:0] info: 127.0.0.1 item36.shop.example. A IN
+[1798848550] unbound[236:0] info: resolving item36.shop.example. A IN
+[1798848550] unbound[236:0] info: response for item36.shop.example. A IN
+[1798848550] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848550] unbound[236:0] info: query response was ANSWER
+[1798848550] unbound[236:0] info: 127.0.0.1 item36.shop.example. A IN NOERROR 0.000139 0 53
+[1798848550] unbound[236:0] info: 127.0.0.1 item24.post.example. A IN
+[1798848550] unbound[236:0] info: resolving item24.post.example. A IN
+[1798848550] unbound[236:0] info: response for item24.post.example. A IN
+[1798848550] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848550] unbound[236:0] info: query response was ANSWER
+[1798848550] unbound[236:0] info: 127.0.0.1 item24.post.example. A IN NOERROR 0.000140 0 53
+[1798848550] unbound[236:0] info: 127.0.0.1 item15.shop.example. A IN
+[1798848550] unbound[236:0] info: resolving item15.shop.example. A IN
+[1798848550] unbound[236:0] info: response for item15.shop.example. A IN
+[1798848550] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848550] unbound[236:0] info: query response was ANSWER
+[1798848550] unbound[236:0] info: 127.0.0.1 item15.shop.example. A IN NOERROR 0.000113 0 53
+[1798848551] unbound[236:0] info: 127.0.0.1 item43.shop.example. A IN
+[1798848551] unbound[236:0] info: resolving item43.shop.example. A IN
+[1798848551] unbound[236:0] info: response for item43.shop.example. A IN
+[1798848551] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848551] unbound[236:0] info: query response was ANSWER
+[1798848551] unbound[236:0] info: 127.0.0.1 item43.shop.example. A IN NOERROR 0.000139 0 53
+[1798848551] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN
+[1798848551] unbound[236:0] info: 127.0.0.1 depot.shop.example. A IN NOERROR 0.000000 1 52
+[1798848552] unbound[236:0] info: 127.0.0.1 depot.post.example. A IN
+[1798848552] unbound[236:0] info: 127.0.0.1 depot.post.example. A IN NOERROR 0.000000 1 52
+[1798848552] unbound[236:0] info: 127.0.0.1 item16.post.example. A IN
+[1798848552] unbound[236:0] info: resolving item16.post.example. A IN
+[1798848552] unbound[236:0] info: response for item16.post.example. A IN
+[1798848552] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848552] unbound[236:0] info: query response was ANSWER
+[1798848552] unbound[236:0] info: 127.0.0.1 item16.post.example. A IN NOERROR 0.000189 0 53
+[1798848552] unbound[236:0] info: 127.0.0.1 till.post.example. A IN
+[1798848552] unbound[236:0] info: resolving till.post.example. A IN
+[1798848552] unbound[236:0] info: response for till.post.example. A IN
+[1798848552] unbound[236:0] info: reply from <post.example.> 127.0.0.1#15355
+[1798848552] unbound[236:0] info: query response was ANSWER
+[1798848552] unbound[236:0] info: 127.0.0.1 till.post.example. A IN NOERROR 0.000187 0 51
+[1798848553] unbound[236:0] info: 127.0.0.1 item25.shop.example. A IN
+[1798848553] unbound[236:0] info: 127.0.0.1 item25.shop.example. A IN NOERROR 0.000000 1 53
+[1798848553] unbound[236:0] info: 127.0.0.1 item26.shop.example. A IN
+[1798848553] unbound[236:0] info: resolving item26.shop.example. A IN
+[1798848553] unbound[236:0] info: response for item26.shop.example. A IN
+[1798848553] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848553] unbound[236:0] info: query response was ANSWER
+[1798848553] unbound[236:0] info: 127.0.0.1 item26.shop.example. A IN NOERROR 0.000146 0 53
+[1798848553] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN
+[1798848553] unbound[236:0] info: resolving mail.shop.example. A IN
+[1798848553] unbound[236:0] info: response for mail.shop.example. A IN
+[1798848553] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848553] unbound[236:0] info: query response was ANSWER
+[1798848553] unbound[236:0] info: 127.0.0.1 mail.shop.example. A IN NOERROR 0.000144 0 51
+[1798848553] unbound[236:0] info: 127.0.0.1 item44.shop.example. A IN
+[1798848553] unbound[236:0] info: resolving item44.shop.example. A IN
+[1798848553] unbound[236:0] info: response for item44.shop.example. A IN
+[1798848553] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848553] unbound[236:0] info: query response was ANSWER
+[1798848553] unbound[236:0] info: 127.0.0.1 item44.shop.example. A IN NOERROR 0.000181 0 53
+[1798848553] unbound[236:0] info: 127.0.0.1 item59.shop.example. A IN
+[1798848553] unbound[236:0] info: resolving item59.shop.example. A IN
+[1798848553] unbound[236:0] info: response for item59.shop.example. A IN
+[1798848553] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848553] unbound[236:0] info: query response was ANSWER
+[1798848553] unbound[236:0] info: 127.0.0.1 item59.shop.example. A IN NOERROR 0.000255 0 53
+[1798848553] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848553] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848554] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN
+[1798848554] unbound[236:0] info: 127.0.0.1 till.shop.example. A IN NOERROR 0.000000 1 51
+[1798848554] unbound[236:0] info: 127.0.0.1 item51.shop.example. A IN
+[1798848554] unbound[236:0] info: resolving item51.shop.example. A IN
+[1798848554] unbound[236:0] info: response for item51.shop.example. A IN
+[1798848554] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848554] unbound[236:0] info: query response was ANSWER
+[1798848554] unbound[236:0] info: 127.0.0.1 item51.shop.example. A IN NOERROR 0.000431 0 53
+[1798848555] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN
+[1798848555] unbound[236:0] info: resolving www.shop.example. A IN
+[1798848555] unbound[236:0] info: response for www.shop.example. A IN
+[1798848555] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848555] unbound[236:0] info: query response was ANSWER
+[1798848555] unbound[236:0] info: 127.0.0.1 www.shop.example. A IN NOERROR 0.000190 0 50
+[1798848555] unbound[236:0] info: 127.0.0.1 item52.shop.example. A IN
+[1798848555] unbound[236:0] info: resolving item52.shop.example. A IN
+[1798848555] unbound[236:0] info: response for item52.shop.example. A IN
+[1798848555] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848555] unbound[236:0] info: query response was ANSWER
+[1798848555] unbound[236:0] info: 127.0.0.1 item52.shop.example. A IN NOERROR 0.000310 0 53
+[1798848555] unbound[236:0] info: 127.0.0.1 item32.shop.example. A IN
+[1798848555] unbound[236:0] info: resolving item32.shop.example. A IN
+[1798848555] unbound[236:0] info: response for item32.shop.example. A IN
+[1798848555] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+[1798848555] unbound[236:0] info: query response was ANSWER
+[1798848555] unbound[236:0] info: 127.0.0.1 item32.shop.example. A IN NOERROR 0.000384 0 53
+[1798848556] unbound[236:0] info: 127.0.0.1 item3.shop.example. A IN
+[1798848556] unbound[236:0] info: 127.0.0.1 item3.shop.example. A IN NOERROR 0.000000 1 52
+[1798848556] unbound[236:0] info: 127.0.0.1 item33.shop.example. A IN
+[1798848556] unbound[236:0] info: 127.0.0.1 item33.shop.example. A IN NOERROR 0.000000 1 53
+[1798848556] unbound[236:0] info: 127.0.0.1 item36.shop.example. A IN
+[1798848556] unbound[236:0] info: 127.0.0.1 item36.shop.example. A IN NOERROR 0.000000 1 53
+[1798848556] unbound[236:0] info: 127.0.0.1 item45.shop.example. A IN
+[1798848556] unbound[236:0] info: 127.0.0.1 item45.shop.example. A IN NOERROR 0.000000 1 53
+[1798848557] unbound[236:0] info: service stopped (unbound 1.19.2).
+[1798848557] unbound[236:0] info: server stats for thread 0: 179 queries, 76 answers from cache, 103 recursions, 0 prefetch, 0 rejected by ip ratelimiting
+[1798848557] unbound[236:0] info: server stats for thread 0: requestlist max 4 avg 0.378641 exceeded 3 jostled 0
+[1798848557] unbound[236:0] info: mesh has 0 recursion states (0 with reply, 0 detached), 3 waiting replies, 100 recursion replies sent, 3 replies dropped, 0 states jostled out
+[1798848557] unbound[236:0] info: average recursion processing time 0.015859 sec
+[1798848557] unbound[236:0] info: histogram of recursion processing times
+[1798848557] unbound[236:0] info: [25%]=0.000166128 median[50%]=0.000234213 [75%]=0.000437333
+[1798848557] unbound[236:0] info: lower(secs) upper(secs) recursions
+[1798848557] unbound[236:0] info:    0.000064    0.000128 11
+[1798848557] unbound[236:0] info:    0.000128    0.000256 47
+[1798848557] unbound[236:0] info:    0.000256    0.000512 24
+[1798848557] unbound[236:0] info:    0.000512    0.001024 3
+[1798848557] unbound[236:0] info:    0.001024    0.002048 2
+[1798848557] unbound[236:0] info:    0.002048    0.004096 8
+[1798848557] unbound[236:0] info:    0.004096    0.008192 3
+[1798848557] unbound[236:0] info:    0.524288    1.000000 2
