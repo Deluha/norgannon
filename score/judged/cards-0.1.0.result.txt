@@ -1,0 +1,31 @@
+cargo score --cards OpenSSH Spark Hadoop OpenStack Linux
+cargo score --judged score/judged/cards-0.1.0.txt
+
+Round 33f97ff7: 84 cards
+
+Cards with a known answer               judged right
+  lines that were really deleted       33 of 33   100%
+  reports moved to a wrong place       33 of 33   100%
+  both together                        66 of 66   100%
+
+Verdicts without a line number, counted as unknown: 2
+
+The round counts: it takes 80% of each of the two.
+
+Real reports that are right: lost or stopped
+
+                 missing       unusual       no card
+  OpenSSH.log       0 of 5        0 of 6     0
+  Spark.log         0 of 1        0 of 0     0
+  Hadoop.log        0 of 2        2 of 2     0
+  OpenStack.log     0 of 1        0 of 1     0
+  Linux.log         0 of 0        0 of 0     0
+  all               0 of 9        2 of 9     0
+
+Verdicts on the real reports
+
+                lost   stopped  ordinary      edge  nonsense   unknown
+  missing          0         0         0         1         7         1
+  unusual          1         1         2         0         4         1
+
+Real reports that are not right, by card: 001, 003, 004, 009, 016, 017, 018, 020, 022, 026, 031, 039, 056, 060, 065, 066
