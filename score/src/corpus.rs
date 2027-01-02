@@ -189,6 +189,7 @@ const ANY_TIME: &str = r"(?x) \[? (
     | [0-9]{4} \  CLOCK
     | ^[0-9]{6} \  [0-9]{6}
     | ^1[0-9]{9} ([0-9]{3} | [.][0-9]+)?
+    | ^\[1[0-9]{9}
     | ^CLOCK
     | ^[0-9]{2}:[0-9]{2}
     ) \]?";
@@ -220,7 +221,7 @@ struct File {
     complete: bool,
 }
 
-const FILES: [File; 9] = [
+const FILES: [File; 16] = [
     File {
         name: "postgres",
         time: "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3} UTC",
@@ -246,6 +247,44 @@ const FILES: [File; 9] = [
     File { name: "auth", time: line::STAMP, labels: None, complete: false },
     File { name: "corrow-plain", time: MINUTES, labels: Some("corrow.labels"), complete: false },
     File { name: "corrow-numbered", time: MINUTES, labels: Some("corrow.labels"), complete: false },
+    // Recorded for the unseen test: docs/scoreboard.md, section 7.
+    File {
+        name: "haproxy",
+        time: r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{6}[+]00:00",
+        labels: None,
+        complete: true,
+    },
+    File {
+        name: "rabbitmq",
+        time: r"^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{6}[+]00:00",
+        labels: None,
+        complete: true,
+    },
+    File { name: "unbound", time: r"^\[[0-9]{10}\]", labels: None, complete: true },
+    File {
+        name: "dovecot",
+        time: r"^[A-Z][a-z]{2} [0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}",
+        labels: None,
+        complete: true,
+    },
+    File {
+        name: "supervisor",
+        time: r"^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2},[0-9]{3}",
+        labels: None,
+        complete: true,
+    },
+    File {
+        name: "rclone",
+        time: r"^[0-9]{4}/[0-9]{2}/[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}",
+        labels: None,
+        complete: true,
+    },
+    File {
+        name: "ansible",
+        time: r"^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2},[0-9]{3}",
+        labels: None,
+        complete: true,
+    },
 ];
 const REDIS: &str = "[0-9]{2} [A-Z][a-z]{2} [0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}";
 const MINUTES: &str = "^[0-9]{2}:[0-9]{2}";
@@ -348,6 +387,7 @@ mod tests {
             "1797689956 x",
             "1797689956.601 x",
             "1797689956601 x",
+            "[1797689956] x",
             "14:19:16.601 x",
             "14:19 x",
         ] {
@@ -402,7 +442,7 @@ mod tests {
         assert_eq!(found, PINNED);
     }
 
-    const PINNED: [(&str, &str); 36] = [
+    const PINNED: [(&str, &str); 43] = [
         ("postgres", "27aedc54ea441c11"),
         ("redis", "70a18bec3f4b82a9"),
         ("replica", "d6ae163b7c1234f1"),
@@ -412,6 +452,13 @@ mod tests {
         ("auth", "3f1840c2f6145885"),
         ("corrow-plain", "a7ad48fd349c3b88"),
         ("corrow-numbered", "e780083b98c822de"),
+        ("haproxy", "7530cb7ebd6fbeda"),
+        ("rabbitmq", "900614fa81dd22a8"),
+        ("unbound", "d35671f9128ce706"),
+        ("dovecot", "21aaa89633ea0403"),
+        ("supervisor", "d395c894c185b552"),
+        ("rclone", "307cac8b20eee7cf"),
+        ("ansible", "d4535fa22007912f"),
         ("sessions", "9a64018dbc8d06fb"),
         ("numbered", "0d931aae856c0682"),
         ("numbered-swapped", "983d8f9a67044a54"),

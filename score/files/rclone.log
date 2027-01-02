@@ -1,0 +1,1562 @@
+2027/01/02 00:08:29 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old1" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:08:29 DEBUG : Creating backend with remote "files"
+2027/01/02 00:08:29 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:08:29 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:08:29 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:08:29 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:08:29 DEBUG : Creating backend with remote "backup/old1"
+2027/01/02 00:08:29 DEBUG : fs cache: renaming cache item "backup/old1" to be canonical "/srv/shop/rclone/backup/old1"
+2027/01/02 00:08:29 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:29 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:29 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:29 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:29 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:29 DEBUG : photo1.jpg: md5 = 1419a8b549c7e4e46f8a602890ae70c9 OK
+2027/01/02 00:08:29 INFO  : photo1.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo10.jpg: md5 = 8518ff4db09e621f01d2807262101560 OK
+2027/01/02 00:08:29 INFO  : photo10.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo11.jpg: md5 = c4b2e0e13f4020122be76696f71a2cfd OK
+2027/01/02 00:08:29 INFO  : photo11.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo12.jpg: md5 = a0b3b531b970b6afc19d8b039d60ad31 OK
+2027/01/02 00:08:29 INFO  : photo12.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo15.jpg: md5 = 67ff6dd43e147f1b2b00ef1bbfa8c831 OK
+2027/01/02 00:08:29 INFO  : photo15.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo17.jpg: md5 = 339e1a8f2b864ca8226a12920c2cc50e OK
+2027/01/02 00:08:29 INFO  : photo17.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo16.jpg: md5 = f18376ce50f8a3865c6ce03867529d53 OK
+2027/01/02 00:08:29 INFO  : photo16.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo18.jpg: md5 = 455ffaf3b15b1ca3e5a66e7adba10a98 OK
+2027/01/02 00:08:29 INFO  : photo18.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo19.jpg: md5 = b9c43c1c892e82b11403a924380295c2 OK
+2027/01/02 00:08:29 INFO  : photo19.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo2.jpg: md5 = 2e827d8b67bca0c329ec286dcb1c886c OK
+2027/01/02 00:08:29 DEBUG : photo20.jpg: md5 = 1ed11596fc4bd5260224a743811a5ad3 OK
+2027/01/02 00:08:29 INFO  : photo2.jpg: Copied (new)
+2027/01/02 00:08:29 INFO  : photo20.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo21.jpg: md5 = 4165ed521fb615c6577d486522f19d3c OK
+2027/01/02 00:08:29 INFO  : photo21.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo23.jpg: md5 = 08e805238d8e1287c24db28b3b73e2b7 OK
+2027/01/02 00:08:29 INFO  : photo23.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo22.jpg: md5 = c3da0837d9e3654aafc14f7b6b3b0415 OK
+2027/01/02 00:08:29 INFO  : photo22.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo24.jpg: md5 = 7b99321c751ed22b530e6c06109cf283 OK
+2027/01/02 00:08:29 INFO  : photo24.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo32.jpg: md5 = abfa2da717cbd2cd22dceb0f2f71c337 OK
+2027/01/02 00:08:29 INFO  : photo32.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo3.jpg: md5 = 919ce55cc5956844f31f2962afd91e22 OK
+2027/01/02 00:08:29 INFO  : photo3.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo5.jpg: md5 = 9caa28ce3c45500910900c0ea6d644a7 OK
+2027/01/02 00:08:29 INFO  : photo5.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo4.jpg: md5 = cdcc049fbd285c739a749cf5d26bbef2 OK
+2027/01/02 00:08:29 INFO  : photo4.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo6.jpg: md5 = d0217188cd223e6e7d3f72ec1de8f9a4 OK
+2027/01/02 00:08:29 INFO  : photo6.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo7.jpg: md5 = a9f6da62eb2f2dba0f1923d5e784c787 OK
+2027/01/02 00:08:29 INFO  : photo7.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo8.jpg: md5 = 919e73c3c84c8154d244d446b7ed9b4b OK
+2027/01/02 00:08:29 INFO  : photo8.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : orders/353.txt: md5 = 731e135fc1a4355ca031beaba4783ef2 OK
+2027/01/02 00:08:29 INFO  : orders/353.txt: Copied (new)
+2027/01/02 00:08:29 DEBUG : orders/416.txt: md5 = 2b4ea4f5291b5a52720746413b244361 OK
+2027/01/02 00:08:29 INFO  : orders/416.txt: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo9.jpg: md5 = a6c24229195af84d6767fcab6f1df256 OK
+2027/01/02 00:08:29 INFO  : photo9.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo13.jpg: md5 = 6e52f6b791845745b389f31be2c7b94a OK
+2027/01/02 00:08:29 INFO  : photo13.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : photo14.jpg: md5 = 1d4e8d26c9e490a9746ec9d760364fed OK
+2027/01/02 00:08:29 INFO  : photo14.jpg: Copied (new)
+2027/01/02 00:08:29 DEBUG : Waiting for deletions to finish
+2027/01/02 00:08:29 INFO  :   319.445 KiB / 319.445 KiB, 100%, 0 B/s, ETA -
+2027/01/02 00:08:29 DEBUG : 3 go routines active
+2027/01/02 00:08:32 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old2" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:08:32 DEBUG : Creating backend with remote "files"
+2027/01/02 00:08:32 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:08:32 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:08:32 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:08:32 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:08:32 DEBUG : Creating backend with remote "backup/old2"
+2027/01/02 00:08:32 DEBUG : fs cache: renaming cache item "backup/old2" to be canonical "/srv/shop/rclone/backup/old2"
+2027/01/02 00:08:32 DEBUG : photo1.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo1.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo10.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo10.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo11.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo11.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo12.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo12.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo13.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo13.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo14.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo14.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo15.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo15.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo16.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo16.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo17.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo17.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo18.jpg: Sizes differ (src 4059 vs dst 220)
+2027/01/02 00:08:32 INFO  : photo18.jpg: Moved (server-side)
+2027/01/02 00:08:32 DEBUG : photo19.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo19.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo2.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo2.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo20.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo20.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo21.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo21.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo22.jpg: Sizes differ (src 657 vs dst 7157)
+2027/01/02 00:08:32 INFO  : photo22.jpg: Moved (server-side)
+2027/01/02 00:08:32 DEBUG : photo23.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo23.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo24.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo24.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo3.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo3.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo32.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo32.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo4.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo4.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo5.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo5.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo6.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo6.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo7.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo7.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo8.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo8.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : photo9.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : photo9.jpg: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : orders/353.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : orders/353.txt: Unchanged skipping
+2027/01/02 00:08:32 DEBUG : orders/416.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:32 DEBUG : orders/416.txt: Unchanged skipping
+2027/01/02 00:08:32 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:32 DEBUG : photo18.jpg: md5 = 730cdf7e760d8016cd6b2c355dffabef OK
+2027/01/02 00:08:32 INFO  : photo18.jpg: Copied (new)
+2027/01/02 00:08:32 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:32 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:32 DEBUG : photo22.jpg: md5 = 74a620ed408a72da8a0b89f96f88e638 OK
+2027/01/02 00:08:32 INFO  : photo22.jpg: Copied (new)
+2027/01/02 00:08:32 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:32 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:32 DEBUG : photo37.jpg: md5 = 7bb518f12c8e75ecb8e1205b1aeb7234 OK
+2027/01/02 00:08:32 INFO  : photo37.jpg: Copied (new)
+2027/01/02 00:08:32 DEBUG : orders/11.txt: md5 = bbdd4cb806c48c0d7a29e87813160b9d OK
+2027/01/02 00:08:32 INFO  : orders/11.txt: Copied (new)
+2027/01/02 00:08:32 DEBUG : orders/288.txt: md5 = 84426f0d272b539c5b94df47f4c9ca60 OK
+2027/01/02 00:08:32 INFO  : orders/288.txt: Copied (new)
+2027/01/02 00:08:32 DEBUG : orders/383.txt: md5 = 5db052978dd77dc48b3d15540cade0fc OK
+2027/01/02 00:08:32 INFO  : orders/383.txt: Copied (new)
+2027/01/02 00:08:32 DEBUG : Waiting for deletions to finish
+2027/01/02 00:08:32 INFO  :    25.117 KiB / 25.117 KiB, 100%, 0 B/s, ETA -
+2027/01/02 00:08:32 DEBUG : 4 go routines active
+2027/01/02 00:08:34 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old3" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:08:34 DEBUG : Creating backend with remote "files"
+2027/01/02 00:08:34 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:08:34 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:08:34 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:08:34 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:08:34 DEBUG : Creating backend with remote "backup/old3"
+2027/01/02 00:08:34 DEBUG : fs cache: renaming cache item "backup/old3" to be canonical "/srv/shop/rclone/backup/old3"
+2027/01/02 00:08:34 DEBUG : photo1.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo1.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo13.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo13.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo14.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo14.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo15.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo15.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo16.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo16.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo17.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo17.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo18.jpg: Sizes differ (src 25781 vs dst 4059)
+2027/01/02 00:08:34 DEBUG : photo12.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo11.jpg: Sizes differ (src 10936 vs dst 12359)
+2027/01/02 00:08:34 DEBUG : photo19.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo19.jpg: Unchanged skipping
+2027/01/02 00:08:34 INFO  : photo18.jpg: Moved (server-side)
+2027/01/02 00:08:34 DEBUG : photo2.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo2.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo20.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo20.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo21.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo21.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo22.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo22.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo23.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo23.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo24.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo24.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo3.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo3.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo32.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 INFO  : photo11.jpg: Moved (server-side)
+2027/01/02 00:08:34 DEBUG : photo37.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo37.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo5.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo4.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo4.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo6.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo6.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo5.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo7.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo7.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo8.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo8.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo9.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : photo9.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo12.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : orders/11.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : orders/11.txt: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : photo32.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : orders/288.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : orders/288.txt: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : orders/353.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : orders/353.txt: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : orders/383.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : orders/383.txt: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : orders/416.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 DEBUG : orders/416.txt: Unchanged skipping
+2027/01/02 00:08:34 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:34 DEBUG : photo18.jpg: md5 = 08ea57857c66f8d2f600aa934b809fe6 OK
+2027/01/02 00:08:34 INFO  : photo18.jpg: Copied (new)
+2027/01/02 00:08:34 DEBUG : photo10.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:34 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:34 DEBUG : photo10.jpg: Unchanged skipping
+2027/01/02 00:08:34 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:34 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:34 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:34 DEBUG : orders/332.txt: md5 = 4da655c036bb58d5eae2477a9859c5e6 OK
+2027/01/02 00:08:34 INFO  : orders/332.txt: Copied (new)
+2027/01/02 00:08:34 DEBUG : photo11.jpg: md5 = eca401dc8f86a77b6e54f595ba71f8b6 OK
+2027/01/02 00:08:34 INFO  : photo11.jpg: Copied (new)
+2027/01/02 00:08:34 DEBUG : Waiting for deletions to finish
+2027/01/02 00:08:34 INFO  :    51.901 KiB / 51.901 KiB, 100%, 0 B/s, ETA -
+2027/01/02 00:08:34 DEBUG : 4 go routines active
+2027/01/02 00:08:37 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old4" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:08:37 DEBUG : Creating backend with remote "files"
+2027/01/02 00:08:37 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:08:37 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:08:37 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:08:37 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:08:37 DEBUG : Creating backend with remote "backup/old4"
+2027/01/02 00:08:37 DEBUG : fs cache: renaming cache item "backup/old4" to be canonical "/srv/shop/rclone/backup/old4"
+2027/01/02 00:08:37 DEBUG : photo1.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo1.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo10.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo10.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo11.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo11.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo12.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo12.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo13.jpg: Sizes differ (src 8087 vs dst 6294)
+2027/01/02 00:08:37 INFO  : photo13.jpg: Moved (server-side)
+2027/01/02 00:08:37 DEBUG : photo14.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo14.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo15.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo15.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo16.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo16.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo17.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo17.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo18.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo18.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo19.jpg: Sizes differ (src 5076 vs dst 22816)
+2027/01/02 00:08:37 INFO  : photo19.jpg: Moved (server-side)
+2027/01/02 00:08:37 DEBUG : photo2.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo2.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo20.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo20.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo21.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo21.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo22.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo22.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo23.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo23.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo24.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo24.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo3.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo3.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo32.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo32.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo37.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo37.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo4.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo4.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo5.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo5.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo6.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo6.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo7.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo7.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo8.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo8.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : photo9.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : photo9.jpg: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : orders/11.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : orders/11.txt: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : orders/288.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : orders/288.txt: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : orders/332.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : orders/332.txt: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : orders/353.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : orders/353.txt: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : orders/383.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : orders/383.txt: Unchanged skipping
+2027/01/02 00:08:37 DEBUG : orders/416.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:37 DEBUG : orders/416.txt: Unchanged skipping
+2027/01/02 00:08:37 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:37 DEBUG : photo13.jpg: md5 = 1b2650a4b9e37ce76b005d87764b948c OK
+2027/01/02 00:08:37 INFO  : photo13.jpg: Copied (new)
+2027/01/02 00:08:37 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:37 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:37 DEBUG : photo19.jpg: md5 = e6b5cc8226901a9f7e771d40440dd7cc OK
+2027/01/02 00:08:37 INFO  : photo19.jpg: Copied (new)
+2027/01/02 00:08:37 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:37 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:37 DEBUG : photo33.jpg: md5 = 3c83b00d4cb7ba241ec42ad6d6774299 OK
+2027/01/02 00:08:37 INFO  : photo33.jpg: Copied (new)
+2027/01/02 00:08:37 DEBUG : photo39.jpg: md5 = 9db147d9ecfdc4d60b24444ba962c94f OK
+2027/01/02 00:08:37 INFO  : photo39.jpg: Copied (new)
+2027/01/02 00:08:37 DEBUG : orders/144.txt: md5 = c49396d413b33f0553c03194f72d6ab7 OK
+2027/01/02 00:08:37 INFO  : orders/144.txt: Copied (new)
+2027/01/02 00:08:37 DEBUG : orders/243.txt: md5 = d08b285931dcee86366ebb05b5f21055 OK
+2027/01/02 00:08:37 INFO  : orders/243.txt: Copied (new)
+2027/01/02 00:08:37 DEBUG : orders/347.txt: md5 = b460f4e4e17fc0444d0c68d742f2d8b9 OK
+2027/01/02 00:08:37 INFO  : orders/347.txt: Copied (new)
+2027/01/02 00:08:37 DEBUG : orders/4.txt: md5 = dd1d5adf2f2dc40fca24a468183fe2db OK
+2027/01/02 00:08:37 INFO  : orders/4.txt: Copied (new)
+2027/01/02 00:08:37 DEBUG : orders/5.txt: md5 = 27115b35341f3a006eb673508f4bbe16 OK
+2027/01/02 00:08:37 INFO  : orders/5.txt: Copied (new)
+2027/01/02 00:08:37 DEBUG : Waiting for deletions to finish
+2027/01/02 00:08:37 INFO  :    71.407 KiB / 71.407 KiB, 100%, 0 B/s, ETA -
+2027/01/02 00:08:37 DEBUG : 4 go routines active
+2027/01/02 00:08:40 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old5" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:08:40 DEBUG : Creating backend with remote "files"
+2027/01/02 00:08:40 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:08:40 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:08:40 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:08:40 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:08:40 DEBUG : Creating backend with remote "backup/old5"
+2027/01/02 00:08:40 DEBUG : fs cache: renaming cache item "backup/old5" to be canonical "/srv/shop/rclone/backup/old5"
+2027/01/02 00:08:40 DEBUG : photo1.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo1.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo10.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo10.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo11.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo11.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo12.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo12.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo13.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo13.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo14.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo14.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo15.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo15.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo16.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo16.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo17.jpg: Sizes differ (src 32673 vs dst 1445)
+2027/01/02 00:08:40 INFO  : photo17.jpg: Moved (server-side)
+2027/01/02 00:08:40 DEBUG : photo18.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo18.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo19.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo19.jpg: Unchanged skipping
+2027/01/02 00:08:40 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:40 DEBUG : photo2.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo2.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo20.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo20.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo21.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo21.jpg: Unchanged skipping
+2027/01/02 00:08:40 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:40 DEBUG : photo22.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo22.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo23.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo23.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:40 DEBUG : photo24.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo24.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo3.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo3.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo32.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo32.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo33.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo33.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo37.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo37.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo39.jpg: Sizes differ (src 26370 vs dst 12357)
+2027/01/02 00:08:40 INFO  : photo39.jpg: Moved (server-side)
+2027/01/02 00:08:40 DEBUG : photo4.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo4.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo5.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo5.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo6.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo6.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : photo7.jpg: Sizes differ (src 9914 vs dst 31901)
+2027/01/02 00:08:40 INFO  : photo7.jpg: Moved (server-side)
+2027/01/02 00:08:40 DEBUG : photo8.jpg: Sizes differ (src 22281 vs dst 14586)
+2027/01/02 00:08:40 INFO  : photo8.jpg: Moved (server-side)
+2027/01/02 00:08:40 DEBUG : photo9.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : photo9.jpg: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : orders/11.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : orders/11.txt: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : orders/144.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : orders/144.txt: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : orders/243.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : orders/243.txt: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : orders/288.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : orders/288.txt: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : orders/332.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : orders/332.txt: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : orders/347.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : orders/347.txt: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : orders/353.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : orders/353.txt: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : orders/383.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : orders/383.txt: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : orders/4.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : orders/4.txt: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : orders/416.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : orders/416.txt: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : orders/5.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:40 DEBUG : orders/5.txt: Unchanged skipping
+2027/01/02 00:08:40 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:40 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:40 DEBUG : photo17.jpg: md5 = 09f08819d3f8d2cb731501e5fdeb3dd7 OK
+2027/01/02 00:08:40 INFO  : photo17.jpg: Copied (new)
+2027/01/02 00:08:40 DEBUG : photo7.jpg: md5 = 6263b2f538eab8063a018a41deb219c6 OK
+2027/01/02 00:08:40 INFO  : photo7.jpg: Copied (new)
+2027/01/02 00:08:40 DEBUG : orders/379.txt: md5 = 00ba5d1f33c70dcde3ae4137f4e671f3 OK
+2027/01/02 00:08:40 INFO  : orders/379.txt: Copied (new)
+2027/01/02 00:08:40 DEBUG : orders/460.txt: md5 = d99c8ad49cb9674ed19fd6acdb00e196 OK
+2027/01/02 00:08:40 INFO  : orders/460.txt: Copied (new)
+2027/01/02 00:08:40 DEBUG : photo8.jpg: md5 = 0966ec3a179dfdad34fe58e98aaa92a1 OK
+2027/01/02 00:08:40 INFO  : photo8.jpg: Copied (new)
+2027/01/02 00:08:40 DEBUG : orders/7.txt: md5 = 677ddfd1dc8266a74a00590dd3a0b49d OK
+2027/01/02 00:08:40 INFO  : orders/7.txt: Copied (new)
+2027/01/02 00:08:40 DEBUG : photo39.jpg: md5 = 58b0c0a72026b8c6a7a95cd84d0d9ce7 OK
+2027/01/02 00:08:40 INFO  : photo39.jpg: Copied (new)
+2027/01/02 00:08:40 DEBUG : orders/365.txt: md5 = eab42d868760d0255592f94117ecef9a OK
+2027/01/02 00:08:40 INFO  : orders/365.txt: Copied (new)
+2027/01/02 00:08:40 DEBUG : Waiting for deletions to finish
+2027/01/02 00:08:40 INFO  :   148.022 KiB / 148.022 KiB, 100%, 0 B/s, ETA -
+2027/01/02 00:08:40 DEBUG : 3 go routines active
+2027/01/02 00:08:42 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old6" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:08:42 DEBUG : Creating backend with remote "files"
+2027/01/02 00:08:42 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:08:42 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:08:42 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:08:42 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:08:42 DEBUG : Creating backend with remote "backup/old6"
+2027/01/02 00:08:42 DEBUG : fs cache: renaming cache item "backup/old6" to be canonical "/srv/shop/rclone/backup/old6"
+2027/01/02 00:08:42 ERROR : Local file system at /srv/shop/rclone/files: error reading source root directory: directory not found
+2027/01/02 00:08:42 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:42 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:42 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:42 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:42 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:42 ERROR : Local file system at /srv/shop/rclone/backup/now: not deleting files as there were IO errors
+2027/01/02 00:08:42 ERROR : Local file system at /srv/shop/rclone/backup/now: not deleting directories as there were IO errors
+2027/01/02 00:08:42 ERROR : Attempt 1/3 failed with 1 errors and: directory not found
+2027/01/02 00:08:42 DEBUG : fs cache: switching user supplied name "backup/old6" for canonical name "/srv/shop/rclone/backup/old6"
+2027/01/02 00:08:42 ERROR : Local file system at /srv/shop/rclone/files: error reading source root directory: directory not found
+2027/01/02 00:08:42 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:42 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:42 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:42 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:42 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:42 ERROR : Local file system at /srv/shop/rclone/backup/now: not deleting files as there were IO errors
+2027/01/02 00:08:42 ERROR : Local file system at /srv/shop/rclone/backup/now: not deleting directories as there were IO errors
+2027/01/02 00:08:42 ERROR : Attempt 2/3 failed with 1 errors and: directory not found
+2027/01/02 00:08:42 DEBUG : fs cache: switching user supplied name "backup/old6" for canonical name "/srv/shop/rclone/backup/old6"
+2027/01/02 00:08:42 ERROR : Local file system at /srv/shop/rclone/files: error reading source root directory: directory not found
+2027/01/02 00:08:42 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:42 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:42 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:42 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:42 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:42 ERROR : Local file system at /srv/shop/rclone/backup/now: not deleting files as there were IO errors
+2027/01/02 00:08:42 ERROR : Local file system at /srv/shop/rclone/backup/now: not deleting directories as there were IO errors
+2027/01/02 00:08:42 ERROR : Attempt 3/3 failed with 1 errors and: directory not found
+2027/01/02 00:08:42 INFO  :           0 B / 0 B, -, 0 B/s, ETA -
+2027/01/02 00:08:42 DEBUG : 3 go routines active
+2027/01/02 00:08:42 Failed to sync: directory not found
+2027/01/02 00:08:44 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old7" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:08:44 DEBUG : Creating backend with remote "files"
+2027/01/02 00:08:44 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:08:44 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:08:44 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:08:44 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:08:44 DEBUG : Creating backend with remote "backup/old7"
+2027/01/02 00:08:44 DEBUG : fs cache: renaming cache item "backup/old7" to be canonical "/srv/shop/rclone/backup/old7"
+2027/01/02 00:08:44 DEBUG : photo1.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo1.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo10.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo10.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo11.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo11.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo12.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo12.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo13.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo13.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo14.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo14.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo15.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo15.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo16.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo16.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo17.jpg: Sizes differ (src 20229 vs dst 32673)
+2027/01/02 00:08:44 INFO  : photo17.jpg: Moved (server-side)
+2027/01/02 00:08:44 DEBUG : photo18.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo18.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo19.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo19.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo2.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo2.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo20.jpg: Sizes differ (src 27866 vs dst 29917)
+2027/01/02 00:08:44 INFO  : photo20.jpg: Moved (server-side)
+2027/01/02 00:08:44 DEBUG : photo21.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo21.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo22.jpg: Sizes differ (src 8996 vs dst 657)
+2027/01/02 00:08:44 INFO  : photo22.jpg: Moved (server-side)
+2027/01/02 00:08:44 DEBUG : photo23.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo23.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo24.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo24.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo3.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo3.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo32.jpg: Sizes differ (src 12870 vs dst 5151)
+2027/01/02 00:08:44 INFO  : photo32.jpg: Moved (server-side)
+2027/01/02 00:08:44 DEBUG : photo33.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo33.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo37.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo37.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo39.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo39.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo4.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo4.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo5.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo5.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo6.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo6.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo7.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo7.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo8.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : photo8.jpg: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : photo9.jpg: Sizes differ (src 32767 vs dst 32308)
+2027/01/02 00:08:44 INFO  : photo9.jpg: Moved (server-side)
+2027/01/02 00:08:44 DEBUG : orders/144.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/144.txt: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : orders/243.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/243.txt: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : orders/288.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/288.txt: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : orders/332.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/332.txt: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : orders/347.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/347.txt: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : orders/353.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/353.txt: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : orders/365.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/365.txt: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : orders/379.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/379.txt: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : orders/383.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/383.txt: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : orders/4.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/4.txt: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : orders/416.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/416.txt: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : orders/460.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/460.txt: Unchanged skipping
+2027/01/02 00:08:44 DEBUG : orders/5.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:44 DEBUG : orders/5.txt: Unchanged skipping
+2027/01/02 00:08:44 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:44 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:44 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:44 DEBUG : photo17.jpg: md5 = 390a75b0181736baff4f27e78704b899 OK
+2027/01/02 00:08:44 INFO  : photo17.jpg: Copied (new)
+2027/01/02 00:08:44 INFO  : orders/11.txt: Moved (server-side) to: kept7.txt
+2027/01/02 00:08:44 INFO  : kept7.txt: Renamed from "orders/11.txt"
+2027/01/02 00:08:44 DEBUG : photo22.jpg: md5 = 75826dac8d9fcc7ff1b0c8a60453e3e4 OK
+2027/01/02 00:08:44 INFO  : photo22.jpg: Copied (new)
+2027/01/02 00:08:44 DEBUG : photo20.jpg: md5 = 40ada4a088abfbf5c2afe07cb2942155 OK
+2027/01/02 00:08:44 INFO  : photo20.jpg: Copied (new)
+2027/01/02 00:08:44 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:44 DEBUG : photo32.jpg: md5 = 68b34b5110dbac6546fdc0fe56203423 OK
+2027/01/02 00:08:44 INFO  : photo32.jpg: Copied (new)
+2027/01/02 00:08:44 DEBUG : orders/356.txt: md5 = 7edd6da1ff248dcce9c4e4bd5b778ec6 OK
+2027/01/02 00:08:44 INFO  : orders/356.txt: Copied (new)
+2027/01/02 00:08:44 DEBUG : orders/130.txt: md5 = c3ff5d865eb6f50ee717642be11633b9 OK
+2027/01/02 00:08:44 INFO  : orders/130.txt: Copied (new)
+2027/01/02 00:08:44 DEBUG : orders/458.txt: md5 = 0e873ff269211c714b6f2cc68370f8af OK
+2027/01/02 00:08:44 INFO  : orders/458.txt: Copied (new)
+2027/01/02 00:08:44 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:44 DEBUG : photo9.jpg: md5 = 09ca45d070a9c5ff0d387e1f2f280ba3 OK
+2027/01/02 00:08:44 INFO  : photo9.jpg: Copied (new)
+2027/01/02 00:08:44 DEBUG : orders/93.txt: md5 = afee37236c15fc5ebaf7e66ee2bfbf8c OK
+2027/01/02 00:08:44 INFO  : orders/93.txt: Copied (new)
+2027/01/02 00:08:44 DEBUG : Waiting for deletions to finish
+2027/01/02 00:08:44 INFO  : orders/7.txt: Moved (server-side)
+2027/01/02 00:08:44 INFO  : orders/7.txt: Moved into backup dir
+2027/01/02 00:08:44 INFO  :   198.734 KiB / 198.734 KiB, 100%, 0 B/s, ETA -
+2027/01/02 00:08:44 DEBUG : 4 go routines active
+2027/01/02 00:08:47 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old8" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:08:47 DEBUG : Creating backend with remote "files"
+2027/01/02 00:08:47 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:08:47 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:08:47 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:08:47 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:08:47 DEBUG : Creating backend with remote "backup/old8"
+2027/01/02 00:08:47 DEBUG : fs cache: renaming cache item "backup/old8" to be canonical "/srv/shop/rclone/backup/old8"
+2027/01/02 00:08:47 DEBUG : kept7.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : kept7.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo1.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo1.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo10.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo10.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo12.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo12.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo15.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo15.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo14.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo14.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo16.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo16.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo17.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo17.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo18.jpg: Sizes differ (src 13563 vs dst 25781)
+2027/01/02 00:08:47 DEBUG : photo19.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo19.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo2.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo2.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo20.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo20.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo21.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo21.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo22.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo22.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo23.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo23.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo24.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo24.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo32.jpg: Sizes differ (src 16763 vs dst 12870)
+2027/01/02 00:08:47 DEBUG : photo3.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo3.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo33.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo33.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo37.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo37.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo39.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo39.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo4.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo4.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo5.jpg: Sizes differ (src 8653 vs dst 3151)
+2027/01/02 00:08:47 INFO  : photo18.jpg: Moved (server-side)
+2027/01/02 00:08:47 DEBUG : photo7.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo7.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo8.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo8.jpg: Unchanged skipping
+2027/01/02 00:08:47 INFO  : photo32.jpg: Moved (server-side)
+2027/01/02 00:08:47 DEBUG : photo9.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo9.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/130.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/130.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/144.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/243.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/144.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/288.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/288.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/332.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/332.txt: Unchanged skipping
+2027/01/02 00:08:47 INFO  : photo5.jpg: Moved (server-side)
+2027/01/02 00:08:47 DEBUG : orders/243.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/353.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/356.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/353.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/356.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/379.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/379.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/383.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/383.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/4.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/4.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/365.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/365.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/458.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/458.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/460.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/460.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/416.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/416.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/5.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/5.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/347.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/347.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo6.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo6.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : orders/93.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : orders/93.txt: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : photo11.jpg: Sizes differ (src 4366 vs dst 10936)
+2027/01/02 00:08:47 INFO  : photo11.jpg: Moved (server-side)
+2027/01/02 00:08:47 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:47 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:47 DEBUG : photo32.jpg: md5 = 990608a5833b147e43d99361e956aa9f OK
+2027/01/02 00:08:47 INFO  : photo32.jpg: Copied (new)
+2027/01/02 00:08:47 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:47 DEBUG : photo13.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:47 DEBUG : photo13.jpg: Unchanged skipping
+2027/01/02 00:08:47 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:47 DEBUG : orders/14.txt: md5 = ce10531724bce369fd8b7d93af95864f OK
+2027/01/02 00:08:47 INFO  : orders/14.txt: Copied (new)
+2027/01/02 00:08:47 DEBUG : photo5.jpg: md5 = 8b588e7aa31155b6ee90cf5c980185bf OK
+2027/01/02 00:08:47 INFO  : photo5.jpg: Copied (new)
+2027/01/02 00:08:47 DEBUG : photo11.jpg: md5 = 67270c861e67ae50fa7b8bbd5e72eb3f OK
+2027/01/02 00:08:47 INFO  : photo11.jpg: Copied (new)
+2027/01/02 00:08:47 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:47 DEBUG : orders/369.txt: md5 = d03cdd46f826536f7d14a07285e43857 OK
+2027/01/02 00:08:47 INFO  : orders/369.txt: Copied (new)
+2027/01/02 00:08:47 DEBUG : photo30.jpg: md5 = 914becb96956b06dfffe92153458350d OK
+2027/01/02 00:08:47 INFO  : photo30.jpg: Copied (new)
+2027/01/02 00:08:47 DEBUG : orders/96.txt: md5 = 3f2c78da3e663c6530dfae9ef9887a8a OK
+2027/01/02 00:08:47 INFO  : orders/96.txt: Copied (new)
+2027/01/02 00:08:47 DEBUG : orders/307.txt: md5 = 6a985b4875c44b12f036c65fbb8407c6 OK
+2027/01/02 00:08:47 INFO  : orders/307.txt: Copied (new)
+2027/01/02 00:08:47 DEBUG : orders/227.txt: md5 = 688dbabc5bca68490c704a006601dfea OK
+2027/01/02 00:08:47 DEBUG : photo18.jpg: md5 = 2f87b2db040a78ac0ee4c7c10e1638c4 OK
+2027/01/02 00:08:47 INFO  : orders/227.txt: Copied (new)
+2027/01/02 00:08:47 INFO  : photo18.jpg: Copied (new)
+2027/01/02 00:08:47 DEBUG : Waiting for deletions to finish
+2027/01/02 00:08:47 INFO  :   103.477 KiB / 103.477 KiB, 100%, 0 B/s, ETA -
+2027/01/02 00:08:47 DEBUG : 3 go routines active
+2027/01/02 00:08:50 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old9" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:08:50 DEBUG : Creating backend with remote "files"
+2027/01/02 00:08:50 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:08:50 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:08:50 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:08:50 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:08:50 DEBUG : Creating backend with remote "backup/old9"
+2027/01/02 00:08:50 DEBUG : fs cache: renaming cache item "backup/old9" to be canonical "/srv/shop/rclone/backup/old9"
+2027/01/02 00:08:50 NOTICE: link9: Can't follow symlink without -L/--copy-links
+2027/01/02 00:08:50 DEBUG : kept7.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : kept7.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo1.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo1.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo10.jpg: Sizes differ (src 8587 vs dst 4993)
+2027/01/02 00:08:50 DEBUG : photo11.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo11.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo12.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo12.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo13.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo13.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo14.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo14.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo15.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo15.jpg: Unchanged skipping
+2027/01/02 00:08:50 INFO  : photo10.jpg: Moved (server-side)
+2027/01/02 00:08:50 DEBUG : photo16.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo16.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo17.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo17.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo19.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo19.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo2.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo2.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo20.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo20.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo21.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo21.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo22.jpg: Sizes differ (src 9806 vs dst 8996)
+2027/01/02 00:08:50 INFO  : photo22.jpg: Moved (server-side)
+2027/01/02 00:08:50 DEBUG : photo23.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo23.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo24.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo24.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo3.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo3.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo30.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo30.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo32.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo32.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo33.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo33.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo37.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo37.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo39.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo39.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo18.jpg: Sizes differ (src 29321 vs dst 13563)
+2027/01/02 00:08:50 INFO  : photo18.jpg: Moved (server-side)
+2027/01/02 00:08:50 DEBUG : photo4.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo4.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo5.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo5.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo6.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo6.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo7.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo7.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : photo8.jpg: Sizes differ (src 26622 vs dst 22281)
+2027/01/02 00:08:50 INFO  : photo8.jpg: Moved (server-side)
+2027/01/02 00:08:50 DEBUG : photo9.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : photo9.jpg: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/130.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/130.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/14.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/14.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/144.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/144.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/227.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/227.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/243.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/243.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/288.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/288.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/307.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/307.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/347.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/347.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/353.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/353.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/356.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/356.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/365.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/365.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/369.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/369.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/379.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/379.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/383.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/383.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/4.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/4.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/416.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/416.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/458.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/458.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/460.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/460.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/5.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/5.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/93.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/93.txt: Unchanged skipping
+2027/01/02 00:08:50 DEBUG : orders/96.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:50 DEBUG : orders/96.txt: Unchanged skipping
+2027/01/02 00:08:50 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:50 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:50 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:50 DEBUG : photo22.jpg: md5 = 40dec1ca422f04f38ccafbde746b80e7 OK
+2027/01/02 00:08:50 INFO  : photo22.jpg: Copied (new)
+2027/01/02 00:08:50 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:50 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:50 DEBUG : photo18.jpg: md5 = ea2a033eb89fa75ad0f8de24b976177c OK
+2027/01/02 00:08:50 INFO  : photo18.jpg: Copied (new)
+2027/01/02 00:08:50 DEBUG : photo28.jpg: md5 = 6c3e3e77f526db38179d4a4481e37dd4 OK
+2027/01/02 00:08:50 INFO  : photo28.jpg: Copied (new)
+2027/01/02 00:08:50 DEBUG : photo8.jpg: md5 = f8b927b108635ae42194330da7f38abe OK
+2027/01/02 00:08:50 INFO  : photo8.jpg: Copied (new)
+2027/01/02 00:08:50 DEBUG : orders/248.txt: md5 = ac4025f93d75c6578181aa86f7cd7d18 OK
+2027/01/02 00:08:50 INFO  : orders/248.txt: Copied (new)
+2027/01/02 00:08:50 DEBUG : orders/132.txt: md5 = d461f6b01156ac568d0f54b207590054 OK
+2027/01/02 00:08:50 INFO  : orders/132.txt: Copied (new)
+2027/01/02 00:08:50 DEBUG : orders/389.txt: md5 = 392a171ff7154c65c08e874a1f05cd0d OK
+2027/01/02 00:08:50 INFO  : orders/389.txt: Copied (new)
+2027/01/02 00:08:50 DEBUG : orders/35.txt: md5 = 4a838f903c9b6638ce85b22cfce596eb OK
+2027/01/02 00:08:50 INFO  : orders/35.txt: Copied (new)
+2027/01/02 00:08:50 DEBUG : orders/58.txt: md5 = feb15ba40a563f5a66a1465c39748d44 OK
+2027/01/02 00:08:50 INFO  : orders/58.txt: Copied (new)
+2027/01/02 00:08:50 DEBUG : photo10.jpg: md5 = c149554ce2de62c221edf3a06696b0d1 OK
+2027/01/02 00:08:50 INFO  : photo10.jpg: Copied (new)
+2027/01/02 00:08:50 DEBUG : Waiting for deletions to finish
+2027/01/02 00:08:50 INFO  : orders/332.txt: Moved (server-side)
+2027/01/02 00:08:50 INFO  : orders/332.txt: Moved into backup dir
+2027/01/02 00:08:50 INFO  :   133.920 KiB / 133.920 KiB, 100%, 0 B/s, ETA -
+2027/01/02 00:08:50 DEBUG : 4 go routines active
+2027/01/02 00:08:52 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old10" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:08:52 DEBUG : Creating backend with remote "files"
+2027/01/02 00:08:52 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:08:52 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:08:52 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:08:52 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:08:52 DEBUG : Creating backend with remote "backup/old10"
+2027/01/02 00:08:52 DEBUG : fs cache: renaming cache item "backup/old10" to be canonical "/srv/shop/rclone/backup/old10"
+2027/01/02 00:08:52 NOTICE: link9: Can't follow symlink without -L/--copy-links
+2027/01/02 00:08:52 DEBUG : kept7.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : kept7.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo1.jpg: Sizes differ (src 21360 vs dst 19318)
+2027/01/02 00:08:52 INFO  : photo1.jpg: Moved (server-side)
+2027/01/02 00:08:52 DEBUG : photo10.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo10.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo11.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo11.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo12.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo12.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo13.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo13.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo14.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo14.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo15.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo15.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo16.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo16.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo17.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo17.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo18.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo18.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo19.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo19.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo2.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo2.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo20.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo20.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo21.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo21.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo22.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo22.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo23.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo23.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo24.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo24.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo28.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo28.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo3.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo3.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo30.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo30.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo32.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo32.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo33.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo33.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo37.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo37.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo39.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo39.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo4.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo4.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo5.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo5.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo6.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo6.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo7.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo7.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo8.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo8.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo9.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : photo9.jpg: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : photo1.jpg: md5 = 2ada913b46eca98569abe8b572bc3034 OK
+2027/01/02 00:08:52 INFO  : photo1.jpg: Copied (new)
+2027/01/02 00:08:52 DEBUG : orders/132.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/132.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/14.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/14.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/144.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/144.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/227.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/227.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/243.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/243.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/248.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/248.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/288.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/288.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/307.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/307.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/347.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/347.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/35.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/35.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/353.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/353.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/356.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/356.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/365.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/365.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/369.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/369.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/379.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/379.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/383.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/383.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/389.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/389.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/4.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/4.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/416.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/416.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/130.txt: Modification times differ by -10.086496798s: 2027-01-02 00:08:52.236150662 +0000 UTC, 2027-01-02 00:08:42.149653864 +0000 UTC
+2027/01/02 00:08:52 DEBUG : orders/458.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/458.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/460.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/460.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/5.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/5.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/58.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/58.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/93.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/93.txt: Unchanged skipping
+2027/01/02 00:08:52 DEBUG : orders/96.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:52 DEBUG : orders/96.txt: Unchanged skipping
+2027/01/02 00:08:52 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:52 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:52 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:52 DEBUG : orders/130.txt: md5 = 89ed71693992ba3817817ab1acef19a5 (Local file system at /srv/shop/rclone/files)
+2027/01/02 00:08:52 DEBUG : orders/130.txt: md5 = c3ff5d865eb6f50ee717642be11633b9 (Local file system at /srv/shop/rclone/backup/now)
+2027/01/02 00:08:52 DEBUG : orders/130.txt: md5 differ
+2027/01/02 00:08:52 INFO  : orders/130.txt: Moved (server-side)
+2027/01/02 00:08:52 DEBUG : orders/130.txt: md5 = 89ed71693992ba3817817ab1acef19a5 OK
+2027/01/02 00:08:52 INFO  : orders/130.txt: Copied (new)
+2027/01/02 00:08:52 DEBUG : photo29.jpg: md5 = bfe228119e18799580fc5fd84e3ba567 OK
+2027/01/02 00:08:52 INFO  : photo29.jpg: Copied (new)
+2027/01/02 00:08:52 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:52 DEBUG : photo36.jpg: md5 = 44417a9fee6f705154b4f54eafed04b4 OK
+2027/01/02 00:08:52 INFO  : photo36.jpg: Copied (new)
+2027/01/02 00:08:52 DEBUG : orders/265.txt: md5 = 732a16eedae20a392941eab891fab3bd OK
+2027/01/02 00:08:52 INFO  : orders/265.txt: Copied (new)
+2027/01/02 00:08:52 DEBUG : orders/309.txt: md5 = f345b640c2a1dcba0c17ca550a0455e6 OK
+2027/01/02 00:08:52 INFO  : orders/309.txt: Copied (new)
+2027/01/02 00:08:52 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:52 DEBUG : orders/40.txt: md5 = d70e269eaf68c836c472c730fd15c5b4 OK
+2027/01/02 00:08:52 INFO  : orders/40.txt: Copied (new)
+2027/01/02 00:08:52 DEBUG : Waiting for deletions to finish
+2027/01/02 00:08:52 INFO  :    84.370 KiB / 84.370 KiB, 100%, 0 B/s, ETA -
+2027/01/02 00:08:52 DEBUG : 4 go routines active
+2027/01/02 00:08:54 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old11" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:08:54 DEBUG : Creating backend with remote "files"
+2027/01/02 00:08:54 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:08:54 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:08:54 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:08:54 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:08:54 DEBUG : Creating backend with remote "backup/old11"
+2027/01/02 00:08:54 DEBUG : fs cache: renaming cache item "backup/old11" to be canonical "/srv/shop/rclone/backup/old11"
+2027/01/02 00:08:54 NOTICE: link9: Can't follow symlink without -L/--copy-links
+2027/01/02 00:08:54 DEBUG : kept7.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : kept7.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo1.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo1.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo10.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo10.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo11.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo11.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo12.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo12.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo13.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo13.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo14.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo14.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo15.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo15.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo16.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo16.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo17.jpg: Sizes differ (src 10127 vs dst 20229)
+2027/01/02 00:08:54 INFO  : photo17.jpg: Moved (server-side)
+2027/01/02 00:08:54 DEBUG : photo18.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo18.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo19.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo19.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo2.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo2.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo20.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo20.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo21.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo21.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo22.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo22.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo23.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo23.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo24.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo24.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo28.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo28.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo29.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo29.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo3.jpg: Sizes differ (src 20057 vs dst 23624)
+2027/01/02 00:08:54 INFO  : photo3.jpg: Moved (server-side)
+2027/01/02 00:08:54 DEBUG : photo30.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo30.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo32.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo32.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo33.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo33.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo36.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo36.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo37.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo37.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo39.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo39.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo4.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo4.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo5.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo5.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo6.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo6.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo7.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo7.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo8.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo8.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo9.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : photo9.jpg: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/130.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/130.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/132.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/132.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/14.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/14.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/144.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/144.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/227.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/227.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/243.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/243.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/248.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/248.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/265.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/265.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/288.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/288.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/307.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/307.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/309.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/309.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/347.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/347.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/35.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/35.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/353.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/353.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/356.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/356.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/365.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/365.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/369.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/369.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/379.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/379.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/383.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/383.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/389.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/389.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/4.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/4.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/40.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/40.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo17.jpg: md5 = d6c4a81a961aae5bd5c1e426cd316147 OK
+2027/01/02 00:08:54 INFO  : photo17.jpg: Copied (new)
+2027/01/02 00:08:54 DEBUG : orders/416.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/416.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : photo3.jpg: md5 = daf456028c3ee6c84cfb82db403662a0 OK
+2027/01/02 00:08:54 INFO  : photo3.jpg: Copied (new)
+2027/01/02 00:08:54 DEBUG : orders/458.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/458.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/460.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/460.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/5.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/5.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/58.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/93.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/93.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/58.txt: Unchanged skipping
+2027/01/02 00:08:54 DEBUG : orders/96.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:08:54 DEBUG : orders/96.txt: Unchanged skipping
+2027/01/02 00:08:54 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:54 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:54 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:54 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:54 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:54 DEBUG : photo25.jpg: md5 = 3f138df67f5e771dfc6b4168d2bfb30c OK
+2027/01/02 00:08:54 INFO  : photo25.jpg: Copied (new)
+2027/01/02 00:08:54 DEBUG : photo35.jpg: md5 = 93c40d72501cec80a6d6f753577c0d7a OK
+2027/01/02 00:08:54 INFO  : photo35.jpg: Copied (new)
+2027/01/02 00:08:54 DEBUG : orders/187.txt: md5 = e1da9b62cc034ade9aa55b28c6f1a646 OK
+2027/01/02 00:08:54 INFO  : orders/187.txt: Copied (new)
+2027/01/02 00:08:54 DEBUG : orders/290.txt: md5 = 9769c99f2af9666baf8bf5532edbd2b2 OK
+2027/01/02 00:08:54 INFO  : orders/290.txt: Copied (new)
+2027/01/02 00:08:54 DEBUG : orders/291.txt: md5 = 82dda973568d7bbfa9cc51419b2d3c49 OK
+2027/01/02 00:08:54 INFO  : orders/291.txt: Copied (new)
+2027/01/02 00:08:54 DEBUG : orders/7.txt: md5 = bf880887e966fcb0a70117e06bd2121e OK
+2027/01/02 00:08:54 INFO  : orders/7.txt: Copied (new)
+2027/01/02 00:08:54 DEBUG : orders/77.txt: md5 = 257caa13350b8b5f9a1ff5aa50cc8a4e OK
+2027/01/02 00:08:54 INFO  : orders/77.txt: Copied (new)
+2027/01/02 00:08:54 DEBUG : Waiting for deletions to finish
+2027/01/02 00:08:54 INFO  :   121.952 KiB / 121.952 KiB, 100%, 0 B/s, ETA -
+2027/01/02 00:08:54 DEBUG : 4 go routines active
+2027/01/02 00:08:57 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old12" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:08:57 DEBUG : Creating backend with remote "files"
+2027/01/02 00:08:57 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:08:57 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:08:57 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:08:57 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:08:57 DEBUG : Creating backend with remote "backup/old12"
+2027/01/02 00:08:57 DEBUG : fs cache: renaming cache item "backup/old12" to be canonical "/srv/shop/rclone/backup/old12"
+2027/01/02 00:08:57 ERROR : Local file system at /srv/shop/rclone/files: error reading source root directory: directory not found
+2027/01/02 00:08:57 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:57 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:57 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:57 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:57 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:57 ERROR : Local file system at /srv/shop/rclone/backup/now: not deleting files as there were IO errors
+2027/01/02 00:08:57 ERROR : Local file system at /srv/shop/rclone/backup/now: not deleting directories as there were IO errors
+2027/01/02 00:08:57 ERROR : Attempt 1/3 failed with 1 errors and: directory not found
+2027/01/02 00:08:57 DEBUG : fs cache: switching user supplied name "backup/old12" for canonical name "/srv/shop/rclone/backup/old12"
+2027/01/02 00:08:57 ERROR : Local file system at /srv/shop/rclone/files: error reading source root directory: directory not found
+2027/01/02 00:08:57 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:57 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:57 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:57 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:57 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:57 ERROR : Local file system at /srv/shop/rclone/backup/now: not deleting files as there were IO errors
+2027/01/02 00:08:57 ERROR : Local file system at /srv/shop/rclone/backup/now: not deleting directories as there were IO errors
+2027/01/02 00:08:57 ERROR : Attempt 2/3 failed with 1 errors and: directory not found
+2027/01/02 00:08:57 DEBUG : fs cache: switching user supplied name "backup/old12" for canonical name "/srv/shop/rclone/backup/old12"
+2027/01/02 00:08:57 ERROR : Local file system at /srv/shop/rclone/files: error reading source root directory: directory not found
+2027/01/02 00:08:57 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:08:57 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:08:57 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:08:57 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:08:57 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:08:57 ERROR : Local file system at /srv/shop/rclone/backup/now: not deleting files as there were IO errors
+2027/01/02 00:08:57 ERROR : Local file system at /srv/shop/rclone/backup/now: not deleting directories as there were IO errors
+2027/01/02 00:08:57 ERROR : Attempt 3/3 failed with 1 errors and: directory not found
+2027/01/02 00:08:57 INFO  :           0 B / 0 B, -, 0 B/s, ETA -
+2027/01/02 00:08:57 DEBUG : 2 go routines active
+2027/01/02 00:08:57 Failed to sync: directory not found
+2027/01/02 00:09:00 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old13" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:09:00 DEBUG : Creating backend with remote "files"
+2027/01/02 00:09:00 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:09:00 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:09:00 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:09:00 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:09:00 DEBUG : Creating backend with remote "backup/old13"
+2027/01/02 00:09:00 DEBUG : fs cache: renaming cache item "backup/old13" to be canonical "/srv/shop/rclone/backup/old13"
+2027/01/02 00:09:00 NOTICE: link9: Can't follow symlink without -L/--copy-links
+2027/01/02 00:09:00 DEBUG : kept7.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : kept7.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo10.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo10.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo11.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo11.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo12.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo12.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo13.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo13.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo14.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo1.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo15.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo15.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo1.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo16.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo16.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo14.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo18.jpg: Sizes differ (src 727 vs dst 29321)
+2027/01/02 00:09:00 DEBUG : photo19.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo19.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo2.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo2.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo20.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo20.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo21.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo21.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo22.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo22.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo23.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo23.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo24.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo24.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo25.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo25.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo28.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo28.jpg: Unchanged skipping
+2027/01/02 00:09:00 INFO  : photo18.jpg: Moved (server-side)
+2027/01/02 00:09:00 DEBUG : photo32.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo32.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo3.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo3.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo33.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo33.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo35.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo35.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo36.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo36.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo37.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo37.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo39.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo39.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo4.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo4.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo17.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo5.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo5.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo17.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo7.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo30.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo6.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo8.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo29.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo30.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo29.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo7.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo8.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo9.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : photo9.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo6.jpg: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/130.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/130.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/132.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/132.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/144.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/144.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/187.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/187.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/14.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/227.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/14.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/243.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/243.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/248.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/248.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/288.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/288.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/290.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/290.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/291.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/291.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/307.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/309.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/265.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/309.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/265.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/35.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/35.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/353.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/353.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/347.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/356.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/356.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/365.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/365.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/347.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/369.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/369.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/379.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/383.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/379.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/383.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/4.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/4.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/389.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/460.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/389.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/460.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/40.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/40.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/5.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/5.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/58.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/227.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/458.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/458.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/58.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/307.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/7.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/7.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/77.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/77.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/93.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/93.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : orders/96.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:00 DEBUG : orders/96.txt: Unchanged skipping
+2027/01/02 00:09:00 DEBUG : photo18.jpg: md5 = 339019a66025101bb3cb2e1dcd343e0c OK
+2027/01/02 00:09:00 INFO  : photo18.jpg: Copied (new)
+2027/01/02 00:09:00 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:09:00 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:09:00 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:09:00 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:09:00 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:09:00 DEBUG : orders/257.txt: md5 = 5edafaad48578548011bc7bc78aac391 OK
+2027/01/02 00:09:00 INFO  : orders/257.txt: Copied (new)
+2027/01/02 00:09:00 DEBUG : photo34.jpg: md5 = b5bd18f4c140d14f1a59213d5ca12ab6 OK
+2027/01/02 00:09:00 INFO  : photo34.jpg: Copied (new)
+2027/01/02 00:09:00 DEBUG : orders/431.txt: md5 = f1b53ed6de0dda89a9f10faf90fbe4b6 OK
+2027/01/02 00:09:00 INFO  : orders/431.txt: Copied (new)
+2027/01/02 00:09:00 DEBUG : Waiting for deletions to finish
+2027/01/02 00:09:00 INFO  : orders/416.txt: Moved (server-side)
+2027/01/02 00:09:00 INFO  : orders/416.txt: Moved into backup dir
+2027/01/02 00:09:00 INFO  :    40.775 KiB / 40.775 KiB, 100%, 0 B/s, ETA -
+2027/01/02 00:09:00 DEBUG : 5 go routines active
+2027/01/02 00:09:03 DEBUG : rclone: Version "v1.60.1-DEV" starting with parameters ["rclone" "sync" "files" "backup/now" "--backup-dir" "backup/old14" "--track-renames" "-vv" "--stats-one-line" "--log-file" "/srv/shop/logs/rclone.log"]
+2027/01/02 00:09:03 DEBUG : Creating backend with remote "files"
+2027/01/02 00:09:03 NOTICE: Config file "/srv/shop/.config/rclone/rclone.conf" not found - using defaults
+2027/01/02 00:09:03 DEBUG : fs cache: renaming cache item "files" to be canonical "/srv/shop/rclone/files"
+2027/01/02 00:09:03 DEBUG : Creating backend with remote "backup/now"
+2027/01/02 00:09:03 DEBUG : fs cache: renaming cache item "backup/now" to be canonical "/srv/shop/rclone/backup/now"
+2027/01/02 00:09:03 DEBUG : Creating backend with remote "backup/old14"
+2027/01/02 00:09:03 DEBUG : fs cache: renaming cache item "backup/old14" to be canonical "/srv/shop/rclone/backup/old14"
+2027/01/02 00:09:03 NOTICE: link9: Can't follow symlink without -L/--copy-links
+2027/01/02 00:09:03 DEBUG : kept7.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : kept7.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo1.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo1.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo10.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo10.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo11.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo11.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo12.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo12.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo13.jpg: Sizes differ (src 19515 vs dst 8087)
+2027/01/02 00:09:03 INFO  : photo13.jpg: Moved (server-side)
+2027/01/02 00:09:03 DEBUG : photo14.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo14.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo15.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo15.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo16.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo16.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo17.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo17.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo18.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo18.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo19.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo19.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo2.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo2.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo20.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo20.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo21.jpg: Sizes differ (src 1919 vs dst 7025)
+2027/01/02 00:09:03 INFO  : photo21.jpg: Moved (server-side)
+2027/01/02 00:09:03 DEBUG : photo22.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo22.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo23.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo23.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo24.jpg: Sizes differ (src 3018 vs dst 4167)
+2027/01/02 00:09:03 INFO  : photo24.jpg: Moved (server-side)
+2027/01/02 00:09:03 DEBUG : photo25.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo25.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo28.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo28.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo29.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo29.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo3.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo3.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo30.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo30.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo32.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo32.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo33.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo33.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo34.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo34.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo35.jpg: Sizes differ (src 705 vs dst 22052)
+2027/01/02 00:09:03 INFO  : photo35.jpg: Moved (server-side)
+2027/01/02 00:09:03 DEBUG : photo36.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo36.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo37.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo37.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo39.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo39.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo4.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo4.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo5.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo5.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo6.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo6.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo7.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo7.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo8.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo8.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo9.jpg: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : photo9.jpg: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : photo21.jpg: md5 = cdb7743cb420f04c921f4b65186b317d OK
+2027/01/02 00:09:03 INFO  : photo21.jpg: Copied (new)
+2027/01/02 00:09:03 DEBUG : photo24.jpg: md5 = 3ce58ca4f158791386ed10e806b864a6 OK
+2027/01/02 00:09:03 INFO  : photo24.jpg: Copied (new)
+2027/01/02 00:09:03 DEBUG : photo35.jpg: md5 = 9f035c69524b8e3e8deee0c9128d613b OK
+2027/01/02 00:09:03 INFO  : photo35.jpg: Copied (new)
+2027/01/02 00:09:03 DEBUG : photo13.jpg: md5 = b5f6b1dc507aa8d0cb11201ada0a11f1 OK
+2027/01/02 00:09:03 INFO  : photo13.jpg: Copied (new)
+2027/01/02 00:09:03 DEBUG : orders/132.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/132.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/14.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/14.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/144.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/144.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/187.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/187.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/227.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/227.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/243.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/243.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/248.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/248.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/257.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/257.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/265.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/265.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/288.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/288.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/290.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/290.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/291.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/291.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/307.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/307.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/309.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/309.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/347.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/347.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/35.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/35.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/353.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/353.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/356.txt: Sizes differ (src 11 vs dst 12)
+2027/01/02 00:09:03 DEBUG : orders/365.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/365.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/369.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/369.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/379.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/379.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/383.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/383.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/389.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/389.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/4.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/4.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/40.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/40.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/431.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/431.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/458.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/458.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/460.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/460.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/5.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/5.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/58.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/58.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/7.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/7.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/77.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/77.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/93.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/93.txt: Unchanged skipping
+2027/01/02 00:09:03 DEBUG : orders/96.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+2027/01/02 00:09:03 DEBUG : orders/96.txt: Unchanged skipping
+2027/01/02 00:09:03 INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+2027/01/02 00:09:03 INFO  : Local file system at /srv/shop/rclone/backup/now: Finished making map for --track-renames
+2027/01/02 00:09:03 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for checks to finish
+2027/01/02 00:09:03 INFO  : orders/130.txt: Moved (server-side) to: kept14.txt
+2027/01/02 00:09:03 INFO  : kept14.txt: Renamed from "orders/130.txt"
+2027/01/02 00:09:03 DEBUG : photo38.jpg: md5 = caf83f7e69fc5fb3d9e526e4e6668338 OK
+2027/01/02 00:09:03 INFO  : photo38.jpg: Copied (new)
+2027/01/02 00:09:03 DEBUG : orders/229.txt: md5 = 1d934fbe899f28c99262710e7de03578 OK
+2027/01/02 00:09:03 INFO  : orders/229.txt: Copied (new)
+2027/01/02 00:09:03 DEBUG : orders/36.txt: md5 = 9e3e8e6ed4c2054b67dcf73afbf94c1d OK
+2027/01/02 00:09:03 INFO  : orders/36.txt: Copied (new)
+2027/01/02 00:09:03 DEBUG : orders/46.txt: md5 = de20759a5a1754c054dcc0a895b5810e OK
+2027/01/02 00:09:03 INFO  : orders/46.txt: Copied (new)
+2027/01/02 00:09:03 DEBUG : orders/466.txt: md5 = 82c40a6c3e2a344935f5499d2b1293b3 OK
+2027/01/02 00:09:03 INFO  : orders/466.txt: Copied (new)
+2027/01/02 00:09:03 INFO  : orders/356.txt: Moved (server-side)
+2027/01/02 00:09:03 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for renames to finish
+2027/01/02 00:09:03 DEBUG : Local file system at /srv/shop/rclone/backup/now: Waiting for transfers to finish
+2027/01/02 00:09:03 DEBUG : orders/356.txt: md5 = b7747b32b8336bbc78fb25d8a2c6b3e4 OK
+2027/01/02 00:09:03 INFO  : orders/356.txt: Copied (new)
+2027/01/02 00:09:03 DEBUG : Waiting for deletions to finish
+2027/01/02 00:09:03 INFO  :    65.917 KiB / 65.917 KiB, 100%, 0 B/s, ETA -
+2027/01/02 00:09:03 DEBUG : 4 go routines active

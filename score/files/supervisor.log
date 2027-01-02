@@ -1,0 +1,360 @@
+2027-01-02 00:08:29,651 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2027-01-02 00:08:29,654 INFO RPC interface 'supervisor' initialized
+2027-01-02 00:08:29,654 CRIT Server 'unix_http_server' running without any HTTP authentication checking
+2027-01-02 00:08:29,654 INFO supervisord started with pid 47
+2027-01-02 00:08:30,656 INFO spawned: 'mailer' with pid 422
+2027-01-02 00:08:30,658 INFO spawned: 'printer' with pid 423
+2027-01-02 00:08:30,660 INFO spawned: 'till-0' with pid 424
+2027-01-02 00:08:30,661 INFO spawned: 'till-1' with pid 427
+2027-01-02 00:08:30,662 INFO spawned: 'till-2' with pid 428
+2027-01-02 00:08:30,663 INFO spawned: 'till-3' with pid 430
+2027-01-02 00:08:30,665 INFO spawned: 'web' with pid 433
+2027-01-02 00:08:30,785 INFO spawned: 'stock' with pid 469
+2027-01-02 00:08:30,786 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:30,794 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:08:30,862 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:08:31,274 WARN exited: mailer (exit status 1; not expected)
+2027-01-02 00:08:31,670 INFO success: till-0 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:31,670 INFO success: till-1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:31,670 INFO success: till-2 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:31,670 INFO success: till-3 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:31,670 INFO success: web entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:31,673 WARN exited: till-3 (exit status 1; not expected)
+2027-01-02 00:08:31,768 INFO spawned: 'till-3' with pid 755
+2027-01-02 00:08:31,768 INFO exited: till-1 (exit status 0; expected)
+2027-01-02 00:08:31,881 INFO spawned: 'printer' with pid 768
+2027-01-02 00:08:31,885 INFO spawned: 'till-1' with pid 769
+2027-01-02 00:08:31,888 INFO spawned: 'stock' with pid 771
+2027-01-02 00:08:31,889 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:32,112 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:08:32,118 INFO spawned: 'invoices' with pid 814
+2027-01-02 00:08:32,118 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:32,630 INFO spawned: 'mailer' with pid 986
+2027-01-02 00:08:32,633 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:08:32,702 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:08:32,991 INFO success: till-1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:32,991 INFO success: till-3 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:32,994 INFO spawned: 'stock' with pid 1048
+2027-01-02 00:08:32,994 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:33,662 INFO spawned: 'invoices' with pid 1244
+2027-01-02 00:08:33,662 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:33,767 INFO exited: till-2 (exit status 0; expected)
+2027-01-02 00:08:34,242 INFO spawned: 'printer' with pid 1329
+2027-01-02 00:08:34,243 INFO spawned: 'till-2' with pid 1330
+2027-01-02 00:08:34,243 WARN exited: mailer (exit status 1; not expected)
+2027-01-02 00:08:34,447 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:08:34,600 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:08:34,686 INFO spawned: 'report' with pid 1411
+2027-01-02 00:08:34,686 INFO success: report entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:35,197 INFO spawned: 'stock' with pid 1485
+2027-01-02 00:08:35,197 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:35,304 INFO success: till-2 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:35,474 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:08:35,784 WARN exited: till-3 (exit status 1; not expected)
+2027-01-02 00:08:35,806 INFO spawned: 'till-3' with pid 1532
+2027-01-02 00:08:36,292 INFO spawned: 'mailer' with pid 1657
+2027-01-02 00:08:36,292 INFO exited: till-1 (exit status 0; expected)
+2027-01-02 00:08:36,292 INFO exited: report (exit status 0; expected)
+2027-01-02 00:08:36,561 INFO spawned: 'till-1' with pid 1698
+2027-01-02 00:08:36,602 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:08:36,684 INFO spawned: 'invoices' with pid 1756
+2027-01-02 00:08:36,685 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:37,379 INFO success: till-3 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:37,383 INFO spawned: 'stock' with pid 1947
+2027-01-02 00:08:37,383 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:37,388 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:08:37,498 INFO spawned: 'printer' with pid 1956
+2027-01-02 00:08:37,498 WARN exited: mailer (exit status 1; not expected)
+2027-01-02 00:08:37,517 INFO waiting for web to stop
+2027-01-02 00:08:37,517 WARN stopped: web (terminated by SIGTERM)
+2027-01-02 00:08:37,521 INFO spawned: 'web' with pid 1958
+2027-01-02 00:08:37,705 INFO success: till-1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:37,705 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:08:37,705 INFO gave up: printer entered FATAL state, too many start retries too quickly
+2027-01-02 00:08:37,968 WARN exited: till-0 (exit status 1; not expected)
+2027-01-02 00:08:37,969 INFO spawned: 'till-0' with pid 2081
+2027-01-02 00:08:38,181 WARN exited: till-0 (exit status 0; not expected)
+2027-01-02 00:08:38,690 INFO success: web entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:38,690 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:08:39,554 INFO spawned: 'till-0' with pid 2490
+2027-01-02 00:08:39,554 WARN exited: till-2 (exit status 1; not expected)
+2027-01-02 00:08:39,735 INFO spawned: 'till-2' with pid 2516
+2027-01-02 00:08:39,739 INFO spawned: 'stock' with pid 2518
+2027-01-02 00:08:39,739 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:39,907 INFO spawned: 'invoices' with pid 2546
+2027-01-02 00:08:39,907 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:40,019 INFO spawned: 'report' with pid 2581
+2027-01-02 00:08:40,019 INFO success: report entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:40,468 INFO exited: till-1 (exit status 0; expected)
+2027-01-02 00:08:40,714 INFO spawned: 'mailer' with pid 2680
+2027-01-02 00:08:40,715 INFO success: till-0 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:40,716 INFO spawned: 'till-1' with pid 2681
+2027-01-02 00:08:40,717 INFO exited: till-3 (exit status 0; expected)
+2027-01-02 00:08:40,830 INFO success: till-2 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:40,831 INFO spawned: 'till-3' with pid 2696
+2027-01-02 00:08:40,838 WARN exited: till-3 (exit status 1; not expected)
+2027-01-02 00:08:40,987 INFO spawned: 'printer' with pid 2706
+2027-01-02 00:08:41,194 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:08:41,420 WARN exited: mailer (exit status 1; not expected)
+2027-01-02 00:08:41,721 INFO success: till-1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:41,827 INFO exited: report (exit status 0; expected)
+2027-01-02 00:08:42,114 INFO spawned: 'till-3' with pid 2830
+2027-01-02 00:08:42,114 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:08:42,145 WARN exited: stock (exit status 1; not expected)
+2027-01-02 00:08:42,623 INFO spawned: 'printer' with pid 2978
+2027-01-02 00:08:42,623 WARN exited: till-1 (exit status 1; not expected)
+2027-01-02 00:08:42,828 INFO spawned: 'till-1' with pid 3023
+2027-01-02 00:08:42,828 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:08:43,062 INFO spawned: 'stock' with pid 3090
+2027-01-02 00:08:43,062 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:43,260 INFO success: till-3 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:43,260 WARN exited: till-0 (exit status 1; not expected)
+2027-01-02 00:08:43,959 INFO spawned: 'till-0' with pid 3325
+2027-01-02 00:08:43,959 INFO success: till-1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:44,229 INFO spawned: 'invoices' with pid 3361
+2027-01-02 00:08:44,229 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:44,725 WARN exited: till-3 (exit status 1; not expected)
+2027-01-02 00:08:44,774 INFO spawned: 'till-3' with pid 3562
+2027-01-02 00:08:44,774 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:08:45,042 INFO spawned: 'printer' with pid 3605
+2027-01-02 00:08:45,045 INFO success: till-0 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:45,051 INFO spawned: 'stock' with pid 3612
+2027-01-02 00:08:45,051 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:45,159 INFO spawned: 'report' with pid 3623
+2027-01-02 00:08:45,160 INFO success: report entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:45,249 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:08:45,335 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:08:45,765 INFO spawned: 'mailer' with pid 3733
+2027-01-02 00:08:45,865 INFO success: till-3 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:45,868 INFO spawned: 'invoices' with pid 3740
+2027-01-02 00:08:45,868 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:46,870 WARN exited: mailer (exit status 1; not expected)
+2027-01-02 00:08:47,770 WARN exited: till-0 (exit status 1; not expected)
+2027-01-02 00:08:47,772 INFO spawned: 'till-0' with pid 4060
+2027-01-02 00:08:47,859 WARN exited: stock (exit status 1; not expected)
+2027-01-02 00:08:47,966 INFO exited: report (exit status 0; expected)
+2027-01-02 00:08:47,983 INFO waiting for web to stop
+2027-01-02 00:08:47,983 WARN stopped: web (terminated by SIGTERM)
+2027-01-02 00:08:47,986 INFO spawned: 'web' with pid 4091
+2027-01-02 00:08:48,041 WARN exited: till-2 (exit status 1; not expected)
+2027-01-02 00:08:48,042 INFO spawned: 'till-2' with pid 4101
+2027-01-02 00:08:48,074 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:08:48,484 INFO spawned: 'printer' with pid 4121
+2027-01-02 00:08:48,484 WARN exited: till-3 (exit status 1; not expected)
+2027-01-02 00:08:48,486 INFO spawned: 'till-3' with pid 4122
+2027-01-02 00:08:48,538 WARN exited: till-1 (exit status 1; not expected)
+2027-01-02 00:08:48,539 INFO spawned: 'till-1' with pid 4129
+2027-01-02 00:08:48,693 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:08:48,693 INFO gave up: printer entered FATAL state, too many start retries too quickly
+2027-01-02 00:08:49,694 INFO success: till-0 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:49,694 INFO success: till-1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:49,695 INFO success: till-2 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:49,695 INFO success: till-3 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:49,695 INFO success: web entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:50,483 INFO exited: till-1 (exit status 0; expected)
+2027-01-02 00:08:50,486 INFO spawned: 'till-1' with pid 4626
+2027-01-02 00:08:50,488 INFO spawned: 'stock' with pid 4627
+2027-01-02 00:08:50,488 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:50,845 INFO spawned: 'invoices' with pid 4693
+2027-01-02 00:08:50,845 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:51,077 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:08:51,085 INFO spawned: 'report' with pid 4788
+2027-01-02 00:08:51,085 INFO success: report entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:51,891 INFO spawned: 'mailer' with pid 4963
+2027-01-02 00:08:51,891 INFO success: till-1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:51,895 INFO spawned: 'stock' with pid 4974
+2027-01-02 00:08:51,895 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:52,406 INFO exited: till-0 (exit status 0; expected)
+2027-01-02 00:08:52,408 INFO spawned: 'till-0' with pid 5072
+2027-01-02 00:08:52,618 INFO spawned: 'printer' with pid 5096
+2027-01-02 00:08:52,707 WARN exited: stock (exit status 1; not expected)
+2027-01-02 00:08:52,824 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:08:52,898 WARN exited: mailer (exit status 1; not expected)
+2027-01-02 00:08:52,949 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:08:53,337 INFO spawned: 'stock' with pid 5198
+2027-01-02 00:08:53,337 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:53,342 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:08:53,498 INFO success: till-0 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:53,498 INFO exited: report (exit status 0; expected)
+2027-01-02 00:08:53,747 WARN exited: till-2 (exit status 1; not expected)
+2027-01-02 00:08:54,340 INFO spawned: 'printer' with pid 5274
+2027-01-02 00:08:54,341 INFO spawned: 'till-2' with pid 5275
+2027-01-02 00:08:54,345 INFO spawned: 'stock' with pid 5277
+2027-01-02 00:08:54,345 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:54,446 INFO spawned: 'invoices' with pid 5298
+2027-01-02 00:08:54,446 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:55,194 WARN exited: till-1 (exit status 1; not expected)
+2027-01-02 00:08:55,194 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:08:55,306 INFO spawned: 'till-1' with pid 5526
+2027-01-02 00:08:55,597 INFO success: till-2 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:55,605 INFO spawned: 'report' with pid 5590
+2027-01-02 00:08:55,605 INFO success: report entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:55,817 WARN exited: till-0 (exit status 1; not expected)
+2027-01-02 00:08:55,850 INFO spawned: 'till-0' with pid 5655
+2027-01-02 00:08:55,851 WARN exited: stock (exit status 1; not expected)
+2027-01-02 00:08:55,853 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:08:56,763 INFO success: till-1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:56,766 INFO spawned: 'stock' with pid 5852
+2027-01-02 00:08:56,766 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:56,892 INFO success: till-0 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:56,895 INFO spawned: 'invoices' with pid 5865
+2027-01-02 00:08:56,895 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:57,101 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:08:57,218 INFO spawned: 'printer' with pid 5975
+2027-01-02 00:08:57,218 WARN exited: till-3 (exit status 1; not expected)
+2027-01-02 00:08:57,345 INFO spawned: 'till-3' with pid 6020
+2027-01-02 00:08:57,437 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:08:57,539 INFO waiting for web to stop
+2027-01-02 00:08:57,542 WARN stopped: web (terminated by SIGTERM)
+2027-01-02 00:08:57,544 INFO spawned: 'web' with pid 6065
+2027-01-02 00:08:58,009 INFO exited: report (exit status 0; expected)
+2027-01-02 00:08:59,011 INFO spawned: 'mailer' with pid 6398
+2027-01-02 00:08:59,012 INFO success: till-3 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:59,012 INFO success: web entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:08:59,017 WARN exited: mailer (exit status 1; not expected)
+2027-01-02 00:08:59,173 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:08:59,318 INFO spawned: 'stock' with pid 6440
+2027-01-02 00:08:59,319 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:08:59,427 INFO spawned: 'invoices' with pid 6451
+2027-01-02 00:08:59,427 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:00,235 INFO exited: till-2 (exit status 0; expected)
+2027-01-02 00:09:00,238 INFO spawned: 'till-2' with pid 6520
+2027-01-02 00:09:00,258 INFO exited: till-0 (exit status 0; expected)
+2027-01-02 00:09:01,222 INFO spawned: 'printer' with pid 6685
+2027-01-02 00:09:01,229 INFO spawned: 'till-0' with pid 6687
+2027-01-02 00:09:01,239 INFO success: till-2 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:01,432 WARN exited: stock (exit status 1; not expected)
+2027-01-02 00:09:01,446 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:09:01,447 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:09:01,563 INFO gave up: printer entered FATAL state, too many start retries too quickly
+2027-01-02 00:09:01,566 INFO spawned: 'invoices' with pid 6737
+2027-01-02 00:09:01,567 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:01,709 INFO spawned: 'report' with pid 6791
+2027-01-02 00:09:01,709 INFO success: report entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:02,062 INFO spawned: 'stock' with pid 6870
+2027-01-02 00:09:02,063 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:02,573 INFO success: till-0 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:02,573 INFO exited: report (exit status 0; expected)
+2027-01-02 00:09:02,573 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:09:02,969 INFO exited: till-3 (exit status 0; expected)
+2027-01-02 00:09:02,969 WARN exited: till-2 (exit status 1; not expected)
+2027-01-02 00:09:03,058 INFO spawned: 'till-2' with pid 7117
+2027-01-02 00:09:03,059 INFO spawned: 'till-3' with pid 7118
+2027-01-02 00:09:03,066 INFO spawned: 'stock' with pid 7120
+2027-01-02 00:09:03,066 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:03,131 WARN exited: till-1 (exit status 1; not expected)
+2027-01-02 00:09:03,457 INFO spawned: 'till-1' with pid 7211
+2027-01-02 00:09:04,233 INFO success: till-2 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:04,233 INFO success: till-3 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:04,236 INFO spawned: 'printer' with pid 7406
+2027-01-02 00:09:04,264 WARN exited: till-1 (exit status 1; not expected)
+2027-01-02 00:09:04,295 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:09:04,443 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:09:05,117 INFO spawned: 'invoices' with pid 7609
+2027-01-02 00:09:05,117 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:05,473 INFO spawned: 'printer' with pid 7668
+2027-01-02 00:09:05,475 INFO spawned: 'till-1' with pid 7669
+2027-01-02 00:09:05,584 INFO spawned: 'report' with pid 7688
+2027-01-02 00:09:05,584 INFO success: report entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:05,680 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:09:05,886 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:09:06,085 INFO spawned: 'mailer' with pid 7742
+2027-01-02 00:09:06,089 INFO spawned: 'stock' with pid 7743
+2027-01-02 00:09:06,089 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:06,187 WARN exited: till-1 (exit status 1; not expected)
+2027-01-02 00:09:06,327 INFO waiting for web to stop
+2027-01-02 00:09:06,327 WARN stopped: web (terminated by SIGTERM)
+2027-01-02 00:09:06,330 INFO spawned: 'web' with pid 7801
+2027-01-02 00:09:06,695 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:09:06,939 INFO exited: till-0 (exit status 0; expected)
+2027-01-02 00:09:06,940 INFO spawned: 'till-0' with pid 7845
+2027-01-02 00:09:07,133 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:09:07,572 INFO success: web entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:07,572 INFO exited: till-2 (exit status 0; expected)
+2027-01-02 00:09:07,574 INFO spawned: 'till-2' with pid 7888
+2027-01-02 00:09:07,674 WARN exited: till-3 (exit status 1; not expected)
+2027-01-02 00:09:07,908 INFO spawned: 'printer' with pid 7995
+2027-01-02 00:09:07,909 INFO spawned: 'till-3' with pid 7996
+2027-01-02 00:09:07,914 INFO spawned: 'stock' with pid 7999
+2027-01-02 00:09:07,914 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:08,116 INFO success: mailer entered RUNNING state, process has stayed up for > than 2 seconds (startsecs)
+2027-01-02 00:09:08,117 INFO success: till-0 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:08,191 INFO spawned: 'till-1' with pid 8028
+2027-01-02 00:09:08,192 WARN exited: report (exit status 1; not expected)
+2027-01-02 00:09:08,192 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:09:08,733 INFO success: till-2 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:08,997 INFO success: till-3 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:09,008 INFO spawned: 'invoices' with pid 8255
+2027-01-02 00:09:09,008 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:09,503 INFO success: till-1 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:09,892 WARN exited: mailer (exit status 1; not expected)
+2027-01-02 00:09:09,926 INFO spawned: 'mailer' with pid 8423
+2027-01-02 00:09:09,927 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:09:10,023 INFO exited: till-3 (exit status 0; expected)
+2027-01-02 00:09:10,120 INFO spawned: 'till-3' with pid 8473
+2027-01-02 00:09:10,120 INFO exited: invoices (exit status 0; expected)
+2027-01-02 00:09:10,131 INFO spawned: 'stock' with pid 8488
+2027-01-02 00:09:10,137 WARN exited: till-3 (exit status 0; not expected)
+2027-01-02 00:09:10,137 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:10,277 INFO spawned: 'invoices' with pid 8532
+2027-01-02 00:09:10,277 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:10,390 INFO spawned: 'report' with pid 8537
+2027-01-02 00:09:10,391 INFO success: report entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:10,679 WARN exited: till-2 (exit status 1; not expected)
+2027-01-02 00:09:11,334 INFO spawned: 'printer' with pid 8743
+2027-01-02 00:09:11,353 INFO spawned: 'till-2' with pid 8744
+2027-01-02 00:09:11,353 INFO spawned: 'till-3' with pid 8749
+2027-01-02 00:09:11,441 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:09:11,546 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:09:11,686 INFO gave up: printer entered FATAL state, too many start retries too quickly
+2027-01-02 00:09:11,689 INFO spawned: 'stock' with pid 8831
+2027-01-02 00:09:11,690 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:11,900 WARN exited: report (exit status 1; not expected)
+2027-01-02 00:09:12,289 INFO success: mailer entered RUNNING state, process has stayed up for > than 2 seconds (startsecs)
+2027-01-02 00:09:12,289 WARN exited: invoices (exit status 1; not expected)
+2027-01-02 00:09:12,396 INFO success: till-2 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:12,396 INFO success: till-3 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:12,396 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:09:12,410 INFO spawned: 'stock' with pid 8980
+2027-01-02 00:09:12,410 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:12,634 WARN exited: mailer (exit status 1; not expected)
+2027-01-02 00:09:13,317 INFO spawned: 'mailer' with pid 9065
+2027-01-02 00:09:13,317 WARN exited: stock (exit status 1; not expected)
+2027-01-02 00:09:13,362 INFO spawned: 'stock' with pid 9075
+2027-01-02 00:09:13,362 INFO success: stock entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:13,469 INFO spawned: 'invoices' with pid 9102
+2027-01-02 00:09:13,469 INFO success: invoices entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:13,619 INFO spawned: 'printer' with pid 9117
+2027-01-02 00:09:13,747 INFO exited: till-0 (exit status 0; expected)
+2027-01-02 00:09:13,748 INFO spawned: 'till-0' with pid 9133
+2027-01-02 00:09:13,824 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:09:14,828 INFO spawned: 'printer' with pid 9207
+2027-01-02 00:09:14,828 INFO success: till-0 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:14,948 INFO spawned: 'report' with pid 9220
+2027-01-02 00:09:14,948 INFO success: report entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2027-01-02 00:09:14,975 WARN exited: invoices (exit status 1; not expected)
+2027-01-02 00:09:15,034 WARN exited: printer (exit status 3; not expected)
+2027-01-02 00:09:15,054 INFO waiting for web to stop
+2027-01-02 00:09:15,054 WARN stopped: web (terminated by SIGTERM)
+2027-01-02 00:09:15,057 INFO spawned: 'web' with pid 9234
+2027-01-02 00:09:15,658 INFO success: mailer entered RUNNING state, process has stayed up for > than 2 seconds (startsecs)
+2027-01-02 00:09:15,659 WARN exited: till-2 (exit status 1; not expected)
+2027-01-02 00:09:15,660 INFO spawned: 'till-2' with pid 9267
+2027-01-02 00:09:15,868 INFO exited: stock (exit status 0; expected)
+2027-01-02 00:09:16,524 INFO success: web entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:16,524 WARN exited: mailer (exit status 1; not expected)
+2027-01-02 00:09:16,526 INFO spawned: 'mailer' with pid 9308
+2027-01-02 00:09:16,603 INFO exited: till-1 (exit status 0; expected)
+2027-01-02 00:09:16,956 INFO spawned: 'till-1' with pid 9349
+2027-01-02 00:09:16,956 INFO success: till-2 entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2027-01-02 00:09:16,956 INFO exited: report (exit status 0; expected)
+2027-01-02 00:09:17,833 INFO spawned: 'printer' with pid 9376
+2027-01-02 00:09:17,833 WARN exited: mailer (exit status 1; not expected)
+2027-01-02 00:09:17,833 WARN received SIGTERM indicating exit request
+2027-01-02 00:09:17,834 INFO waiting for mailer, printer, till-0, till-1, till-2, till-3, web to die
+2027-01-02 00:09:17,834 WARN stopped: web (terminated by SIGTERM)
+2027-01-02 00:09:18,040 WARN stopped: till-3 (terminated by SIGTERM)
+2027-01-02 00:09:18,040 WARN stopped: till-0 (terminated by SIGTERM)
+2027-01-02 00:09:18,040 WARN stopped: till-2 (terminated by SIGTERM)
+2027-01-02 00:09:18,040 WARN stopped: till-1 (terminated by SIGTERM)
+2027-01-02 00:09:18,040 WARN exited: printer (exit status 3; not expected)

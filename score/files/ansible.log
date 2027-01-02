@@ -1,0 +1,404 @@
+2027-01-02 00:08:30,035 p=72 u=shop n=ansible INFO| PLAY [Set up the tills] ********************************************************
+2027-01-02 00:08:30,044 p=72 u=shop n=ansible INFO| TASK [Ask the till for its state] **********************************************
+2027-01-02 00:08:30,451 p=72 u=shop n=ansible INFO| ok: [till5]
+2027-01-02 00:08:30,463 p=72 u=shop n=ansible INFO| ok: [till4]
+2027-01-02 00:08:30,499 p=72 u=shop n=ansible INFO| ok: [till3]
+2027-01-02 00:08:30,549 p=72 u=shop n=ansible INFO| ok: [till2]
+2027-01-02 00:08:30,594 p=72 u=shop n=ansible INFO| ok: [till1]
+2027-01-02 00:08:30,595 p=72 u=shop n=ansible INFO| TASK [Make the folders] ********************************************************
+2027-01-02 00:08:30,973 p=72 u=shop n=ansible INFO| changed: [till2] => (item=prices)
+2027-01-02 00:08:31,003 p=72 u=shop n=ansible INFO| changed: [till3] => (item=prices)
+2027-01-02 00:08:31,083 p=72 u=shop n=ansible INFO| changed: [till5] => (item=prices)
+2027-01-02 00:08:31,103 p=72 u=shop n=ansible INFO| changed: [till4] => (item=prices)
+2027-01-02 00:08:31,152 p=72 u=shop n=ansible INFO| changed: [till1] => (item=prices)
+2027-01-02 00:08:31,269 p=72 u=shop n=ansible INFO| changed: [till3] => (item=receipts)
+2027-01-02 00:08:31,368 p=72 u=shop n=ansible INFO| changed: [till2] => (item=receipts)
+2027-01-02 00:08:31,444 p=72 u=shop n=ansible INFO| changed: [till4] => (item=receipts)
+2027-01-02 00:08:31,447 p=72 u=shop n=ansible INFO| changed: [till1] => (item=receipts)
+2027-01-02 00:08:31,449 p=72 u=shop n=ansible INFO| changed: [till5] => (item=receipts)
+2027-01-02 00:08:31,452 p=72 u=shop n=ansible INFO| TASK [Write the prices] ********************************************************
+2027-01-02 00:08:31,497 p=72 u=shop n=ansible INFO| skipping: [till3]
+2027-01-02 00:08:32,171 p=72 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:32,208 p=72 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:32,246 p=72 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:32,247 p=72 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:32,250 p=72 u=shop n=ansible INFO| TASK [Write a receipt] *********************************************************
+2027-01-02 00:08:32,901 p=72 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:32,945 p=72 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:32,958 p=72 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:08:32,987 p=72 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:33,039 p=72 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:33,040 p=72 u=shop n=ansible INFO| TASK [Print a test page] *******************************************************
+2027-01-02 00:08:33,059 p=72 u=shop n=ansible INFO| skipping: [till1]
+2027-01-02 00:08:33,337 p=72 u=shop n=ansible INFO| ok: [till5]
+2027-01-02 00:08:33,341 p=72 u=shop n=ansible INFO| ok: [till4]
+2027-01-02 00:08:33,348 p=72 u=shop n=ansible INFO| ok: [till2]
+2027-01-02 00:08:33,377 p=72 u=shop n=ansible INFO| ok: [till3]
+2027-01-02 00:08:33,383 p=72 u=shop n=ansible INFO| RUNNING HANDLER [Load the prices] **********************************************
+2027-01-02 00:08:33,674 p=72 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:33,732 p=72 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:33,766 p=72 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:33,808 p=72 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:33,811 p=72 u=shop n=ansible INFO| PLAY [Look after the depot] ****************************************************
+2027-01-02 00:08:33,815 p=72 u=shop n=ansible INFO| TASK [Make the folder] *********************************************************
+2027-01-02 00:08:34,080 p=72 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:34,082 p=72 u=shop n=ansible INFO| TASK [Count the boxes] *********************************************************
+2027-01-02 00:08:34,358 p=72 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:34,359 p=72 u=shop n=ansible INFO| TASK [Clear old lists] *********************************************************
+2027-01-02 00:08:34,638 p=72 u=shop n=ansible INFO| ok: [depot1]
+2027-01-02 00:08:34,639 p=72 u=shop n=ansible INFO| TASK [Write the new list] ******************************************************
+2027-01-02 00:08:35,131 p=72 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:35,132 p=72 u=shop n=ansible INFO| PLAY RECAP *********************************************************************
+2027-01-02 00:08:35,133 p=72 u=shop n=ansible INFO| depot1                     : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:35,133 p=72 u=shop n=ansible INFO| till1                      : ok=5    changed=4    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:35,133 p=72 u=shop n=ansible INFO| till2                      : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:35,133 p=72 u=shop n=ansible INFO| till3                      : ok=4    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:35,133 p=72 u=shop n=ansible INFO| till4                      : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:35,133 p=72 u=shop n=ansible INFO| till5                      : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:36,031 p=1511 u=shop n=ansible INFO| PLAY [Set up the tills] ********************************************************
+2027-01-02 00:08:36,037 p=1511 u=shop n=ansible INFO| TASK [Ask the till for its state] **********************************************
+2027-01-02 00:08:36,438 p=1511 u=shop n=ansible INFO| ok: [till3]
+2027-01-02 00:08:36,480 p=1511 u=shop n=ansible INFO| ok: [till2]
+2027-01-02 00:08:36,496 p=1511 u=shop n=ansible INFO| ok: [till4]
+2027-01-02 00:08:36,525 p=1511 u=shop n=ansible INFO| ok: [till5]
+2027-01-02 00:08:36,566 p=1511 u=shop n=ansible INFO| ok: [till1]
+2027-01-02 00:08:36,568 p=1511 u=shop n=ansible INFO| TASK [Make the folders] ********************************************************
+2027-01-02 00:08:36,985 p=1511 u=shop n=ansible INFO| ok: [till3] => (item=prices)
+2027-01-02 00:08:37,024 p=1511 u=shop n=ansible INFO| ok: [till4] => (item=prices)
+2027-01-02 00:08:37,028 p=1511 u=shop n=ansible INFO| ok: [till1] => (item=prices)
+2027-01-02 00:08:37,037 p=1511 u=shop n=ansible INFO| ok: [till5] => (item=prices)
+2027-01-02 00:08:37,118 p=1511 u=shop n=ansible INFO| ok: [till2] => (item=prices)
+2027-01-02 00:08:37,308 p=1511 u=shop n=ansible INFO| ok: [till3] => (item=receipts)
+2027-01-02 00:08:37,347 p=1511 u=shop n=ansible INFO| ok: [till1] => (item=receipts)
+2027-01-02 00:08:37,371 p=1511 u=shop n=ansible INFO| ok: [till4] => (item=receipts)
+2027-01-02 00:08:37,395 p=1511 u=shop n=ansible INFO| ok: [till5] => (item=receipts)
+2027-01-02 00:08:37,536 p=1511 u=shop n=ansible INFO| ok: [till2] => (item=receipts)
+2027-01-02 00:08:37,540 p=1511 u=shop n=ansible INFO| TASK [Write the prices] ********************************************************
+2027-01-02 00:08:37,586 p=1511 u=shop n=ansible INFO| skipping: [till2]
+2027-01-02 00:08:37,592 p=1511 u=shop n=ansible INFO| skipping: [till5]
+2027-01-02 00:08:38,291 p=1511 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:38,294 p=1511 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:38,298 p=1511 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:08:38,300 p=1511 u=shop n=ansible INFO| TASK [Write a receipt] *********************************************************
+2027-01-02 00:08:38,977 p=1511 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:39,050 p=1511 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:08:39,053 p=1511 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:39,059 p=1511 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:39,118 p=1511 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:39,120 p=1511 u=shop n=ansible INFO| TASK [Print a test page] *******************************************************
+2027-01-02 00:08:39,139 p=1511 u=shop n=ansible INFO| skipping: [till1]
+2027-01-02 00:08:39,152 p=1511 u=shop n=ansible INFO| skipping: [till3]
+2027-01-02 00:08:39,414 p=1511 u=shop n=ansible INFO| ok: [till2]
+2027-01-02 00:08:39,414 p=1511 u=shop n=ansible INFO| ok: [till4]
+2027-01-02 00:08:39,425 p=1511 u=shop n=ansible INFO| ok: [till5]
+2027-01-02 00:08:39,432 p=1511 u=shop n=ansible INFO| RUNNING HANDLER [Load the prices] **********************************************
+2027-01-02 00:08:39,700 p=1511 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:39,701 p=1511 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:08:39,716 p=1511 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:39,719 p=1511 u=shop n=ansible INFO| PLAY [Look after the depot] ****************************************************
+2027-01-02 00:08:39,722 p=1511 u=shop n=ansible INFO| TASK [Make the folder] *********************************************************
+2027-01-02 00:08:39,979 p=1511 u=shop n=ansible INFO| ok: [depot1]
+2027-01-02 00:08:39,980 p=1511 u=shop n=ansible INFO| TASK [Count the boxes] *********************************************************
+2027-01-02 00:08:40,262 p=1511 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:40,263 p=1511 u=shop n=ansible INFO| TASK [Clear old lists] *********************************************************
+2027-01-02 00:08:40,534 p=1511 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:40,535 p=1511 u=shop n=ansible INFO| TASK [Write the new list] ******************************************************
+2027-01-02 00:08:41,040 p=1511 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:41,041 p=1511 u=shop n=ansible INFO| PLAY RECAP *********************************************************************
+2027-01-02 00:08:41,041 p=1511 u=shop n=ansible INFO| depot1                     : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:41,041 p=1511 u=shop n=ansible INFO| till1                      : ok=5    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:41,041 p=1511 u=shop n=ansible INFO| till2                      : ok=4    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:41,041 p=1511 u=shop n=ansible INFO| till3                      : ok=5    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:41,041 p=1511 u=shop n=ansible INFO| till4                      : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:41,041 p=1511 u=shop n=ansible INFO| till5                      : ok=4    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:42,037 p=2745 u=shop n=ansible INFO| PLAY [Set up the tills] ********************************************************
+2027-01-02 00:08:42,044 p=2745 u=shop n=ansible INFO| TASK [Ask the till for its state] **********************************************
+2027-01-02 00:08:42,444 p=2745 u=shop n=ansible INFO| ok: [till5]
+2027-01-02 00:08:42,452 p=2745 u=shop n=ansible INFO| ok: [till1]
+2027-01-02 00:08:42,476 p=2745 u=shop n=ansible INFO| ok: [till3]
+2027-01-02 00:08:42,510 p=2745 u=shop n=ansible INFO| ok: [till2]
+2027-01-02 00:08:42,577 p=2745 u=shop n=ansible INFO| ok: [till4]
+2027-01-02 00:08:42,578 p=2745 u=shop n=ansible INFO| TASK [Make the folders] ********************************************************
+2027-01-02 00:08:42,971 p=2745 u=shop n=ansible INFO| ok: [till5] => (item=prices)
+2027-01-02 00:08:42,982 p=2745 u=shop n=ansible INFO| ok: [till1] => (item=prices)
+2027-01-02 00:08:43,043 p=2745 u=shop n=ansible INFO| ok: [till2] => (item=prices)
+2027-01-02 00:08:43,139 p=2745 u=shop n=ansible INFO| ok: [till3] => (item=prices)
+2027-01-02 00:08:43,154 p=2745 u=shop n=ansible INFO| ok: [till4] => (item=prices)
+2027-01-02 00:08:43,244 p=2745 u=shop n=ansible INFO| ok: [till5] => (item=receipts)
+2027-01-02 00:08:43,285 p=2745 u=shop n=ansible INFO| ok: [till1] => (item=receipts)
+2027-01-02 00:08:43,365 p=2745 u=shop n=ansible INFO| ok: [till2] => (item=receipts)
+2027-01-02 00:08:43,396 p=2745 u=shop n=ansible INFO| ok: [till4] => (item=receipts)
+2027-01-02 00:08:43,443 p=2745 u=shop n=ansible INFO| ok: [till3] => (item=receipts)
+2027-01-02 00:08:43,446 p=2745 u=shop n=ansible INFO| TASK [Write the prices] ********************************************************
+2027-01-02 00:08:44,194 p=2745 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:44,228 p=2745 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:08:44,281 p=2745 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:44,288 p=2745 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:44,344 p=2745 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:44,346 p=2745 u=shop n=ansible INFO| TASK [Write a receipt] *********************************************************
+2027-01-02 00:08:44,988 p=2745 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:45,025 p=2745 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:45,060 p=2745 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:08:45,081 p=2745 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:45,214 p=2745 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:45,216 p=2745 u=shop n=ansible INFO| TASK [Print a test page] *******************************************************
+2027-01-02 00:08:45,241 p=2745 u=shop n=ansible INFO| skipping: [till2]
+2027-01-02 00:08:45,242 p=2745 u=shop n=ansible INFO| skipping: [till3]
+2027-01-02 00:08:45,245 p=2745 u=shop n=ansible INFO| skipping: [till4]
+2027-01-02 00:08:45,476 p=2745 u=shop n=ansible INFO| ok: [till5]
+2027-01-02 00:08:45,481 p=2745 u=shop n=ansible INFO| FAILED - RETRYING: [till1]: Print a test page (8 retries left).
+2027-01-02 00:08:45,714 p=2745 u=shop n=ansible INFO| FAILED - RETRYING: [till1]: Print a test page (7 retries left).
+2027-01-02 00:08:45,943 p=2745 u=shop n=ansible INFO| ok: [till1]
+2027-01-02 00:08:45,948 p=2745 u=shop n=ansible INFO| RUNNING HANDLER [Load the prices] **********************************************
+2027-01-02 00:08:46,278 p=2745 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:46,282 p=2745 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:46,282 p=2745 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:46,310 p=2745 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:46,369 p=2745 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:08:46,372 p=2745 u=shop n=ansible INFO| PLAY [Look after the depot] ****************************************************
+2027-01-02 00:08:46,375 p=2745 u=shop n=ansible INFO| TASK [Make the folder] *********************************************************
+2027-01-02 00:08:46,626 p=2745 u=shop n=ansible INFO| ok: [depot1]
+2027-01-02 00:08:46,629 p=2745 u=shop n=ansible INFO| TASK [Count the boxes] *********************************************************
+2027-01-02 00:08:46,895 p=2745 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:46,896 p=2745 u=shop n=ansible INFO| TASK [Clear old lists] *********************************************************
+2027-01-02 00:08:47,160 p=2745 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:47,162 p=2745 u=shop n=ansible INFO| TASK [Write the new list] ******************************************************
+2027-01-02 00:08:47,640 p=2745 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:47,641 p=2745 u=shop n=ansible INFO| PLAY RECAP *********************************************************************
+2027-01-02 00:08:47,641 p=2745 u=shop n=ansible INFO| depot1                     : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:47,641 p=2745 u=shop n=ansible INFO| till1                      : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:47,641 p=2745 u=shop n=ansible INFO| till2                      : ok=5    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:47,641 p=2745 u=shop n=ansible INFO| till3                      : ok=5    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:47,641 p=2745 u=shop n=ansible INFO| till4                      : ok=5    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:47,641 p=2745 u=shop n=ansible INFO| till5                      : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:48,746 p=4116 u=shop n=ansible INFO| PLAY [Set up the tills] ********************************************************
+2027-01-02 00:08:48,753 p=4116 u=shop n=ansible INFO| TASK [Ask the till for its state] **********************************************
+2027-01-02 00:08:49,130 p=4116 u=shop n=ansible INFO| ok: [till4]
+2027-01-02 00:08:49,155 p=4116 u=shop n=ansible INFO| ok: [till2]
+2027-01-02 00:08:49,163 p=4116 u=shop n=ansible INFO| ok: [till3]
+2027-01-02 00:08:49,219 p=4116 u=shop n=ansible INFO| ok: [till1]
+2027-01-02 00:08:49,239 p=4116 u=shop n=ansible INFO| ok: [till5]
+2027-01-02 00:08:49,240 p=4116 u=shop n=ansible INFO| TASK [Make the folders] ********************************************************
+2027-01-02 00:08:49,610 p=4116 u=shop n=ansible INFO| ok: [till2] => (item=prices)
+2027-01-02 00:08:49,633 p=4116 u=shop n=ansible INFO| ok: [till3] => (item=prices)
+2027-01-02 00:08:49,652 p=4116 u=shop n=ansible INFO| ok: [till4] => (item=prices)
+2027-01-02 00:08:49,729 p=4116 u=shop n=ansible INFO| ok: [till5] => (item=prices)
+2027-01-02 00:08:49,790 p=4116 u=shop n=ansible INFO| ok: [till1] => (item=prices)
+2027-01-02 00:08:49,943 p=4116 u=shop n=ansible INFO| ok: [till2] => (item=receipts)
+2027-01-02 00:08:49,979 p=4116 u=shop n=ansible INFO| ok: [till3] => (item=receipts)
+2027-01-02 00:08:50,006 p=4116 u=shop n=ansible INFO| ok: [till4] => (item=receipts)
+2027-01-02 00:08:50,026 p=4116 u=shop n=ansible INFO| ok: [till5] => (item=receipts)
+2027-01-02 00:08:50,152 p=4116 u=shop n=ansible INFO| ok: [till1] => (item=receipts)
+2027-01-02 00:08:50,155 p=4116 u=shop n=ansible INFO| TASK [Write the prices] ********************************************************
+2027-01-02 00:08:50,189 p=4116 u=shop n=ansible INFO| skipping: [till3]
+2027-01-02 00:08:50,195 p=4116 u=shop n=ansible INFO| skipping: [till4]
+2027-01-02 00:08:50,833 p=4116 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:50,841 p=4116 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:50,841 p=4116 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:50,843 p=4116 u=shop n=ansible INFO| TASK [Write a receipt] *********************************************************
+2027-01-02 00:08:51,416 p=4116 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:51,444 p=4116 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:51,540 p=4116 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:51,552 p=4116 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:08:51,575 p=4116 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:51,576 p=4116 u=shop n=ansible INFO| TASK [Print a test page] *******************************************************
+2027-01-02 00:08:51,601 p=4116 u=shop n=ansible INFO| skipping: [till2]
+2027-01-02 00:08:51,601 p=4116 u=shop n=ansible INFO| skipping: [till3]
+2027-01-02 00:08:51,612 p=4116 u=shop n=ansible INFO| skipping: [till5]
+2027-01-02 00:08:51,834 p=4116 u=shop n=ansible INFO| ok: [till1]
+2027-01-02 00:08:51,855 p=4116 u=shop n=ansible INFO| ok: [till4]
+2027-01-02 00:08:51,860 p=4116 u=shop n=ansible INFO| RUNNING HANDLER [Load the prices] **********************************************
+2027-01-02 00:08:52,131 p=4116 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:52,145 p=4116 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:52,152 p=4116 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:52,155 p=4116 u=shop n=ansible INFO| PLAY [Look after the depot] ****************************************************
+2027-01-02 00:08:52,158 p=4116 u=shop n=ansible INFO| TASK [Make the folder] *********************************************************
+2027-01-02 00:08:52,478 p=4116 u=shop n=ansible INFO| ok: [depot1]
+2027-01-02 00:08:52,479 p=4116 u=shop n=ansible INFO| TASK [Count the boxes] *********************************************************
+2027-01-02 00:08:52,713 p=4116 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:52,715 p=4116 u=shop n=ansible INFO| TASK [Clear old lists] *********************************************************
+2027-01-02 00:08:52,975 p=4116 u=shop n=ansible INFO| ok: [depot1]
+2027-01-02 00:08:52,976 p=4116 u=shop n=ansible INFO| TASK [Write the new list] ******************************************************
+2027-01-02 00:08:53,456 p=4116 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:53,457 p=4116 u=shop n=ansible INFO| PLAY RECAP *********************************************************************
+2027-01-02 00:08:53,457 p=4116 u=shop n=ansible INFO| depot1                     : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:53,457 p=4116 u=shop n=ansible INFO| till1                      : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:53,457 p=4116 u=shop n=ansible INFO| till2                      : ok=5    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:53,457 p=4116 u=shop n=ansible INFO| till3                      : ok=3    changed=1    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2027-01-02 00:08:53,457 p=4116 u=shop n=ansible INFO| till4                      : ok=4    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:53,457 p=4116 u=shop n=ansible INFO| till5                      : ok=5    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:54,569 p=5266 u=shop n=ansible INFO| PLAY [Set up the tills] ********************************************************
+2027-01-02 00:08:54,575 p=5266 u=shop n=ansible INFO| TASK [Ask the till for its state] **********************************************
+2027-01-02 00:08:54,957 p=5266 u=shop n=ansible INFO| ok: [till1]
+2027-01-02 00:08:54,986 p=5266 u=shop n=ansible INFO| ok: [till2]
+2027-01-02 00:08:55,008 p=5266 u=shop n=ansible INFO| ok: [till3]
+2027-01-02 00:08:55,015 p=5266 u=shop n=ansible INFO| ok: [till5]
+2027-01-02 00:08:55,076 p=5266 u=shop n=ansible INFO| ok: [till4]
+2027-01-02 00:08:55,078 p=5266 u=shop n=ansible INFO| TASK [Make the folders] ********************************************************
+2027-01-02 00:08:55,454 p=5266 u=shop n=ansible INFO| ok: [till3] => (item=prices)
+2027-01-02 00:08:55,517 p=5266 u=shop n=ansible INFO| ok: [till1] => (item=prices)
+2027-01-02 00:08:55,549 p=5266 u=shop n=ansible INFO| ok: [till2] => (item=prices)
+2027-01-02 00:08:55,615 p=5266 u=shop n=ansible INFO| ok: [till5] => (item=prices)
+2027-01-02 00:08:55,625 p=5266 u=shop n=ansible INFO| ok: [till4] => (item=prices)
+2027-01-02 00:08:55,781 p=5266 u=shop n=ansible INFO| ok: [till3] => (item=receipts)
+2027-01-02 00:08:55,818 p=5266 u=shop n=ansible INFO| ok: [till1] => (item=receipts)
+2027-01-02 00:08:55,885 p=5266 u=shop n=ansible INFO| ok: [till2] => (item=receipts)
+2027-01-02 00:08:55,933 p=5266 u=shop n=ansible INFO| ok: [till4] => (item=receipts)
+2027-01-02 00:08:55,985 p=5266 u=shop n=ansible INFO| ok: [till5] => (item=receipts)
+2027-01-02 00:08:55,989 p=5266 u=shop n=ansible INFO| TASK [Write the prices] ********************************************************
+2027-01-02 00:08:56,025 p=5266 u=shop n=ansible INFO| skipping: [till3]
+2027-01-02 00:08:56,697 p=5266 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:56,714 p=5266 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:56,752 p=5266 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:56,926 p=5266 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:56,928 p=5266 u=shop n=ansible INFO| TASK [Write a receipt] *********************************************************
+2027-01-02 00:08:57,548 p=5266 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:57,653 p=5266 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:57,732 p=5266 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:08:57,745 p=5266 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:57,766 p=5266 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:57,768 p=5266 u=shop n=ansible INFO| TASK [Print a test page] *******************************************************
+2027-01-02 00:08:57,801 p=5266 u=shop n=ansible INFO| skipping: [till4]
+2027-01-02 00:08:58,048 p=5266 u=shop n=ansible INFO| ok: [till3]
+2027-01-02 00:08:58,053 p=5266 u=shop n=ansible INFO| ok: [till1]
+2027-01-02 00:08:58,054 p=5266 u=shop n=ansible INFO| ok: [till5]
+2027-01-02 00:08:58,069 p=5266 u=shop n=ansible INFO| ok: [till2]
+2027-01-02 00:08:58,074 p=5266 u=shop n=ansible INFO| RUNNING HANDLER [Load the prices] **********************************************
+2027-01-02 00:08:58,360 p=5266 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:08:58,365 p=5266 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:08:58,377 p=5266 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:08:58,393 p=5266 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:08:58,396 p=5266 u=shop n=ansible INFO| PLAY [Look after the depot] ****************************************************
+2027-01-02 00:08:58,399 p=5266 u=shop n=ansible INFO| TASK [Make the folder] *********************************************************
+2027-01-02 00:08:58,650 p=5266 u=shop n=ansible INFO| ok: [depot1]
+2027-01-02 00:08:58,652 p=5266 u=shop n=ansible INFO| TASK [Count the boxes] *********************************************************
+2027-01-02 00:08:58,899 p=5266 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:58,900 p=5266 u=shop n=ansible INFO| TASK [Clear old lists] *********************************************************
+2027-01-02 00:08:59,166 p=5266 u=shop n=ansible INFO| ok: [depot1]
+2027-01-02 00:08:59,168 p=5266 u=shop n=ansible INFO| TASK [Write the new list] ******************************************************
+2027-01-02 00:08:59,685 p=5266 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:08:59,686 p=5266 u=shop n=ansible INFO| PLAY RECAP *********************************************************************
+2027-01-02 00:08:59,686 p=5266 u=shop n=ansible INFO| depot1                     : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:59,686 p=5266 u=shop n=ansible INFO| till1                      : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:59,686 p=5266 u=shop n=ansible INFO| till2                      : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:08:59,686 p=5266 u=shop n=ansible INFO| till3                      : ok=4    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:59,686 p=5266 u=shop n=ansible INFO| till4                      : ok=5    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:08:59,686 p=5266 u=shop n=ansible INFO| till5                      : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:09:01,002 p=6548 u=shop n=ansible INFO| PLAY [Set up the tills] ********************************************************
+2027-01-02 00:09:01,008 p=6548 u=shop n=ansible INFO| TASK [Ask the till for its state] **********************************************
+2027-01-02 00:09:01,474 p=6548 u=shop n=ansible INFO| ok: [till2]
+2027-01-02 00:09:01,501 p=6548 u=shop n=ansible INFO| ok: [till4]
+2027-01-02 00:09:01,524 p=6548 u=shop n=ansible INFO| ok: [till1]
+2027-01-02 00:09:01,532 p=6548 u=shop n=ansible INFO| ok: [till3]
+2027-01-02 00:09:01,557 p=6548 u=shop n=ansible INFO| ok: [till5]
+2027-01-02 00:09:01,559 p=6548 u=shop n=ansible INFO| TASK [Make the folders] ********************************************************
+2027-01-02 00:09:01,996 p=6548 u=shop n=ansible INFO| ok: [till2] => (item=prices)
+2027-01-02 00:09:02,041 p=6548 u=shop n=ansible INFO| ok: [till4] => (item=prices)
+2027-01-02 00:09:02,078 p=6548 u=shop n=ansible INFO| ok: [till5] => (item=prices)
+2027-01-02 00:09:02,080 p=6548 u=shop n=ansible INFO| ok: [till3] => (item=prices)
+2027-01-02 00:09:02,168 p=6548 u=shop n=ansible INFO| ok: [till1] => (item=prices)
+2027-01-02 00:09:02,337 p=6548 u=shop n=ansible INFO| ok: [till2] => (item=receipts)
+2027-01-02 00:09:02,366 p=6548 u=shop n=ansible INFO| ok: [till4] => (item=receipts)
+2027-01-02 00:09:02,382 p=6548 u=shop n=ansible INFO| ok: [till5] => (item=receipts)
+2027-01-02 00:09:02,404 p=6548 u=shop n=ansible INFO| ok: [till3] => (item=receipts)
+2027-01-02 00:09:02,555 p=6548 u=shop n=ansible INFO| ok: [till1] => (item=receipts)
+2027-01-02 00:09:02,558 p=6548 u=shop n=ansible INFO| TASK [Write the prices] ********************************************************
+2027-01-02 00:09:03,381 p=6548 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:09:03,442 p=6548 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:09:03,450 p=6548 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:09:03,462 p=6548 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:09:03,463 p=6548 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:09:03,465 p=6548 u=shop n=ansible INFO| TASK [Write a receipt] *********************************************************
+2027-01-02 00:09:04,066 p=6548 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:09:04,216 p=6548 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:09:04,241 p=6548 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:09:04,284 p=6548 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:09:04,304 p=6548 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:09:04,306 p=6548 u=shop n=ansible INFO| TASK [Print a test page] *******************************************************
+2027-01-02 00:09:04,331 p=6548 u=shop n=ansible INFO| skipping: [till1]
+2027-01-02 00:09:04,338 p=6548 u=shop n=ansible INFO| skipping: [till3]
+2027-01-02 00:09:04,348 p=6548 u=shop n=ansible INFO| skipping: [till5]
+2027-01-02 00:09:04,591 p=6548 u=shop n=ansible INFO| FAILED - RETRYING: [till2]: Print a test page (8 retries left).
+2027-01-02 00:09:04,650 p=6548 u=shop n=ansible INFO| ok: [till4]
+2027-01-02 00:09:04,851 p=6548 u=shop n=ansible INFO| ok: [till2]
+2027-01-02 00:09:04,857 p=6548 u=shop n=ansible INFO| RUNNING HANDLER [Load the prices] **********************************************
+2027-01-02 00:09:05,177 p=6548 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:09:05,295 p=6548 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:09:05,304 p=6548 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:09:05,304 p=6548 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:09:05,312 p=6548 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:09:05,315 p=6548 u=shop n=ansible INFO| PLAY [Look after the depot] ****************************************************
+2027-01-02 00:09:05,319 p=6548 u=shop n=ansible INFO| TASK [Make the folder] *********************************************************
+2027-01-02 00:09:05,566 p=6548 u=shop n=ansible INFO| ok: [depot1]
+2027-01-02 00:09:05,568 p=6548 u=shop n=ansible INFO| TASK [Count the boxes] *********************************************************
+2027-01-02 00:09:05,848 p=6548 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:09:05,850 p=6548 u=shop n=ansible INFO| TASK [Clear old lists] *********************************************************
+2027-01-02 00:09:06,137 p=6548 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:09:06,139 p=6548 u=shop n=ansible INFO| TASK [Write the new list] ******************************************************
+2027-01-02 00:09:06,792 p=6548 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:09:06,793 p=6548 u=shop n=ansible INFO| PLAY RECAP *********************************************************************
+2027-01-02 00:09:06,793 p=6548 u=shop n=ansible INFO| depot1                     : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:09:06,793 p=6548 u=shop n=ansible INFO| till1                      : ok=5    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:09:06,793 p=6548 u=shop n=ansible INFO| till2                      : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:09:06,793 p=6548 u=shop n=ansible INFO| till3                      : ok=5    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:09:06,793 p=6548 u=shop n=ansible INFO| till4                      : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:09:06,793 p=6548 u=shop n=ansible INFO| till5                      : ok=5    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:09:07,672 p=7872 u=shop n=ansible INFO| PLAY [Set up the tills] ********************************************************
+2027-01-02 00:09:07,679 p=7872 u=shop n=ansible INFO| TASK [Ask the till for its state] **********************************************
+2027-01-02 00:09:08,102 p=7872 u=shop n=ansible INFO| ok: [till3]
+2027-01-02 00:09:08,141 p=7872 u=shop n=ansible INFO| ok: [till5]
+2027-01-02 00:09:08,219 p=7872 u=shop n=ansible INFO| ok: [till2]
+2027-01-02 00:09:08,225 p=7872 u=shop n=ansible INFO| ok: [till1]
+2027-01-02 00:09:08,257 p=7872 u=shop n=ansible INFO| ok: [till4]
+2027-01-02 00:09:08,258 p=7872 u=shop n=ansible INFO| TASK [Make the folders] ********************************************************
+2027-01-02 00:09:08,690 p=7872 u=shop n=ansible INFO| ok: [till1] => (item=prices)
+2027-01-02 00:09:08,712 p=7872 u=shop n=ansible INFO| ok: [till3] => (item=prices)
+2027-01-02 00:09:08,733 p=7872 u=shop n=ansible INFO| ok: [till4] => (item=prices)
+2027-01-02 00:09:08,857 p=7872 u=shop n=ansible INFO| ok: [till5] => (item=prices)
+2027-01-02 00:09:08,924 p=7872 u=shop n=ansible INFO| ok: [till2] => (item=prices)
+2027-01-02 00:09:09,045 p=7872 u=shop n=ansible INFO| ok: [till3] => (item=receipts)
+2027-01-02 00:09:09,090 p=7872 u=shop n=ansible INFO| ok: [till1] => (item=receipts)
+2027-01-02 00:09:09,111 p=7872 u=shop n=ansible INFO| ok: [till4] => (item=receipts)
+2027-01-02 00:09:09,218 p=7872 u=shop n=ansible INFO| ok: [till5] => (item=receipts)
+2027-01-02 00:09:09,262 p=7872 u=shop n=ansible INFO| ok: [till2] => (item=receipts)
+2027-01-02 00:09:09,266 p=7872 u=shop n=ansible INFO| TASK [Write the prices] ********************************************************
+2027-01-02 00:09:09,294 p=7872 u=shop n=ansible INFO| skipping: [till1]
+2027-01-02 00:09:09,313 p=7872 u=shop n=ansible INFO| skipping: [till3]
+2027-01-02 00:09:09,950 p=7872 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:09:09,990 p=7872 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:09:10,061 p=7872 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:09:10,064 p=7872 u=shop n=ansible INFO| TASK [Write a receipt] *********************************************************
+2027-01-02 00:09:10,861 p=7872 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:09:10,871 p=7872 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:09:10,898 p=7872 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:09:10,911 p=7872 u=shop n=ansible INFO| changed: [till1]
+2027-01-02 00:09:11,109 p=7872 u=shop n=ansible INFO| changed: [till3]
+2027-01-02 00:09:11,111 p=7872 u=shop n=ansible INFO| TASK [Print a test page] *******************************************************
+2027-01-02 00:09:11,482 p=7872 u=shop n=ansible INFO| ok: [till5]
+2027-01-02 00:09:11,530 p=7872 u=shop n=ansible INFO| FAILED - RETRYING: [till1]: Print a test page (8 retries left).
+2027-01-02 00:09:11,535 p=7872 u=shop n=ansible INFO| FAILED - RETRYING: [till2]: Print a test page (8 retries left).
+2027-01-02 00:09:11,543 p=7872 u=shop n=ansible INFO| ok: [till3]
+2027-01-02 00:09:11,641 p=7872 u=shop n=ansible INFO| ok: [till4]
+2027-01-02 00:09:11,788 p=7872 u=shop n=ansible INFO| ok: [till1]
+2027-01-02 00:09:11,797 p=7872 u=shop n=ansible INFO| FAILED - RETRYING: [till2]: Print a test page (7 retries left).
+2027-01-02 00:09:12,037 p=7872 u=shop n=ansible INFO| ok: [till2]
+2027-01-02 00:09:12,043 p=7872 u=shop n=ansible INFO| RUNNING HANDLER [Load the prices] **********************************************
+2027-01-02 00:09:12,315 p=7872 u=shop n=ansible INFO| changed: [till4]
+2027-01-02 00:09:12,332 p=7872 u=shop n=ansible INFO| changed: [till2]
+2027-01-02 00:09:12,373 p=7872 u=shop n=ansible INFO| changed: [till5]
+2027-01-02 00:09:12,377 p=7872 u=shop n=ansible INFO| PLAY [Look after the depot] ****************************************************
+2027-01-02 00:09:12,382 p=7872 u=shop n=ansible INFO| TASK [Make the folder] *********************************************************
+2027-01-02 00:09:12,663 p=7872 u=shop n=ansible INFO| ok: [depot1]
+2027-01-02 00:09:12,665 p=7872 u=shop n=ansible INFO| TASK [Count the boxes] *********************************************************
+2027-01-02 00:09:13,014 p=7872 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:09:13,016 p=7872 u=shop n=ansible INFO| TASK [Clear old lists] *********************************************************
+2027-01-02 00:09:13,364 p=7872 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:09:13,366 p=7872 u=shop n=ansible INFO| TASK [Write the new list] ******************************************************
+2027-01-02 00:09:13,915 p=7872 u=shop n=ansible INFO| changed: [depot1]
+2027-01-02 00:09:13,917 p=7872 u=shop n=ansible INFO| PLAY RECAP *********************************************************************
+2027-01-02 00:09:13,917 p=7872 u=shop n=ansible INFO| depot1                     : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:09:13,917 p=7872 u=shop n=ansible INFO| till1                      : ok=4    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:09:13,917 p=7872 u=shop n=ansible INFO| till2                      : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:09:13,917 p=7872 u=shop n=ansible INFO| till3                      : ok=4    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2027-01-02 00:09:13,917 p=7872 u=shop n=ansible INFO| till4                      : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2027-01-02 00:09:13,917 p=7872 u=shop n=ansible INFO| till5                      : ok=6    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   

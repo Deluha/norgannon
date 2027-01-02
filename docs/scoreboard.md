@@ -230,7 +230,7 @@ On the scoreboard the cheat reads a file as a table only if nor does, so both lo
 
 A real table goes into `score/files/NAME.csv`, with its source in `SOURCES.md` and a line in `FILES` of `score/src/corpus/tables.rs`. `score/files/fetch_tables.sh` cuts the four that are there out of their sources anew. It also writes the whole tables that they are parts of, which `--calendar` can check.
 
-**Recorded by us, and complete.** [`score/files/`](../score/files/) holds five logs that real programs wrote on our machine: PostgreSQL, Redis, a second Redis that copies it, PHP's web server and git. Nothing was deleted from them. So here, and nowhere else among the real logs, a report on the untouched file is known to be false. `record.sh`, beside them, records such logs anew.
+**Recorded by us, and complete.** [`score/files/`](../score/files/) holds five logs that real programs wrote on our machine: PostgreSQL, Redis, a second Redis that copies it, PHP's web server and git. Nothing was deleted from them. So here, and nowhere else among the real logs, a report on the untouched file is known to be false. `record.sh`, beside them, records such logs anew. Seven more were recorded for the unseen test of section 7, by `record_unseen.sh`: HAProxy, RabbitMQ, Unbound, Dovecot, Supervisor, rclone and Ansible. They are complete as well.
 
 **Written by our own scripts.** `web/record.mjs` writes the two records of the page's sample. `examples/make_examples.py` writes the two example logs, `checkout` and `auth`. Their four files are in `score/files/`. If the page's sample changes, `node web/record.mjs` writes its two anew; then correct their hashes in `score/src/corpus.rs` and run `cargo score --every corrow-plain corrow-numbered`.
 
@@ -387,7 +387,7 @@ In the pull request give the share of the two known sorts, and how many real rep
 
 Every public file can be tuned against, even by accident. So, once, for version 0.1.0:
 
-1. The engine is frozen and tagged.
+1. The engine is frozen, at a commit that is named below.
 2. A fresh session that has not read the engine gathers at least six new logs.
 3. It scores them **once**, and publishes the result, whatever it says. Then the files join the open set.
 
@@ -400,11 +400,11 @@ The rest of this section is for the session that does it. Do not read `docs/engi
 ### Is the engine frozen?
 
 ```
-git fetch --tags origin
-git diff --stat engine-frozen-0.1.0 -- src Cargo.toml Cargo.lock
+git fetch origin main
+git diff --stat cc046297d2939cac07860cc1fc3d5132e19bb1cf -- src Cargo.toml Cargo.lock
 ```
 
-The second command must print nothing. If it prints something, or if there is no such tag, stop and tell the owner, or the session that gave you this work. They set the tag on the commit with which the engine was frozen: `git tag engine-frozen-0.1.0 COMMIT`, then `git push origin engine-frozen-0.1.0`. Do not set it yourself. Run it again at the very end. From now on nobody changes the engine because of what these logs show. That holds also if a promise breaks. Write it down, and go on.
+The second command must print nothing. If it prints something, or if there is no such commit, stop and tell the owner, or the session that gave you this work. The engine was frozen with commit `cc046297d2939cac07860cc1fc3d5132e19bb1cf` on `main`. No tag names it, because the place where it was frozen could not push one. Run the command again at the very end. From now on nobody changes the engine because of what these logs show. That holds also if a promise breaks. Write it down, and go on.
 
 ### 1. Choose the programs
 
