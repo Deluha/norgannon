@@ -405,7 +405,6 @@ function tell(file) {
     }
     parts.push(all);
     if (heads.length > LISTED) add(PLAIN.more(heads.length - LISTED));
-    if (heads.some(({ report: { label } }) => label === 'unusual')) add(PLAIN.unusual, 'quiet');
   }
   add(PLAIN.audit(what()), 'audit');
   const key = element('ul', 'key');

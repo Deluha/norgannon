@@ -247,7 +247,7 @@ On 2 January 2027 the engine was frozen at commit `cc046297d2939cac07860cc1fc3d5
 
 ### The unseen test
 
-Seven programs were drawn by lot, recorded, committed, and scored once: [SOURCES.md](../score/files/SOURCES.md) says how. The table is in the [README](../README.md#how-far-to-trust-it). The command is `cargo score --every haproxy rabbitmq unbound dovecot supervisor rclone ansible`.
+Seven programs were drawn by lot, recorded, committed, and scored once: [SOURCES.md](../score/files/SOURCES.md) says how. One that was drawn, Robot Framework, writes too many lines without a time to be scored. Ansible, the next on the list, took its place before anything was scored. The table is in the [README](../README.md#how-far-to-trust-it). The command is `cargo score --every haproxy rabbitmq unbound dovecot supervisor rclone ansible`.
 
 - **Clearly worse than on the logs we developed against.** 47.7% of the deleted lines were noticed, and 35.0% put back. On the five public logs it is 59.0% and 44.9%, and on our own five recordings 68.7% noticed.
 - **Every promise was kept,** 3,550 of them. The README had said 3,551 for a while, which was added up wrongly.
@@ -286,8 +286,8 @@ The engine is frozen. Whether these are repaired before 0.1.0 is for the owner t
 2. **The other mistakes in that table.**
 3. **The six false reports of the unseen test.**
    - *Unbound, 3.* The answer of another server arrived, and no line says that it was passed on to the client. Nearly always there is one.
-   - *rclone, 2.* A file was copied, and moved away before the next backup. So no later line says that it is unchanged. nor expected two such lines.
-   - *Dovecot, 1.* The login that was called missing stands two lines above the place.
+   - *rclone, 2.* A file was copied, and moved away before the next backup. So no line says that this copy is unchanged, and nor expected two such lines. A new file of the same name came later.
+   - *Dovecot, 1.* The login that was called missing stands a little above the place, with three lines in between.
 4. **Two forms of time are not read:** `02-Jan-2027 10:11:12` and `01/02/2027 10:11:12`. nor takes the clock alone and leaves the date in the text.
 5. **The place can be vague.** In rclone's log, only 12.7% of the noticed lines were placed within 50 lines or fewer (column *close*). Between two lines about one file lies a whole backup. In the other logs in which nor noticed anything it was 74% or more.
 6. **A subtraction that could overflow,** with `--like` by habits only. `is_hopeless` in `src/rules/neighbours.rs` subtracts one count from a total that should never be smaller. Overflow checks are on, so nor would stop instead of giving a wrong answer. It was reached only with lowered limits, and not in about 75,000 cases with the real ones. The likely cause: `Grouping::marks` in `src/groups.rs` goes by the edges of the joined text, and not by those of each run.

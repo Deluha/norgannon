@@ -27,7 +27,6 @@ export const PLAIN = {
   odd: (n) => `Nothing looks missing, but ${n === 1 ? 'one thing is' : `${figure(n)} things are`} unusual.`,
   covers: (percent, what) => `That covers the ${percent} of ${what}s I can defend. I cannot speak for the rest.`,
   clue: 'A report is a clue, not proof. Look around the place first: the line may be there in another form, or was never due.',
-  unusual: 'What is marked unusual may have a good reason.',
   nothing: 'I found no habit strong enough to use.',
   silence: 'I cannot defend any line of this file, so my silence means nothing here.',
   short: 'This is short. Most habits need twenty examples or more.',
