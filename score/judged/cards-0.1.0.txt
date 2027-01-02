@@ -1,0 +1,85 @@
+round 33f97ff7
+001 edge 1969 1973   # the password result stands at the lower mark, which is the last line; the end of this session would come after it, outside the text
+002 nonsense 1089 1090 1933   # that process worked several minutes earlier and is short of this line there, not here; in this place the numbers are far higher
+003 nonsense 13   # the line stands just below the upper mark, only with the address instead of the host name
+004 ordinary 933 115 545   # the last session of this scanner ended cleanly and it never came back; other scanners leave for good in the same way
+005 lost 1272 1273   # the session has a failed attempt but no end, though the next one starts at once; nearly all sessions of this client show the end there
+006 lost 523 530   # an attempt was checked and the connection closed seconds later, but the result of the attempt is absent; nearly every other session has it
+007 lost 756 757   # the step between naming the unknown user and checking the password is absent; nearly all such sessions have it
+008 nonsense 94 889   # that process belongs to another client nearly two hours earlier; its end is absent there, not here
+009 nonsense 28   # the line stands within the place, only with a host name instead of the address
+010 nonsense 74 915   # that process belongs to another client nearly two hours earlier; its end is absent there, not here
+011 nonsense 1934 1940 258   # that process only starts hours later; its end is absent there, not here
+012 lost 1180 1181 1183   # this login attempt failed and then has no ending at all, while the client goes on with its next attempt; nearly every other attempt of this client is closed by this line
+013 lost 869 870 876   # the attempt goes from the unknown account straight to the password check; over a hundred other such attempts have the step between, all but a few
+014 lost 1811 1812 1808   # the failed password and the ending are there, but not the failed check that always comes first
+015 nonsense 251 253 1026   # the process number belongs to another client more than two hours later; nothing of it is in this place
+016 nonsense 9 12   # the line stands in the place already, with the address where the card has the host name
+017 nonsense 394 395   # the process does end here, with the other form of the same message; this client gets that form every time
+018 ordinary 295 955 203   # an attempt without any password never reaches this check; other attempts of the same form lack it too
+019 lost 716 717 723   # the check of the unknown account is skipped although a password was tried; the neighbouring attempts all have it
+020 nonsense 827 831 837   # the process belongs to another client, and the line of the named client is there under its own process
+021 lost 615 616 619   # this attempt failed and has no ending, while the same client starts anew seconds later; almost all its other attempts end with this line
+022 nonsense 359 360   # the process does end here, with the other form of the same message, as always for this client
+023 nonsense 580 1580 1581   # the named process ended nearly two hours earlier; its closing line is absent there, not here
+024 nonsense 1396 1537 1538   # the named process belongs more than a minute earlier; its closing line lacks there, here another process is at work
+025 lost 1700 1701 1702   # the process starts with a rejected password; its preceding authentication failure line is absent, neighbours all have it
+026 nonsense 29   # the line stands in the place, with the numeric address instead of the host name
+027 nonsense 904 905 1127 1128   # the rejection is absent from a session over an hour and a half earlier, not from here
+028 nonsense 336 337 1485 1486   # the repeated check is absent between two rejections of a session long before, not here
+029 lost 1151 1152   # the rejected attempt has no closing line, while the same client went straight on with its next attempt as usual after closing
+030 nonsense 1063 1064 1543   # the failure line is absent before this process's rejection minutes earlier; here it is long gone
+031 nonsense 12   # the line stands in the place, with a host name instead of the numeric address
+032 nonsense 816 823 1427   # the named process only appears well over an hour later; its first line lacks there, not here
+033 lost 1120 1121 1124   # the process starts with the follow-up to the unknown user notice; the notice itself, otherwise always there, is absent
+034 nonsense 1476 1498   # this task was assigned and finished some three hundred lines earlier; the line lacks there, not here
+035 lost 971 999   # the task started and its output was committed, but the save message that all but one other commit has is absent
+036 lost 361 380 382   # the task started, its four siblings finished and the next stage began, yet its own end is absent
+037 nonsense 820 839   # the task was assigned and finished far below; the place is in the very first stage
+038 lost 517 539 541   # the task started, its four siblings finished and the next stage began, yet its own end is absent
+039 nonsense 1381 1383   # the input message of this partition stands just after the place, with the fitting offset; nothing lacks
+040 nonsense 1821 1823   # the task is only assigned and started several hundred lines after the place, so it cannot end here
+041 nonsense 1698 1715   # the task starts and ends hundreds of lines further down; its assignment lacks there, not here
+042 nonsense 262 279   # the task ran hundreds of lines earlier, in a stage long over; its end lacks there, not here
+043 lost 158 193 195   # the task started, its four siblings finished and the next stage began, yet its own end is absent
+044 lost 1595 1613   # assigned and finished, but never said to be running, as nearly all other tasks are
+045 lost 1515 1517 1521   # the counter skips one second although the attempt for it was made; over three hundred other attempts have the failure message
+046 lost 1008 1021   # the failure message stands alone; nearly every other failure has its companion notice directly before it
+047 nonsense 900 901 907 908   # the pairs on both sides are complete and one second apart, no gap in the count
+048 lost 1881 1883 1884   # a notice without its failure message, and the counter jumps over exactly this value
+049 lost 840 921 933   # the twin task on the same machine reports again here; this one always reports alongside it, but not this time
+050 lost 238 240 243   # the second half of a pair stands alone, its first half is absent from this cycle
+051 nonsense 805 1332 1335   # the scheduler stopped such messages minutes ago, the manager cannot be reached here
+052 nonsense 537 540   # the manager answers normally here, there is nothing to retry; the outage comes much later
+053 lost 1593 1597 1599   # the failure message stands alone, its companion notice is absent though the count goes on
+054 lost 1689 1692 1698   # notice, then error, but without the retry message that comes in between in all but one other cycle
+055 nonsense 419 843 1245 1246   # no renewal trouble yet at this time; this count belongs to a much later place, where it is absent
+056 nonsense 917 920 924   # first error, with no address notice a second earlier as before every retry; the retry cycle only begins afterwards
+057 nonsense 805 1727 1730   # scheduling messages ended long before, this is the middle of the outage
+058 nonsense 83 87 917   # start of the job, tasks are being set up; the first such error comes minutes later
+059 stopped 841 921 934   # reports every three seconds or so, then silent for a minute while the network fails, then regular again
+060 nonsense 1337 1340 1341   # both pairs are complete and one second apart; the counter skips a value only by rounding
+061 nonsense 154 155 257   # this step is absent at the start of that machine's life, twelve minutes earlier; by this place the machine is long gone
+062 nonsense 565 566 617   # absent from that machine's own start minutes earlier; here it has already been stopped and another one is starting
+063 lost 1260 1261 1263   # one step of the fixed resource check is absent, its neighbours are there and the check succeeded; all other machines have it
+064 nonsense 393 394 416   # the rounds before and after this place are complete and five seconds apart, so no round is absent here
+065 unknown   # 20 of 22 starts have it, but the next event (1490) comes far later than usual and after the build ended, so the waiting state was probably over and it was never written; only one similar case (1032), too few for ordinary
+066 unknown   # 20 of 22 starts have it, but the next event (1032) comes clearly later than in all of those, which suggests that the waiting state was already over and it was never written; only one similar case (1490), too few for ordinary
+067 lost 480 482 491   # the start finished and the machine was used and deleted, but the total build time is absent; all other machines have it
+068 lost 782 783 784   # every other clean-up round opens with this warning directly before the next step; here only the later steps are there
+069 nonsense 459 471 472   # rounds come every five seconds and both the one before and the one after are complete; none is due here
+070 nonsense 885 887 995   # the single query belongs right after that machine was created and is absent there; here the machine was stopped minutes ago
+071 nonsense 916 917 934   # the round just before already has this line and the next round is complete; none is due here
+072 lost 1705 1707 1708   # the end of the file removal is reported but not its beginning; every other completed deletion has both
+073 lost 967 969   # the steps before and after in the same deletion are there, the duration between them is absent; all other completed deletions have it
+074 lost 407 409 411   # the deletion was requested and carried out, but its opening step is absent; all other deletions have it
+075 lost 317 315 316   # this process has its failure line but not the unknown-user line that precedes it in all its neighbours
+076 nonsense 1344 675 676   # the process with this number ends weeks later; the nightly session of this day is here and complete
+077 lost 409 407 408   # the failure line without an account stands alone; the sister processes of the same burst all have the pair
+078 nonsense 275 520   # the process with this number belongs to other days and other hosts; every process here has its pair
+079 nonsense 1738 1349   # this session is opened a week later; its end is absent there, not here
+080 lost 229 227 228   # the unknown-user line of this process has no failure line after it; its sisters from the same host do
+081 lost 806 804 805   # the failure line without an account lacks the unknown-user line that the processes before and after have
+082 nonsense 563 561 562   # the process with this number stands days earlier among its own kind; here are only file transfer connections
+083 nonsense 754 76 77   # this session is opened weeks later; the nightly session of this day is closed already
+084 lost 113 111 112   # the unknown-user line has no failure line after it; all other processes of the burst have one
