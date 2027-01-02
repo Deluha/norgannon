@@ -51,8 +51,9 @@ nor your.log</code></pre>
   <section>
     <h2>What it can and cannot do</h2>
     <ul>
-      <li>It names lines that should be there and are not: the job that started and never ended, the heartbeat that stopped, the row that an export lost.</li>
-      <li>Before it reports anything, it says how much of your file could vanish without it noticing. In some logs that is almost every line.</li>
+      <li>It points at places where a line seems to be missing: the job that started and never ended, the heartbeat that stopped, the row that an export lost.</li>
+      <li><b>A report is a clue, not proof.</b> Of 18 reports on five public logs, 2 were right. Nobody knew of a loss in those logs, and some of the lines were there in another form. So look around the place before you act on it.</li>
+      <li>What it says about your own lines can be relied on. Before it reports anything, it marks the lines whose loss it would notice. In a test on seven new logs it noticed every one of those 3,550 lines once it was deleted. But in some logs almost every line could vanish without a trace.</li>
       <li>It does not notice the loss of a line that happens once. Without a habit there is no gap.</li>
       <li>It often fails to notice when a whole story goes. Lines of one visit, or one session, vouch for each other, and no witness is left. Numbering the lines repairs that.</li>
       <li>It finds accidents and careless edits. It proves nothing about tampering: whoever can edit a file can number it anew.</li>

@@ -374,6 +374,7 @@ function tell(file) {
     const [, side, lost] = shares[2].match(/^(over |under )?(\d+)%$/);
     add(PLAIN.covers(`${{ 'over ': 'under ', 'under ': 'over ' }[side] ?? ''}${100 - lost}%`, what()));
   }
+  if (found.reports.some(({ label }) => label !== 'edge')) add(PLAIN.clue);
   if (file.lines < SHORT) add(PLAIN.short);
   const acts = element('div', 'acts');
   if (found.table) {

@@ -152,7 +152,8 @@ Here the missing lines come first and the audit second, because what is missing 
 | State | Text |
 |---|---|
 | Reading | "Reading 18,204 lines." and how far it is |
-| Missing lines found | Heading "7 lines look missing." Each row: place, line, label, "Why". One row for each report, as on the screen of the command |
+| Missing lines found | Heading "7 lines look missing." Then "A report is a clue, not proof. Look around the place first: the line may be there in another form, or was never due." Each row: place, line, label, "Why". One row for each report, as on the screen of the command |
+| Only unusual ones | "Nothing looks missing, but one thing is unusual." Then the same sentence about a clue |
 | None found | "Nothing looks missing. That covers the 45% of lines I can defend. I cannot speak for the rest." |
 | Audit | "If any one line were deleted: I would put it back. 34%. I would notice. 43%. I would never know. 23%", beside the three marks. Then the whole-group sentences from the command |
 | Nothing learned | "I found no habit strong enough to use. I cannot defend any line of this file, so my silence means nothing here." |

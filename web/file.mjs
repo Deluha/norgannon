@@ -43,8 +43,9 @@ const SAYS = {
   stays: 'It stays in this tab. This page sends nothing, and your browser blocks every usual way to try. Disconnect first if you would rather check than trust.',
   missing: (n, what) => `${counted(n, what)} ${n === 1 ? 'looks' : 'look'} missing.`,
   none: 'Nothing looks missing.',
-  odd: (n) => `Nothing is missing for certain, but ${n === 1 ? 'one thing is' : `${figure(n)} things are`} unusual.`,
+  odd: (n) => `Nothing looks missing, but ${n === 1 ? 'one thing is' : `${figure(n)} things are`} unusual.`,
   covers: (share, what) => `That covers the ${share} of ${what}s I can defend. I cannot speak for the rest.`,
+  clue: 'A report is a clue, not proof. Look around the place first: the line may be there in another form, or was never due.',
   nothing: 'I found no habit strong enough to use.',
   silence: 'I cannot defend any line of this file, so my silence means nothing here.',
   short: 'This is short. Most habits need twenty examples or more.',
@@ -53,7 +54,7 @@ const SAYS = {
   asTable: 'Read as a table instead',
   only: 'nor reads one file at a time. This is the first one.',
   rest: 'Choose a line.',
-  found: 'You did not remove this. It is not in your file.',
+  found: 'You did not remove this. I expected it here and did not find it.',
   uncounted: 'It may just fall outside the file, so I do not count it.',
   header: 'This is the header. It names the columns, so it stays.',
   copied: 'Copied. It is the same text that the command prints.',
@@ -405,6 +406,7 @@ function compare(seen, said, { name, isFirst = false, isPasted = false }) {
   due('first line', seen.about[0], `${isPasted ? 'pasted text' : name}, ${counted(found.lines, 'line')}`);
   const is = (text, isDue) => seen.about.includes(text) !== isDue && wrong.push(`${isDue ? 'does not say' : 'says'} "${text}"`);
   is(SAYS.silence, isNothing);
+  is(SAYS.clue, found.missing > 0 || odd > 0);
   is(SAYS.short, found.lines < 50);
   is(SAYS.only, isFirst);
   // What is left of a hundred, in the words that the command has for very little and very much.
