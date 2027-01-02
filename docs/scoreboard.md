@@ -230,7 +230,7 @@ On the scoreboard the cheat reads a file as a table only if nor does, so both lo
 
 A real table goes into `score/files/NAME.csv`, with its source in `SOURCES.md` and a line in `FILES` of `score/src/corpus/tables.rs`. `score/files/fetch_tables.sh` cuts the four that are there out of their sources anew. It also writes the whole tables that they are parts of, which `--calendar` can check.
 
-**Recorded by us, and complete.** [`score/files/`](../score/files/) holds five logs that real programs wrote on our machine: PostgreSQL, Redis, a second Redis that copies it, PHP's web server and git. Nothing was deleted from them. So here, and nowhere else among the real logs, a report on the untouched file is known to be false. `record.sh`, beside them, records such logs anew.
+**Recorded by us, and complete.** [`score/files/`](../score/files/) holds five logs that real programs wrote on our machine: PostgreSQL, Redis, a second Redis that copies it, PHP's web server and git. Nothing was deleted from them. So here, and nowhere else among the real logs, a report on the untouched file is known to be false. `record.sh`, beside them, records such logs anew. Seven more were recorded for the unseen test of section 7, by `record_unseen.sh`: HAProxy, RabbitMQ, Unbound, Dovecot, Supervisor, rclone and Ansible. They are complete as well.
 
 **Written by our own scripts.** `web/record.mjs` writes the two records of the page's sample. `examples/make_examples.py` writes the two example logs, `checkout` and `auth`. Their four files are in `score/files/`. If the page's sample changes, `node web/record.mjs` writes its two anew; then correct their hashes in `score/src/corpus.rs` and run `cargo score --every corrow-plain corrow-numbered`.
 

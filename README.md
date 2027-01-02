@@ -6,7 +6,7 @@ A log shows you what happened. It does not show you the job that started and nev
 
 It also tells you how far to trust it. Before it reports anything, it says which lines of your file could disappear without it noticing.
 
-> **nor is not finished.** It reads logs, alone or beside good runs, and CSV tables. [The web page](https://deluha.github.io/norgannon/) lets you remove a line from a record and see that nor already knew, and opens a log of your own. Everything on the screens below is real: the command printed it from the invented files in [`examples/`](examples/README.md). From `checkout.log`, five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). A log of 50 MB takes a few seconds. What the engine does is settled for now: next, sessions that have not read it test it on logs that it has never seen. There is no release yet.
+> **nor is not finished.** It reads logs, alone or beside good runs, and CSV tables. [The web page](https://deluha.github.io/norgannon/) lets you remove a line from a record and see that nor already knew, and opens a log of your own. Everything on the screens below is real: the command printed it from the invented files in [`examples/`](examples/README.md). From `checkout.log`, five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). A log of 50 MB takes a few seconds. On seven logs that it had never seen, it notices 47.7% and puts back 35.0% ([the table](#on-logs-it-had-never-seen)). There is no release yet.
 
 To try it, install Rust from [rustup.rs](https://rustup.rs), then `cargo install --git https://github.com/deluha/norgannon norgannon`, then `nor your.log`.
 
@@ -107,7 +107,31 @@ They show two things.
 
 All of these figures come from `cargo score --every`, which writes them into [`score/results.txt`](score/results.txt).
 
-**On logs it had never seen,** the prototype before this engine did worse at first: 2 broken promises and 9 false reports in the first two of those recordings. Both causes were found and fixed. [`docs/EVIDENCE.md`](docs/EVIDENCE.md) has the details. This engine has not had that test yet.
+### On logs it had never seen
+
+**nor does clearly worse on new logs.** It noticed 47.7% of the deleted lines, where it noticed 59.0% in the five public logs that we developed against, and 68.7% in our own five recordings. But it kept every promise.
+
+This was a test that can be done only once. The engine was frozen. A session that had not read it drew seven programs by lot, recorded a complete log of each, committed them, and only then ran nor on them for the first time. No log was changed or dropped afterwards.
+
+| Log | Lines | Noticed | Rebuilt | Promised | Broken | False | Groups noticed |
+|---|---|---|---|---|---|---|---|
+| HAProxy | 875 | 0.0% | 0.0% | 0.0% | 0 | 0 | 0 of 46 |
+| RabbitMQ | 1,478 | 79.7% | 79.7% | 76.5% | 0 | 0 | 30 of 419 |
+| Unbound | 833 | 71.8% | 48.5% | 68.5% | 0 | 3 | 35 of 67 |
+| Dovecot | 1,038 | 45.8% | 28.0% | 45.3% | 0 | 1 | 81 of 460 |
+| Supervisor | 360 | 41.1% | 2.2% | 38.9% | 0 | 0 | 0 of 5 |
+| rclone | 1,562 | 80.6% | 71.9% | 75.4% | 0 | 2 | 0 of 92 |
+| Ansible | 404 | 14.9% | 14.9% | 14.9% | 0 | 0 | 0 of 10 |
+| average of these | | 47.7% | 35.0% | 45.6% | | | 11.0% |
+| worst of these: HAProxy | | 0.0% | 0.0% | 0.0% | | | 0.0% |
+
+*Noticed* is the share of single lines that nor calls missing once they are deleted, and *rebuilt* the share that it puts back in every word but the time. *Promised* is what it had said beforehand. *False* counts lines that it calls missing though nothing was deleted. *Groups* are all lines that share one value, such as a connection, deleted together.
+
+- **Promises.** nor promised to notice 3,551 single lines, and noticed each of them.
+- **False reports.** There were 6 in these 6,550 lines.
+- **The place is often vague.** In rclone's log, nor narrowed it down to 50 lines or fewer for only 13 of 100 noticed lines.
+
+The command is `cargo score --every haproxy rabbitmq unbound dovecot supervisor rclone ansible`. [`score/files/SOURCES.md`](score/files/SOURCES.md) says how the programs were drawn and what they did. From now on these logs are among those we develop against.
 
 ## Tables
 
