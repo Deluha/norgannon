@@ -1,0 +1,42 @@
+dovecot.log  1,038 lines, Jan 02 00:08:29 to 00:09:17
+
+If any one line were deleted:
+  rebuild   28%    289 lines  nor would put it back, all but the exact time
+  notice    17%    181 lines  nor would know it was gone, not all it said
+  vanish    55%    568 lines  nor would never know
+                   114 of 114  imap({?})<{?}><{?}/AAAB>: Info: flag_change: box=INBOX, uid={?}, msgid=<{?}@example.com>, size={?}
+                    98 of 130  lmtp(147): Info: Disconnect from 127.0.0.1: Logged out (state=READY)
+                    83 of 131  lmtp(147): Info: Connect from 127.0.0.1
+                   and 122 more kinds. To see every line: nor dovecot.log --audit
+If every line sharing one "user=<{?}>" were deleted, nor would notice 0% (0 of 6 tried)
+If every line sharing one "mpid={?}" were deleted, nor would notice 2% (2 of 110 tried)
+Start each line with a running number, and hardly any line could vanish.
+That catches accidents, not forgers.
+
+Missing: 1 line
+   198  Jan 02 00:08:38 lmtp(david)<147><wLk3FwZAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=5, msgid=<29@example.com>, size=443
+   199  Jan 02 00:08:38 lmtp(david)<147><wLk3FwZAOGuTAAAA0J78UA>: Info: msgid=<29@example.com>: saved mail to INBOX
+     ?  Jan 02 {00:08:38} imap-login: Info: Login: user=<david>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2230, secured, session=<okK0DgtkXo9/AAAB>
+   200  Jan 02 00:08:38 imap(david)<2230><okK0DgtkXo9/AAAB>: Info: flag_change: box=INBOX, uid=2, msgid=<5@example.com>, size=532
+        Why: after lines like 198 and 199, this one came 52 times within 6 seconds, and one like 200 came once. [2hh7]
+
+Unusual: 10 lines
+   504  Jan 02 00:08:52 lmtp(finn)<147><qK23EBRAOGuTAAAA0J78UA>: Info: save: box=INBOX, uid=9, msgid=<67@example.com>, size=580
+     ?  Jan 02 {00:08:52..00:09:00} imap(finn)<{?}><{?}/AAAB>: Info: flag_change: box=INBOX, uid=9, msgid=<67@example.com>, size=580
+          or imap(ben)<4108><O+ZIDwtkIIB/AAAB>: Info: flag_change: box=INBOX, uid=9, msgid=<67@example.com>, size=580
+        Why: 28 of 31 times, this one comes after a line like 504 and is the last line sharing one size={?}. [94sj]
+        and 2 more like this: nor dovecot.log --why 94sj
+
+   190  Jan 02 00:08:38 imap-login: Info: Login: user=<carla>, method=PLAIN, rip=127.0.0.1, lip=127.0.0.1, mpid=2155, secured, session=<uITwDgtkjI9/AAAB>
+     ?  Jan 02 {00:08:38} imap(carla)<2155><uITwDgtkjI9/AAAB>: Info: Disconnected: Logged out in={?} out={?} deleted={?} expunged={?} trashed=0 hdr_count=0 hdr_bytes=0 body_count={?} body_bytes={?}
+        Why: 46 of 50 times, this one comes after a line like 190 and is the last line sharing one mpid={?}. [x99t]
+        and 3 more like this: nor dovecot.log --why x99t
+
+   650  Jan 02 00:08:58 imap(ben)<6359><XMYoEAtkdKx/AAAB>: Info: flag_change: box=INBOX, uid=14, msgid=<78@example.com>, size=417
+     ?  Jan 02 {00:08:58..00:08:59} imap(ben)<6359><XMYoEAtkdKx/AAAB>: Info: delete: box=INBOX, uid=14, msgid=<78@example.com>, size=417
+   896  Jan 02 00:09:08 imap(ben)<8013><AWC2EAtkfst/AAAB>: Info: expunge: box=INBOX, uid=14, msgid=<78@example.com>, size=417
+        Why: 23 of 26 times, this one stands between lines like 650 and 896. [s36g]
+        and 2 more like this: nor dovecot.log --why s36g
+
+Not counted: 2 lines that may just fall after the end of the file.
+More on one of these: nor dovecot.log --why 2hh7

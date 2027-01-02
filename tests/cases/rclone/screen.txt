@@ -1,0 +1,27 @@
+rclone.log  1,562 lines, 2027/01/02 00:08:29 to 00:09:03
+
+If any one line were deleted:
+  rebuild    7%    116 lines  nor would put it back, all but the exact time
+  notice    68%  1,062 lines  nor would know it was gone, not all it said
+  vanish    25%    384 lines  nor would never know
+                    35 of 195  DEBUG : orders/{?}: Size and modification time the same (differ by 0s, within tolerance 1ns)
+                    20 of 195  DEBUG : orders/{?}: Unchanged skipping
+                     18 of 18  INFO  : Local file system at /srv/shop/rclone/backup/now: Making map for --track-renames
+                   and 39 more kinds. To see every line: nor rclone.log --audit
+If every line sharing one ": {?}" were deleted, nor would notice 0% (0 of 37 tried)
+If every line sharing one "orders/{?}" were deleted, nor would notice 0% (0 of 42 tried)
+Start each line with a running number, and hardly any line could vanish.
+That catches accidents, not forgers.
+
+Missing: 2 lines
+   437  2027/01/02 00:08:40 INFO  : orders/7.txt: Copied (new)
+     ?  2027/01/02 {00:08:40..00:08:54} DEBUG : orders/7.txt: Unchanged skipping
+  1174  2027/01/02 00:08:54 DEBUG : orders/7.txt: md5 = bf880887e966fcb0a70117e06bd2121e OK
+        Why: 195 of 195 lines like 422 are followed by this one. [dmsr]
+
+   437  2027/01/02 00:08:40 INFO  : orders/7.txt: Copied (new)
+     ?  2027/01/02 {00:08:40..00:08:46} DEBUG : orders/7.txt: Size and modification time the same (differ by 0s, within tolerance 1ns)
+        Why: 39 of 40 lines like 437 are followed by this one within 6 seconds. [xrg2]
+
+Not counted: 5 lines that may just fall after the end of the file.
+More on one of these: nor rclone.log --why dmsr

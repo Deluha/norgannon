@@ -1,0 +1,17 @@
+ansible.log  404 lines, 2027-01-02 00:08:30 to 00:09:13
+
+If any one line were deleted:
+  rebuild   15%     60 lines  nor would put it back, all but the exact time
+  notice     0%      0 lines  nor would know it was gone, not all it said
+  vanish    85%    344 lines  nor would never know
+                   108 of 108  p={?} u=shop n=ansible INFO| changed: [{?}]
+                     66 of 66  p={?} u=shop n=ansible INFO| ok: [{?}]
+                     35 of 35  p={?} u=shop n=ansible INFO| {?}                      : ok={?}    changed={?}    unreachable=0    failed=0    skipped={?}    rescued=0    ignored=0   
+                   and 18 more kinds. To see every line: nor ansible.log --audit
+If every line sharing one "p={?}" were deleted, nor would notice 0% (0 of 5 tried)
+If every line sharing one "[{?}]" were deleted, nor would notice 0% (0 of 5 tried)
+Start each line with a running number, and hardly any line could vanish.
+That catches accidents, not forgers.
+
+Nothing missing that nor can prove.
+344 lines could vanish without a trace, so this does not show that the file is complete.
