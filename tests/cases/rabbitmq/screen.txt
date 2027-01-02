@@ -1,0 +1,17 @@
+rabbitmq.log  1,478 lines, 2027-01-02 00:08:34+00:00 to 00:09:19
+
+If any one line were deleted:
+  rebuild   56%    827 lines  nor would put it back, all but the exact time
+  notice    21%    304 lines  nor would know it was gone, not all it said
+  vanish    23%    347 lines  nor would never know
+                     64 of 64  [info] <0.230.0> Running boot step {?} defined by app rabbit
+                     35 of 35  [info] <0.5461.0>     {?}
+                    23 of 298  [info] <{?}> accepting AMQP connection <{?}> (127.0.0.1:{?} -> 127.0.0.1:15673)
+                   and 103 more kinds. To see every line: nor rabbitmq.log --audit
+If every line sharing one "<{?}>" were deleted, nor would notice 0% (0 of 200 tried)
+If every line sharing one ":{?}" were deleted, nor would notice 15% (30 of 200 tried)
+Start each line with a running number, and hardly any line could vanish.
+That catches accidents, not forgers.
+
+Nothing missing that nor can prove.
+347 lines could vanish without a trace, so this does not show that the file is complete.

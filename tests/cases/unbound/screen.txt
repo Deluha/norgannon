@@ -1,0 +1,35 @@
+unbound.log  833 lines, 1798848510 to 1798848557
+
+If any one line were deleted:
+  rebuild   36%    303 lines  nor would put it back, all but the exact time
+  notice    32%    268 lines  nor would know it was gone, not all it said
+  vanish    32%    262 lines  nor would never know
+                    64 of 146  unbound[236:0] info: 127.0.0.1 {?}. A IN NOERROR {?} {?} {?}
+                     41 of 93  unbound[236:0] info: query response was ANSWER
+                    26 of 117  unbound[236:0] info: response for {?}. A IN
+                   and 27 more kinds. To see every line: nor unbound.log --audit
+If every line sharing one value, such as item45.shop.example, were deleted, nor would notice 46% (31 of 67 tried)
+Start each line with a running number, and hardly any line could vanish.
+That catches accidents, not forgers.
+
+Missing: 3 lines
+   332  [1798848527] unbound[236:0] info: resolving depot.post.example. A IN
+   371  [1798848530] unbound[236:0] info: response for depot.post.example. A IN
+     ?  [{1798848530..1798848531}] unbound[236:0] info: 127.0.0.1 depot.post.example. A IN NOERROR {?} 0 52
+          or unbound[236:0] info: 127.0.0.1 depot.post.example. A IN NXDOMAIN {?} 0 35
+   427  [1798848532] unbound[236:0] info: 127.0.0.1 depot.post.example. A IN
+        Why: after lines like 332 and 371, this one came 94 times within 1 second, and one like 427 came once. [nh8v]
+        and 2 more like this: nor unbound.log --why nh8v
+
+Unusual: 11 lines
+    51  [1798848511] unbound[236:0] info: query response was ANSWER
+     ?  [{1798848511}] unbound[236:0] info: 127.0.0.1 {?}. A IN NOERROR {?} 0 {?}
+        Why: 88 of 93 lines like 51 are followed by this one within 1 second. [nh8v]
+        and 8 more like this: nor unbound.log --why nh8v
+
+   286  [1798848524] unbound[236:0] info: reply from <shop.example.> 127.0.0.1#15354
+     ?  [{1798848524}] unbound[236:0] info: query response was ANSWER
+        Why: 74 of 79 lines like 286 are followed by this one within 1 second. [tsgv]
+        and 1 more like this: nor unbound.log --why tsgv
+
+More on one of these: nor unbound.log --why nh8v

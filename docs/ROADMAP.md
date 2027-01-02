@@ -22,7 +22,7 @@ If you own this project, read the table, and under each session *You will see* a
 | [x] | 6. Tables | The rows missing from a spreadsheet export | 4 |
 | [x] | 7. The page: the dare | A public address where a stranger removes a line, and nor already knew | 4 |
 | [x] | 8. The page: your own file | The same page opens your own log, and nothing leaves your browser | 7 |
-| [ ] | 9. The truth check | One honest table of how good it is on logs it has never seen | 5, 6, 8 |
+| [x] | 9. The truth check | One honest table of how good it is on logs it has never seen | 5, 6, 8 |
 | [ ] | 10. Release | `cargo install norgannon` | 9 |
 | [ ] | 11. The warning test | A table on which a fortune-teller fails and a cheat is caught | 10 |
 | [ ] | 12. Failed runs | nor says that this run has reached a point where earlier ones failed | 11 |

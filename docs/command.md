@@ -99,6 +99,8 @@ The order never changes: the file, the audit, what is missing, what is unusual, 
 
 [engine.md](engine.md) section 6 defines "held" and "failed" exactly. The larger an incident, the more it looks like a choice: with 30 closing lines lost out of 845, nor says missing; with 80 lost, it says unusual, which does not fail a check; with 100 lost, it says nothing. So a check in CI should compare with good runs, and the README must say so.
 
+**What a label is worth.** It says how well a habit held, and not that a loss was proved. On five public logs in which nobody knew of a loss, 0 of 9 reports called missing and 2 of 9 called unusual were right: [EVIDENCE.md](EVIDENCE.md) section 10. So a report is a clue, and somebody has to look at the place. The sentence `Nothing missing that nor can prove` in section 2.1 promises too much; it waits until the engine may be changed.
+
 The audit counts *missing* only. `notice` is a promise that nor would say **missing**, not merely unusual.
 
 ### 2.1 Something unusual
@@ -460,14 +462,8 @@ Everything nor writes is plain ASCII. On a terminal, lines with text from the fi
 
 A sensitivity flag, a configuration file, an ignore file, `--format`, `--quiet`, `--fail-under`, several files at once, following a live file, gzip, an interactive screen, HTML output, and any mode that needs a server or a language model. Each can be argued for. None is needed to find a missing line.
 
-## 14. The finished README's first screen
+## 14. The README
 
-Written into `README.md` in session 9, with the real output of the real command:
+Written in session 9. In this order: what nor is, in a few sentences. How far to trust it, before the first screen. The main screen above, and how to read it. How to try it: the page, and the command. Then the tests on new logs and on real reports, where nor works well and where it does not, good runs, and scripts.
 
-1. `nor`: grep for what isn't there.
-2. Two sentences: it learns the habits of a log or CSV, then shows the lines that should be there and are not. No setup, no rules to write, no network.
-3. The main screen above.
-4. "Numbered lines are in your file. `?` lines are not, and `{?}` is what nor cannot know."
-5. `cargo install norgannon`, the download page, and the note about the npm command of the same name.
-
-Then: Compare with good runs. Can I trust this log? How often it is wrong. What nor cannot see. For agents. Name and credits.
+Until the release it names the install command that the page shows, because `web/install.mjs` compares the two. Session 10 puts in `cargo install norgannon` and the downloads.

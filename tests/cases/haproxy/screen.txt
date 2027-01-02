@@ -1,0 +1,3 @@
+haproxy.log  875 lines, 2027-01-02T00:08:29+00:00 to 00:09:17
+
+Nothing to report. nor found no habits in this file, so any line could vanish.

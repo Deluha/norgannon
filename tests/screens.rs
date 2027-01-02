@@ -38,7 +38,7 @@ fn every_case() {
     let mut folders: Vec<PathBuf> =
         fs::read_dir(cases).unwrap().map(|entry| entry.unwrap().path()).collect();
     folders.sort();
-    assert_eq!(folders.len(), 9);
+    assert_eq!(folders.len(), 16);
     for folder in folders {
         let name = folder.file_name().unwrap().to_str().unwrap();
         let log = &format!("{name}.log")[..];
@@ -108,5 +108,5 @@ fn every_screen_in_the_documents() {
             fs::write(here(document), out).unwrap();
         }
     }
-    assert_eq!(tried, 13);
+    assert_eq!(tried, 12);
 }
