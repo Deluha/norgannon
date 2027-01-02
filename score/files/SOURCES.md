@@ -20,6 +20,24 @@ On 24 December 2026 these programs did made-up work in a Linux container, and th
 - **One line without a readable time.** Line 339 of `replica.log` was written by a signal handler. The prototype's `prep.py` skips it, so older figures say 342 lines.
 - **Not kept.** `record.sh` can also record pip, which downloads something different every time. That log is full of the paths of the machine it ran on.
 
+## Recorded for the unseen test
+
+The test is described in section 7 of [scoreboard.md](../../docs/scoreboard.md). **The programs were chosen on 1 January 2027, before any of them was recorded,** and this list was committed first. None of them had been tried with nor.
+
+So that nobody could prefer a program that nor might do well on, the choice was drawn. For each sort of program there were three candidates, in the order of the alphabet and counted from 0. The first eight hexadecimal digits of the SHA-256 of `cc046297d2939cac07860cc1fc3d5132e19bb1cf SORT`, which is the commit of the frozen engine, a space and the sort as it stands here, give a number. Its remainder after division by 3 says which one. If that one cannot be recorded, the next in the row takes its place, and after the last comes the first.
+
+| Sort | Candidates | Drawn |
+|---|---|---|
+| `web server or proxy` | HAProxy, nginx, Squid | HAProxy |
+| `queue` | Mosquitto, NATS, RabbitMQ | RabbitMQ |
+| `name server` | BIND, dnsmasq, Unbound | Unbound |
+| `mail server` | Dovecot, Exim, Postfix | Dovecot |
+| `scheduler` | Celery, Huey, Supervisor | Supervisor |
+| `backup tool` | BorgBackup, rclone, rsync | rclone |
+| `build or test tool` | Ansible, Buildbot, Robot Framework | Robot Framework |
+
+Each keeps the form of time that it writes by default.
+
 ## Written by our own scripts, with lines left out on purpose
 
 Everything in them is invented, and the same on every run. The first two were written on 31 December 2026, the night at Corrow House on 1 January 2027.

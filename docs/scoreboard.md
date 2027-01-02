@@ -387,7 +387,7 @@ In the pull request give the share of the two known sorts, and how many real rep
 
 Every public file can be tuned against, even by accident. So, once, for version 0.1.0:
 
-1. The engine is frozen and tagged.
+1. The engine is frozen, at a commit that is named below.
 2. A fresh session that has not read the engine gathers at least six new logs.
 3. It scores them **once**, and publishes the result, whatever it says. Then the files join the open set.
 
@@ -400,11 +400,11 @@ The rest of this section is for the session that does it. Do not read `docs/engi
 ### Is the engine frozen?
 
 ```
-git fetch --tags origin
-git diff --stat engine-frozen-0.1.0 -- src Cargo.toml Cargo.lock
+git fetch origin main
+git diff --stat cc046297d2939cac07860cc1fc3d5132e19bb1cf -- src Cargo.toml Cargo.lock
 ```
 
-The second command must print nothing. If it prints something, or if there is no such tag, stop and tell the owner, or the session that gave you this work. They set the tag on the commit with which the engine was frozen: `git tag engine-frozen-0.1.0 COMMIT`, then `git push origin engine-frozen-0.1.0`. Do not set it yourself. Run it again at the very end. From now on nobody changes the engine because of what these logs show. That holds also if a promise breaks. Write it down, and go on.
+The second command must print nothing. If it prints something, or if there is no such commit, stop and tell the owner, or the session that gave you this work. The engine was frozen with commit `cc046297d2939cac07860cc1fc3d5132e19bb1cf` on `main`. No tag names it, because the place where it was frozen could not push one. Run the command again at the very end. From now on nobody changes the engine because of what these logs show. That holds also if a promise breaks. Write it down, and go on.
 
 ### 1. Choose the programs
 
