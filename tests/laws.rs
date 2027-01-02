@@ -199,7 +199,7 @@ fn real_logs_stored_in_any_order() {
             tried += 1;
         }
     }
-    assert_eq!(tried, 9);
+    assert_eq!(tried, 16);
     let sales = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("examples/sales.csv");
     let sales = fs::read(sales).unwrap();
     assert_eq!(said(&sales, 0), said(&sales, 1));
