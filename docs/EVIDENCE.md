@@ -202,8 +202,7 @@ Ideas nor builds on. Items marked * were checked online during planning. The oth
 ## 8. Never tested
 
 - Timestamps read by nor itself. The prototype was given them by a script.
-- Two forms of time that nor is known not to read: `02-Jan-2027 10:11:12` and `01/02/2027 10:11:12`. It takes the clock alone and leaves the date in the text. Found in session 9, with the engine about to be frozen, and left as it is.
-- A log from a real service at work, with nothing known to be missing. LogHub's samples are real but may lack lines, and our recordings are complete but come from made-up work. Whether the 17 reports on 16,000 LogHub lines are true, nobody has checked.
+- A log from a real service at work, with nothing known to be missing. LogHub's samples are real but may lack lines, and our recordings are complete but come from made-up work. The reports on five of the samples were judged in session 9: section 10. Those on Apache's were not.
 - Real logs longer than 2,000 lines. The million-line runs used a made-up log.
 - Records that span several lines, such as stack traces.
 - Numbers that count down, and silences of many steps, except in small made-up files.
@@ -241,3 +240,74 @@ Measured on 31 December 2026 with [`research/predict/`](../research/predict/), o
 Half of the early, right warnings of the first method came at least 19 minutes before the last line, a quarter within a minute of it. Whether the failure had already shown by then was not checked.
 
 **A mistake worth keeping.** The first version learned from every job that *started* in the first half, though some ended after the test had begun. It gave 228 wrong warnings instead of 1,614, so 97% right instead of 80%.
+
+## 10. Session 9: the frozen engine
+
+On 2 January 2027 the engine was frozen at commit `cc046297d2939cac07860cc1fc3d5132e19bb1cf`. Two sessions that had not read it then tested it, one after the other. Nothing in it was changed afterwards.
+
+### The unseen test
+
+Seven programs were drawn by lot, recorded, committed, and scored once: [SOURCES.md](../score/files/SOURCES.md) says how. The table is in the [README](../README.md#how-far-to-trust-it). The command is `cargo score --every haproxy rabbitmq unbound dovecot supervisor rclone ansible`.
+
+- **Clearly worse than on the logs we developed against.** 47.7% of the deleted lines were noticed, and 35.0% put back. On the five public logs it is 59.0% and 44.9%, and on our own five recordings 68.7% noticed.
+- **Every promise was kept,** 3,550 of them. The README had said 3,551 for a while, which was added up wrongly.
+- **6 false reports in 6,550 lines,** 0.9 in 1,000: three in Unbound, two in rclone, one in Dovecot.
+- **Groups:** 11.0% noticed on average.
+
+### The judged round
+
+The reports on five of LogHub's samples were judged by reading. The judge worked with [`scoreboard.md`](scoreboard.md) section 6. Result: [`cards-0.1.0.result.txt`](../score/judged/cards-0.1.0.result.txt). Verdicts with their reasons: [`cards-0.1.0.txt`](../score/judged/cards-0.1.0.txt).
+
+- All 66 cards with a known answer were judged right, so the round counts.
+- **2 of 18 real reports were right:** 0 of 9 *missing* and 2 of 9 *unusual*. Both are in Hadoop's log.
+- It is one round with one judge, on samples that may have been cut out of longer logs. Apache, HDFS and Zookeeper were refused, because nor notices too few of their lines for a fair round.
+
+What was wrong with the other 16:
+
+| Mistake | Cards | Labels |
+|---|---|---|
+| The line stands in the place, with an address where nor expected the host name, or the other way round | 003, 009, 016, 026, 031 | 2 missing, 3 unusual |
+| The event stands in the place, in the other usual form of the same message. That client gets this form every time | 017, 022 | 1 missing, 1 unusual |
+| The line stands just outside the place | 039 | missing |
+| The report ties the words of one client to the process of another | 020 | missing |
+| The first error of a series lacks the notice that comes before each later one | 056 | missing |
+| A counter skips a value only because it is rounded | 060 | missing |
+| The program sometimes does without the line | 004, 018 | unusual |
+| The line may lie after the end of the file | 001 | missing |
+| The judge could not tell. Probably the step was over too soon to be written down | 065, 066 | 1 missing, 1 unusual |
+
+The cards about deleted lines show the other side: each of the 33 was recognised as a real loss. So nor says the right thing when something is really gone. The trouble is what it says about a log that may have lost nothing.
+
+### Known faults that wait
+
+The engine is frozen. Whether these are repaired before 0.1.0 is for the owner to decide: [DECISIONS.md](DECISIONS.md), "Open, for the owner".
+
+1. **A report on a line that stands there in another form.** The first two rows of the table above, 7 of 16 wrong reports. *Missing* means that a habit held, and not that nor looked for the same event in other words.
+2. **The other mistakes in that table.**
+3. **The six false reports of the unseen test.**
+   - *Unbound, 3.* The answer of another server arrived, and no line says that it was passed on to the client. Nearly always there is one.
+   - *rclone, 2.* A file was copied, and moved away before the next backup. So no later line says that it is unchanged. nor expected two such lines.
+   - *Dovecot, 1.* The login that was called missing stands two lines above the place.
+4. **Two forms of time are not read:** `02-Jan-2027 10:11:12` and `01/02/2027 10:11:12`. nor takes the clock alone and leaves the date in the text.
+5. **The place can be vague.** In rclone's log, only 12.7% of the noticed lines were placed within 50 lines or fewer (column *close*). Between two lines about one file lies a whole backup. In the other logs in which nor noticed anything it was 74% or more.
+6. **A subtraction that could overflow,** with `--like` by habits only. `is_hopeless` in `src/rules/neighbours.rs` subtracts one count from a total that should never be smaller. Overflow checks are on, so nor would stop instead of giving a wrong answer. It was reached only with lowered limits, and not in about 75,000 cases with the real ones. The likely cause: `Grouping::marks` in `src/groups.rs` goes by the edges of the joined text, and not by those of each run.
+7. **Three sentences on the screen say too much.** `Nothing missing that nor can prove` sounds as if a report were proof. The heading `Missing:` and the help's `what is missing` have no word of doubt either. The page was corrected, and the command has to wait.
+
+### The logs we developed against
+
+From `cargo score --every`, in [`score/results.txt`](../score/results.txt). Public samples of 2,000 lines each, of 100 deleted lines:
+
+| Log | nor puts back | nor notices, but not every word | nor never knows |
+|---|---|---|---|
+| OpenSSH | 65 | 28 | 6 |
+| Hadoop | 67 | 13 | 20 |
+| Spark | 36 | 15 | 49 |
+| OpenStack | 31 | 12 | 57 |
+| Linux | 25 | 3 | 72 |
+| Apache | 5 | 2 | 93 |
+| HDFS, Zookeeper | 0 | 0 | 100 |
+
+- **Promises.** In these logs 1 of 5,858 was broken, and in the small made-up logs 2 of 21,389.
+- **False reports.** nor calls 18 lines missing in these 16,000, with nothing deleted. In our own five recordings, 5,944 lines in which nothing is missing, it called 3 lines missing.
+- **Whole groups.** In the SSH log it notices 94 of 100 single lines, but only 37 of 100 whole sessions and addresses.
+- **Large losses.** When a tenth of all lines of one kind went at once, nor called it missing in 7 of 37 trials, and unusual in 20 more, in the first six logs of the table.

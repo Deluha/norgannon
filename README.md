@@ -2,13 +2,21 @@
 
 **grep for what isn't there.**
 
-A log shows you what happened. It does not show you the job that started and never finished, the heartbeat that stopped, or the line somebody deleted. `nor` reads a log, learns its habits without any setup, and points at the lines that should be there and are not.
+A log shows you what happened. It does not show you the job that started and never finished, the heartbeat that stopped, or the line somebody deleted. `nor` reads a log or a CSV table, learns its habits, and points at places where a line seems to be missing. There are no rules to write, and it sends nothing anywhere.
 
-It also tells you how far to trust it. Before it reports anything, it says which lines of your file could disappear without it noticing.
+It also says which lines of your file could vanish without it noticing.
 
-> **nor is not finished.** It reads logs, alone or beside good runs, and CSV tables. [The web page](https://deluha.github.io/norgannon/) lets you remove a line from a record and see that nor already knew, and opens a log of your own. Everything on the screens below is real: the command printed it from the invented files in [`examples/`](examples/README.md). From `checkout.log`, five lines were left out on purpose. On five public logs that we developed against, it notices 59.0% of the lines when each is deleted in turn, and puts back 44.9% in every word but the time (`cargo score --every`, table in [`score/results.txt`](score/results.txt)). A log of 50 MB takes a few seconds. On seven logs that it had never seen, it notices 47.7% and puts back 35.0% ([the table](#on-logs-it-had-never-seen)). There is no release yet.
+> **Two things to know first.**
+> - **What nor says about your own lines can be relied on.** In a test on seven new logs, it said of 3,550 lines that it would notice if that one were deleted. Each was deleted, and it noticed every time.
+> - **A report of a missing line is a clue, and often a wrong one.** On five public logs, where nobody knew of a loss, 2 of its 18 reports were right. Look around the place before you act on it.
+>
+> Both tests are [below](#how-far-to-trust-it), with their commands.
 
-To try it, install Rust from [rustup.rs](https://rustup.rs), then `cargo install --git https://github.com/deluha/norgannon norgannon`, then `nor your.log`.
+There is no release yet. nor works, but it may still change.
+
+## What it prints
+
+`checkout.log` is an invented log. Five lines were left out of it [on purpose](examples/README.md), and nor finds these five:
 
 ```
 $ nor checkout.log
@@ -40,17 +48,82 @@ Not counted: 1 line that may just fall after the end of the file.
 More on one of these: nor checkout.log --why ch2m
 ```
 
-How to read it: `1392` is a line of the file, with its number. The line marked `?` is one that is not in the file. `{?}` is a part nor cannot know. `431 of 431` means that every line of that kind could go without a trace. `[ch2m]` is a short name for the report: `nor checkout.log --why ch2m` shows the evidence, and `--ignore ch2m` switches it off.
+- **First, what it would notice.** *Rebuild*, *notice* and *vanish* say what would happen if any one line were deleted. `431 of 431` means that every line of that kind could go without a trace.
+- **Then, what seems to be missing.** Lines with a number are in your file. Lines with a `?` are not. `{?}` is a part that nor cannot know.
+- **`[ch2m]`** is a short name for a report. `nor checkout.log --why ch2m` shows the evidence, and `--ignore ch2m` switches it off.
 
-## See it for yourself
+Some reports are called *unusual* instead of *missing*. The habit behind them is weaker, so they never make a check fail.
 
-**[Remove any line](https://deluha.github.io/norgannon/)** from the record of one invented night. The page has already written down whether nor will notice.
+## Try it
+
+**In the browser.** [The web page](https://deluha.github.io/norgannon/) lets you remove any line from an invented record, and has already written down whether nor will notice. It also opens a log or CSV of your own. The file stays in the tab, and the page explains the one gap that browsers leave.
 
 ![The web page. On the left: "Remove any line. I have already written down whether I will notice." On the right, a record of one night in which a removed line has been written back.](docs/pictures/page.png)
 
-No mark on it was typed by hand. When the page is built, the real command marks each line, every line is really removed, and if one mark was wrong there is no page (`node web/build.mjs`). It loads nothing from anywhere else.
+**As a command,** for Linux, macOS and Windows. Get Rust from [rustup.rs](https://rustup.rs), then:
 
-**Then open a log or CSV of your own**, on the same page. It runs the same engine as the command, and gives the same report (`node web/same.mjs`). Your file stays in the tab. Ten ways to send it away are tried in three browsers on every change, and all of them fail (`node web/leak.mjs`). One gap is left that we know of no way to close, and the page says so. If you would rather check than trust, disconnect first.
+```
+cargo install --git https://github.com/deluha/norgannon norgannon
+nor your.log
+```
+
+To run the commands below as well, clone this repository. The public logs may not be passed on, so `cargo score --fetch` downloads them once.
+
+## How far to trust it
+
+### If a line were deleted, would nor notice?
+
+It depends on the log, and nor tells you beforehand. That is about the lines of the file as it stands, and about one line at a time. It says nothing about lines that are written later. This was tried on seven logs that nor had never seen. The engine was frozen, the programs were drawn by lot, and no log was changed or dropped after the result was known. Each line was deleted in turn, and everything was learned again from what was left.
+
+| Log | Lines | Noticed | Rebuilt | Promised | Broken | False | Groups noticed |
+|---|---|---|---|---|---|---|---|
+| HAProxy | 875 | 0.0% | 0.0% | 0.0% | 0 | 0 | 0.0% |
+| RabbitMQ | 1,478 | 79.7% | 79.7% | 76.5% | 0 | 0 | 7.2% |
+| Unbound | 833 | 71.8% | 48.5% | 68.5% | 0 | 3 | 52.2% |
+| Dovecot | 1,038 | 45.8% | 28.0% | 45.3% | 0 | 1 | 17.6% |
+| Supervisor | 360 | 41.1% | 2.2% | 38.9% | 0 | 0 | 0.0% |
+| rclone | 1,562 | 80.6% | 71.9% | 75.4% | 0 | 2 | 0.0% |
+| Ansible | 404 | 14.9% | 14.9% | 14.9% | 0 | 0 | 0.0% |
+| average of these | | 47.7% | 35.0% | 45.6% | | | 11.0% |
+| worst of these: HAProxy | | 0.0% | 0.0% | 0.0% | | | 0.0% |
+
+`cargo score --every haproxy rabbitmq unbound dovecot supervisor rclone ansible` prints this table in about a minute, and writes the counts behind it into [`score/results.txt`](score/results.txt).
+
+- **Noticed:** nor calls the deleted line missing. **Rebuilt:** it also puts back every word but the time.
+- **Promised:** what it had said beforehand. **Broken:** promises that it did not keep. There were none in 3,550. (The counts are in the last part of `results.txt`.)
+- **False:** lines called missing in the untouched log. These logs are complete, so each of these 6 reports in 6,550 lines is wrong.
+- **Groups:** all lines that share one value, such as a connection, deleted together. nor notices few of these.
+
+On the five public logs that we developed against, it does better: 59.0% noticed, and 31.5% of the groups. It broke 1 of 5,722 promises there (`cargo score --every OpenSSH Spark Hadoop OpenStack Linux`).
+
+### If nor says that a line is missing, is it?
+
+Often not. Five public logs were given to a judge, an AI session that had not seen how nor works. It read the lines around each report and decided whether something was really missing there. Cards with a known answer were mixed in, and it got all 66 of them right.
+
+| nor says | Reports | Right |
+|---|---|---|
+| missing | 9 | 0 |
+| unusual | 9 | 2 |
+
+In 7 of the 16 wrong ones, the line does stand there, in another form: with an address where nor expected the host name, or with the other usual words for the same event. To repeat it: `cargo score --cards OpenSSH Spark Hadoop OpenStack Linux`, then `cargo score --judged score/judged/cards-0.1.0.txt`. The reason for each verdict is in [that file](score/judged/cards-0.1.0.txt).
+
+These two results do not contradict each other. When a line really goes, nor nearly always sees it if it said so. But a log that lost nothing has odd places too, and nor points at those.
+
+## Where it works well, and where it does not
+
+**Well**
+
+- **Beside good runs of the same build.** See the next section.
+- **In tables with a row for every key and day.** In a year of weather stations and three years of river gauges, it named all 63 and all 96 rows that the calendar says are absent, and no other (`cargo score --calendar score/files/weather.csv:station:date:1 score/files/gauges.csv:site:date:1`). [An example](docs/command.md#6-a-table-with-missing-rows).
+- **In logs with strict habits.** It noticed 97.5% of the deleted lines in PostgreSQL's log and 98.7% in that of PHP's web server, but none of the whole groups in either. We developed against both (`cargo score --every postgres php`).
+
+**Badly**
+
+- **Logs without habits.** In HAProxy's log it learned nothing. It says so, and then its silence means nothing.
+- **Whole stories.** The lines of one session vouch for each other. If all of them go, often no witness is left.
+- **Large losses.** When many lines of one kind go at once, it looks like a choice and not like an accident.
+- **Things that happen once.** A line without a habit leaves no gap.
+- **A careful forger.** Whoever knows the habits can delete around them. nor finds accidents and careless edits. It proves nothing about tampering.
 
 ## Compare with good runs
 
@@ -78,119 +151,30 @@ Changed: 1 line
         test  Install  added 812 -> 815 packages in {?}
 ```
 
-The migration in the first report is the cause, and the line was never in the failed log. Give it two or more good runs: with one, anything that happens once is listed too, and nothing fails the check. nor finds out by itself whether the good runs repeat each other. If they do not, as in the log of a service, it compares habits instead of lines and calls everything *unusual*.
+The migration in the first report is the cause, and the failed log never mentioned it. Give two or more good runs: with one, anything that happens once is listed too, and nothing fails the check.
 
-We recorded builds of sixteen public projects, and deleted lines from them (`cargo score --like`, [`docs/compare.md`](docs/compare.md) section 5). With two good runs, nor showed all 8,241 deleted lines that it had called required, and named the step that was left out 15 times out of 15. It reported something in 4 of 90 complete runs. One of the sixteen was not counted, because its log holds a zero byte and nor refuses such files. These are projects we developed against, so expect a few more false reports on yours.
+On recorded builds of three public projects, nor showed all 996 lines that it had called required and that were then deleted. It named the step that was left out in 3 of 3 broken builds, and reported nothing in 12 complete ones (`cargo score --like score/runs/logs`, the part about 2 good runs). We developed against these. In a larger trial a few complete builds did get a false report: [docs/compare.md](docs/compare.md#5-what-was-measured).
 
-The nearest other tool is [logfold](https://github.com/AndreyKilanov/logfold). It is better at showing what is *new* in a failed run. With the right options it names absent lines as well, but not where they belonged, and they do not fail its check.
-
-## Does it work?
-
-nor was tested on the files we developed against: public sample logs, 2,000 lines each. Expect less on yours. Every line was deleted in turn, everything was learned again from the damaged file, and the result was compared with what had been promised beforehand.
-
-| Of 100 deleted lines in | nor puts back | nor notices | nor never knows |
-|---|---|---|---|
-| OpenSSH | 65 | 28 | 6 |
-| Hadoop | 67 | 13 | 20 |
-| Spark | 36 | 15 | 49 |
-| OpenStack | 31 | 12 | 57 |
-| Linux | 25 | 3 | 72 |
-| Apache | 5 | 2 | 93 |
-| HDFS, Zookeeper | 0 | 0 | 100 |
-
-They show two things.
-
-- **It depends on the log.** Some have strong habits and some have none. That is why nor starts by telling you which kind yours is.
-- **The promises hold.** nor promised to notice a line's absence 5,858 times in these logs, and broke one of these promises. Small made-up logs are harder on it: there, 2 of 21,389 promises broke.
-
-**How often is it wrong?** With nothing deleted, nor calls 18 lines missing in these 16,000. Nobody has checked whether they really are. So we also recorded five complete logs of our own, about 5,900 lines from PostgreSQL, Redis, PHP and git. Every report there is false, and there were 3.
-
-All of these figures come from `cargo score --every`, which writes them into [`score/results.txt`](score/results.txt).
-
-### On logs it had never seen
-
-**nor does clearly worse on new logs.** It noticed 47.7% of the deleted lines, where it noticed 59.0% in the five public logs that we developed against, and 68.7% in our own five recordings. But it kept every promise.
-
-This was a test that can be done only once. The engine was frozen. A session that had not read it drew seven programs by lot, recorded a complete log of each, committed them, and only then ran nor on them for the first time. No log was changed or dropped afterwards.
-
-| Log | Lines | Noticed | Rebuilt | Promised | Broken | False | Groups noticed |
-|---|---|---|---|---|---|---|---|
-| HAProxy | 875 | 0.0% | 0.0% | 0.0% | 0 | 0 | 0 of 46 |
-| RabbitMQ | 1,478 | 79.7% | 79.7% | 76.5% | 0 | 0 | 30 of 419 |
-| Unbound | 833 | 71.8% | 48.5% | 68.5% | 0 | 3 | 35 of 67 |
-| Dovecot | 1,038 | 45.8% | 28.0% | 45.3% | 0 | 1 | 81 of 460 |
-| Supervisor | 360 | 41.1% | 2.2% | 38.9% | 0 | 0 | 0 of 5 |
-| rclone | 1,562 | 80.6% | 71.9% | 75.4% | 0 | 2 | 0 of 92 |
-| Ansible | 404 | 14.9% | 14.9% | 14.9% | 0 | 0 | 0 of 10 |
-| average of these | | 47.7% | 35.0% | 45.6% | | | 11.0% |
-| worst of these: HAProxy | | 0.0% | 0.0% | 0.0% | | | 0.0% |
-
-*Noticed* is the share of single lines that nor calls missing once they are deleted, and *rebuilt* the share that it puts back in every word but the time. *Promised* is what it had said beforehand. *False* counts lines that it calls missing though nothing was deleted. *Groups* are all lines that share one value, such as a connection, deleted together.
-
-- **Promises.** nor promised to notice 3,551 single lines, and noticed each of them.
-- **False reports.** There were 6 in these 6,550 lines.
-- **The place is often vague.** In rclone's log, nor narrowed it down to 50 lines or fewer for only 13 of 100 noticed lines.
-
-The command is `cargo score --every haproxy rabbitmq unbound dovecot supervisor rclone ansible`. [`score/files/SOURCES.md`](score/files/SOURCES.md) says how the programs were drawn and what they did. From now on these logs are among those we develop against.
-
-## Tables
-
-If every store has a row for nearly every day, then a store without a row on one day is a hole, and no cell of the table will tell you so. nor finds out by itself which column is the store and which the day. In [`examples/sales.csv`](examples/README.md), an invented table, four rows were left out:
-
-```
-$ nor sales.csv
-sales.csv  4,412 rows, 4 columns
-One row per store per day: 48 stores, 92 days, 99.9% full.
-
-If any one row were deleted:
-  rebuild    0%      0 rows  nor would put it back
-  notice    98%  4,316 rows  nor would know it was gone, not all it said
-  vanish     2%     96 rows  nor would never know: the first and the last row of each store
-If every row of one day were deleted, nor would notice 98% (90 of 92 tried)
-If every row of one store were deleted, nor would notice 0% (0 of 48 tried)
-
-Missing: 4 rows
-  1447  2026-10-01,106,336,8903.71
-     ?  2026-10-01,107,{?},{?}
-  1448  2026-10-01,108,330,11282.65
-        Why: 48 stores each have a row for nearly all 92 days: 4,412 of 4,416. [jgzn]
-        Also: store 131, 2026-11-14 to 2026-11-16   (3 rows)
-```
-
-- **On real tables,** the calendar knows which days are absent. In ten years of 46 weather stations in Vermont, 2,004 rows were missing from the 38 stations that are at least 90% full. nor named exactly those, and nothing else (`score/files/fetch_tables.sh OUT`, then `cargo score --calendar OUT/vermont.csv:station:date:1`).
-- **With totals,** it can say what the missing row held: the total has just so much more than the rows above it.
-- **Its limits are cliffs.** In a file with one row per day, nor names each absent day. But once about one day in twenty is absent, it names none, because then it takes days without a row for normal.
-- It needs a header, and dates like `2026-12-31` or `2026-12`. If nor takes your log for a table, add `--lines`.
+If the good runs do not repeat each other, as in the log of a service, nor compares habits and calls everything *unusual*.
 
 ## In a script
 
-`nor` ends with exit code 0 if nothing is missing, 1 if something is, and 2 if it could not do the job. A check that stays green because nothing was learned is a trap, so ask for both:
+The exit code is 0 if nothing is missing, 1 if something is, and 2 if nor could not do the job. For a check that runs by itself, compare with good runs: `nor build.log --like good-1.log good-2.log`.
+
+With a single log, a wrong report would fail your check, and a log without habits would always pass it. Read the reports first, switch off the wrong ones with `--ignore`, and ask for both:
 
 ```
 nor --json app.log | jq -e '.missing == 0 and .audit.one_line.vanish < 100'
 ```
 
-One log is a weak witness when much goes wrong at once, as the next section says. So a check should rather compare with good runs: `nor build.log --like good-1.log good-2.log` ends with 1 if something is missing.
+## More
 
-## What it cannot see
+- [`docs/command.md`](docs/command.md): every option, every screen and the JSON.
+- [`docs/EVIDENCE.md`](docs/EVIDENCE.md): what was measured, the faults we know of, and what nobody has tested.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) and [`docs/DECISIONS.md`](docs/DECISIONS.md): the plan, and why it is as it is.
 
-- **Whole stories.** Lines of one session vouch for each other. Delete all of them, and no witness is left. In the SSH log, nor notices 94 of 100 single lines but only 37 of 100 whole sessions and addresses (`cargo score --every`). The jobs in the screen above are an exception, because they are numbered in order.
-- **Large losses.** When a tenth of all lines of one kind go at once, it looks like a choice, not an accident. nor called it missing in 7 of 37 trials, and "unusual" in 20 more (`cargo score --every`, the first six logs above). Comparing with good runs is the better test there.
-- **A careful forger.** Somebody who knows the habits can delete around them, and somebody who can edit the file can renumber it. nor finds accidents and careless edits. It proves nothing about tampering.
-- **Things that happen once.** A line without a habit leaves no gap.
+Two other tools are close. In [NegaLog](https://github.com/ccollicutt/negalog) you write every rule yourself. [logfold](https://github.com/AndreyKilanov/logfold) is better at showing what is *new* in a failed run. An npm package also installs a command called `nor`; it has nothing to do with this one.
 
-## The plan
-
-- [`docs/ROADMAP.md`](docs/ROADMAP.md): ten sessions, from an empty project to a first release, and three more about warnings.
-- [`docs/DECISIONS.md`](docs/DECISIONS.md): what was decided, why, and what was turned down.
-- [`docs/EVIDENCE.md`](docs/EVIDENCE.md): what was measured, how to repeat it, and what nobody has tested.
-
-The nearest existing tool with the same aim is [NegaLog](https://github.com/ccollicutt/negalog). There you write every rule yourself. nor learns them, and says what it cannot see.
-
-## The name
-
-`nor` is the logic gate that is true only when nothing is there. It is also the start of *Norgannon*, the keeper of lore in World of Warcraft, whose discs hold the record of a world. A tool that reads a record and notices what was taken out seemed like something he would keep on a shelf.
-
-This is an independent project. It uses no art or text from the game, and has no connection with Blizzard Entertainment.
+`nor` is the logic gate that is true only when nothing is there. It is also the start of *Norgannon*, the keeper of lore in World of Warcraft. This is an independent project. It uses no art or text from the game, and has no connection with Blizzard Entertainment.
 
 [MIT licence](LICENSE).
